@@ -115,6 +115,66 @@ namespace CodeBrix.Platform.UI.Tests.ControlTests //Was previously: Uno.UI.Tests
 			Assert.AreSame(templatePart, found);
 		}
 
+		[TestMethod]
+		public void When_GetTemplateChild_Name_In_Content_Shown_By_Template_Presenter()
+		{
+			//Arrange - a Frame's shape: the template presents the content (a page holding its own "BackButton")
+			var page = new Grid();
+			var pageButton = new Button { Name = "BackButton" };
+			page.Children.Add(pageButton);
+
+			var sut = new ContentControl
+			{
+				Content = page,
+				Template = new ControlTemplate(() =>
+				{
+					var root = new Border();
+					root.Child = new ContentPresenter { Content = page };
+					return root;
+				}),
+			};
+
+			//Act
+			sut.ApplyTemplate();
+			var found = sut.GetTemplateChild("BackButton");
+
+			//Assert - a plain FindName from the templated root does reach the page's button
+			Assert.AreSame(pageButton, ((FrameworkElement)sut.TemplatedRoot).FindName("BackButton"));
+			Assert.IsNull(found, "A name in the content a template presenter shows is not a template part.");
+		}
+
+		[TestMethod]
+		public void When_GetTemplateChild_Name_In_Template_Beside_Presenter()
+		{
+			//Arrange - the template has its own part next to the presenter of a content that reuses the name
+			var page = new Grid();
+			var pageButton = new Button { Name = "BackButton" };
+			page.Children.Add(pageButton);
+			var templatePart = default(Button);
+
+			var sut = new ContentControl
+			{
+				Content = page,
+				Template = new ControlTemplate(() =>
+				{
+					//The part comes first and the presenter last, so a last-first walk meets the page's button first
+					var root = new Grid();
+					templatePart = new Button { Name = "BackButton" };
+					root.Children.Add(templatePart);
+					root.Children.Add(new ContentPresenter { Content = page });
+					return root;
+				}),
+			};
+
+			//Act
+			sut.ApplyTemplate();
+			var found = sut.GetTemplateChild("BackButton");
+
+			//Assert
+			Assert.IsNotNull(templatePart);
+			Assert.AreSame(templatePart, found);
+		}
+
 		public partial class MyControl : Control
 		{
 		}

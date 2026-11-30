@@ -603,14 +603,84 @@ namespace Microsoft.UI.Xaml.Controls
 		/// the templated root is the fallback for the cases the name scope cannot answer, notably a
 		/// deferred (ElementStub) part and a template that was built in code, and it keeps the search
 		/// inside the template. Searching from the control itself would let a name that only exists
-		/// in the control's Content be mistaken for a template part.
+		/// in the control's Content be mistaken for a template part, and so would a walk that went on
+		/// into the content a presenter in the template shows (a Frame's page, say), so the walk stops
+		/// at presented content.
 		/// </remarks>
 		private object FindNameInTemplate(string childName)
 		{
 			var templatedRoot = TemplatedRoot as IFrameworkElement;
 
 			return FindNameInScope(templatedRoot, childName)
-				?? templatedRoot?.FindName(childName);
+				?? FindTemplatePart(templatedRoot, childName);
+		}
+
+		/// <summary>
+		/// Walks the template from its root for the named element, the way FindName does (an element's
+		/// direct children, last first, before their descendants), but never into content that a
+		/// ContentPresenter or ContentControl inside the template presents: a Frame presents a page, and
+		/// a page's own "BackButton" must never be taken for the Frame's template part.
+		/// </summary>
+		private static object FindTemplatePart(IFrameworkElement root, string name)
+		{
+			if (root is null || name is null)
+			{
+				return null;
+			}
+
+			if (string.Equals(root.Name, name, StringComparison.Ordinal))
+			{
+				return root;
+			}
+
+			var children = GetTemplateChildren(root);
+
+			for (var i = children.Count - 1; i >= 0; i--)
+			{
+				if (children[i] is IFrameworkElement child && string.Equals(child.Name, name, StringComparison.Ordinal))
+				{
+					//A deferred part is realized by its parent's own FindName
+					return child is ElementStub ? root.FindName(name) ?? child : child;
+				}
+			}
+
+			for (var i = children.Count - 1; i >= 0; i--)
+			{
+				if (FindTemplatePart(children[i] as IFrameworkElement, name) is { } found)
+				{
+					return found;
+				}
+			}
+
+			return null;
+		}
+
+		private static System.Collections.Generic.List<DependencyObject> GetTemplateChildren(IFrameworkElement element)
+		{
+			var children = new System.Collections.Generic.List<DependencyObject>();
+			var parent = element as DependencyObject;
+			var count = VisualTreeHelper.GetChildrenCount(parent);
+
+			for (var i = 0; i < count; i++)
+			{
+				var child = VisualTreeHelper.GetChild(parent, i);
+				var isPresentedContent =
+					(element is ContentPresenter presenter && ReferenceEquals(presenter.Content, child))
+					|| (element is ContentControl contentControl && ReferenceEquals(contentControl.Content, child));
+
+				if (!isPresentedContent)
+				{
+					children.Add(child);
+				}
+			}
+
+			//A popup's child is part of the template that holds the popup (FindName searches it too)
+			if (count == 0 && element is Controls.Primitives.Popup { Child: { } popupChild })
+			{
+				children.Add(popupChild);
+			}
+
+			return children;
 		}
 
 		private static object FindNameInScope(IFrameworkElement root, string name)
