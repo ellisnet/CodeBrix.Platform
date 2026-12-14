@@ -62,7 +62,7 @@
 		     desktop add-in takes CodeBrix.Audio (the shared core + the bundled codebrix_miniaudio desktop
 		     backend) explicitly, at the SAME version as the AudioPlayer add-in, so a video's sound plays with
 		     no extra package in the application. -->
-		<PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.283.1382" />
+		<PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.340.1438" />
 
 		<!-- Platform.UI.Skia packs as the CodeBrix.Platform.ApacheLicenseForever dependency and
 		     Platform.WinUI.Graphics3DGL as CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever, both at

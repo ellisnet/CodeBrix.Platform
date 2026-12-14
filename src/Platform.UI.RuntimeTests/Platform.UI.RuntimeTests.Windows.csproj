@@ -40,7 +40,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.248.1071" />
+		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 		<PackageReference Include="MSTest.TestFramework" />
 		<PackageReference Include="MSTest.Analyzers" />
 		<ProjectReference Include="..\Platform.UI.Toolkit\Platform.UI.Toolkit.Windows.csproj" />

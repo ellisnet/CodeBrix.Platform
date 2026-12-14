@@ -55,7 +55,7 @@
 		     would be silently overridden by its PackageReference Update. Only needed for the
 		     TRX report option, which is otherwise reported as "Zero tests ran". -->
 		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
-		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.248.1071" />
+		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 	</ItemGroup>
 
 	<ItemGroup>

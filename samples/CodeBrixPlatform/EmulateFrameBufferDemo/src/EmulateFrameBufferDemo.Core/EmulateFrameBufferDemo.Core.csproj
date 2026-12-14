@@ -26,11 +26,11 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.13" />
 
     <!-- Bundled Open Sans font -->
-    <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.209.261" />
+    <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.248.1181" />
 
     <!-- The drawing pane: DrawingCanvas plus the drawing model behind it. A different repo,
          so always a package reference. -->
-    <PackageReference Include="CodeBrix.Imaging.Drawing.ApacheLicenseForever" Version="1.0.196.349" />
+    <PackageReference Include="CodeBrix.Imaging.Drawing.ApacheLicenseForever" Version="1.0.341.130" />
 
     <!-- glTF loading for the 3D pane's bundled model. -->
     <PackageReference Include="SharpGLTF.Runtime" Version="1.0.6" />

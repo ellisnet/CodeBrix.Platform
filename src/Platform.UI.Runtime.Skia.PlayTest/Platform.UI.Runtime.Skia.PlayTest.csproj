@@ -72,7 +72,7 @@
 		     process; the offscreen application process never initializes SDL). CodeBrix.Sdl3 is the
 		     family's own SDL3 package: managed bindings plus the SDL3 native library for every RID the
 		     preview can run on. It has no NuGet dependencies of its own. -->
-		<PackageReference Include="CodeBrix.Sdl3.ZlibLicenseForever" Version="1.0.275.85" />
+		<PackageReference Include="CodeBrix.Sdl3.ZlibLicenseForever" Version="1.0.341.256" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -36,8 +36,8 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Console" />
 		<PackageReference Include="MSTest" />
-		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.248.1071" />
-		<PackageReference Include="CodeBrix.TestMocks.ApacheLicenseForever" Version="1.0.248.1105" />
+		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
+		<PackageReference Include="CodeBrix.TestMocks.ApacheLicenseForever" Version="1.0.340.1060" />
 
 		<!-- https://github.com/NuGet/Home/issues/7344 -->
 		<!--Hopefully we don't still need this-->
