@@ -13,8 +13,8 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// <summary>
 /// The WebGpu engine part: the frame scheduler decides when each driver runs a frame, over the platform's frame timer
 /// contract, and the timing and size rules are plain arithmetic - all with only the add-in's Core in the process: no
-/// WinUI assembly loads. (The element itself stays in the Skia assembly: its API is made of CodeBrix.WebGpu and
-/// SkiaSharp types.)
+/// WinUI assembly loads. (The element itself stays in the Skia assembly: its API is made of CodeBrix.GraphicsCore
+/// types.)
 /// </summary>
 public class WebGpuEngineTests
 {

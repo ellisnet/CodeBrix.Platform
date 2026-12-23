@@ -12,22 +12,18 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition.Core")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost.Skia.Wpf")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.Win32")]
 
 [assembly: InternalsVisibleTo("SamplesApp")]
 [assembly: InternalsVisibleTo("SamplesApp.Droid")]
@@ -35,8 +31,8 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("SamplesApp.Wasm")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL.Core")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL.Core")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.Core")]

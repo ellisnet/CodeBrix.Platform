@@ -3,7 +3,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

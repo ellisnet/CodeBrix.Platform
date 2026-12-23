@@ -13,8 +13,8 @@ namespace CodeBrix.Platform.UI.CommandBar;
 /// This side finds the artwork - an SVG document written inline, an embedded resource behind a cb-res:// URI, or any
 /// other URI the image source loads itself. Rasterising it is the platform's: an <c>SvgImageSource</c> told what size
 /// to rasterise at and handed the stylesheet that carries the tint, created by the platform's
-/// <see cref="IIconRasterizationPlatform"/> (on this platform, the Svg add-in over CodeBrix.SkiaSvg). There is no
-/// SkiaSharp call site in this add-in's Core assembly.
+/// <see cref="IIconRasterizationPlatform"/> (on this platform, the Svg add-in over CodeBrix.GraphicsCore.Svg). There is no
+/// Skia call site in this add-in's Core assembly.
 /// </remarks>
 internal static class SvgImageSourceFactory
 {

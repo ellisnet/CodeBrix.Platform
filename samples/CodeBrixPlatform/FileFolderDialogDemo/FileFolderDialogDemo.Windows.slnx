@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -39,7 +37,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="FileFolderDialogDemo.Core/FileFolderDialogDemo.Core.csproj" />
+  <Project Path="FileFolderDialogDemo.Windows/FileFolderDialogDemo.Windows.csproj" />
   <Project Path="FileFolderDialogDemo.UI/FileFolderDialogDemo.UI.shproj" Id="22697f3c-ede3-479f-b36c-abe52b73cf0d" />
-  <Project Path="FileFolderDialogDemo.Win32Skia/FileFolderDialogDemo.Win32Skia.csproj" />
-  <Project Path="FileFolderDialogDemo.WinWpfSkia/FileFolderDialogDemo.WinWpfSkia.csproj" />
 </Solution>

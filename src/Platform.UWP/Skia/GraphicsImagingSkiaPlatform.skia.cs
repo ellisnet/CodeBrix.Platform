@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CodeBrix.Platform.Contracts;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 

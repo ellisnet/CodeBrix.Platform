@@ -1,7 +1,7 @@
 #nullable enable
 
 using System;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout;
 
@@ -85,7 +85,7 @@ public sealed class TextRunDescriptor
 
 	/// <summary>
 	/// The colour to paint this run's glyphs with when the layout is drawn, or null to use the
-	/// colour of the paint passed to <see cref="TextLayoutResult.Draw(SkiaSharp.SKCanvas, SkiaSharp.SKPoint, SkiaSharp.SKPaint)"/>.
+	/// colour of the paint passed to <see cref="TextLayoutResult.Draw(CodeBrix.GraphicsCore.Skia.SKCanvas, CodeBrix.GraphicsCore.Skia.SKPoint, CodeBrix.GraphicsCore.Skia.SKPaint)"/>.
 	/// </summary>
 	/// <remarks>
 	/// Set with an object initializer: <c>new TextRunDescriptor("if", fontSize: 13f) { Color = new

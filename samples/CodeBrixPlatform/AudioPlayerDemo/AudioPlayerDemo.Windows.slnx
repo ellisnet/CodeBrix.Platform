@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -43,7 +41,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="AudioPlayerDemo.Core/AudioPlayerDemo.Core.csproj" />
+  <Project Path="AudioPlayerDemo.Windows/AudioPlayerDemo.Windows.csproj" />
   <Project Path="AudioPlayerDemo.UI/AudioPlayerDemo.UI.shproj" Id="3d5a29b8-0c0e-4ee3-9dd5-e3e7c19f22fc" />
-  <Project Path="AudioPlayerDemo.Win32Skia/AudioPlayerDemo.Win32Skia.csproj" />
-  <Project Path="AudioPlayerDemo.WinWpfSkia/AudioPlayerDemo.WinWpfSkia.csproj" />
 </Solution>

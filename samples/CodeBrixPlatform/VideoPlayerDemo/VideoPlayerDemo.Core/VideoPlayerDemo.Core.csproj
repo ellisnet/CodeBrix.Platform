@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
 
     <!-- CodeBrix.Platform packages are now ProjectReferences (see ItemGroups below).
          The remaining PackageReferences here are genuinely external packages. -->
@@ -29,12 +29,12 @@
          Dav1d is needed for EVERY clip this demo plays - every one carries AV1. Opus is needed
          only for the WebM and CodeBrix-Mode1 clips, whose soundtrack is Opus; the Mode2 clips
          carry Vorbis, which needs nothing. -->
-    <PackageReference Include="CodeBrix.VideoPlayback.Dav1d.BsdLicenseForever" Version="1.0.271.1206" />
+    <PackageReference Include="CodeBrix.VideoPlayback.Dav1d.BsdLicenseForever" Version="1.0.357.124" />
     <PackageReference Include="CodeBrix.Audio.Opus.BsdLicenseForever" Version="1.0.340.1342" />
 
     <!-- Fluent symbol font (uno-fluentui-assets.ttf) used by WinUI control glyphs. This was a
          declared dependency of the CodeBrix.Platform.ApacheLicenseForever aggregate package
-         (Platform.WinUI.nuspec), so replacing that package with project references dropped it;
+         (Platform.UI.nuspec), so replacing that package with project references dropped it;
          re-added here. Version matches the platform's pin in src/Directory.Build.targets. -->
     <PackageReference Include="CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever" Version="1.0.248.1204" />
   </ItemGroup>
@@ -66,9 +66,9 @@
          CodeBrix.Platform.VideoPlayer.ApacheLicenseForever NuGet; referenced from source here.
          Referenced ONCE in Core: every head inherits it transitively, and it is live on all six
          heads (the containers, the demultiplexer and the clock are fully managed, and the picture
-         is composed with SkiaSharp - no system media package is required). The AddIn brings the
-         Graphics3DGL AddIn with it, which is what gives the element its off-screen GPU Skia
-         context; this project needs no GPU reference and no GPU code of its own. -->
+         is composed with Skia - no system media package is required). The AddIn uses the graphics
+         device of the head by itself; this project needs no GPU reference and no GPU code of its
+         own. -->
     <ProjectReference Include="..\..\..\..\src\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
   </ItemGroup>
 

@@ -1,4 +1,4 @@
-﻿using SkiaSharp;
+﻿using CodeBrix.GraphicsCore.Skia;
 using Microsoft.UI.Xaml.Media;
 
 namespace CodeBrix.Platform.UI.UI.Xaml.Media //Was previously: Uno.UI.UI.Xaml.Media

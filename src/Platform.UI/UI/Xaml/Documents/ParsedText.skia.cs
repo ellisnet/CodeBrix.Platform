@@ -9,7 +9,7 @@ using Microsoft.UI.Composition;
 using CodeBrix.Platform.UI.Composition.Skia;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions;
 
 namespace Microsoft.UI.Xaml.Documents;

@@ -10,6 +10,16 @@ native library, with no separately built menu helper.
 `CDBRXApplication.m` also implements the independent `UseSystemAppName` option;
 both Xcode and Command Line Tools builds include it for x64 and ARM64.
 
+SDL owns `NSApplication`, its delegate, the windows and the event loop, so this
+library must never create or replace any of them:
+
+* Before `SDL_Init`, only `codebrix_application_set_name` may be called. Code that
+  touches `[NSApplication sharedApplication]` earlier makes SDL see no key events.
+* Every function takes the `NSWindow` it works on; there is no "main window".
+* Hosted views go into the container of `codebrix_native_container`, never straight
+  into SDL's content view, which has another origin and views of its own.
+* Nothing calls `runModal` or runs a loop of its own. That would stop SDL's.
+
 Naming is applied before the managed application starts. AppKit requires the
 process-local main-bundle name caches (including localized names), as changing
 `NSProcessInfo.processName` alone does not change the application-menu title.
@@ -30,7 +40,6 @@ xcodebuild
 
 and the `build/Release/` directory will contain:
 
-* `libSkiaSharp.dylib`
 * `libCodeBrixNativeMac.dylib`
 * `libCodeBrixNativeMac.dylib.dSYM` - the debugging symbols
 
@@ -38,8 +47,7 @@ Release builds contain both `x86_64` and `arm64`. The existing Xcode Debug
 configuration uses the active architecture.
 
 On Intel, the .NET project defaults to `build-clang.sh`, which uses Apple's
-Command Line Tools and the restored SkiaSharp native package. It builds and
-ad-hoc signs a universal dylib in `build/<Configuration>/`. This path requires
+Command Line Tools and nothing else. It builds and ad-hoc signs a universal dylib in `build/<Configuration>/`. This path requires
 no full Xcode installation. Either CPU can explicitly select the compiler:
 
 ```bash

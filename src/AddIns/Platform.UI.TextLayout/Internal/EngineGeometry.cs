@@ -2,12 +2,12 @@
 
 using System;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Internal;
 
 /// <summary>
-/// Converts the text engine's rectangles to SkiaSharp's, exactly as the conversion through Windows.Foundation.Rect did
+/// Converts the text engine's rectangles to Skia's, exactly as the conversion through Windows.Foundation.Rect did
 /// before the text-engine home change (WPE1 C5): the same float edges (Right and Bottom summed in float) and the same
 /// negative-size check, which that type's constructor made when the application turned it on.
 /// </summary>
@@ -15,7 +15,7 @@ internal static class EngineGeometry
 {
 	private const string NegativeErrorMessage = "Non-negative number required.";
 
-	/// <summary>The SkiaSharp rectangle of an engine rectangle.</summary>
+	/// <summary>The Skia rectangle of an engine rectangle.</summary>
 	/// <param name="rect">The engine rectangle.</param>
 	/// <returns>The rectangle by its edges.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">The rectangle has a negative size and the application disallows

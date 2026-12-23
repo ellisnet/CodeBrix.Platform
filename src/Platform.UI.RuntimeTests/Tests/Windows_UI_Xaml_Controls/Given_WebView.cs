@@ -26,7 +26,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls; //Wa
 [TestClass]
 [RunsOnUIThread]
 // only SkiaMacOS right now
-[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWin32 | RuntimeTestPlatforms.SkiaWpf | RuntimeTestPlatforms.SkiaX11 | RuntimeTestPlatforms.SkiaWasm | RuntimeTestPlatforms.SkiaIslands | RuntimeTestPlatforms.SkiaFrameBuffer)]
+[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWindows | RuntimeTestPlatforms.SkiaLinux | RuntimeTestPlatforms.SkiaWasm | RuntimeTestPlatforms.SkiaIslands | RuntimeTestPlatforms.SkiaFrameBuffer)]
 public class Given_WebView
 {
 	[TestMethod]

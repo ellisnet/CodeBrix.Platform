@@ -1,5 +1,6 @@
 using System;
-using CodeBrix.WebGpu.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using CodeBrix.Platform.UI.WebGpu.Internal;
 using Xunit;
 
 namespace CodeBrix.Platform.PlayTest.WebGpu.Tests;
@@ -20,17 +21,18 @@ internal static class TestGpu
 	}
 
 	/// <summary>A device factory that always fails: a backend this platform's native library does not have.</summary>
-	/// <returns>An unavailable device, with the engine's reason.</returns>
-	internal static WebGpuSkiaDevice CreateAbsentDevice() =>
-		WebGpuSkiaDevice.Create(new WebGpuSkiaDeviceOptions
+	/// <param name="options">Ignored.</param>
+	/// <param name="reason">The engine's reason.</param>
+	/// <returns>Null.</returns>
+	internal static WebGpuViewDevice? CreateAbsentDevice(WebGpuDeviceOptions? options, out string? reason) =>
+		WebGpuViewDevice.CreateOwned(new WebGpuDeviceOptions
 		{
-			PreferredBackend = OperatingSystem.IsMacOS() ? WebGpuSkiaBackend.Direct3D12 : WebGpuSkiaBackend.Metal,
-			AllowFallbackBackend = false,
-		});
+			Backends = OperatingSystem.IsMacOS() ? InstanceBackend.DX12 : InstanceBackend.Metal,
+		}, out reason);
 
 	private static string? Probe()
 	{
-		using var device = WebGpuSkiaDevice.Create();
-		return device.IsAvailable ? null : device.Reason ?? "no reason given";
+		using var device = WebGpuViewDevice.CreateOwned(null, out var reason);
+		return device is null ? reason ?? "no reason given" : null;
 	}
 }

@@ -37,3 +37,22 @@ int codebrix_probe_press_menu(NSMenu *parent, const char *title)
     CGWarpMouseCursorPosition(CGPointMake(previous.x, height - previous.y));
     return (began ? 1 : 0) | (stayedOpen ? 2 : 0) | (ended ? 4 : 0);
 }
+
+static void postKeyEvent(NSEventType type, NSString *characters, unsigned short keyCode, NSEventModifierFlags modifiers)
+{
+    [NSApp postEvent:[NSEvent keyEventWithType:type location:NSZeroPoint modifierFlags:modifiers
+        timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:NSApp.keyWindow.windowNumber context:nil
+        characters:characters charactersIgnoringModifiers:characters isARepeat:NO keyCode:keyCode] atStart:NO];
+}
+
+// Posts Control and a key, down and up, to the key window. They take the whole
+// way through the application's event loop, like the user's. SDL keeps track of
+// the modifiers itself, so they need events of their own.
+void codebrix_probe_press_control_key(const char *characters, unsigned short keyCode)
+{
+    NSString *text = [NSString stringWithUTF8String:characters];
+    postKeyEvent(NSEventTypeFlagsChanged, @"", 59, NSEventModifierFlagControl);
+    postKeyEvent(NSEventTypeKeyDown, text, keyCode, NSEventModifierFlagControl);
+    postKeyEvent(NSEventTypeKeyUp, text, keyCode, NSEventModifierFlagControl);
+    postKeyEvent(NSEventTypeFlagsChanged, @"", 59, 0);
+}

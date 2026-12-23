@@ -21,6 +21,10 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 
+		<!-- The Skia and HarfBuzz natives come from the head packages in an application, and there is no head here
+		     (src/Directory.Build.targets). ICU needs nothing: the TextLayout add-in carries the Unicode packages. -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
+
 		<!-- No ICU bootstrap here, deliberately. This project used to claim $(IsCodeBrixHead) to make
 		     the Unicode package embed icudt.dat, turn the generated module initializer back off, and
 		     hand the archive to the engine by reflection from IcuDataInitializer.cs. The add-in now
@@ -31,31 +35,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
-	</ItemGroup>
-
-	<!-- Skia and HarfBuzz still need their natives named per-OS: those come from the head packages
-	     in an application, and there is no head here. ICU is NOT in these lists any more - the
-	     TextLayout add-in carries the Unicode packages itself, on every OS. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="$(HarfBuzzSharpVersion)" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" />
 	</ItemGroup>
 
 	<ItemGroup>

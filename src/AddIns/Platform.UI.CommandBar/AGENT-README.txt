@@ -28,8 +28,8 @@ Icons are ToolIconSource objects: SVG (themed, tintable, re-rasterised at the
 display scale) and raster (PNG required; JPEG, BMP, GIF, WebP and ICO come free
 through the platform's image decoder). Because ToolIconSource derives from the
 framework's IconSource, the same icon also works anywhere the framework takes an
-icon source. Target: .NET 10 or later; live on all six heads (Windows Win32-Skia,
-Windows WPF-Skia, Linux X11, Linux Wayland, Linux FrameBuffer, macOS).
+icon source. Target: .NET 10 or later; live on every head (Linux desktop and
+FrameBuffer, Windows, macOS).
 
 WHEN TO USE WHICH LAYER
 -----------------------
@@ -99,7 +99,8 @@ Dependencies (flow in automatically):
                                               SvgImageSource; a HARD dependency,
                                               because SVG icons are not optional
 
-License: Apache-2.0 (the SVG renderer it brings in is MIT).
+License: Apache-2.0 (the SVG renderer it brings in is Apache-2.0 and
+BSD-3-Clause).
 
 KEY NAMESPACES / USINGS
 =======================
@@ -814,19 +815,26 @@ costs a day - "Operations that change non-concurrent collections must have
 exclusive access" raised inside a test that touches no XAML at all. Every one of
 those classes passes when it is run on its own.
 
-Serialise the XAML-touching classes, by either mechanism:
+ONE TEST AT A TIME IS NOT ENOUGH: GIVE THE TESTS A THREAD TO COME BACK TO. Images
+are opened in the background, and the framework stores the result (the decoded
+size, for example) after an "await". In an application that code runs on the UI
+thread, because the UI thread has a SynchronizationContext. Under
+ParallelMode.None a test has none, so it runs on whichever pool thread is free,
+beside the test or beside a second load of the same image. That corrupts the
+framework's shared property storage, and the symptom shows up somewhere else: a
+property that was just set reads back null, in a test that loads no image.
 
-    // the whole assembly runs one test at a time - simplest, and what this
-    // package's own suite does, because everything in it touches XAML
-    [assembly: Parallelization(Mode = ParallelMode.None)]
+Run the whole assembly as one collection on one thread that has a context, which
+is what this package's own suite does:
 
-    // or: only the XAML-touching classes are serialised, and the rest of a
-    // large suite keeps running in parallel
-    [CollectionDefinition(XamlTestCollection.Name, DisableParallelization = true)]
-    public sealed class XamlTestCollection { public const string Name = "XAML"; }
+    [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
+    [assembly: Parallelization(Mode = ParallelMode.Collections,
+        Algorithm = ParallelAlgorithm.Aggressive, MaxThreads = 1)]
 
-    [Collection(XamlTestCollection.Name)]
-    public class ToolBarMeasureTests { ... }
+Add no [Collection] of your own to it: tests of a second collection run while a
+test of the first one is waiting, and a collection with DisableParallelization
+runs without the context. In a large suite that must keep running in parallel,
+put the XAML-touching classes in a test project of their own.
 
 Set your own readiness flag AFTER the bootstrap work and under a lock, never
 before it: setting it first lets a second thread return from "ensure ready"
@@ -863,7 +871,7 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/CommandBarDemo
-      The reference application for this package (all six heads).
+      The reference application for this package (every head).
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/AddIns/Platform.UI.CommandBar.Tests
       The test suite.
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/AddIns/Platform.UI.CommandBar

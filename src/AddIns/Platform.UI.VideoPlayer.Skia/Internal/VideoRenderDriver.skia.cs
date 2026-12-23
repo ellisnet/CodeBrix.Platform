@@ -1,12 +1,16 @@
 using System;
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Extensions.Logging;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.Foundation.Extensibility;
+using CodeBrix.Platform.Graphics;
+using CodeBrix.VideoPlayback.GraphicsCore;
 using CodeBrix.VideoPlayback.Rendering;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 
@@ -16,32 +20,27 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The playback presenter is the off-screen surface that owns the composition; this class is the
-/// ADAPTER that decides when a frame is composed, gets the graphics context the composition needs,
-/// reads the result back to processor pixels in one copy, and hands the picture to the surface
-/// element to blit. It is the video analogue of the CodeBrix.Platform.GameEngine host's GPU
-/// render-surface adapter, and every lifetime rule here is that adapter's, for the same reasons:
+/// The playback presenter owns the composition; this class is the ADAPTER that decides when a frame is composed and
+/// how its picture reaches the surface element.
 /// </para>
 /// <list type="number">
-/// <item>The graphics context is created LAZILY, on the first frame after the element is loaded and
-/// has a live XamlRoot - and the attempt is not latched before then, so the next frame retries.
-/// One informational log line names the backend that was chosen; one warning (with the Windows
-/// compatibility-pack hint) explains a failure, exactly once.</item>
-/// <item>Teardown happens when the element leaves the visual tree, NOT at disposal. On WGL the
-/// off-screen context is built on the window's own device context, so once the window is destroyed
-/// every attempt to make it current fails and the graphics resources can never be released; and
-/// continued dispatcher posting after the last window closed can keep a head's message loop from
-/// draining. A volatile detached flag turns an already-queued tick into a no-op, re-entering the
-/// tree re-arms driving, and the context is rebuilt lazily on the next frame - never in Loaded.</item>
-/// <item>All graphics work happens on the user-interface thread inside ONE frame scope per frame.
-/// The composition surface is released inside a frame scope BEFORE the context is disposed (both
-/// scopes are no-ops on Metal).</item>
-/// <item>Frame notifications arrive on the decode thread and are coalesced to a single queued tick,
-/// latest wins, so a slow user-interface thread never accumulates a backlog.</item>
-/// <item>One readback per frame into a reference-counted BGRA buffer no picture is still using
-/// (<see cref="VideoFrameReadback"/>), wrapped zero-copy and presented; the previous wrapper is
-/// disposed by the surface element under its own gate, and its buffer is freed or reused only once
+/// <item>Frame notifications arrive on the decode thread and are coalesced to a single queued tick, latest wins, so a
+/// slow user-interface thread never accumulates a backlog.</item>
+/// <item><b>On the processor</b> the tick composes the frame, copies it once into a reference-counted BGRA buffer no
+/// picture is still using (<see cref="VideoFrameReadback"/>), wraps that with no further copy and presents it. The
+/// previous picture is disposed by the surface element under its own gate, and its buffer is freed or reused only once
 /// Skia - including a recorded window frame replayed later - has let go of it.</item>
+/// <item><b>On the graphics device</b> - the head's own, handed out by <see cref="IHeadGraphiteDevice"/> - the tick only
+/// asks for a paint, and the frame is composed INSIDE that paint (<see cref="PaintLive"/>), on the Graphite context the
+/// window itself is drawn with. The presenter submits each composition through a recorder of its own, so the finished
+/// picture is on the device before the head submits the window frame that shows it. The picture never leaves the device,
+/// and no frame is composed that no paint asked for.</item>
+/// <item>The head's device is looked up on the first frame after the element is loaded and has a live XamlRoot, and
+/// asked again on every frame whether it is there: a device that is lost sends the player to the processor (under
+/// GpuAuto), and one that comes back brings it back. One informational log line says which is in use and why.</item>
+/// <item>Teardown happens when the element leaves the visual tree, NOT at disposal: continued dispatcher posting after
+/// the last window closed can keep a head's message loop from draining, and the device goes with the window. A volatile
+/// detached flag turns an already-queued tick into a no-op, and re-entering the tree re-arms driving.</item>
 /// <item>A paused present is available so a seek reaches the screen with playback stopped - and,
 /// when there is nothing to decode, it rebuilds the picture from the frame already on screen, so a
 /// change to the effect chain or the layers reaches a paused screen too.</item>
@@ -49,24 +48,22 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 /// path, and the presented picture is the screenshot hook.</item>
 /// </list>
 /// <para>
-/// The presenter is recreated after a detach rather than kept: releasing its composition surface
-/// inside the dying context's frame scope is what rule 3 asks for, and disposal is the one way its
-/// public surface offers to do that. Nothing is lost - the mailbox it reads belongs to the playback
-/// session, so the picture simply resumes.
+/// The presenter is recreated after a detach rather than kept. Nothing is lost - the mailbox it reads belongs to the
+/// playback session, so the picture simply resumes.
 /// </para>
 /// </remarks>
-internal sealed class VideoRenderDriver : IDisposable
+internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 {
 	private readonly FrameworkElement _owner;
 	private readonly VideoSurfaceElement _surface;
-	private readonly Action<VideoPresenter> _configurePresenter;
+	private readonly Action<GraphicsCoreVideoPresenter> _configurePresenter;
 	private readonly Action _renderPathSettled;
 	private readonly Action<string, Exception?> _reportFailure;
 
-	private VideoPresenter? _presenter;
-	private SkiaGpuContext? _context;
-	private bool _gpuInitAttempted;
-	private bool _gpuAvailable;
+	private GraphicsCoreVideoPresenter? _presenter;
+	private IHeadGraphiteDevice? _head;
+	private bool _headResolved;
+	private bool? _loggedGpu;
 
 	// The processor readback targets. Reference-counted, not two alternating bitmaps: the heads may
 	// replay a recorded window frame (with an older picture in it) after later frames, a resize or a
@@ -98,7 +95,7 @@ internal sealed class VideoRenderDriver : IDisposable
 	public VideoRenderDriver(
 		FrameworkElement owner,
 		VideoSurfaceElement surface,
-		Action<VideoPresenter> configurePresenter,
+		Action<GraphicsCoreVideoPresenter> configurePresenter,
 		Action renderPathSettled,
 		Action<string, Exception?> reportFailure)
 	{
@@ -116,7 +113,7 @@ internal sealed class VideoRenderDriver : IDisposable
 	/// The presenter currently composing frames, creating one if there is none. Null only after
 	/// disposal.
 	/// </summary>
-	public VideoPresenter? Presenter
+	public GraphicsCoreVideoPresenter? Presenter
 	{
 		get
 		{
@@ -127,28 +124,15 @@ internal sealed class VideoRenderDriver : IDisposable
 
 			if (_presenter is null)
 			{
-				var presenter = new VideoPresenter();
+				var presenter = new GraphicsCoreVideoPresenter();
 				presenter.Invalidated += OnPresenterInvalidated;
 				_presenter = presenter;
 				_configurePresenter(presenter);
-
-				// A presenter that was handed a context before this one died must be given the
-				// live one; a presenter created before the context exists gets it in EnsureGpu.
-				if (_gpuAvailable && _context is not null)
-				{
-					presenter.UseGpu(_context.GrContext);
-				}
 			}
 
 			return _presenter;
 		}
 	}
-
-	/// <summary>
-	/// Whether the off-screen graphics context and its GRContext were created successfully:
-	/// null until the first frame attempts it, false when the processor path is what is running.
-	/// </summary>
-	public bool? IsGpuInitialized => _gpuInitAttempted ? _gpuAvailable : null;
 
 	/// <summary>
 	/// Asks for one frame to be produced and presented, whether or not playback is running -
@@ -158,8 +142,7 @@ internal sealed class VideoRenderDriver : IDisposable
 	/// A seek produces a new frame, which the next frame composes as usual. A change to the effect
 	/// chain, the layers or whether effects are allowed on the processor produces NOTHING to decode,
 	/// so this also asks the presenter to build the picture again from the frame it is still holding
-	/// (<see cref="VideoPresenter.Recompose"/>) - on the user-interface thread, inside the frame
-	/// scope on the graphics path, exactly like an ordinary composition. Without that a grade dialled
+	/// (<see cref="GraphicsCoreVideoPresenter.Recompose"/>) - exactly where an ordinary composition runs. Without that a grade dialled
 	/// in while paused would not reach the screen until the next seek or Play.
 	/// </remarks>
 	public void PresentPausedFrame()
@@ -180,13 +163,13 @@ internal sealed class VideoRenderDriver : IDisposable
 
 		if (presenter.RenderPath != VideoRenderPath.Cpu)
 		{
-			EnsureGpu();
+			FollowHead(presenter);
 
-			if (!_gpuInitAttempted)
+			if (!_headResolved)
 			{
-				// The element is not loaded yet, so the graphics context has not even been tried.
-				// Settling now would report a fallback - or, under GpuNoFallback, refuse outright -
-				// for a context that is still to come. The first frame settles it instead.
+				// The element is not loaded yet, so the head has not even been asked. Settling now would
+				// report a fallback - or, under GpuNoFallback, refuse outright - for a device that may
+				// well be there. The first frame settles it instead.
 				return;
 			}
 		}
@@ -235,9 +218,9 @@ internal sealed class VideoRenderDriver : IDisposable
 		RunFrame();
 	}
 
-	// UI thread. Composes one frame and presents the readback. The detached guard covers every
-	// frame driver - a tick that was already queued when the element unloaded included - so no
-	// graphics work (and no context re-creation) can happen against a window that is going away.
+	// UI thread. One frame: composed and presented here on the processor, asked for as a paint on the
+	// graphics path. The detached guard covers every frame driver - a tick that was already queued when
+	// the element unloaded included - so nothing happens against a window that is going away.
 	private void RunFrame()
 	{
 		if (_disposed || _detached || Presenter is not { } presenter)
@@ -247,25 +230,28 @@ internal sealed class VideoRenderDriver : IDisposable
 
 		try
 		{
-			// A player asked for the processor path never builds a graphics context at all: that is
-			// what Cpu means, and creating one anyway would cost a driver context and log a backend
-			// line for something nothing uses.
+			// A player asked for the processor path never looks at the head's device at all: that is
+			// what Cpu means.
 			if (presenter.RenderPath != VideoRenderPath.Cpu)
 			{
-				if (EnsureGpu())
-				{
-					using (_context!.BeginFrame())
-					{
-						ComposeAndPresent(presenter);
-					}
-					return;
-				}
-
-				if (!_gpuInitAttempted)
+				FollowHead(presenter);
+				if (!_headResolved)
 				{
 					// The element is not loaded yet; try again on the next frame notification.
 					return;
 				}
+			}
+
+			var before = presenter.ActiveRenderPath;
+			if (presenter.ResolveRenderPath() == VideoRenderBackend.Gpu)
+			{
+				if (before != VideoRenderBackend.Gpu)
+				{
+					_renderPathSettled();
+				}
+
+				_surface.PresentLive(this);
+				return;
 			}
 
 			ComposeAndPresent(presenter);
@@ -276,24 +262,13 @@ internal sealed class VideoRenderDriver : IDisposable
 		}
 	}
 
-	// UI thread, context current on the graphics path. One composition, one readback, one present.
-	private void ComposeAndPresent(VideoPresenter presenter)
+	// UI thread, processor path. One composition, one readback, one present.
+	private void ComposeAndPresent(GraphicsCoreVideoPresenter presenter)
 	{
 		var before = presenter.ActiveRenderPath;
 		var effectsBefore = presenter.EffectsActive;
 
-		// Consumed whether or not it is needed: a request that arrived while a new frame was already
-		// waiting is satisfied by composing that frame, which uses the new settings anyway.
-		var recomposeRequested = Interlocked.Exchange(ref _recomposeRequested, 0) != 0;
-
-		if (!presenter.Update() && recomposeRequested && presenter.HasComposedFrame)
-		{
-			// Nothing was decoded, so the picture on screen is the only one there is: build it again
-			// through the settings as they now stand. Recompose raises Invalidated, which costs one
-			// extra tick that finds an empty mailbox and re-presents the same picture - a frame's
-			// work, once, in exchange for keeping the coalescing rule simple and thread-safe.
-			presenter.Recompose();
-		}
+		ComposeNewest(presenter);
 
 		if (presenter.ActiveRenderPath != before || presenter.EffectsActive != effectsBefore)
 		{
@@ -314,8 +289,83 @@ internal sealed class VideoRenderDriver : IDisposable
 		}
 	}
 
-	// UI thread (context current when the image is graphics-backed). Reads the frame back into a
-	// buffer no picture is using, wraps it with no copy, and presents it.
+	// UI thread. The newest decoded frame, or - when that is asked for and there is none - the frame on screen again.
+	private void ComposeNewest(GraphicsCoreVideoPresenter presenter)
+	{
+		// Consumed whether or not it is needed: a request that arrived while a new frame was already
+		// waiting is satisfied by composing that frame, which uses the new settings anyway.
+		var recomposeRequested = Interlocked.Exchange(ref _recomposeRequested, 0) != 0;
+
+		if (!presenter.Update() && recomposeRequested && presenter.HasComposedFrame)
+		{
+			// Nothing was decoded, so the picture on screen is the only one there is: build it again
+			// through the settings as they now stand. Recompose raises Invalidated, which costs one
+			// extra tick that finds an empty mailbox and re-presents the same picture - a frame's
+			// work, once, in exchange for keeping the coalescing rule simple and thread-safe.
+			presenter.Recompose();
+		}
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// Nothing here may raise an event or write a dependency property: the framework is in the middle of recording the
+	/// window. What there is to say goes through the dispatcher.
+	/// </remarks>
+	public bool PaintLive(SKCanvas canvas, Size area, Stretch stretch)
+	{
+		if (_disposed || _detached || _presenter is not { } presenter)
+		{
+			return false;
+		}
+
+		try
+		{
+			FollowHead(presenter);
+			if (presenter.GraphicsContext is null)
+			{
+				// The device went away since the tick asked for this paint. The next tick is the processor's.
+				PresentPausedFrame();
+				return false;
+			}
+
+			// Draw takes the newest frame itself, so nothing else may do it here in the ordinary case: a frame that arrived
+			// in between would be composed too, and one paint would cost two. Only a picture that has to be built again,
+			// or the very first one, whose size is not known yet, is composed beforehand.
+			if (Volatile.Read(ref _recomposeRequested) != 0 || !presenter.HasComposedFrame)
+			{
+				ComposeNewest(presenter);
+				if (!presenter.HasComposedFrame)
+				{
+					return false;
+				}
+			}
+
+			// The surface element works out the letterboxing, so the presenter fills the rectangle it is given. Draw, not
+			// CurrentImage: it puts the composed surface itself into the window, where an image would be a copy of it.
+			// Once more when the frame Draw took has another size than the one before it.
+			int width, height;
+			do
+			{
+				(width, height) = (presenter.ComposedWidth, presenter.ComposedHeight);
+				canvas.Clear(SKColors.Black);
+				presenter.Draw(canvas, VideoSurfaceElement.ComputeDestinationRect(width, height, area, stretch), VideoStretch.Fill);
+			}
+			while (presenter.ComposedWidth != width || presenter.ComposedHeight != height);
+
+			return true;
+		}
+		catch (Exception e)
+		{
+			_owner.DispatcherQueue?.TryEnqueue(() => _reportFailure(e.Message, e));
+			return false;
+		}
+	}
+
+	/// <inheritdoc/>
+	public SKImage? CaptureLiveFrame() =>
+		_disposed || _detached || _presenter is not { GraphicsContext: not null } presenter ? null : presenter.CaptureComposedFrame();
+
+	// UI thread. Reads the frame into a buffer no picture is using, wraps it with no copy, and presents it.
 	private void ReadbackAndPresent(SKImage image)
 	{
 		if (image.Width <= 0 || image.Height <= 0)
@@ -335,78 +385,51 @@ internal sealed class VideoRenderDriver : IDisposable
 		_surface.PresentFrame(picture);
 	}
 
-	// UI thread. Creates the backend-neutral off-screen graphics context once the element is loaded
-	// (OpenGL/GLES on the Windows and Linux heads, Metal on macOS).
-	private bool EnsureGpu()
+	// UI thread. Gives the presenter the Graphite context the head draws the window with - or takes it away when there is
+	// none (any more). A resolved head is live, so this is asked before every frame: the context is a different object
+	// after the head replaced a lost device, and everything made with the old one goes.
+	private void FollowHead(GraphicsCoreVideoPresenter presenter)
 	{
-		if (_gpuInitAttempted)
+		if (!_headResolved)
 		{
-			return _gpuAvailable;
-		}
-
-		// TryCreate needs a live XamlRoot; before the element is loaded, skip WITHOUT latching the
-		// attempt, so the next frame retries.
-		if (!_owner.IsLoaded || _owner.XamlRoot is null)
-		{
-			return false;
-		}
-
-		_gpuInitAttempted = true;
-
-		try
-		{
-			if (!SkiaGpuContext.TryCreate(_owner.XamlRoot, out _context))
+			// Before the element is loaded there is no window to ask about; the next frame tries again.
+			if (!_owner.IsLoaded || _owner.XamlRoot is not { } xamlRoot)
 			{
-				var warning =
-					"Video rendering on the graphics device is unavailable on this head (no off-screen " +
-					"graphics context); the processor render path will be used instead.";
-
-				// On Windows the usual cause is a missing OpenGL driver; Microsoft's free "OpenCL and
-				// OpenGL Compatibility Pack" can supply one, so hint at it (Windows only).
-				if (OperatingSystem.IsWindows())
-				{
-					warning +=
-						" On Windows, installing the free Microsoft \"OpenCL and OpenGL Compatibility " +
-						"Pack\" (https://apps.microsoft.com/detail/9NQPSL29BFFF) might enable it.";
-				}
-
-				if (this.Log().IsEnabled(LogLevel.Warning))
-				{
-					this.Log().Warn(warning);
-				}
-
-				return false;
+				return;
 			}
 
-			_gpuAvailable = true;
-			_presenter?.UseGpu(_context.GrContext);
-
-			// Record the chosen backend once, so which API is actually in use is obvious from the
-			// log alone.
-			if (this.Log().IsEnabled(LogLevel.Information))
-			{
-				this.Log().Info($"Video rendering on the graphics device is ready (backend: {_context.Backend}).");
-			}
-
-			_renderPathSettled();
+			_head = ApiExtensibility.CreateInstance<IHeadGraphiteDevice>(xamlRoot, out var resolved) ? resolved : null;
+			_headResolved = true;
 		}
-		catch (Exception e)
+
+		var context = _head is { IsAvailable: true, GraphiteContext: { IsDeviceLost: false } live } ? live : null;
+		if (!ReferenceEquals(presenter.GraphicsContext, context))
 		{
-			if (this.Log().IsEnabled(LogLevel.Warning))
-			{
-				this.Log().Warn("Graphics-device video rendering could not be initialized; the processor render path will be used instead.", e);
-			}
-			_context?.Dispose();
-			_context = null;
-			_gpuAvailable = false;
+			presenter.UseGpu(context);
+
+			// The picture on screen is the other device's (or the processor's): built again from the frame still held.
+			Interlocked.Exchange(ref _recomposeRequested, 1);
 		}
 
-		return _gpuAvailable;
+		LogGpu(context is not null);
 	}
 
-	// UI thread. The element re-entered the visual tree after a detach: resume frame driving. The
-	// graphics context is deliberately NOT rebuilt here - EnsureGpu re-creates it on the next frame,
-	// once the element has a live XamlRoot again.
+	private void LogGpu(bool available)
+	{
+		if (_loggedGpu == available || !this.Log().IsEnabled(LogLevel.Information))
+		{
+			return;
+		}
+
+		_loggedGpu = available;
+		this.Log().Info(available
+			? $"Video is rendered on the head's graphics device ({_head!.Backend})."
+			: "Video is rendered on the processor: "
+				+ (_head is null ? "this head draws its windows on the processor." : _head.UnavailableReason ?? "the head has no graphics device now."));
+	}
+
+	// UI thread. The element re-entered the visual tree after a detach: resume frame driving. The head's
+	// device is asked for again on the next frame (it may be another window's).
 	private void OnOwnerLoaded(object sender, RoutedEventArgs e)
 	{
 		if (_disposed || !_detached)
@@ -416,7 +439,7 @@ internal sealed class VideoRenderDriver : IDisposable
 
 		_detached = false;
 
-		// Re-create the presenter (the old one went with the old context) and ask for one frame,
+		// Re-create the presenter (the old one went at the detach) and ask for one frame,
 		// so a paused player shows its picture again straight away.
 		_ = Presenter;
 		RequestTick();
@@ -435,56 +458,27 @@ internal sealed class VideoRenderDriver : IDisposable
 		ReleaseRenderResources();
 	}
 
-	// UI thread. Tears down in the order the graphics API requires: first the presenter's
-	// composition surface, inside a frame scope (disposing it needs its context current), then the
-	// context itself (SkiaGpuContext.Dispose runs its own frame scope; both are no-ops on Metal).
-	// Resets the init latch so EnsureGpu can rebuild everything on a later frame.
+	// UI thread. The presenter's composition surface and textures go; the context they were made on is the head's.
 	private void ReleaseRenderResources()
 	{
+		_surface.ClearFrame();
+
 		var presenter = _presenter;
 		_presenter = null;
-
 		if (presenter is not null)
 		{
 			presenter.Invalidated -= OnPresenterInvalidated;
-
-			try
-			{
-				if (_gpuAvailable && _context is not null)
-				{
-					using (_context.BeginFrame())
-					{
-						presenter.Dispose();
-					}
-				}
-				else
-				{
-					presenter.Dispose();
-				}
-			}
-			catch (Exception e)
-			{
-				if (this.Log().IsEnabled(LogLevel.Warning))
-				{
-					this.Log().Warn("The video composition surface could not be torn down cleanly.", e);
-				}
-			}
+			presenter.Dispose();
 		}
 
-		// The SkiaGpuContext owns the GRContext and disposes it inside a frame scope of its own.
-		_context?.Dispose();
-		_context = null;
-
-		_gpuInitAttempted = false;
-		_gpuAvailable = false;
-
-		_surface.ClearFrame();
+		_head = null;
+		_headResolved = false;
+		_loggedGpu = null;
 	}
 
 	/// <summary>
-	/// Releases the driver's resources: unhooks the element's events and disposes the readback
-	/// buffers, the presenter and the graphics context (each inside a frame scope, as graphics
-	/// teardown requires).
+	/// Releases the driver's resources: unhooks the element's events and disposes the presenter and the readback
+	/// buffers.
 	/// </summary>
 	public void Dispose()
 	{

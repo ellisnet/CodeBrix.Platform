@@ -17,4 +17,10 @@
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
+	</ItemGroup>
+
 </Project>

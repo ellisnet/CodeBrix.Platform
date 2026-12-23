@@ -20,16 +20,16 @@ public enum WebGpuRenderPath
 	Readback = 1,
 
 	/// <summary>
-	/// A direct path: the frames are rendered on the head's own Vulkan device and composited by the head without a
-	/// copy to processor memory. Taken only where the application opted in to direct GPU rendering and the head
-	/// offers it.
+	/// A direct path: the frames are rendered on the head's own GPU device, which runs on Vulkan, and composited by
+	/// the head without a copy to processor memory. Taken only where the application opted in to direct GPU rendering
+	/// and the head offers it.
 	/// </summary>
 	DirectVulkan = 2,
 
 	/// <summary>
-	/// A direct path: the frames are rendered on the head's own Metal device and composited by the head without a
-	/// copy to processor memory. Taken only where the application opted in to direct GPU rendering and the head
-	/// offers it.
+	/// A direct path: the frames are rendered on the head's own GPU device, which runs on Metal, and composited by
+	/// the head without a copy to processor memory. Taken only where the application opted in to direct GPU rendering
+	/// and the head offers it.
 	/// </summary>
 	DirectMetal = 3,
 
@@ -38,4 +38,11 @@ public enum WebGpuRenderPath
 	/// element. Taken only where the application opted in to direct GPU rendering and the head offers it.
 	/// </summary>
 	DirectSurface = 4,
+
+	/// <summary>
+	/// A direct path: the frames are rendered on the head's own GPU device, which runs on Direct3D 12, and composited
+	/// by the head without a copy to processor memory. Taken only where the application opted in to direct GPU
+	/// rendering and the head offers it.
+	/// </summary>
+	DirectD3D12 = 5,
 }

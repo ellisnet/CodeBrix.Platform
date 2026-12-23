@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Schema;
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Engine;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Utils;

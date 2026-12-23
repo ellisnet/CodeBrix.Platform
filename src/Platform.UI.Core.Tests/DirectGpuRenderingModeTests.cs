@@ -75,17 +75,6 @@ public class DirectGpuRenderingModeTests
 	}
 
 	[Fact]
-	public void the_direct_gpu_latch_is_independent_of_the_direct_skia_canvas_latch()
-	{
-		DirectGpuRenderingModeSwitch.Enabled(() =>
-		{
-			//Assert
-			//Two separate opt-ins: turning one on must not turn the other on.
-			DirectSkiaCanvasMode.IsEnabled.Should().BeFalse();
-		});
-	}
-
-	[Fact]
 	public void the_mode_is_off_again_after_a_test_that_turned_it_on()
 	{
 		//Arrange

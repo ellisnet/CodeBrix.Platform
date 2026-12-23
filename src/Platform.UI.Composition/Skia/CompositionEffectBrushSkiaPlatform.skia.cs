@@ -1,7 +1,7 @@
 #nullable enable
 
 using System;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 using Microsoft.UI;
 using System.Numerics;
@@ -535,7 +535,7 @@ $$"""
 
 	private SKImageFilter? GenerateCrossFadeEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
 	{
-		// TODO: We should use SkColorFilters::Lerp instead once SkiaSharp includes it
+		// TODO: We should use SkColorFilters::Lerp instead once the managed Skia API includes it
 
 		if (effectInterop.GetSourceCount() == 2 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource sourceA && effectInterop.GetSource(1) is IGraphicsEffectSource sourceB)
 		{

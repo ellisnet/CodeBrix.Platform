@@ -9,18 +9,17 @@ OVERVIEW
 CodeBrix.Platform.WebView.ApacheLicenseForever is the optional WebView add-on
 for CodeBrix.Platform desktop apps (.NET 10 or later). Reference it once and
 the XAML WebView2 control (Microsoft.UI.Xaml.Controls.WebView2, backed by
-Microsoft.Web.WebView2.Core.CoreWebView2) works on ALL six Skia heads:
-Windows (Win32), Skia-on-WPF, Linux X11, Linux native Wayland, Linux
-FrameBuffer, and macOS.
+Microsoft.Web.WebView2.Core.CoreWebView2) works on EVERY Skia head: the Linux
+desktop (X11 and Wayland), Linux FrameBuffer, Windows, and macOS.
 
 What the package delivers differs by head:
-  - Windows (Win32) and Skia-on-WPF: the package bundles the Microsoft Edge
+  - Windows: the package bundles the Microsoft Edge
     WebView2 SDK redistributable (the native loader plus the managed WebView2
     control assemblies) and copies it to the app output, backing the control
     with the Microsoft Edge WebView2 runtime. Only the SDK is shipped here -
     the Edge WebView2 runtime itself comes from the end user's Windows install.
     See THIRD-PARTY-NOTICES.txt (Microsoft Edge WebView2 SDK).
-  - Linux (X11, Wayland, AND FrameBuffer): web content is rendered offscreen
+  - Linux (desktop AND FrameBuffer): web content is rendered offscreen
     by the system-installed WPE WebKit engine and composited directly into
     the Skia scene - no native child windows, no airspace problems: clipping,
     transforms and z-order behave like any other XAML content. This Linux path
@@ -46,17 +45,16 @@ License:     Apache-2.0
 
 NuGet dependencies (pulled in automatically):
   - CodeBrix.Platform.ApacheLicenseForever      the framework itself
-  - SkiaSharp
+  - CodeBrix.GraphicsCore.ApacheLicenseForever
 
 WHERE TO REFERENCE IT
 ---------------------
 Reference this package ONCE, in your app's .Core project, like the other
 extension add-ons. Every head gets it transitively:
-  - It activates the WPE path on the three Linux heads.
+  - It activates the WPE path on the two Linux heads.
   - It delivers the Microsoft Edge WebView2 payload to the app output on the
-    Windows (Win32) and Skia-on-WPF heads. The Windows-head runtime packages
-    flag themselves so that the package's build logic applies only there;
-    there is nothing for you to configure.
+    Windows head. The Windows head package flags itself so that the package's
+    build logic applies only there; there is nothing for you to configure.
   - Normal macOS desktop heads use their own WKWebView; PlayTest discovers
     the add-in's offscreen WKWebView provider automatically.
 Never reference it from a head project and never look for a per-head variant.
@@ -178,7 +176,7 @@ CoreWebView2 (Microsoft.Web.WebView2.Core) - the engine facade
     public event TypedEventHandler<CoreWebView2, CoreWebView2DownloadStartingEventArgs>
         DownloadStarting;
 
-Virtual host mapping: on the Windows (Win32) and WPF heads the mapping is
+Virtual host mapping: on the Windows head the mapping is
 passed to the Edge engine. On the Linux heads the add-in resolves navigations
 to a mapped host itself: hostName/path becomes file://<app install folder>/
 <folderPath>/<path> (the accessKind is accepted but not enforced there).
@@ -192,8 +190,8 @@ CUSTOM USER-AGENT: on every head, app code can set the User-Agent string the
 WebView sends; an empty string restores the engine's default:
     myWebView.CoreWebView2.Settings.UserAgent = "MyApp/1.0";
 It may be set before or after the control loads and applies to the next
-request. Backed natively on all six heads (WPE WebKit on Linux, Edge WebView2
-on Windows/WPF, WKWebView customUserAgent on macOS). With no value set, each
+request. Backed natively on every head (WPE WebKit on Linux, Edge WebView2
+on Windows, WKWebView customUserAgent on macOS). With no value set, each
 engine sends its own desktop User-Agent.
 
 Event argument types
@@ -334,16 +332,15 @@ message into a thrown NotImplementedException.
 
 Windows-head specifics
 ----------------------
-  - The Win32 head creates the Edge environment with the user data folder
-    ApplicationData.Current.LocalFolder\WebView2; the WPF head hosts the Edge
-    WebView2 WPF control with that control's own defaults. The user data
+  - The head creates the Edge environment with the user data folder
+    ApplicationData.Current.LocalFolder\WebView2. The user data
     folder is not configurable through the contract:
     CoreWebView2Environment.UserDataFolder, CreateAsync() and
     GetAvailableBrowserVersionString(...) are NotImplemented stubs, so do not
     use them for runtime detection; if the Edge WebView2 runtime is absent the
     environment creation fails and that exception surfaces when the WebView's
     native view is created (first layout of the control).
-  - The Win32 head REQUIRES an STA UI thread. Use a synchronous
+  - The head REQUIRES an STA UI thread. Use a synchronous
     "[STAThread] static void Main" that calls host.Run(); an "async Task Main"
     silently drops [STAThread] and the WebView fails with an
     InvalidOperationException explaining exactly this (RPC_E_CHANGED_MODE
@@ -565,7 +562,7 @@ Head projects: nothing extra. Linux machines need the engine:
 
     sudo apt install libwpewebkit-2.0-1 libwpebackend-fdo-1.0-1 libwpe-1.0-1
 
-MyApp.Win32Skia/Program.cs (the STA requirement matters on this head):
+MyApp.Windows/Program.cs (the STA requirement matters on this head):
 
     using CodeBrix.Platform.UI.Hosting;
 
@@ -576,7 +573,7 @@ MyApp.Win32Skia/Program.cs (the STA requirement matters on this head):
         {
             var host = CodeBrixPlatformHostBuilder.Create()
                 .App(() => new App())
-                .UseWindowsWin32()
+                .UseWindows()
                 .Build();
             host.Run();          // synchronous - NOT 'await host.RunAsync()'
         }
@@ -590,7 +587,7 @@ MyApp.UI/Views/MainPage.xaml:
         <WebView2 x:Name="Browser" Source="https://example.com" />
     </Page>
 
-That is a working browser on all six heads.
+That is a working browser on every head.
 
 PAGE BACKGROUND (Linux)
 =======================
@@ -639,7 +636,7 @@ COMMON PITFALLS TO AVOID
     events) only after the first navigation already finished misses that
     navigation; subscribe in the constructor or right after
     EnsureCoreWebView2Async() in Loaded.
-  - Win32 head with "async Task Main": the WebView cannot initialize (MTA
+  - Windows head with "async Task Main": the WebView cannot initialize (MTA
     thread). Use [STAThread] + synchronous Main + host.Run().
   - CoreWebView2Environment.* (UserDataFolder, CreateAsync,
     GetAvailableBrowserVersionString) are NotImplemented stubs; there is no
@@ -675,7 +672,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - WebViewDemo (all six heads: address box, Go/Back/Forward, a modal
+  - WebViewDemo (every head: address box, Go/Back/Forward, a modal
     ContentDialog over the WebView, NavigationCompleted reading
     CoreWebView2.Source and DocumentTitle, DownloadStarting wired into a
     status line with BytesReceivedChanged / StateChanged, and a messaging row:
@@ -692,12 +689,12 @@ QUICK REFERENCE CARD
 ====================
 Package        CodeBrix.Platform.WebView.ApacheLicenseForever   Apache-2.0
 Reference in   .Core ONLY (once); heads inherit it; same version as the core
-Heads          Win32 + WPF: Edge WebView2 SDK bundled, Edge runtime from Windows
-               X11 + Wayland + FrameBuffer: system WPE WebKit, offscreen -> Skia
+Heads          Windows: Edge WebView2 SDK bundled, Edge runtime from Windows
+               Linux desktop + FrameBuffer: system WPE WebKit, offscreen -> Skia
                macOS desktop: WKWebView built in; PlayTest: offscreen helper
 Linux setup    sudo apt install libwpewebkit-2.0-1 libwpebackend-fdo-1.0-1 libwpe-1.0-1
 Missing engine PlatformNotSupportedException naming the .so, the package, the apt line
-Win32 head     [STAThread] + synchronous Main + host.Run()
+Windows head   [STAThread] + synchronous Main + host.Run()
 
 XAML           <WebView2 x:Name="Browser" Source="https://example.com" />
 Navigate       Browser.Source = new Uri(absolute);  Browser.CoreWebView2.Navigate(string)

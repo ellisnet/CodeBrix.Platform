@@ -7,7 +7,7 @@
 	<Import Project="../../targetframework-override.props" />
 
 	<PropertyGroup>
-		<NoWarn>$(NoWarn);Uno0001</NoWarn>
+		<NoWarn>$(NoWarn);CBX0001</NoWarn>
 		<Deterministic>true</Deterministic>
 		<Nullable>enable</Nullable>
 		<AssemblyName>CodeBrix.Platform.UI.Lottie</AssemblyName>
@@ -17,8 +17,8 @@
 		Unlike the Skia/Reference flavors, this flavor does NOT define HAS_SKOTTIE: the
 		unit tests only exercise the parsing/theming surface, and LottieVisualSourceBase
 		provides a test-friendly InnerUpdate stub for !HAS_SKOTTIE + IS_UNIT_TESTS.
-		This avoids needing the SkiaSharp views types here, which would otherwise have to
-		bind against the Tests flavor of Uno.UI (see CodeBrix.Platform.SkiaSharp.Views).
+		This avoids needing Skia and the framework's canvas host here, which would otherwise
+		have to bind against the Tests flavor of the framework.
 		-->
 	</PropertyGroup>
 

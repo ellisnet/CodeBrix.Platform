@@ -19,8 +19,8 @@ PlayTests on a real GPU device:
                           frame (PlayTest offers no window device, so never a
                           direct path)
 
-It serves applications that use the WebGpu add-in; that add-in is its one
-package dependency. Without this package a PlayTest run has no WebGPU at all.
+It serves applications that use the WebGpu add-in; it depends on that
+add-in and on CodeBrix.GraphicsCore. Without this package a PlayTest run has no WebGPU at all.
 
 One line in the test fixture switches it on:
 
@@ -54,8 +54,8 @@ CodeBrix.Platform.PlayTest.ApacheLicenseForever (it plugs into that package and
 does not bring it), at the same family version. Never reference it from an
 application or a head project. NuGet dependency (pulled in automatically):
   - CodeBrix.Platform.WebGpu.ApacheLicenseForever   (same family version;
-    brings CodeBrix.WebGpu.Skia and CodeBrix.WebGpu.Native - the WebGPU
-    engine's native library for every runtime identifier)
+    brings CodeBrix.GraphicsCore, the WebGPU engine; the PlayTest head brings
+    its native libraries)
 
 System requirements, per operating system:
 
@@ -75,7 +75,7 @@ KEY NAMESPACES / USINGS
 
 Inside a namespace that starts with CodeBrix.Platform.PlayTest.WebGpu (or any
 other *.WebGpu namespace), the identifier WebGpu is a NAMESPACE: alias the
-WebGPU binding's class (using Wgpu = CodeBrix.WebGpu.Native.WebGpu;).
+WebGPU binding's class (using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;).
 
 CORE API REFERENCE
 ==================
@@ -170,7 +170,7 @@ COMMON PITFALLS TO AVOID
   - Screenshots with Stable = true of a view under the Continuous driver: an
     animated picture never settles. Pause the view (IsPaused), switch it to
     OnDemand, or capture without Stable and assert structure.
-  - Expecting DirectVulkan or DirectMetal: PlayTest renders in software and
+  - Expecting DirectVulkan, DirectD3D12 or DirectMetal: PlayTest renders in software and
     offers no window device, so RenderPath is always Readback (or None without
     a device). Prove direct paths in a live run on a desktop head.
   - Expecting the same adapter everywhere: Linux may render on the GPU or on
@@ -191,7 +191,7 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   - WebGpuDemo and its tests: a raw WebGPU triangle, glTF models through
-    CodeBrix.WebGpu.Graphics, an IWebGpuRenderer class and a HUD with the frame
+    CodeBrix.GraphicsCore.Graphics3D, an IWebGpuRenderer class and a HUD with the frame
     drivers, measured with PixelStats; and the WebGpuDemo.NoWebGpu.PlayTests
     project that launches without WebGPU:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebGpuDemo

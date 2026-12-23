@@ -12,6 +12,24 @@ public static class NuspecReader
 
 	/// <summary>Reads dependency id -&gt; version from the .nuspec inside a produced .nupkg (post-pack).</summary>
 	public static Dictionary<string, string> ReadFromPackage(string nupkgPath)
+		=> ReadDependencies(LoadFromPackage(nupkgPath));
+
+	/// <summary>Reads the package id and version declared by a .nuspec on disk.</summary>
+	public static (string Id, string Version) ReadIdentity(string nuspecPath)
+		=> ReadIdentity(XDocument.Load(nuspecPath));
+
+	/// <summary>Reads the package id and version declared by the .nuspec inside a produced .nupkg.</summary>
+	public static (string Id, string Version) ReadIdentityFromPackage(string nupkgPath)
+		=> ReadIdentity(LoadFromPackage(nupkgPath));
+
+	/// <summary>
+	/// True when a nuspec version value is an unsubstituted pack-time token such as
+	/// <c>$codebrixversion$</c>. Tokens carry no version to compare, so callers skip them.
+	/// </summary>
+	public static bool IsToken(string version)
+		=> version.Length > 1 && version.StartsWith('$') && version.EndsWith('$');
+
+	private static XDocument LoadFromPackage(string nupkgPath)
 	{
 		using var archive = ZipFile.OpenRead(nupkgPath);
 
@@ -22,26 +40,18 @@ public static class NuspecReader
 
 		using var stream = entry.Open();
 
-		return ReadDependencies(XDocument.Load(stream));
+		return XDocument.Load(stream);
 	}
 
-	/// <summary>Reads the package id declared by a .nuspec on disk.</summary>
-	public static string ReadPackageId(string nuspecPath)
+	private static (string Id, string Version) ReadIdentity(XDocument document)
 	{
-		var id = XDocument.Load(nuspecPath)
-			.Descendants()
-			.FirstOrDefault(e => e.Name.LocalName == "id")?
-			.Value;
+		var metadata = document.Descendants().First(e => e.Name.LocalName == "metadata");
 
-		return id?.Trim() ?? "";
+		string Read(string name)
+			=> metadata.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value.Trim() ?? "";
+
+		return (Read("id"), Read("version"));
 	}
-
-	/// <summary>
-	/// True when a nuspec version value is an unsubstituted pack-time token such as
-	/// <c>$codebrixversion$</c>. Tokens carry no version to compare, so callers skip them.
-	/// </summary>
-	public static bool IsToken(string version)
-		=> version.Length > 1 && version.StartsWith('$') && version.EndsWith('$');
 
 	private static Dictionary<string, string> ReadDependencies(XDocument document)
 	{

@@ -749,7 +749,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Popups/ContentDialog.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ContentDialogTests/Given_ContentDialog.cs
 		[TestMethod]
 		[GitHubWorkItem("https://github.com/unoplatform/uno/issues/20842")]
-		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaX11)]
+		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaLinux)]
 		public async Task When_Window_Resized()
 		{
 			if (!CodeBrix.Platform.UI.Xaml.Controls.NativeWindowFactory.SupportsMultipleWindows)

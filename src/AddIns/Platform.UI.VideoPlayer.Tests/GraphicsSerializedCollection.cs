@@ -9,11 +9,10 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Tests;
 /// <remarks>
 /// <para>
 /// The suite shares two process-wide things: the headless graphics context
-/// (<see cref="HeadlessGraphicsContext"/>, one EGL context living on one thread) and Skia's own
+/// (<see cref="HeadlessGraphicsContext"/>, one recorder living on one thread) and Skia's own
 /// global state. xUnit runs different collections in PARALLEL by default, and with three or more
-/// drawing classes in flight at once the graphics-device comparison in
-/// <see cref="LutShaderInterpolationTests"/> intermittently read back a picture that was not the one
-/// it had just drawn - worst channel difference 255 instead of 1, in roughly five runs in eight.
+/// drawing classes in flight at once a comparison on the graphics device intermittently read back a
+/// picture that was not the one it had just drawn - worst channel difference 255 instead of 1, in roughly five runs in eight.
 /// Measured 2026-08-30: with the drawing classes serialized the same suite is clean, run after run.
 /// </para>
 /// <para>

@@ -46,8 +46,9 @@ Package id:   CodeBrix.Platform.TextLayout.ApacheLicenseForever
 NuGet dependencies (all flow in automatically):
   - CodeBrix.Platform.ApacheLicenseForever                 the framework (the
                                                            font source)
-  - SkiaSharp, SkiaSharp.HarfBuzz, HarfBuzzSharp           geometry types and
-                                                           shaping
+  - CodeBrix.GraphicsCore.ApacheLicenseForever             geometry types and
+                                                           shaping (Skia and
+                                                           HarfBuzz)
   - CodeBrix.Platform.Unicode.ApacheLicenseForever         ICU natives for
   - CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever    Windows and macOS
 
@@ -59,12 +60,13 @@ Requirements:
     from the dynamic-linker search path (nothing ships for Linux), so the
     distribution's libicu package must be installed - the failure mode
     otherwise is "Failed to load libicuuc." on the very first Layout call.
-  - Native SkiaSharp and HarfBuzz. Inside a CodeBrix.Platform application
-    the head's runtime package supplies them. A project WITHOUT an
-    application head (a console tool, a test project) must reference the
-    native-asset packages for its OS itself - SkiaSharp.NativeAssets.Linux
-    plus HarfBuzzSharp.NativeAssets.Linux, or the .Win32 / .macOS pairs -
-    exactly as this package's own test project does.
+  - The native Skia and HarfBuzz libraries of CodeBrix.GraphicsCore. Inside
+    a CodeBrix.Platform application the head's runtime package supplies them.
+    A project WITHOUT an application head (a console tool, a test project)
+    must reference the GraphicsCore platform package of each system it runs
+    on itself: CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever, or in the
+    same way LinuxArm64, LinuxRiscv64, WindowsX64, WindowsArm64, MacOSArm64,
+    MacOSX64.
   - Inside a CodeBrix.Platform application: nothing further. Reference the
     package from the shared UI project (or any library project) and use it.
 
@@ -75,7 +77,7 @@ sit in the UI project.
 KEY NAMESPACES / USINGS
 =======================
     using CodeBrix.Platform.UI.TextLayout;   // everything in this package
-    using SkiaSharp;                         // SKCanvas, SKPaint, SKPoint,
+    using CodeBrix.GraphicsCore.Skia;        // SKCanvas, SKPaint, SKPoint,
                                              // SKRect, SKSize, SKPath, SKFont,
                                              // SKColor
 
@@ -336,7 +338,7 @@ COMPLETE EXAMPLES
 1. Caret, hit-test, selection, draw (an editor's four questions)
 -----------------------------------------------------------------
     using CodeBrix.Platform.UI.TextLayout;
-    using SkiaSharp;
+    using CodeBrix.GraphicsCore.Skia;
 
     using var layout = TextLayoutEngine.Layout("Hello, world", "sans-serif", 24f);
 
@@ -462,7 +464,7 @@ COMPLETE EXAMPLES
 MINIMUM VIABLE PROJECT
 ======================
 A console application with no head. The package-set mirrors what this
-package's own test project references (native SkiaSharp and HarfBuzz for
+package's own test project references (the native Skia and HarfBuzz for
 the OS). CodeBrixRuntimeIdentifier selects the framework's Skia runtime
 assemblies for a project that has no head to select them - every head sets
 it to "Skia" through its own build props.
@@ -477,19 +479,18 @@ it to "Skia" through its own build props.
       </PropertyGroup>
       <ItemGroup>
         <PackageReference Include="CodeBrix.Platform.TextLayout.ApacheLicenseForever" />
-        <!-- native assets for the OS you run on; use the .Win32 / .macOS pairs elsewhere -->
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-        <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+        <!-- native libraries for the system you run on (here Linux x64) -->
+        <PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" />
       </ItemGroup>
     </Project>
 
-(Pin the versions your package management requires; the native-asset
-packages must match the SkiaSharp / HarfBuzzSharp versions the package
-brings in. On Linux, install the distribution's libicu package first.)
+(Pin the versions your package management requires; the platform package
+must have the version of the CodeBrix.GraphicsCore package that comes with
+this one. On Linux, install the distribution's libicu package first.)
 
     // Program.cs
     using CodeBrix.Platform.UI.TextLayout;
-    using SkiaSharp;
+    using CodeBrix.GraphicsCore.Skia;
 
     using var layout = TextLayoutEngine.Layout("Hello, layout", "sans-serif", 24f);
     Console.WriteLine($"{layout.Size.Width:F1} x {layout.Size.Height:F1}, " +
@@ -560,8 +561,8 @@ COMMON PITFALLS TO AVOID
     "sans-serif" and deliberately never assert what it resolves to; do the
     same, or ship an application font and name it by URI.
   - Headless on Linux without libicu installed fails on the first Layout
-    call; headless anywhere without the native SkiaSharp / HarfBuzz assets
-    fails on load.
+    call; headless anywhere without the GraphicsCore platform package
+    fails on load, with an exception that names the package to add.
   - `using var layout = ...` is the recommended idiom even though Dispose
     is a no-op today; it costs nothing and stays correct if that changes.
 
@@ -638,8 +639,8 @@ In-family consumers, for the render-pass pattern:
 QUICK REFERENCE CARD
 ====================
     Package:   CodeBrix.Platform.TextLayout.ApacheLicenseForever
-    Using:     using CodeBrix.Platform.UI.TextLayout;  using SkiaSharp;
-    Headless:  + SkiaSharp/HarfBuzzSharp NativeAssets for the OS,
+    Using:     using CodeBrix.Platform.UI.TextLayout;  using CodeBrix.GraphicsCore.Skia;
+    Headless:  + the CodeBrix.GraphicsCore platform package for the system,
                <CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>,
                libicu on Linux
 

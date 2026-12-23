@@ -15,7 +15,7 @@ using CodeBrix.Platform.UI.Xaml.Controls;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Graphics.Display;
 using Windows.UI.Core;
 

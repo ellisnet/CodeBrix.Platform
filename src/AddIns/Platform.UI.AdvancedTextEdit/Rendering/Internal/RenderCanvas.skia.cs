@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.ApplicationModel;
 using Windows.Graphics.Display;
 
@@ -18,7 +18,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering.Internal;
 //software present path of the family's SKXamlCanvas (src/AddIns/CodeBrix.Platform.SkiaSharp.Views,
 //SKXamlCanvas.Skia.cs): draw into a pinned staging buffer through a cached SKSurface, copy into a
 //WriteableBitmap shown via an ImageBrush background. It is deliberately internal - consumers who
-//want a general-purpose Skia canvas should use the CodeBrix.Platform.SkiaSharp.Views package -
+//want a general-purpose Skia canvas should use CodeBrix.Platform.UI.Graphics.SKCanvasElement -
 //and deliberately smaller: one paint callback, always in device-independent pixels (the canvas is
 //pre-scaled by the display's scale factor, so paint code never sees raw pixels). Two identical
 //copies live in the TerminalView and PlotterView add-ins

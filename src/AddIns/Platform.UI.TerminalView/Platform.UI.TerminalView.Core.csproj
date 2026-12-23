@@ -2,8 +2,8 @@
 	<!--
 	CodeBrix.Platform.UI.TerminalView.Core: the terminal control (TerminalControl) and its grid drawing on an
 	SKCanvas, the input mapping, the selection geometry and the text runs laid out through the TextLayout add-in's
-	Core - the shared tree of this folder. It references SkiaSharp (plan rule R7), CodeBrix.Terminal, the RobotoMono
-	font package, the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The
+	Core - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7), CodeBrix.Terminal, the
+	RobotoMono font package, the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The
 	element that supplies the canvas is the platform contract Contracts/IRenderCanvasPlatform.cs; the Skia project in
 	this folder (Platform.UI.TerminalView.Skia.csproj, assembly CodeBrix.Platform.UI.TerminalView) implements it and
 	carries the package.
@@ -44,8 +44,8 @@
 	<ItemGroup>
 		<!-- The same three packages the Skia project references (it declares them for the package);
 		     keep the versions in step with it. -->
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="CodeBrix.Terminal.MitLicenseForever" Version="1.0.284.1067" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Terminal.MitLicenseForever" Version="1.0.353.1359" />
 		<PackageReference Include="CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever" Version="1.0.248.1223" />
 	</ItemGroup>
 

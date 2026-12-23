@@ -8,7 +8,7 @@
     <IsCodeBrixHead Condition="'$(OutputType)'=='Exe' OR '$(OutputType)'=='WinExe'">true</IsCodeBrixHead>
 
     <!-- CodeBrix.Platform feature defines. The NuGet supplied these via its buildTransitive
-         targets (platform.winui.common.targets + the Skia.FrameBuffer runtime targets); this head
+         targets (platform.ui.common.targets + the Skia.FrameBuffer runtime targets); this head
          is outside the src tree so it does not inherit them from Directory.Build, hence they are set
          explicitly here. The Skia.FrameBuffer runtime defines HAS_CODEBRIX_SKIA_LINUX_FB / __CODEBRIX_SKIA_LINUX_FB__. -->
     <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_LINUX_FB;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_LINUX_FB__</DefineConstants>
@@ -18,7 +18,7 @@
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 
-  <!-- Tell MSBuild to treat .xaml files as Uno XAML pages -->
+  <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
   <ItemGroup>
     <Page Include="**\*.xaml" Exclude="bin\**\*.xaml;obj\**\*.xaml" />
     <None Remove="**\*.xaml" />
@@ -31,12 +31,12 @@
   </ItemGroup>
 
   <!--
-    Platform-specific runtime: Skia FrameBuffer backend for Linux (embedded/kiosk, no X11),
+    Platform-specific runtime: Skia FrameBuffer backend for Linux (embedded/kiosk, no desktop),
     formerly the CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever NuGet. The
     ProjectReference lives in the shared samples/CodeBrixPlatform/FrameBufferRuntime.targets so every
     from-source sample picks it the same way; build with -p:CodeBrixFrameBufferEmulated=true to swap in
     the EMULATED runtime and run this head on a desktop (see that file). Builds managed-only on
-    Windows; runs on Linux where the SkiaSharp.NativeAssets.Linux native libs apply. All other
+    Windows; runs on Linux where the head's CodeBrix.GraphicsCore native libs apply. All other
     platform references come transitively via WebViewDemo.Core.
   -->
   <Import Project="..\..\FrameBufferRuntime.targets" />

@@ -3,17 +3,16 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.WebGpu.Tests;
 
 /// <summary>
-/// The frame protocol on this machine's real WebGPU device (Readback path): pixels in, pixels out, from the threads the
+/// The frame protocol on a real WebGPU device, this machine's software adapter (Readback path): pixels in, pixels out, from the threads the
 /// drivers and modules use. Every test skips with the engine's reason where there is no adapter.
 /// </summary>
 public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
@@ -24,7 +23,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 
 	public WebGpuRenderEngineGpuTests()
 	{
-		_engine = new WebGpuRenderEngine(_host);
+		_engine = new WebGpuRenderEngine(_host, TestGpu.CreateDevice);
 		_host.OnReady = () => _triangle = new TrianglePipeline(((IWebGpuDeviceSource)_engine).Device, _engine.Format);
 		_host.OnLost = _ =>
 		{
@@ -328,7 +327,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		Action end = _engine.EndFrame;
 
 		//Assert
-		end.Should().Throw<WebGpuSkiaValidationException>();
+		end.Should().Throw<WebGpuValidationException>();
 		_engine.Frame.IsOpen.Should().BeFalse();
 		_host.PixelAt(16, 16).Should().Be(SKColors.Blue);
 		RenderOne(drawTriangle: false);
@@ -523,11 +522,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 	{
 		//Arrange
 		TestGpu.RequireAdapter();
-		_engine.DeviceOptions = new WebGpuSkiaDeviceOptions
-		{
-			PreferredBackend = OperatingSystem.IsMacOS() ? WebGpuSkiaBackend.Direct3D12 : WebGpuSkiaBackend.Metal,
-			AllowFallbackBackend = false,
-		};
+		_engine.DeviceOptions = TestGpu.AbsentOptions();
 		AttachAt(16, 16);
 
 		//Act
@@ -560,7 +555,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		var deviceHandoff = view->Device;
 
 		//Act
-		_engine.DeviceOptions = new WebGpuSkiaDeviceOptions { PowerPreference = PowerPreference.HighPerformance };
+		_engine.DeviceOptions = TestGpu.Options();
 		var stillOld = ((IWebGpuDeviceSource)_engine).Device;
 		RenderOne(drawTriangle: true);
 
@@ -591,7 +586,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 
 		//Assert
 		_host.Events.Should().Equal("Path:None->Readback", "DeviceReady");
-		_engine.Device!.Route.Should().Be(WebGpuSkiaDeviceRoute.Owned);
+		_engine.Device!.IsOwned.Should().BeTrue();
 	}
 
 	[Fact]
@@ -977,7 +972,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		_engine.OpenFrame(wait: true).Should().Be(WebGpuFrameOutcome.Rendered);
 		wrongFormat.Draw(_engine.Frame.Encoder, _engine.Frame.TextureView);
 		Action act = () => _engine.EndFrame(allowDeferredPresent: true);
-		act.Should().Throw<WebGpuSkiaValidationException>();
+		act.Should().Throw<WebGpuValidationException>();
 		var afterRejected = (_host.Presented, Readback.Target!.PendingReadbackCount);
 		_engine.FlushPendingFrame();
 

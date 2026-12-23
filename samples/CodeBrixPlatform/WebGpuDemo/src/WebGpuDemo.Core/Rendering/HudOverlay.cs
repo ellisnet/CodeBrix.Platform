@@ -2,12 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using CodeBrix.Platform.UI.WebGpu;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace WebGpuDemo.Rendering;
 
 /// <summary>
-/// The Controls page's heads-up display, drawn by the view's Overlay over every frame with SkiaSharp: the measured
+/// The Controls page's heads-up display, drawn by the view's Overlay over every frame with Skia: the measured
 /// frame rate, the render path and the frame driver, on a dark panel with an amber edge. <see cref="Update"/> runs on
 /// the frame's thread; <see cref="Draw"/> runs on the head's paint and only reads the text it was given - never a
 /// WebGPU object. The text changes at most four times a second, so the frame path allocates nothing.
@@ -80,7 +80,7 @@ public sealed class HudOverlay : IDisposable
         _line2 = "path " + path + "   driver " + driver;
     }
 
-    /// <summary>Draws the panel (the head's paint: SkiaSharp only).</summary>
+    /// <summary>Draws the panel (the head's paint: Skia only).</summary>
     /// <param name="canvas">The overlay canvas.</param>
     public void Draw(SKCanvas canvas)
     {

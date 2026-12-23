@@ -8,18 +8,13 @@ OVERVIEW
 Video playback for CodeBrix.Platform applications, delivered as one
 XAML-declarable element. Plays AV1 video from WebM and Matroska containers and
 from CodeBrix ".cbv" video files, with Ogg Vorbis or Opus sound. Target: .NET 10
-or later. Five public types, all in one namespace:
+or later. Three public types, all in one namespace:
 
   VideoPlayer     A [Bindable] Panel that shows the picture: a file player with
                   Play/Pause/Stop/Seek, volume, muting, looping, a position that
                   two-way binds to a Slider for scrubbing, Stretch letterboxing,
                   an effect chain, drawable layers, and captions and chapters as
                   data.
-  IVideoLayer     The drawing seam for a reusable layer drawn over the picture
-                  (see "VideoPlayer — effects and composition").
-  VideoComposingEventArgs
-                  The payload of the Composing event - the one-off drawing seam,
-                  documented in the same section.
   VideoPlayerFailedEventArgs
                   The payload of the MediaFailed event.
   VideoPlayerRenderPathChangedEventArgs
@@ -31,15 +26,12 @@ player.
 
 There is no per-OS engine and nothing to apt install: the container readers, the
 demultiplexer, the clock and the sound are fully managed, and the picture is
-composed with SkiaSharp. The add-in is live on all six heads — Windows
-Win32-Skia, Windows WPF-Skia, Linux X11, Linux Wayland, Linux FrameBuffer and
-macOS.
+composed with Skia (CodeBrix.GraphicsCore). The add-in works on every head:
+Linux (X11 and Wayland), Windows, macOS, the Linux frame buffer and PlayTest.
 
-PROVENANCE: the Skia-bound part of this add-in - the composing presenter, the
-colour-shader binding and the two public drawing seams - was ported from the
-CodeBrix.VideoPlayback.Skia package (MIT, same author) and compiled against this
-family's single SkiaSharp pin, which is why an application that uses this add-in
-never carries a second SkiaSharp.
+The picture is composed by GraphicsCoreVideoPresenter of the
+CodeBrix.VideoPlayback.GraphicsCore package, which also defines the two drawing
+seams (IVideoLayer, VideoComposingEventArgs).
 
 TWO PACKAGES THE APPLICATION SUPPLIES (this add-in does not, and must not)
 -------------------------------------------------------------------------
@@ -55,9 +47,10 @@ TWO PACKAGES THE APPLICATION SUPPLIES (this add-in does not, and must not)
   neither package is an uncompressed (V_UNCOMPRESSED) track, whose decoder is
   built into the playback core: a test-clip and tooling format, enormous on
   disk, never something to ship. The second is needed only for a soundtrack
-  encoded as Opus (Vorbis needs nothing). Both calls go in the application's start-up, once, before a source is
-  opened; there is deliberately no module initializer doing it for you, because
-  that works in a debug build and silently does not run in a trimmed publish.
+  encoded as Opus (Vorbis needs nothing). Both calls go in the application's
+  start-up, once, before a source is opened; there is deliberately no module
+  initializer doing it for you, because that works in a debug build and silently
+  does not run in a trimmed publish.
   Until the calls are made, MediaFailed carries a message naming the package and
   the call.
 
@@ -85,34 +78,28 @@ XAML in the shared .UI project then resolves the video: namespace.
 
 Dependencies of this package (flow in automatically, no separate install):
   CodeBrix.Platform.ApacheLicenseForever            the core framework
-  CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever
-                                                    the off-screen GPU Skia
-                                                    context this element takes
-                                                    wherever a head can give one
+  CodeBrix.GraphicsCore.ApacheLicenseForever        Skia: the canvas and image
+                                                    types of this package's API
   CodeBrix.VideoPlayback.MitLicenseForever          containers, demultiplexer,
                                                     clock, transport, captions,
                                                     chapters, the effect chain
                                                     and the colour-shader source
+  CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever
+                                                    the presenter that composes
+                                                    the picture, and the drawing
+                                                    seams for layers
   CodeBrix.Audio.MitLicenseForever                  audio output: the video's
                                                     sound plays through
                                                     CodeBrix.Audio and its
                                                     bundled desktop backend
 
-That is the whole list: FOUR dependencies. This package depends on
-CodeBrix.Audio for audio output; nothing more is needed for sound. In particular there is no
-CodeBrix.VideoPlayback.Skia - that package is the playback engine's own
-SkiaSharp presenter, for hosts outside this family (WPF, WinUI, MAUI, Avalonia),
-and it pins its own SkiaSharp version. This family publishes as one unit and
-pins ONE SkiaSharp, and an assembly compiled against one SkiaSharp and run
-against another fails the moment SkiaSharp changes a signature it uses. So the
-composing presenter and its colour shader are this add-in's own internal code,
-built against the family's pin, and your application carries exactly one
-SkiaSharp - the framework's.
+That is the whole list. This package depends on CodeBrix.Audio for audio output;
+nothing more is needed for sound. In particular there is no
+CodeBrix.VideoPlayback.Skia - that package is the same presenter for hosts that
+draw with SkiaSharp, which this family does not - and no other add-in.
 
-Bringing Graphics3DGL in is what makes <video:VideoPlayer Source="…"/> need zero
-GPU wiring from the application. The cost, stated plainly: a consumer also gets
-CodeBrix.Platform.OpenGL.MitLicenseForever and the vendored macOS ANGLE dylibs
-(~16 MB under runtimes/osx/native).
+<video:VideoPlayer Source="…"/> needs zero GPU wiring from the application: the
+element uses the graphics device the running head draws its window with.
 
 License: Apache-2.0. Requirements: none beyond the framework's own.
 
@@ -121,12 +108,12 @@ KEY NAMESPACES / USINGS
     xmlns:video="using:CodeBrix.Platform.UI.VideoPlayer.Skia"      (XAML)
     using CodeBrix.Platform.UI.VideoPlayer.Skia;                    (C#)
 
-Every type this package defines lives in that one namespace - including the two
-drawing seams, IVideoLayer and VideoComposingEventArgs, which are this package's
-own because they name the framework's SKCanvas. Several other types on the
-element's surface belong to the playback engine that flows in with it, and are
+Every type this package defines lives in that one namespace. Several types on the
+element's surface belong to the playback packages that flow in with it, and are
 surfaced deliberately rather than wrapped, so nothing has to be converted:
 
+    using CodeBrix.VideoPlayback.GraphicsCore.Composition;
+                                                  // IVideoLayer, VideoComposingEventArgs
     using CodeBrix.VideoPlayback.Rendering;        // VideoRenderPath, VideoRenderBackend,
                                                   //   VideoCompositionContext
     using CodeBrix.VideoPlayback.Effects;          // IVideoFrameEffect, LutEffect
@@ -190,14 +177,17 @@ VideoPlayer — the picture
 -------------------------
   Stretch Stretch                  None | Fill | Uniform (default) | UniformToFill
       Applied at paint time, so changing it costs a repaint and nothing else.
-      Uniform letterboxes; UniformToFill covers and crops. The picture keeps its
-      DISPLAY aspect ratio, so a portrait recording is drawn portrait inside a
-      landscape window with bars either side.
+      Uniform letterboxes; UniformToFill covers and crops. The picture keeps the
+      aspect ratio of its pixels, so a portrait recording is drawn portrait
+      inside a landscape window with bars either side. A pixel aspect ratio in
+      the file (anamorphic video) is not applied: such a picture looks squeezed,
+      and Fill in an element of the right shape corrects it.
 
   SKImage? CapturePresentedFrame()
       An independent copy of the picture on screen — the COMPOSED frame, with the
       effect chain and every layer already in it — which the CALLER owns and must
-      dispose. Null before the first frame. Safe from any thread. This is the
+      dispose. Null before the first frame. Call it on the UI thread: on the
+      graphics path it waits for the device to read the picture back. This is the
       screenshot hook, and the way a headless verification proves pixels flowed.
 
   VideoFramePresenterStatistics FrameStatistics   (read-only)
@@ -207,11 +197,19 @@ VideoPlayer — the render path
 -----------------------------
   VideoRenderPath RenderPath       GpuAuto (default) | GpuNoFallback | Cpu
       What this player wants, and what to do when the graphics device cannot be
-      had. GpuAuto takes the graphics device wherever a context can be created
-      and quietly falls back to the processor where it cannot — no exception, no
-      user-facing error. GpuNoFallback fails with a message instead of degrading,
-      for an application whose picture is meaningless without its effect chain.
-      Cpu forces the processor path even where a graphics device exists.
+      had. GpuAuto takes the graphics device wherever the head draws its window
+      with one and quietly falls back to the processor where it does not and
+      when the device is lost — no exception, no user-facing error.
+      GpuNoFallback fails with a message instead of degrading, for an application
+      whose picture is meaningless without its effect chain. Cpu forces the
+      processor path even where a graphics device exists.
+
+      A LIMIT OF GpuAuto: it falls back for a missing device, not for a single
+      video. When the device is there but cannot compose this video - a picture
+      larger than the device's largest texture, for example - MediaFailed is
+      raised and no picture is shown; the video is not moved to the processor.
+      Set RenderPath to Cpu for such a video and open it again (Source = "",
+      then RenderPath, then Source).
 
       MUST BE SET BEFORE A SOURCE IS OPENED. Changing it while a source is open
       throws InvalidOperationException; close the source (Source = "") first.
@@ -271,12 +269,11 @@ VideoPlayer — teardown
 ----------------------
   void Close()
       Stops playback and releases everything the player owns: the decode threads,
-      the soundtrack, the composition surface and the graphics context. The
+      the soundtrack, the composition surface and the graphics resources. The
       element cannot play again afterwards.
 
       OPTIONAL. Leaving the visual tree already releases the graphics resources
-      (the only moment the underlying window is reliably still alive) and pauses
-      playback, and re-entering the tree brings the picture back. Call Close()
+      and pauses playback, and re-entering the tree brings the picture back. Call Close()
       when a page wants the decode threads and the audio device gone at a moment
       of its choosing. The name is Close rather than Shutdown because the
       framework's UIElement already has an internal Shutdown that nothing may
@@ -300,26 +297,32 @@ FORMATS AND CONTAINERS
 
 WHAT DECIDES WHICH RENDER PATH RUNS
 ===================================
-On the graphics path the three colour planes are uploaded as single-channel
-textures and ONE shader does the colour conversion and the whole effect chain in
-a single pass at full precision. On the processor path the core's vector
-converter turns the frame into BGRA pixels. Neither is a degraded version of the
-other: the processor path is the right answer on a machine with no usable
+On the graphics path the three colour planes are uploaded as textures, exactly as
+the decoder wrote them, and ONE shader does the colour conversion and the whole
+effect chain in a single pass at full precision. On the processor path the core's
+vector converter turns the frame into BGRA pixels. Neither is a degraded version
+of the other: the processor path is the right answer on a machine with no usable
 graphics device — the frame-buffer head, for instance — and it is a tested,
 benchmarked configuration in its own right.
 
-The element creates its off-screen graphics context LAZILY, on the first frame
-after it is loaded and has a live XamlRoot; one informational log line names the
-backend it chose (OpenGL/GLES on the Windows and Linux heads, Metal on macOS),
-and one warning explains a failure. On Windows a missing OpenGL driver is the
-usual cause of that failure, and Microsoft's free "OpenCL and OpenGL
-Compatibility Pack" (https://apps.microsoft.com/detail/9NQPSL29BFFF) can supply
-one; the warning says so.
+The graphics device is the head's own, the one it draws the window with; the
+picture is composed inside the window's paint and never leaves the device. A
+head that draws in software (the frame-buffer head, the PlayTest head, a
+windowed head on its software renderer) has none, and the processor path runs.
+One informational log line says which is in use and why. The element looks for
+the device on the first frame after it is loaded, and follows it from then on: a
+head that loses its device sends a GpuAuto player to the processor, and brings
+it back when it has a new one.
 
-The context is torn down when the element LEAVES THE VISUAL TREE, not when it is
-disposed, and rebuilt lazily when it comes back. That is not an optimization: on
-WGL the off-screen context is built on the window's own device context, so once
-the window is destroyed the graphics resources can never be released at all.
+On the graphics path layers and the Composing event run inside the window's
+paint, on the UI thread: draw, and leave XAML alone there.
+
+Video of 10 and 12 bits a sample needs no special device feature: each plane goes
+up as a texture of two 8-bit channels, and the shader joins the two bytes of a
+sample. It is never uploaded as a 16-bit texture.
+
+The graphics resources go when the element LEAVES THE VISUAL TREE, not when it
+is disposed, and are made again when it comes back.
 
 COMPLETE EXAMPLES
 =================
@@ -447,12 +450,13 @@ PERFORMANCE TIPS
     exactly as expensive as it sounds; Streaming is the default for a reason.
   - Set PositionUpdateInterval no finer than a scrubber can show. 150 ms is
     already 6-7 layout passes a second.
-  - Resizing the window suppresses live presents for half a second after the last
-    size change and re-blits the picture letterboxed instead, deliberately: a
-    backlog of full-size blits is what makes a resize go chunky and then catch
-    up. Nothing to configure; just do not be surprised by it.
-  - A repaint (overlap, theme change, resize) re-blits the picture already
-    presented. It never asks the decoder for anything.
+  - While the element is being resized, and for half a second after the last size
+    change, new frames ask for no repaint of their own; the picture is drawn when
+    the resize itself repaints. That is deliberate: a backlog of full-size draws
+    is what makes a resize go chunky and then catch up. Nothing to configure;
+    just do not be surprised by it.
+  - A repaint (overlap, theme change, resize) costs drawing only. It never asks
+    the decoder for anything.
 
 COMMON PITFALLS TO AVOID
 ========================
@@ -472,11 +476,16 @@ COMMON PITFALLS TO AVOID
   - Adding children to it. It is a Panel because it hosts its own picture
     surface; put an overlay in a Grid cell above it, or draw inside the picture
     with Layers / Composing.
-  - Disposing what CurrentImage-style properties hand you. CapturePresentedFrame()
+  - Disposing what the element's properties hand you. CapturePresentedFrame()
     returns an image the CALLER owns and must dispose; everything else the element
     exposes belongs to the element.
   - Assuming ActiveRenderPath == Gpu because RenderPath == GpuAuto. GpuAuto is
     permission, not a promise. Read ActiveRenderPath.
+  - Assuming GpuAuto plays every video somewhere. A video the graphics device
+    cannot compose raises MediaFailed (see RenderPath); handle it.
+  - Naming IVideoLayer or VideoComposingEventArgs without
+    "using CodeBrix.VideoPlayback.GraphicsCore.Composition;": they are the
+    presenter package's types, not this namespace's (CS0246).
   - Expecting an Effects change to be applied on the PROCESSOR path. It is not,
     unless AllowEffectsOnCpu is true — that is deliberate and silent, and
     EffectsActive is what says which is happening. (A change while paused DOES
@@ -503,15 +512,13 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/VideoPlayerDemo
-      The reference application for this package (all six heads). Its main page
-      declares one VideoPlayer, plays the seven sample clips (three container
-      flavours, one of them chaptered), switches render path, applies a LUT, and shows ActiveRenderPath /
-      EffectsActive live. Setting CODEBRIX_VIDEOPLAYER_SMOKE to an asset name
-      before launching runs a scripted end-to-end verification that captures the
-      presented frame to a PNG and exits PASS/FAIL. Start with
+      The reference application for this package, with a head for every platform.
+      Its main page declares one VideoPlayer, plays sample clips in the three
+      container flavours, switches the render path, and shows ActiveRenderPath /
+      EffectsActive and the chapters live. Start with
       VideoPlayerDemo.UI/Views/MainPage.xaml and its code-behind.
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/AddIns/Platform.UI.VideoPlayer.Skia
-      The add-in's own source (VideoPlayer.cs and the Internal/ folder), fully
+      The add-in's own source (VideoPlayer.skia.cs and the Internal/ folder), fully
       XML-documented.
 
 QUICK REFERENCE CARD

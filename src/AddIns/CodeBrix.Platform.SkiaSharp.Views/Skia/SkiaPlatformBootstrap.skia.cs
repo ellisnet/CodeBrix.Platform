@@ -33,9 +33,8 @@ internal static class SkiaPlatformBootstrap
 				return;
 			}
 
-			//One surface per view element (the per-element hooks).
+			//One surface per canvas (the per-element hook).
 			ApiExtensibility.Register<SKXamlCanvas>(typeof(ISKXamlCanvasPlatform), canvas => new SKXamlCanvasSkiaPlatform(canvas));
-			ApiExtensibility.Register(typeof(ISKSwapChainPanelPlatform), _ => new SKSwapChainPanelSkiaPlatform());
 
 			_registered = true;
 		}

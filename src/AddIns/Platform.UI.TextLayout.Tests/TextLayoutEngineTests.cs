@@ -3,7 +3,7 @@
 using System;
 using CodeBrix.Platform.UI.TextLayout;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.TextLayout.Tests;

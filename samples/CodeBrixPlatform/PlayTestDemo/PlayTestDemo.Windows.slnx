@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
   </Folder>
@@ -42,9 +40,8 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/PlayTestDemo.Core/PlayTestDemo.Core.csproj" />
+    <Project Path="src/PlayTestDemo.Windows/PlayTestDemo.Windows.csproj" />
     <Project Path="src/PlayTestDemo.UI/PlayTestDemo.UI.shproj" />
-    <Project Path="src/PlayTestDemo.Win32Skia/PlayTestDemo.Win32Skia.csproj" />
-    <Project Path="src/PlayTestDemo.WinWpfSkia/PlayTestDemo.WinWpfSkia.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj" />

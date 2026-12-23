@@ -196,9 +196,9 @@ public sealed partial class MainPage : Page
     }
 
     // Simulates WikipediaPublisher's completion alert: a modal ContentDialog (the same control
-    // SimpleDialog is built on) shown over the WebView2. On the WinWpfSkia head this exercises the
-    // airspace fix - while the dialog dims the app, the native WebView must hide (not stay lit on
-    // top of the dialog), and must reappear when OK is clicked.
+    // SimpleDialog is built on) shown over the WebView2. Where the web view is a native child window (Windows,
+    // macOS) this checks that page content goes over it: the dialog must not be hidden by the web
+    // view, and the whole web view must be back when OK is clicked.
     private async void UrlButton_Click(object sender, RoutedEventArgs e)
     {
         var url = Browser.CoreWebView2?.Source ?? Browser.Source?.ToString() ?? "(no URL yet)";

@@ -8,12 +8,14 @@ using CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Support;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
 using CodeBrix.Platform.UI.WebGpu;
-using CodeBrix.WebGpu.Skia;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Reqnroll;
 using SilverAssertions;
+using DeviceRenderPath = CodeBrix.GraphicsCore.WebGpu.Native.WebGpuRenderPath;
+using WebGpuDevice = CodeBrix.GraphicsCore.WebGpu.Native.WebGpuDevice;
+using WebGpuDeviceOptions = CodeBrix.GraphicsCore.WebGpu.Native.WebGpuDeviceOptions;
 using ElementFactory = CodeBrix.Platform.UI.Core.UIReqs.Support.ElementFactory;
 using UIColors = CodeBrix.Platform.UI.Core.UIReqs.Support.Colors;
 
@@ -40,8 +42,9 @@ public sealed class WebGpuSteps
 	public const string WebGpuRenderViewKind = "WebGpuRenderView";
 
 	/// <summary>
-	/// The prerequisite name every feature file declares with a <c>@needs-webgpu</c> tag: a WebGPU adapter on this
-	/// machine. A machine without one reports skipped scenarios with the engine's reason instead of blank regions.
+	/// The prerequisite name every feature file declares with a <c>@needs-webgpu</c> tag: the software WebGPU adapter
+	/// (Mesa's lavapipe on Linux), which every view here is told to use - the same pictures on every machine, and no
+	/// graphics card involved. A machine without it reports skipped scenarios with the engine's reason instead of blank regions.
 	/// </summary>
 	public const string WebGpuPrerequisite = "webgpu";
 
@@ -85,11 +88,12 @@ public sealed class WebGpuSteps
 			try
 			{
 				RegisterTheNouns();
-				using var probe = WebGpuSkiaDevice.Create();
-				if (!probe.IsAvailable)
+				if (!WebGpuDevice.TryCreate(SoftwareAdapter(), out var probe, out var reason))
 				{
-					Prerequisite.Missing(WebGpuPrerequisite, "this machine has no WebGPU adapter: " + probe.Reason);
+					Prerequisite.Missing(WebGpuPrerequisite, "this machine has no software WebGPU adapter: " + reason);
 				}
+
+				probe?.Dispose();
 			}
 			catch (Exception failure) when (failure is TypeLoadException or FileNotFoundException
 				or FileLoadException or MissingMemberException or DllNotFoundException)
@@ -324,7 +328,7 @@ public sealed class WebGpuSteps
 	// Every view counts its frames (the Render event) and records its device and path events.
 	private static FrameworkElement BuildView()
 	{
-		var view = new WebGpuRenderView();
+		var view = new WebGpuRenderView { DeviceOptions = SoftwareAdapter() };
 		lock (Gate)
 		{
 			Frames[view] = 0;
@@ -342,6 +346,8 @@ public sealed class WebGpuSteps
 		view.RenderPathChanged += (sender, _) => RecordEvent(sender, "RenderPathChanged");
 		return view;
 	}
+
+	private static WebGpuDeviceOptions SoftwareAdapter() => new() { RenderPath = DeviceRenderPath.Cpu };
 
 	private static void RecordEvent(object? sender, string eventName)
 	{

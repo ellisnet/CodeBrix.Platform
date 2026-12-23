@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -39,7 +38,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="ParityDemo.Core/ParityDemo.Core.csproj" />
-  <Project Path="ParityDemo.LinuxX11/ParityDemo.LinuxX11.csproj" />
-  <Project Path="ParityDemo.LinuxWayland/ParityDemo.LinuxWayland.csproj" />
+  <Project Path="ParityDemo.Linux/ParityDemo.Linux.csproj" />
   <Project Path="ParityDemo.UI/ParityDemo.UI.shproj" Id="69ab94c6-d9c8-428f-9479-3ac38d7b363c" />
 </Solution>

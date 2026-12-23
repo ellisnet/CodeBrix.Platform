@@ -1,14 +1,14 @@
 using CodeBrix.Platform.UI.WebGpu.Internal;
 using Microsoft.UI;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.WebGpu.Tests;
 
 /// <summary>
-/// The element over this machine's real WebGPU device (Readback): the frame the Continuous driver leaves in flight is
+/// The element over a real WebGPU device, this machine's software adapter (Readback): the frame the Continuous driver leaves in flight is
 /// presented when continuous ticking stops - the driver changes, the view is paused, the view leaves the tree. The view
 /// is constructed host-free (never loaded), so its engine is attached and its frames are ended here exactly as its
 /// built-in driver ends them. Every test skips with the engine's reason where there is no adapter.
@@ -22,7 +22,7 @@ public sealed class WebGpuRenderViewGpuTests
 	private static WebGpuRenderView ViewWithAFrameInFlight()
 	{
 		TestGpu.RequireAdapter();
-		var view = new WebGpuRenderView();
+		var view = new WebGpuRenderView { DeviceOptions = TestGpu.Options() };
 		view.Engine.Attach(WebGpuDeviceGateDecision.Proceed, null);
 		view.Engine.SetPixelSize(16, 16);
 		for (var i = 0; i < 2; i++)
@@ -105,7 +105,7 @@ public sealed class WebGpuRenderViewGpuTests
 	{
 		//Arrange
 		TestGpu.RequireAdapter();
-		var view = new WebGpuRenderView { FrameDriver = WebGpuFrameDriver.OnDemand };
+		var view = new WebGpuRenderView { FrameDriver = WebGpuFrameDriver.OnDemand, DeviceOptions = TestGpu.Options() };
 		view.Engine.Attach(WebGpuDeviceGateDecision.Proceed, null);
 		view.Engine.SetPixelSize(16, 16);
 

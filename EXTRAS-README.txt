@@ -24,12 +24,13 @@ application in the canonical shape:
     <Demo>.Core          a net10.0 library: view models, helpers, assets
     <Demo>.UI            a SHARED project (.shproj/.projitems): App.xaml and
                          the XAML pages, compiled into each head
-    <Demo>.LinuxX11      one Exe head per platform
-    <Demo>.LinuxWayland
-    <Demo>.LinuxFrameBuffer
+    <Demo>.Linux             one Exe head per platform: Linux desktop (X11
+                             and Wayland)
+    <Demo>.Windows
     <Demo>.MacOS
-    <Demo>.Win32Skia
-    <Demo>.WinWpfSkia
+    <Demo>.LinuxFrameBuffer
+
+A sample whose entry below says "every head" has all four.
 
 Some demos keep those projects directly under the demo folder; the newer ones
 put them under a src/ sub-folder. The run commands below spell out the correct
@@ -58,13 +59,13 @@ Two consequences worth knowing:
 
 RUNNING A HEAD
 --------------
-    dotnet run --project samples/CodeBrixPlatform/<Demo>/<Demo>.LinuxX11
-    dotnet run --project samples/CodeBrixPlatform/<Demo>/src/<Demo>.LinuxX11   (src/ layout)
+    dotnet run --project samples/CodeBrixPlatform/<Demo>/<Demo>.Linux
+    dotnet run --project samples/CodeBrixPlatform/<Demo>/src/<Demo>.Linux   (src/ layout)
 
-Head requirements are the platform's own: the X11 head needs DISPLAY, the
-Wayland head needs a running compositor, the FrameBuffer head needs a real
-framebuffer device (or the CodeBrix.Develop emulator), the WPF and Win32 heads
-need Windows, and the macOS head needs macOS.
+Head requirements are the platform's own: the Linux head needs an X11 or a
+Wayland session, the FrameBuffer head needs a real framebuffer device (or the
+CodeBrix.Develop emulator), the Windows head needs Windows, and the macOS head
+needs macOS.
 
 FrameBuffer heads and the emulated runtime. Every from-source <Demo>.LinuxFrameBuffer
 head takes its runtime from ONE shared file, samples/CodeBrixPlatform/FrameBufferRuntime.targets,
@@ -89,7 +90,7 @@ SAMPLE APPLICATIONS (samples/CodeBrixPlatform/)
 
 PlayTestDemo
 -------------
-    samples/CodeBrixPlatform/PlayTestDemo    six heads + tests (src/ layout)
+    samples/CodeBrixPlatform/PlayTestDemo    every head + tests (src/ layout)
 
 A dedicated application for PlayTest control and picker regression coverage.
 Its shared XAML contains checked controls, a nested scrolling target and normal
@@ -110,14 +111,14 @@ Uses SilverAssertions, disabled nullable/implicit usings, and source references
 to the framework. No local preview NuGet feed or CodeBrix.Samples clone is needed.
 See the sample README for headed mode, theme/orientation preferences and layout.
 
-    dotnet run --project samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.LinuxX11 -c Release
+    dotnet run --project samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.Linux -c Release
     dotnet test --project samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj -c Release
     dotnet test --project samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.NoOpenGL.PlayTests/PlayTestDemo.NoOpenGL.PlayTests.csproj -c Release
 
 JustBetweenUs
 -------------
     samples/CodeBrixPlatform/JustBetweenUs
-    Six heads + JustBetweenUs.Encryption + Tests/JustBetweenUs.Encryption.Tests
+    Every head + JustBetweenUs.Encryption + Tests/JustBetweenUs.Encryption.Tests
 
 The in-repo copy of the reference application, and the closest thing the
 repository has to a "what a real CodeBrix.Platform app looks like" example. A
@@ -128,19 +129,19 @@ IEncryptionService in a separate library.
 Demonstrates: the .Core + .UI + heads layout; dependency injection and
 view-model binding; a Shared/ folder of view models and assets linked into
 .Core rather than copied (the src-platforms sample has a parallel Shared/
-folder of its own); and four add-ins at once - Lottie
-(Shared/Assets/star_icon.json), SVG (Shared/Assets/*.svg), SkiaSharp.Views and
-Graphics2DSK. The assets are embedded resources, not content files.
+folder of its own); and two add-ins at once - Lottie
+(Shared/Assets/star_icon.json) and SVG (Shared/Assets/*.svg). The assets are
+embedded resources, not content files.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Linux
 Test the encryption library:
     dotnet test samples/CodeBrixPlatform/JustBetweenUs/Tests/JustBetweenUs.Encryption.Tests
 
 EmulateFrameBufferDemo
 ----------------------
     samples/CodeBrixPlatform/EmulateFrameBufferDemo
-    Linux heads only (X11, Wayland, FrameBuffer); one EmulateFrameBufferDemo.slnx
+    Linux and FrameBuffer heads only; one EmulateFrameBufferDemo.slnx
 
 ONE OF THE TWO SAMPLES THAT CONSUME THE PLATFORM FROM NUGET PACKAGES (the
 other is KeyPressTester_packages), exactly as a real application does. That is
@@ -156,20 +157,23 @@ and an offscreen WebView (address bar, "Wikipedia Home"), plus a sketch pad
 
 Demonstrates: package-shaped consumption; the FrameBuffer builder's
 Orientation(..., isPreferredOrientation: true) and AutoRotationEnabled
-options; UseDirectSkiaCanvasMode(); the Graphics3DGL, WebView and
-SkiaSharp.Views add-ins together on one page.
+options; an SKCanvasElement subclass (Rendering/SketchCanvas.cs) that draws with
+CodeBrix.Imaging.Drawing.GraphicsCore; the Graphics3DGL and WebView add-ins
+together on one page.
 
-Run (X11):
-    dotnet run --project samples/CodeBrixPlatform/EmulateFrameBufferDemo/src/EmulateFrameBufferDemo.LinuxX11
+Run:
+    dotnet run --project samples/CodeBrixPlatform/EmulateFrameBufferDemo/src/EmulateFrameBufferDemo.Linux
 The WebView pane needs the system WPE WebKit runtime on Linux:
     sudo apt install libwpewebkit-2.0-1 libwpebackend-fdo-1.0-1 libwpe-1.0-1
 
 ParityDemo
 ----------
     samples/CodeBrixPlatform/ParityDemo
-    Two Linux heads only (X11, Wayland); ParityDemo.Linux.slnx
+    Linux and Windows heads; ParityDemo.Linux.slnx, ParityDemo.Windows.slnx
 
-The X11-versus-Wayland behavior harness. One page exercises popups and
+The harness for comparing one windowing system with another: the Linux head on
+X11 and on Wayland (SDL_VIDEO_DRIVER=x11 or wayland chooses), and Windows. One
+page exercises popups and
 flyouts (ComboBox drop-down, MenuFlyout with a sub-menu, ContentDialog,
 ToolTip), clipboard (copy rich content, paste and inspect the offered
 formats), drag-and-drop (a drop zone for files and text), and window chrome
@@ -190,12 +194,12 @@ Setting PARITYDEMO_RESULTS=<path> additionally writes the result lines to that
 file.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/ParityDemo/ParityDemo.LinuxX11
-    dotnet run --project samples/CodeBrixPlatform/ParityDemo/ParityDemo.LinuxWayland
+    dotnet run --project samples/CodeBrixPlatform/ParityDemo/ParityDemo.Linux
+    SDL_VIDEO_DRIVER=x11 dotnet run --project samples/CodeBrixPlatform/ParityDemo/ParityDemo.Linux
 
 EvaluateUIElementsDemo
 ----------------------
-    samples/CodeBrixPlatform/EvaluateUIElementsDemo    six heads
+    samples/CodeBrixPlatform/EvaluateUIElementsDemo    every head
     Add-in: CodeBrix.Platform.Lottie (for the ProgressRing scenario)
 
 An evaluation rig for looking at UI elements by hand rather than in saved
@@ -212,7 +216,7 @@ beside a box that overrides the focused and pointer-over theme resources, the
 WinUI way to keep an application's own colours in those states), the
 ProgressRing, a NavigationView with its pane shut, a SplitView with an Overlay
 pane, an Image under Stretch UniformToFill (the two-colour picture is made at
-run time with SkiaSharp), ToggleSwitches reaching their off state by different
+run time with Skia), ToggleSwitches reaching their off state by different
 routes, and a ToggleButton checked and cleared.
 
 Demonstrates: the .Core + .UI + heads layout with the catalogue of scenarios in
@@ -224,13 +228,12 @@ that maps a catalogue key to a UserControl; and the Lottie add-in referenced
 from source, which is what makes the core's ProgressRing draw at all.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.LinuxX11
-    dotnet run --project samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.LinuxWayland
-    (the FrameBuffer, MacOS, Win32Skia and WinWpfSkia heads follow the same pattern)
+    dotnet run --project samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.Linux
+    (the other heads follow the same pattern)
 
 KeyPressTester
 --------------
-    samples/CodeBrixPlatform/KeyPressTester    six heads
+    samples/CodeBrixPlatform/KeyPressTester    every head
     No add-in
 
 A key diagnostics page: every key press is recorded by several independent
@@ -246,11 +249,11 @@ is activated. KEYPRESSTESTER_LOG_FILE=<path> also appends every log line to
 that file.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.Linux
 
 KeyPressTester_packages
 -----------------------
-    samples/CodeBrixPlatform/KeyPressTester_packages    six heads; one KeyPressTester.slnx
+    samples/CodeBrixPlatform/KeyPressTester_packages    every head; one KeyPressTester.slnx
 
 The same KeyPressTester application (identical .UI shared project) built from
 the CodeBrix.Platform packages on nuget.org alone, exactly as a real
@@ -261,11 +264,11 @@ Directory.Build.props from being imported, so it builds like an application
 outside the repository.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/KeyPressTester_packages/KeyPressTester.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/KeyPressTester_packages/KeyPressTester.Linux
 
 FileFolderDialogDemo
 --------------------
-    samples/CodeBrixPlatform/FileFolderDialogDemo    six heads
+    samples/CodeBrixPlatform/FileFolderDialogDemo    every head
 
 The file and folder pickers on every head, with a status line reporting what
 came back. Buttons: Select File (any type), Select File (.txt / .md only),
@@ -277,11 +280,11 @@ FolderPicker - with SuggestedStartLocation, file-type filters, multi-select,
 and writing to a picked file.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.Linux
 
 AdvancedTextEditDemo
 --------------------
-    samples/CodeBrixPlatform/AdvancedTextEditDemo    six heads (src/ layout)
+    samples/CodeBrixPlatform/AdvancedTextEditDemo    every head (src/ layout)
     Add-in: CodeBrix.Platform.AdvancedTextEdit
 
 A working code editor: Open and Save, Undo/Redo, Cut/Copy/Paste, a syntax
@@ -292,11 +295,11 @@ state. A property pane lists the properties of whichever object the
 Editor / TextArea / Options selector picks.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.Linux
 
 AudioPlayerDemo
 ---------------
-    samples/CodeBrixPlatform/AudioPlayerDemo    six heads
+    samples/CodeBrixPlatform/AudioPlayerDemo    every head
     Add-in: CodeBrix.Platform.AudioPlayer
 
 Three panes: a song player (two sample songs, one of five formats - WAV, MP3,
@@ -317,22 +320,22 @@ CodeBrix.Audio.ModestSynth and calls both Register()s at start-up.
 
 Self-test: AUDIOPLAYERDEMO_SELFTEST=1 makes the app exercise the whole player
 once loaded, print "APD-SELFTEST: PASS|FAIL <step>" lines and exit with the
-failure count - the scripted X11 smoke verification.
+failure count - the scripted smoke verification.
 
 Media assets come from samples/assets (see SHARED SAMPLE ASSETS below).
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.Linux
 
 VideoPlayerDemo
 ---------------
-    samples/CodeBrixPlatform/VideoPlayerDemo    six heads
+    samples/CodeBrixPlatform/VideoPlayerDemo    every head
     Add-in: CodeBrix.Platform.VideoPlayer
 
-One page: the VideoPlayer element filling the window, a drop-down of the seven
-sample clips (landscape and portrait, in WebM, CodeBrix Mode1 and CodeBrix
-Mode2 form, plus a chaptered Mode2 clip) plus a free-text path box, transport (Play/Pause/Stop, Loop,
-Volume) with a Slider bound to PositionSeconds - the AudioPlayerDemo scrubber
+One page: the VideoPlayer element filling the window, a drop-down of the sample
+clips (landscape and portrait, in WebM, CodeBrix Mode1 and CodeBrix Mode2 form,
+plus a chaptered Mode2 clip) plus a free-text path box, transport
+(Play/Pause/Stop, Loop, Volume) with a Slider bound to PositionSeconds - the AudioPlayerDemo scrubber
 markup, unchanged, proving one markup drives either element - a render-path
 drop-down (GpuAuto / GpuNoFallback / Cpu, applied before opening), a
 "preloaded loop" option, an ActiveRenderPath / EffectsActive readout and a
@@ -346,7 +349,7 @@ that clip, play for about three seconds, capture the presented frame to a PNG
 under CODEBRIX_VIDEOPLAYER_SMOKE_OUT, print one "VPD-SMOKE: <fact>" line per
 fact and exit 0 or 1. CODEBRIX_VIDEOPLAYER_SMOKE_RENDERPATH picks the path and
 CODEBRIX_VIDEOPLAYER_SMOKE_LUT adds a .cube grade before the clip is opened -
-the scripted X11 smoke verification. CODEBRIX_VIDEOPLAYER_SMOKE_PAUSEDLUT adds a
+the scripted smoke verification. CODEBRIX_VIDEOPLAYER_SMOKE_PAUSEDLUT adds a
 .cube grade AFTER the three seconds, with playback PAUSED, and captures the
 picture either side of it: on the graphics path the picture must change with no
 seek (the element recomposes the frame it is holding), and on the processor path
@@ -355,24 +358,24 @@ with AllowEffectsOnCpu left false it must not change at all.
 Media assets come from samples/assets/video (see SHARED SAMPLE ASSETS below).
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.Linux
 
 WebGpuDemo
 ----------
-    samples/CodeBrixPlatform/WebGpuDemo    six heads + two PlayTests projects
+    samples/CodeBrixPlatform/WebGpuDemo    every head + two PlayTests projects
     Add-in: CodeBrix.Platform.WebGpu
 
-Four pages: a WGSL triangle recorded with the raw CodeBrix.WebGpu.Native binding
+Four pages: a WGSL triangle recorded with CodeBrix.GraphicsCore's raw WebGPU binding
 in the Render event (the add-in is its only dependency); glTF models (Cube Pets,
 the Survival Kit chest and the Avian, CC0) drawn into the view by
-CodeBrix.WebGpu.Graphics through the view's sharing contracts, with a
+CodeBrix.GraphicsCore.Graphics3D through the view's sharing contracts, with a
 procedural sky and an orbit camera; an IWebGpuRenderer set from XAML; and a
 Controls page with the Continuous / OnDemand / Manual drivers, Invalidate,
-pause, a TargetFrameRate slider, the RenderPath and a SkiaSharp HUD drawn by the
-Overlay event. Each head's Program.cs shows UseDirectGpuRenderingMode() (and on
-X11 the Vulkan renderer choice) as commented lines.
+pause, a TargetFrameRate slider, the RenderPath and a Skia HUD drawn by the
+Overlay event. Each head's Program.cs shows UseDirectGpuRenderingMode() as a
+commented line.
 
-The DEMO (never the add-in) references CodeBrix.WebGpu.Graphics and
+The DEMO (never the add-in) references CodeBrix.GraphicsCore.Graphics3D and
 CodeBrix.Graphics3D.Gltf2.
 
 PlayTests: tests/WebGpuDemo.PlayTests registers CodeBrix.Platform.PlayTest.WebGpu
@@ -380,12 +383,12 @@ and measures every page with PixelStats; tests/WebGpuDemo.NoWebGpu.PlayTests
 launches with PlayTestOptions.WebGpu = Unavailable.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Linux
     dotnet test --project samples/CodeBrixPlatform/WebGpuDemo/tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj
 
 CommandBarDemo
 --------------
-    samples/CodeBrixPlatform/CommandBarDemo    six heads
+    samples/CodeBrixPlatform/CommandBarDemo    every head
     Add-in: CodeBrix.Platform.CommandBar
 
 A score editor's two tool bars, in the shape a desktop application puts across
@@ -404,15 +407,15 @@ window is open.
 Self-test: COMMANDBARDEMO_SELFTEST=1 makes the app run its scripted checks once
 loaded, print PASS/FAIL lines and exit with the failure count;
 COMMANDBARDEMO_RESULTS=<path> writes the same lines to a file. It drives the
-bars with xdotool and window captures, so run it on the X11 head with DISPLAY
-set.
+bars with xdotool and window captures, so run the Linux head on X11 (in a
+Wayland session with SDL_VIDEO_DRIVER=x11).
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.Linux
 
 FlexPanelDemo
 -------------
-    samples/CodeBrixPlatform/FlexPanelDemo    six heads
+    samples/CodeBrixPlatform/FlexPanelDemo    every head
     Add-in: CodeBrix.Platform.FlexPanel
 
 A live flexbox playground: Direction, JustifyContent, AlignItems,
@@ -424,11 +427,11 @@ Below the playground are two worked examples: a Grow/Basis row and a
 navigation bar (JustifyContent SpaceBetween + AlignItems Center).
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.Linux
 
 MediaPlayerDemo
 ---------------
-    samples/CodeBrixPlatform/MediaPlayerDemo    six heads
+    samples/CodeBrixPlatform/MediaPlayerDemo    every head
     Add-in: CodeBrix.Platform.MediaPlayer
 
 A URL box, a Load button and a Stretch selector (None, Uniform, UniformToFill,
@@ -442,11 +445,11 @@ VideoLAN.LibVLC.Windows PackageReference that lays the native runtime into the
 app output. The macOS head uses the platform's built-in AVFoundation support.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.Linux
 
 PlotterViewDemo
 ---------------
-    samples/CodeBrixPlatform/PlotterViewDemo    six heads (src/ layout)
+    samples/CodeBrixPlatform/PlotterViewDemo    every head (src/ layout)
     Add-in: CodeBrix.Platform.PlotterView
 
 A chart gallery driven by a drop-down: live streaming signal, function series,
@@ -456,11 +459,26 @@ zooms, middle-drag draws a zoom box, left-click tracks a point, double-middle-
 click (or A / Home) resets, one finger pans and two fingers pinch on touch.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.Linux
+
+SkiaSharpViewsDemo
+------------------
+    samples/CodeBrixPlatform/SkiaSharpViewsDemo    every head (src/ layout)
+    Add-in: CodeBrix.Platform.SkiaSharp.Views
+
+The one sample that draws with SkiaSharp, and the test application of the one
+add-in that uses it: shapes, text and an image in an SKXamlCanvas, an animation
+driven by Invalidate(), a Pause button, and a canvas that follows the pointer
+(IgnorePixelScaling = true). Its Linux heads carry the
+SkiaSharp.NativeAssets.Linux reference such an application needs; the SkiaSharp
+package brings the Windows and macOS natives itself.
+
+Run:
+    dotnet run --project samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.Linux
 
 TerminalViewDemo
 ----------------
-    samples/CodeBrixPlatform/TerminalViewDemo    six heads (src/ layout)
+    samples/CodeBrixPlatform/TerminalViewDemo    every head (src/ layout)
     Add-in: CodeBrix.Platform.TerminalView
 
 A terminal emulator view that echoes what you type locally, with a "Replay
@@ -470,11 +488,11 @@ readout. Selection plus right-click or Ctrl+Shift+C / Ctrl+Shift+V does copy
 and paste.
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.Linux
 
 TriPaneViewDemo
 ---------------
-    samples/CodeBrixPlatform/TriPaneViewDemo    six heads
+    samples/CodeBrixPlatform/TriPaneViewDemo    every head
     No add-in: TriPaneView is a Toolkit type, folded into the core package
 
 Three resizable panes - a full-height side pane, and an upper and a lower pane
@@ -493,14 +511,14 @@ Self-test: TRIPANEVIEWDEMO_SELFTEST=1 makes the app run its scripted checks once
 loaded, print PASS/FAIL lines and exit with the failure count;
 TRIPANEVIEWDEMO_RESULTS=<path> writes the same lines to a file. It drags the
 dividers with injected pointer input and reshapes the window with xdotool, so
-run it on the X11 head with DISPLAY set.
+run the Linux head on X11 (in a Wayland session with SDL_VIDEO_DRIVER=x11).
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.Linux
 
 WebViewDemo
 -----------
-    samples/CodeBrixPlatform/WebViewDemo    six heads
+    samples/CodeBrixPlatform/WebViewDemo    every head
     Add-in: CodeBrix.Platform.WebView
 
 An address box with Go / Back / Forward over a WebView2 control, plus download
@@ -522,7 +540,7 @@ The Linux heads need the system WPE WebKit runtime:
     sudo apt install libwpewebkit-2.0-1 libwpebackend-fdo-1.0-1 libwpe-1.0-1
 
 Run:
-    dotnet run --project samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.LinuxX11
+    dotnet run --project samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.Linux
 
 ================================================================================
 
@@ -560,7 +578,7 @@ AudioPlayerDemo (the audio) and VideoPlayerDemo (video/).
                                             plays through instead, when the
                                             MIDI pane's instrument drop-down
                                             names it
-    video/                                  seven short AV1 clips (landscape
+    video/                                  short AV1 clips (landscape
                                             and portrait, in WebM, CodeBrix
                                             Mode1 and CodeBrix Mode2 form, one
                                             of them a chaptered Mode2 clip with
@@ -593,25 +611,6 @@ DEVELOPER TOOLS (tools/)
 ========================
 None of these tools is packed into any NuGet package.
 
-WaylandBindingsGenerator
-------------------------
-    tools/WaylandBindingsGenerator
-
-Generates the committed C# Wayland protocol bindings for the native Wayland
-head (src/Platform.UI.Runtime.Skia.Wayland/Wayland_Bindings/). It is a frozen,
-CodeBrix-owned fork of the MIT-licensed NWayland bindings generator, driven by
-pinned copies of the MIT protocol XML from the freedesktop wayland and
-wayland-protocols repositories under tools/WaylandBindingsGenerator/protocols.
-
-Regenerate, then review and commit the diff under Wayland_Bindings/:
-
-    dotnet run --project tools/WaylandBindingsGenerator/src/GeneratorRunner
-
-Never hand-edit the generated bindings. PORTING-NOTES.txt in that folder holds
-the upstream commit SHAs, the fork patch list, and how to add or upgrade a
-protocol; LICENSE-NWayland.md holds the upstream MIT license text. Attribution
-for the whole Wayland effort is in THIRD-PARTY-NOTICES.txt at the repo root.
-
 ResourcesExtractor
 ------------------
     tools/ResourcesExtractor    (ResourcesExtractor.slnx, Windows only)
@@ -630,8 +629,8 @@ UIReqsFrameCompare
 
 Compares two folders of saved UIReqs frames (CODEBRIX_UIREQS_FRAME_SAVE)
 pixel by pixel and reports every frame that differs, is missing, or is extra,
-with a diff image per differing frame. It uses SkiaSharp at the family's
-locked version, read from src/Directory.Build.targets. The groups listed in
+with a diff image per differing frame. It reads and writes the pictures with
+CodeBrix.GraphicsCore, at the version in src/Directory.Build.targets. The groups listed in
 build/test-scripts/uireqs-frame-compare.informational (whole groups, or single
 features as <Group>/<feature>) are reported but never fail the comparison. --self-test <baseline-folder> checks the tool itself.
 See the UIReqs part of MAINTAINER-README.txt's TESTING section.
@@ -732,7 +731,7 @@ Other files in build/
                                  src/Platform.UI/Themes/WinUI - edit the
                                  $winui_path placeholder before running
     Install-Tizen.ps1            installs the Tizen SDK/CLI on a CI agent
-                                 (adapted from SkiaSharp's install-tizen.ps1)
+                                 (adapted; its header names its source)
     Install-WindowsSdkISO.ps1    installs a Windows 10 SDK, by build number,
                                  from its ISO on a CI agent
     assets/MyAppXamlTrim-hints.txt  the trimming-hints fixture used with the
@@ -748,10 +747,10 @@ APPLICATION TEMPLATE (templates/)
     templates/TemplateApp.zip
 
 The scaffold behind CodeBrix.Develop's "New CodeBrix.Platform Application".
-It contains a complete six-head application named TemplateApp - TemplateApp.slnx
+It contains a complete application named TemplateApp - TemplateApp.slnx
 plus src/TemplateApp.Core, src/TemplateApp.UI (App.xaml, Views/MainPage.xaml)
-and the LinuxX11, LinuxWayland, LinuxFrameBuffer, MacOS, Win32Skia and
-WinWpfSkia heads - which the IDE unpacks and renames. It is data, not a
+and the Linux, Windows, MacOS and LinuxFrameBuffer heads - which the IDE
+unpacks and renames. It is data, not a
 buildable project in this repository; keep it in step with the reference
 structure documented in AGENT-README.txt.
 

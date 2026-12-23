@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
   </Folder>
@@ -42,9 +41,8 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/PlayTestDemo.Core/PlayTestDemo.Core.csproj" />
+    <Project Path="src/PlayTestDemo.Linux/PlayTestDemo.Linux.csproj" />
     <Project Path="src/PlayTestDemo.UI/PlayTestDemo.UI.shproj" />
-    <Project Path="src/PlayTestDemo.LinuxX11/PlayTestDemo.LinuxX11.csproj" />
-    <Project Path="src/PlayTestDemo.LinuxWayland/PlayTestDemo.LinuxWayland.csproj" />
     <Project Path="src/PlayTestDemo.LinuxFrameBuffer/PlayTestDemo.LinuxFrameBuffer.csproj" />
   </Folder>
   <Folder Name="/tests/">

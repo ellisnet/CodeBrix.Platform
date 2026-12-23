@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -38,14 +36,11 @@
   <Folder Name="/Platform/AddIns/">
     <Project Path="../../../src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Skia.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Core.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.Core.csproj" />
   </Folder>
   <Folder Name="/Platform/Tools/">
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="VideoPlayerDemo.Core/VideoPlayerDemo.Core.csproj" />
+  <Project Path="VideoPlayerDemo.Windows/VideoPlayerDemo.Windows.csproj" />
   <Project Path="VideoPlayerDemo.UI/VideoPlayerDemo.UI.shproj" Id="42e7ae4d-8038-4bfc-a21a-8d125527f5e2" />
-  <Project Path="VideoPlayerDemo.Win32Skia/VideoPlayerDemo.Win32Skia.csproj" />
-  <Project Path="VideoPlayerDemo.WinWpfSkia/VideoPlayerDemo.WinWpfSkia.csproj" />
 </Solution>

@@ -24,7 +24,6 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
@@ -45,8 +44,8 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/WebGpuDemo.Core/WebGpuDemo.Core.csproj" />
-    <Project Path="src/WebGpuDemo.UI/WebGpuDemo.UI.shproj" />
     <Project Path="src/WebGpuDemo.MacOS/WebGpuDemo.MacOS.csproj" />
+    <Project Path="src/WebGpuDemo.UI/WebGpuDemo.UI.shproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj" />

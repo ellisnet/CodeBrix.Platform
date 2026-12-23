@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
 using CodeBrix.Platform.PlayTest.OpenGL;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using PlayTestDemo.Views;
 using SilverAssertions;
 using Xunit;
@@ -57,9 +57,7 @@ public sealed class NoOpenGLTests(NoOpenGLFixture fixture) : PageTest(fixture.Ap
         await Page.GetByRole(AriaRole.Button, new() { Name = "Try OpenGL", Exact = true }).ClickAsync();
         await Expect(Page.GetByTestId("GLFallback")).ToHaveTextAsync("3D preview unavailable on this machine");
         await Expect(Page.GetByTestId("GLStatus")).ToContainTextAsync("OpenGL unavailable");
-        await Expect(Page.GetByTestId("SkiaGLStatus")).ToHaveTextAsync("GPU Skia unavailable");
         var view = await Page.EvaluateAsync(() => (OpenGLView)fixture.View.Content);
         (await Page.EvaluateAsync(() => view.Square.GetGLInitializationState().Status)).Should().Be(GLInitializationStatus.InitializationFailed);
-        (await Page.EvaluateAsync(() => view.Circle.IsGpuInitialized)).Should().Be(false);
     }
 }

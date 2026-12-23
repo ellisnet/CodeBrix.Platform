@@ -1,6 +1,8 @@
 using CodeBrix.Platform.UI.Hosting;
 using System;
 
+// ReSharper disable CheckNamespace
+
 namespace AdvancedTextEditDemo;
 
 internal class Program
@@ -13,7 +15,6 @@ internal class Program
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
             .UseMacOS()
-            .UseDirectSkiaCanvasMode() //Experimental - should be safe to leave enabled
             .Build();
 
         host.Run();

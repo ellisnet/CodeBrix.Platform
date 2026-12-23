@@ -4,7 +4,7 @@ using System;
 using System.Linq;
 
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

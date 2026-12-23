@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.Core: the platform-neutral half of the WinRT API surface (the shared tree; *.skia.cs files are
-	excluded because CodeBrixRuntimeIdentifier is Core). No SkiaSharp reference: the Skia half (Platform.Skia.csproj,
+	excluded because CodeBrixRuntimeIdentifier is Core). No Skia library reference: the Skia half (Platform.Skia.csproj,
 	assembly CodeBrix.Platform) implements the platform contracts this assembly calls.
 	-->
 	<PropertyGroup>

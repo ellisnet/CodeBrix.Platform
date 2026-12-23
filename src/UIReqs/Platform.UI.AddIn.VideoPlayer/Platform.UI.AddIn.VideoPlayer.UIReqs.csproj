@@ -17,16 +17,15 @@
 		     its steps and hooks run for THESE scenarios. -->
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
 
-		<!-- The add-in whose requirements these are, in its .Skia flavour. The playback engine and
-		     the off-screen graphics context (Graphics3DGL) flow in through it; nothing here ever
+		<!-- The add-in whose requirements these are, in its .Skia flavour. The playback engine
+		     flows in through it; nothing here ever
 		     names the AV1, Opus or authoring packages, which are an application's own choice. -->
 		<ProjectReference Include="..\..\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
 
 		<!-- The add-in references this with PrivateAssets="all" - the assembly has no nuget of its
 		     own and ships inside the main framework package - so it does NOT flow across the
-		     project reference into a test run, and the presenter logs through it (the once-per-
-		     process processor-effects warning and the line that says why the graphics path was not
-		     taken). The add-in's own .Tests csproj names it for exactly this reason. -->
+		     project reference into a test run, and the player and its
+		     render driver log through it. The add-in's own .Tests csproj names it for exactly this reason. -->
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
 	</ItemGroup>
 
@@ -36,6 +35,12 @@
 		     executables of the pair (the twin links them through the common targets) and the steps
 		     reach them by absolute path, computed from the assembly's own folder. -->
 		<Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
 	</ItemGroup>
 
 </Project>

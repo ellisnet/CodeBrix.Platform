@@ -6,8 +6,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using SkiaSharp;
-using SkiaSharp.SceneGraph;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.Skia.SceneGraph;
 
 namespace CodeBrix.Platform.UI.Lottie.Engine;
 
@@ -61,7 +61,7 @@ internal sealed class LottiePlayer
 	private readonly Stopwatch _stopwatch = new Stopwatch();
 	private readonly object _gate = new();
 
-	private SkiaSharp.Skottie.Animation? _animation;
+	private CodeBrix.GraphicsCore.Skottie.Animation? _animation;
 	private ITickSource? _timer;
 	private LottiePlayState? _playState;
 	private TimeSpan? _progress;
@@ -85,7 +85,7 @@ internal sealed class LottiePlayer
 	internal event Action<bool>? IsPlayingChanged;
 
 	/// <summary>The animation, or null before one is set.</summary>
-	internal SkiaSharp.Skottie.Animation? Animation
+	internal CodeBrix.GraphicsCore.Skottie.Animation? Animation
 	{
 		get => _animation;
 		set => _animation = value;
@@ -103,11 +103,11 @@ internal sealed class LottiePlayer
 	/// <param name="json">The animation JSON.</param>
 	/// <returns>The animation.</returns>
 	/// <exception cref="InvalidOperationException">The JSON is not a Lottie animation Skottie can load.</exception>
-	internal static SkiaSharp.Skottie.Animation CreateAnimation(string json)
+	internal static CodeBrix.GraphicsCore.Skottie.Animation CreateAnimation(string json)
 	{
 		var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
 
-		if (SkiaSharp.Skottie.Animation.TryCreate(stream, out var animation))
+		if (CodeBrix.GraphicsCore.Skottie.Animation.TryCreate(stream, out var animation))
 		{
 			animation.Seek(0);
 			return animation;
@@ -219,7 +219,7 @@ internal sealed class LottiePlayer
 
 			if (_invalidationController is null)
 			{
-				_invalidationController = new SkiaSharp.SceneGraph.InvalidationController();
+				_invalidationController = new CodeBrix.GraphicsCore.Skia.SceneGraph.InvalidationController();
 				_invalidationController.Begin();
 			}
 

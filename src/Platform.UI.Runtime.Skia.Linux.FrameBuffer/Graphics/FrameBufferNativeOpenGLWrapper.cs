@@ -15,7 +15,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer;
 /// head, which has no windowing system. Two context sources are tried in order:
 /// <list type="number">
 /// <item>A DRM/GBM device (render nodes first — they need no DRM master, so this works even
-/// while the DRMRenderer scans out on the same GPU; card nodes as a fallback). The context is
+/// while another process scans out on the same GPU; card nodes as a fallback). The context is
 /// made current with no EGL surface (EGL_KHR_surfaceless_context) since GLCanvasElement
 /// renders into its own framebuffer object.</item>
 /// <item>The Mesa EGL surfaceless platform (EGL_MESA_platform_surfaceless), which selects a
@@ -34,6 +34,9 @@ internal sealed class FrameBufferNativeOpenGLWrapper : INativeOpenGLWrapper
 
 	[DllImport("libgbm.so.1")]
 	private static extern void gbm_device_destroy(IntPtr gbm);
+
+	[DllImport("libgbm.so.1")]
+	private static extern IntPtr gbm_create_device(int fd);
 
 	private IntPtr _eglDisplay;
 	private IntPtr _glContext;
@@ -62,7 +65,7 @@ internal sealed class FrameBufferNativeOpenGLWrapper : INativeOpenGLWrapper
 				continue;
 			}
 
-			var gbmDevice = LibDrm.gbm_create_device(fd);
+			var gbmDevice = gbm_create_device(fd);
 			if (gbmDevice == IntPtr.Zero)
 			{
 				_ = Libc.close(fd);
@@ -184,7 +187,7 @@ internal sealed class FrameBufferNativeOpenGLWrapper : INativeOpenGLWrapper
 	private static IEnumerable<string> DriDevicePaths()
 	{
 		// Render nodes first: offscreen rendering needs no DRM master, so these work even
-		// while another process (or this head's DRMRenderer) owns the display.
+		// while another process owns the display.
 		for (var i = 128; i <= 135; i++)
 		{
 			yield return $"/dev/dri/renderD{i}";

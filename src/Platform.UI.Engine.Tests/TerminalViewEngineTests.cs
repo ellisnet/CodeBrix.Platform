@@ -5,7 +5,7 @@ using System.Linq;
 using CodeBrix.Platform.UI.TerminalView.Engine;
 using CodeBrix.Terminal.Engine;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;
@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// <summary>
 /// The TerminalView engine (WPE1 C6): TerminalRenderer owns a CodeBrix.Terminal terminal, paints its cell grid, cursor
 /// and selection onto an SKCanvas and runs the selection gestures; TerminalInputEncoder turns the engine's own key
-/// names into VT sequences. Both run with only the engine Cores, SkiaSharp/HarfBuzz and a platform font source in the
+/// names into VT sequences. Both run with only the engine Cores, Skia/HarfBuzz and a platform font source in the
 /// process - and no WinUI assembly loads.
 /// </summary>
 public class TerminalViewEngineTests

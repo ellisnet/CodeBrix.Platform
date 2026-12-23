@@ -15,15 +15,15 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// <summary>
 /// The host-free Core proof over EVERY Core assembly the family produces (plan gate G6, Phase D): the framework's
 /// Core assemblies and every add-in's Core assembly are read from their build output (metadata only - nothing is
-/// loaded, so the SkiaSharp an R7 Core references stays out of this process) and their assembly references are
+/// loaded, so the Skia library an R7 Core references stays out of this process) and their assembly references are
 /// checked. No Core assembly may reference a Skia assembly of the platform (the framework's Skia twins, the heads,
 /// or any add-in's platform assembly). A Core assembly that is not a Skia-canvas add-in Core (plan rule R7) may not
-/// reference SkiaSharp or HarfBuzzSharp either, directly or through another Core assembly. The list of assemblies
+/// reference a Skia library (CodeBrix.GraphicsCore, SkiaSharp, HarfBuzzSharp) either, directly or through another Core assembly. The list of assemblies
 /// comes from this project's csproj (the CoreAssembly assembly metadata).
 /// </summary>
 public class CoreAssemblyReferenceTests
 {
-	/// <summary>Every Core assembly of the family: the framework's twelve and the add-ins' fifteen (8 of them R7).</summary>
+	/// <summary>Every Core assembly of the family: the framework's twelve and the add-ins' fourteen (7 of them R7).</summary>
 	private static readonly string[] ExpectedCoreAssemblies =
 	{
 		"CodeBrix.Platform.UI.Core", "CodeBrix.Platform.UI.Composition.Core", "CodeBrix.Platform.Core",
@@ -32,10 +32,11 @@ public class CoreAssemblyReferenceTests
 		"CodeBrix.Platform.UI.FluentTheme.v1.Core", "CodeBrix.Platform.UI.FluentTheme.v2.Core",
 		"CodeBrix.Platform.UI.Adapter.Microsoft.Extensions.Logging.Core", "CodeBrix.Platform.Extensions.Logging.Core",
 		"CodeBrix.Platform.UI.FlexPanel.Core", "CodeBrix.Platform.UI.CommandBar.Core", "CodeBrix.Platform.AppSettings.Core",
-		"CodeBrix.Platform.UI.AudioPlayer.Core", "CodeBrix.Platform.WinUI.Graphics3DGL.Core", "CodeBrix.Platform.UI.VideoPlayer.Core",
+		"CodeBrix.Platform.UI.AudioPlayer.Core", "CodeBrix.Platform.UI.Graphics3DGL.Core", "CodeBrix.Platform.UI.VideoPlayer.Core",
 		"CodeBrix.Platform.UI.WebGpu.Core",
-		"CodeBrix.Platform.SkiaSharp.Views.Core", "CodeBrix.Platform.WinUI.Graphics2DSK.Core", "CodeBrix.Platform.UI.Svg.Core",
-		"CodeBrix.Platform.UI.Lottie.Core", "CodeBrix.Platform.UI.TextLayout.Core", "CodeBrix.Platform.UI.AdvancedTextEdit.Core",
+		"CodeBrix.Platform.UI.TextLayout.Core",
+		"CodeBrix.Platform.SkiaSharp.Views.Core", "CodeBrix.Platform.UI.Svg.Core",
+		"CodeBrix.Platform.UI.Lottie.Core", "CodeBrix.Platform.UI.AdvancedTextEdit.Core",
 		"CodeBrix.Platform.UI.TerminalView.Core", "CodeBrix.Platform.UI.PlotterView.Core",
 	};
 
@@ -43,11 +44,11 @@ public class CoreAssemblyReferenceTests
 	private static readonly string[] PlatformSkiaAssemblies =
 	{
 		"CodeBrix.Platform.UI", "CodeBrix.Platform.UI.Composition", "CodeBrix.Platform", "CodeBrix.Platform.UI.Dispatching",
-		"CodeBrix.Platform.UI.Toolkit", "CodeBrix.Platform.UI.XamlHost", "CodeBrix.Platform.UI.XamlHost.Skia.Wpf",
+		"CodeBrix.Platform.UI.Toolkit",
 		"CodeBrix.Platform.UI.CommandBar", "CodeBrix.Platform.AppSettings", "CodeBrix.Platform.UI.AudioPlayer.Skia",
 		"CodeBrix.Platform.SkiaSharp.Views", "CodeBrix.Platform.UI.Svg", "CodeBrix.Platform.UI.Lottie",
 		"CodeBrix.Platform.UI.TextLayout", "CodeBrix.Platform.UI.AdvancedTextEdit", "CodeBrix.Platform.UI.TerminalView",
-		"CodeBrix.Platform.UI.PlotterView", "CodeBrix.Platform.WinUI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia",
+		"CodeBrix.Platform.UI.PlotterView", "CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia",
 		"CodeBrix.Platform.UI.WebView.Skia", "CodeBrix.Platform.UI.MediaPlayer.Skia", "CodeBrix.Platform.UI.WebGpu.Skia",
 		// Pre-split names of the Core-by-whole libraries: they must not come back as references either.
 		"CodeBrix.Platform.Foundation", "CodeBrix.Platform.Foundation.Logging", "CodeBrix.Platform.UI.FluentTheme",
@@ -73,7 +74,7 @@ public class CoreAssemblyReferenceTests
 
 		//Assert
 		entries.Keys.Should().BeEquivalentTo(ExpectedCoreAssemblies);
-		entries.Values.Count(v => v.IsR7).Should().Be(8);
+		entries.Values.Count(v => v.IsR7).Should().Be(7);
 		missingFiles.Should().BeEmpty();
 	}
 
@@ -98,7 +99,7 @@ public class CoreAssemblyReferenceTests
 			.Should().BeEmpty();
 		if (!entry.IsR7)
 		{
-			references.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal));
+			references.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal) || n.StartsWith("CodeBrix.GraphicsCore", StringComparison.Ordinal));
 			closure.Should().NotContain(n => entries[n].IsR7);
 		}
 	}

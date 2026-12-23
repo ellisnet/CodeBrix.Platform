@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,7 +40,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="TriPaneViewDemo.Core/TriPaneViewDemo.Core.csproj" />
+  <Project Path="TriPaneViewDemo.Windows/TriPaneViewDemo.Windows.csproj" />
   <Project Path="TriPaneViewDemo.UI/TriPaneViewDemo.UI.shproj" Id="f464a9aa-b29c-4f3f-89e6-a98771e1fe1a" />
-  <Project Path="TriPaneViewDemo.Win32Skia/TriPaneViewDemo.Win32Skia.csproj" />
-  <Project Path="TriPaneViewDemo.WinWpfSkia/TriPaneViewDemo.WinWpfSkia.csproj" />
 </Solution>

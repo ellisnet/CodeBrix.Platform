@@ -1,6 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using CodeBrix.Platform.UI.Hosting;
 using CodeBrix.Platform.UI.Runtime.Skia.MacOS;
+using CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia; //Was previously: Uno.UI.Runtime.Skia
 
@@ -36,7 +37,7 @@ public class MacOSHostBuilder : IPlatformHostBuilder
 		=> OperatingSystem.IsMacOS();
 
 	public SkiaHost Create(Func<Microsoft.UI.Xaml.Application> appBuilder, Type appType)
-		=> new MacSkiaHost(appBuilder) { UseSystemMenuBar = _useSystemMenuBar, SystemAppName = _systemAppName };
+		=> new MacOSHost(appBuilder, new SdlHostOptions(), new MacOSPlatform(_systemAppName, _useSystemMenuBar));
 
 	CodeBrixPlatformHost IPlatformHostBuilder.Create(Func<Microsoft.UI.Xaml.Application> appBuilder, Type appType) => Create(appBuilder, appType);
 }

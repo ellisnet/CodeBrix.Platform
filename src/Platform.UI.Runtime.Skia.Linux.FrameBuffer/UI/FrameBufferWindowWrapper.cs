@@ -8,7 +8,7 @@ using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.UI.Dispatching;
 using CodeBrix.Platform.UI.Runtime.Skia;
 
-namespace CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer.UI
+namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer.UI
 
 internal class FrameBufferWindowWrapper : NativeWindowWrapperBase
 {

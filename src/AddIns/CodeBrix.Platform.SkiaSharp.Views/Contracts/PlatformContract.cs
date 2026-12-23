@@ -13,7 +13,7 @@ namespace SkiaSharp.Views.Windows.Contracts;
 /// Callers resolve a service contract once and keep it in a static field, and create a per-element hook once per
 /// element and keep it in a field; neither is called per operation.
 /// <para>
-/// An application names the add-in's SKXamlCanvas and SKSwapChainPanel, which live in this (Core) assembly, so nothing
+/// An application names the add-in's SKXamlCanvas, which lives in this (Core) assembly, so nothing
 /// makes the runtime load the platform assembly that implements the contracts. When a contract is not registered yet,
 /// the platform assemblies of this library are therefore loaded by name and their module initializers (each one's
 /// platform bootstrap) are run: <c>CodeBrix.Platform.SkiaSharp.Views</c> on CodeBrix.Platform, and, by the naming

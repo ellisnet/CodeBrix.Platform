@@ -1,6 +1,6 @@
 #nullable enable
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 
@@ -240,7 +240,7 @@ internal struct EngineRect
 	public readonly double Bottom => _y + _height;
 }
 
-/// <summary>The engine's font conversions to SkiaSharp (the same mapping as the framework's FontWeight/FontStyle/FontStretch extensions).</summary>
+/// <summary>The engine's font conversions to Skia (the same mapping as the framework's FontWeight/FontStyle/FontStretch extensions).</summary>
 internal static class EngineFontExtensions
 {
 	/// <summary>The Skia weight of a numeric weight (the same scale).</summary>

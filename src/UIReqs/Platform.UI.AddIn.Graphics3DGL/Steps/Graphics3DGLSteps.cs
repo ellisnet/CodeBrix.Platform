@@ -3,12 +3,14 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using CodeBrix.Platform.OpenGL;
 using CodeBrix.Platform.UI.AddIn.Graphics3DGL.UIReqs.Support;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using Reqnroll;
 using SilverAssertions;
+using Color = Windows.UI.Color;
 using Panel = Microsoft.UI.Xaml.Controls.Panel;
 
 namespace CodeBrix.Platform.UI.AddIn.Graphics3DGL.UIReqs.Steps;
@@ -33,9 +35,6 @@ public sealed class Graphics3DGLSteps
 
 	/// <summary>The name a feature file shows the element whose shaders cannot compile with.</summary>
 	public const string BrokenShaderCanvasKind = "BrokenShaderCanvas";
-
-	/// <summary>The name a feature file shows the GPU-Skia element with.</summary>
-	public const string SkiaGlCanvasKind = "SkiaGlCanvas";
 
 	/// <summary>
 	/// The prerequisite name every feature file declares with a <c>@needs-graphics3dgl</c> tag:
@@ -65,6 +64,8 @@ public sealed class Graphics3DGLSteps
 	private const string NotedCountKey = "uireqs.graphics3dgl.renderCount.";
 
 	private const string ParentKey = "uireqs.graphics3dgl.parent.";
+
+	private const string OffscreenPixelKey = "uireqs.graphics3dgl.offscreenPixel";
 
 	private static readonly object RegistrationLock = new();
 
@@ -410,73 +411,76 @@ public sealed class Graphics3DGLSteps
 	}
 
 	/// <summary>
-	/// Asserts what the GPU-Skia element says about its own OpenGL: <c>true</c> once the
-	/// off-screen context and its Skia context are up, <c>false</c> when either failed, and
-	/// <c>null</c> while the element is not in the tree.
+	/// Asks the application's window for an off-screen OpenGL context, clears a framebuffer of the scenario's own in it,
+	/// reads its middle pixel back and gives the context back.
 	/// </summary>
-	/// <param name="name">The Gherkin name of the element.</param>
-	/// <param name="expected">"true", "false" or "null".</param>
-	/// <returns>A task that completes when the assertion has been made.</returns>
-	[Then("IsGpuInitialized of {string} is {string}")]
-	public static async Task Then_IsGpuInitialized_of_is(string name, string expected)
+	/// <param name="width">The width of the framebuffer, in pixels.</param>
+	/// <param name="height">The height of the framebuffer, in pixels.</param>
+	/// <param name="color">The colour it is cleared to.</param>
+	/// <returns>A task that completes when the context has been disposed.</returns>
+	[When("an off-screen OpenGL context clears a {int} by {int} framebuffer to {string} and is given back")]
+	public async Task When_an_off_screen_OpenGL_context_clears_a_framebuffer(int width, int height, string color)
 	{
-		bool? actual = null;
-		await TestTargetFixture.RunOnUIThreadAsync(() => actual = SkiaCanvasOf(name).IsGpuInitialized)
-			.ConfigureAwait(false);
-
-		Describe(actual).Should().Be(Expected(expected),
-			"\"{0}\" must report that its GPU drawing is {1}", name, Expected(expected));
-	}
-
-	/// <summary>
-	/// Asserts the size of the surface the GPU-Skia element was handed the last time it painted.
-	/// This is the fact that says the element draws at the size the layout arranged it at, in
-	/// the same device pixels every other measurement in the harness is made in.
-	/// </summary>
-	/// <param name="name">The Gherkin name of the element.</param>
-	/// <param name="width">The expected width, in device pixels.</param>
-	/// <param name="height">The expected height, in device pixels.</param>
-	/// <returns>A task that completes when the assertion has been made.</returns>
-	[Then("the GPU surface of {string} was {int} by {int}")]
-	public static async Task Then_the_GPU_surface_of_was_by(string name, int width, int height)
-	{
-		var actualWidth = 0;
-		var actualHeight = 0;
+		var clear = Colors.Parse(GherkinValue.Unquote(color));
+		var pixel = string.Empty;
 		await TestTargetFixture.RunOnUIThreadAsync(() =>
 		{
-			var canvas = SkiaCanvasOf(name);
-			actualWidth = canvas.SurfaceWidth;
-			actualHeight = canvas.SurfaceHeight;
+			OffscreenGLContext.TryCreate(VirtualApplication.Instance.Root.XamlRoot!, out var context).Should()
+				.BeTrue("the panel's host provides an off-screen OpenGL context");
+			using (context)
+			{
+				pixel = ClearAndRead(context!, width, height, clear);
+			}
 		}).ConfigureAwait(false);
-
-		Size(actualWidth, actualHeight).Should().Be(Size(width, height),
-			"the surface \"{0}\" was given to paint on was asserted", name);
+		_scenarioContext[OffscreenPixelKey] = pixel;
 	}
 
-	/// <summary>
-	/// Asserts that the GPU-Skia element has painted at least so many times. This is the fact
-	/// that says there is a picture to look at, exactly as the render count is for a
-	/// GLCanvasElement.
-	/// </summary>
-	/// <param name="name">The Gherkin name of the element.</param>
-	/// <param name="times">The fewest paints the requirement allows.</param>
-	/// <returns>A task that completes when the assertion has been made.</returns>
-	[Then("the GPU canvas {string} has painted at least {int} times")]
-	public static async Task Then_the_GPU_canvas_has_painted_at_least_times(string name, int times)
+	/// <summary>Asserts the pixel the last off-screen OpenGL context gave back.</summary>
+	/// <param name="color">The expected colour.</param>
+	[Then("the pixel read back from the off-screen OpenGL context is {string}")]
+	public void Then_the_pixel_read_back_from_the_off_screen_OpenGL_context_is(string color)
 	{
-		var actual = 0;
-		await TestTargetFixture.RunOnUIThreadAsync(() => actual = SkiaCanvasOf(name).PaintCount)
-			.ConfigureAwait(false);
+		var expected = Colors.Parse(GherkinValue.Unquote(color));
 
-		actual.Should().BeGreaterThanOrEqualTo(times,
-			"\"{0}\" must have painted at least {1} time(s)", name, times);
+		((string)_scenarioContext[OffscreenPixelKey]).Should().Be(Rgba(expected.R, expected.G, expected.B, expected.A),
+			"what is drawn in an off-screen context is what is read back from it");
 	}
+
+	private static unsafe string ClearAndRead(OffscreenGLContext context, int width, int height, Color clear)
+	{
+		using (context.MakeCurrent())
+		{
+			var gl = context.Gl;
+			var framebuffer = gl.GenFramebuffer();
+			var renderbuffer = gl.GenRenderbuffer();
+			gl.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
+			gl.BindRenderbuffer(RenderbufferTarget.Renderbuffer, renderbuffer);
+			gl.RenderbufferStorage(RenderbufferTarget.Renderbuffer, InternalFormat.Rgba8, (uint)width, (uint)height);
+			gl.FramebufferRenderbuffer(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0,
+				RenderbufferTarget.Renderbuffer, renderbuffer);
+			gl.CheckFramebufferStatus(FramebufferTarget.Framebuffer).Should().Be(GLEnum.FramebufferComplete);
+
+			gl.Viewport(0, 0, (uint)width, (uint)height);
+			gl.ClearColor(clear.R / 255f, clear.G / 255f, clear.B / 255f, clear.A / 255f);
+			gl.Clear((uint)ClearBufferMask.ColorBufferBit);
+
+			var pixel = stackalloc byte[4];
+			gl.ReadPixels(width / 2, height / 2, 1, 1, PixelFormat.Rgba, PixelType.UnsignedByte, pixel);
+
+			gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+			gl.DeleteFramebuffer(framebuffer);
+			gl.DeleteRenderbuffer(renderbuffer);
+			return Rgba(pixel[0], pixel[1], pixel[2], pixel[3]);
+		}
+	}
+
+	private static string Rgba(byte r, byte g, byte b, byte a) => string.Create(CultureInfo.InvariantCulture,
+		$"{r},{g},{b},{a}");
 
 	private static void RegisterTheNouns()
 	{
 		ElementFactory.RegisterKind(TriangleCanvasKind, () => new TriangleCanvas());
 		ElementFactory.RegisterKind(BrokenShaderCanvasKind, () => new BrokenShaderCanvas());
-		ElementFactory.RegisterKind(SkiaGlCanvasKind, () => new SkiaGlCanvas());
 
 		ElementFactory.RegisterProperty<GLCanvasFixture>("ClearColor",
 			(canvas, value) => canvas.SetClearColor(value));
@@ -484,16 +488,6 @@ public sealed class Graphics3DGLSteps
 			(canvas, value) => canvas.SetTriangleColor(value));
 		ElementFactory.RegisterProperty<GLCanvasFixture>("DrawTriangle",
 			(canvas, value) => canvas.SetDrawTriangle(value));
-
-		// The GPU-Skia element is not a GLCanvasElement, so "ClearColor" on one of these is a
-		// different registration of the same word for an unrelated type - which is exactly what
-		// a typed setter is for.
-		ElementFactory.RegisterProperty<SkiaGlCanvas>("ClearColor",
-			(canvas, value) => canvas.SetClearColor(value));
-		ElementFactory.RegisterProperty<SkiaGlCanvas>("MarkColor",
-			(canvas, value) => canvas.SetMarkColor(value));
-		ElementFactory.RegisterProperty<SkiaGlCanvas>("CircleColor",
-			(canvas, value) => canvas.SetCircleColor(value));
 	}
 
 	/// <summary>
@@ -569,11 +563,6 @@ public sealed class Graphics3DGLSteps
 
 	private static string Size(int width, int height) => string.Create(CultureInfo.InvariantCulture,
 		$"{width} x {height}");
-
-	private static SkiaGlCanvas SkiaCanvasOf(string name) =>
-		ElementRegistry.Resolve(name) as SkiaGlCanvas
-		?? throw new NotSupportedException(
-			$"\"{name}\" is not a {SkiaGlCanvasKind}, so it paints no GPU surface of its own.");
 
 	private static GLCanvasFixture FixtureOf(string name) =>
 		ElementRegistry.Resolve(name) as GLCanvasFixture

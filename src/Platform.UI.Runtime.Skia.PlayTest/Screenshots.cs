@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest.Hosting;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 namespace CodeBrix.Platform.PlayTest;

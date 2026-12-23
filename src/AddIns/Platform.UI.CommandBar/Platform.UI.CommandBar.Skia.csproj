@@ -59,9 +59,8 @@
 
 		<!-- The Svg add-in is a HARD dependency: there is no version of this add-in without SVG
 		     icons. It is nuspec-driven, so its csproj carries its PUBLISHED PackageId
-		     (CodeBrix.Platform.Svg.ApacheLicenseForever) for the SDK packer to read here - the same
-		     arrangement Platform.WinUI.Graphics3DGL.csproj carries for the VideoPlayer add-in.
-		     It brings CodeBrix.SkiaSvg (MIT) and the SkiaSharp.Views add-in transitively. -->
+		     (CodeBrix.Platform.Svg.ApacheLicenseForever) for the SDK packer to read here.
+		     It brings CodeBrix.GraphicsCore.Svg transitively. -->
 		<ProjectReference Include="..\Platform.UI.Svg\Platform.UI.Svg.Skia.csproj" />
 	</ItemGroup>
 

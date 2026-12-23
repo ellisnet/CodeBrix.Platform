@@ -356,42 +356,52 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 		return null;
 	}
 
-	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+	/// <summary>
+	/// Handles something AVFoundation told, from the dispatcher and in order: it calls from inside SDL's event pump, where
+	/// the application must not run.
+	/// </summary>
+	private static void Post(nint handle, Action<MacOSMediaPlayerExtension> action)
+		=> NativeDispatcher.Main.Enqueue(() =>
+		{
+			if (GetMediaPlayer(handle) is { _player: not null } player)
+			{
+				action(player);
+			}
+		});
 
+	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnPeriodicPositionUpdate(nint handle, double position)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var session = player._player.PlaybackSession;
 			if (session.PlaybackState == MediaPlaybackState.Playing)
 			{
 				session.PositionFromPlayer = TimeSpan.FromSeconds(position);
 			}
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnRateChanged(nint handle, double rate)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var session = player._player.PlaybackSession;
 
-			if (rate == 0.0d && session.PlaybackState == MediaPlaybackState.Playing)
+			// The rate of now: a stop that a play followed in the meantime is not a pause.
+			if (NativeCodeBrix.codebrix_mediaplayer_get_rate(player._nativePlayer) == 0.0f && session.PlaybackState == MediaPlaybackState.Playing)
 			{
 				// Update the status because the system changed the rate.
 				session.PlaybackState = MediaPlaybackState.Paused;
 			}
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnVideoDimensionChanged(nint handle, double width, double height)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var presenter = player._presenter;
 			if (presenter is not null)
@@ -400,26 +410,24 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 				presenter.NaturalVideoHeight = (uint)height;
 			}
 			player.Events?.RaiseNaturalVideoDimensionChanged();
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnDurationChanged(nint handle, double duration)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var ts = TimeSpan.FromSeconds(duration);
 			player.NaturalDuration = ts;
 			player._player.PlaybackSession.NaturalDuration = ts;
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnReadyToPlay(nint handle, double rate)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var session = player._player.PlaybackSession;
 			if (session.PlaybackState is MediaPlaybackState.Opening or MediaPlaybackState.Buffering)
@@ -434,17 +442,16 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 					NativeCodeBrix.codebrix_mediaplayer_play(player._nativePlayer);
 				}
 			}
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	private static void OnBufferingProgressChanged(nint handle, double progress)
 	{
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			player._player.PlaybackSession.BufferingProgress = progress;
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -455,11 +462,10 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 			typeof(MacOSMediaPlayerExtension).Log().Debug("OnMediaOpened");
 		}
 
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			player.Events?.RaiseMediaOpened();
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -470,34 +476,30 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 			typeof(MacOSMediaPlayerExtension).Log().Debug("OnMediaEnded");
 		}
 
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			var media_player = player._player;
-			NativeDispatcher.Main.Enqueue(() =>
+			player.Events?.RaiseMediaEnded();
+			media_player.PlaybackSession.PlaybackState = MediaPlaybackState.None;
+			if (media_player is { IsLoopingEnabled: false, IsLoopingAllEnabled: false })
 			{
-				player.Events?.RaiseMediaEnded();
-				media_player.PlaybackSession.PlaybackState = MediaPlaybackState.None;
-				if (media_player is { IsLoopingEnabled: false, IsLoopingAllEnabled: false })
+				media_player.NextTrack();
+			}
+			if (media_player is { IsLoopingEnabled: true, IsLoopingAllEnabled: false })
+			{
+				media_player.Stop();
+				media_player.Play();
+			}
+			else // IsLoopingAllEnabled
+			{
+				if (player._playlist is not null && player._playlist.Items.Count > 0)
 				{
-					media_player.NextTrack();
-				}
-				if (media_player is { IsLoopingEnabled: true, IsLoopingAllEnabled: false })
-				{
-					media_player.Stop();
+					player._playlistIndex = (player._playlistIndex + 1) % player._playlist.Items.Count;
+					player.Uri = player._playlist.Items[player._playlistIndex]?.Source.Uri;
 					media_player.Play();
 				}
-				else // IsLoopingAllEnabled
-				{
-					if (player._playlist is not null && player._playlist.Items.Count > 0)
-					{
-						player._playlistIndex = (player._playlistIndex + 1) % player._playlist.Items.Count;
-						player.Uri = player._playlist.Items[player._playlistIndex]?.Source.Uri;
-						media_player.Play();
-					}
-				}
-			});
-		}
+			}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -508,11 +510,10 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 			typeof(MacOSMediaPlayerExtension).Log().Debug("OnMediaFailed");
 		}
 
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			player.Events?.RaiseMediaFailed(MediaPlayerError.Unknown, null, null);
-		}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -523,10 +524,9 @@ internal class MacOSMediaPlayerExtension : IMediaPlayerExtension
 			typeof(MacOSMediaPlayerExtension).Log().Debug("OnMediaStalled");
 		}
 
-		var player = GetMediaPlayer(handle);
-		if (player is not null)
+		Post(handle, player =>
 		{
 			player._player.PlaybackSession.PlaybackState = MediaPlaybackState.Buffering;
-		}
+		});
 	}
 }

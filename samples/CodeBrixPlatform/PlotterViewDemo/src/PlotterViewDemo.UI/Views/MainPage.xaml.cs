@@ -227,7 +227,7 @@ public sealed partial class MainPage : Page
 
         var categoryAxis = new CategoryAxis { Position = AxisPosition.Left };
         categoryAxis.Labels.AddRange(
-            ["Linux X11", "Linux Wayland", "Frame Buffer", "Windows Win32", "Windows WPF", "macOS"]);
+            ["Linux", "Frame Buffer", "Windows", "macOS"]);
         model.Axes.Add(categoryAxis);
         model.Axes.Add(new LinearAxis
         {
@@ -241,10 +241,8 @@ public sealed partial class MainPage : Page
         series.Items.AddRange(
         [
             new BarItem { Value = 42 },
-            new BarItem { Value = 31 },
             new BarItem { Value = 17 },
             new BarItem { Value = 38 },
-            new BarItem { Value = 26 },
             new BarItem { Value = 22 },
         ]);
         model.Series.Add(series);

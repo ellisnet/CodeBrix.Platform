@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.UI.PlotterView.Contracts;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.PlotterView.Rendering;
 

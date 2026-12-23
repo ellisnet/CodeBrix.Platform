@@ -2,7 +2,7 @@
 
 using System;
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 

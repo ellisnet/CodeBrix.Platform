@@ -5,14 +5,14 @@ using CodeBrix.Platform.UI.TextLayout.Contracts;
 using CodeBrix.Platform.UI.TextLayout.Internal;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Engine;
 
 /// <summary>
 /// One layout of this assembly's copy of the shared text engine (<see cref="UnicodeText"/>, a struct), exposed to
 /// <see cref="TextLayoutResult"/> through <see cref="IEngineLayout"/>. Every member forwards to the engine; the only
-/// work done here is converting the engine's geometry to SkiaSharp's.
+/// work done here is converting the engine's geometry to Skia's.
 /// </summary>
 /// <remarks>
 /// Formerly the Skia twin's EngineLayoutSkiaPlatform, moved here at the text-engine home change (WPE1 C5).

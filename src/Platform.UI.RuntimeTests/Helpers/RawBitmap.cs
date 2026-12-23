@@ -157,10 +157,10 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Helpers //Was previously: Uno.UI.Run
 			await using var file = File.OpenWrite(path);
 
 			var img = preferOriginal
-				? SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(Bitmap.PixelWidth, Bitmap.PixelHeight, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Premul), (await Bitmap.GetPixelsAsync()).ToArray())
-				: SkiaSharp.SKImage.FromPixelCopy(new SkiaSharp.SKImageInfo(Bitmap.PixelWidth, Bitmap.PixelHeight, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Unpremul), _pixels);
+				? CodeBrix.GraphicsCore.Skia.SKImage.FromPixelCopy(new CodeBrix.GraphicsCore.Skia.SKImageInfo(Bitmap.PixelWidth, Bitmap.PixelHeight, CodeBrix.GraphicsCore.Skia.SKColorType.Bgra8888, CodeBrix.GraphicsCore.Skia.SKAlphaType.Premul), (await Bitmap.GetPixelsAsync()).ToArray())
+				: CodeBrix.GraphicsCore.Skia.SKImage.FromPixelCopy(new CodeBrix.GraphicsCore.Skia.SKImageInfo(Bitmap.PixelWidth, Bitmap.PixelHeight, CodeBrix.GraphicsCore.Skia.SKColorType.Bgra8888, CodeBrix.GraphicsCore.Skia.SKAlphaType.Unpremul), _pixels);
 
-			img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100).SaveTo(file);
+			img.Encode(CodeBrix.GraphicsCore.Skia.SKEncodedImageFormat.Png, 100).SaveTo(file);
 		}
 #endif
 	}

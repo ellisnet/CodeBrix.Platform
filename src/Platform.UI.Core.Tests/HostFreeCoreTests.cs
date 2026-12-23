@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 
 /// <summary>
 /// The host-free Core proof (plan gate G6): only the Core assemblies are loaded, a Page with a binding and a style
-/// is navigated to in a Frame, and no SkiaSharp (or HarfBuzz) assembly is loaded into the process.
+/// is navigated to in a Frame, and no Skia library (CodeBrix.GraphicsCore, SkiaSharp, HarfBuzz) is loaded into the process.
 /// </summary>
 public class HostFreeCoreTests
 {
@@ -40,7 +40,7 @@ public class HostFreeCoreTests
 		page.Title.Tag.Should().Be("styled");
 
 		var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName().Name ?? "").ToArray();
-		loaded.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal));
+		loaded.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal) || n.StartsWith("CodeBrix.GraphicsCore", StringComparison.Ordinal));
 		loaded.Should().Contain("CodeBrix.Platform.UI.Core");
 		loaded.Should().NotContain(new[] { "CodeBrix.Platform.UI", "CodeBrix.Platform.UI.Composition", "CodeBrix.Platform", "CodeBrix.Platform.UI.Dispatching" });
 	}

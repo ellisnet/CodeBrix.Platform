@@ -2,7 +2,7 @@
 
 using CodeBrix.Platform.UI.TextLayout;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.TextLayout.Tests;
@@ -138,5 +138,49 @@ public class TextLayoutClusterTests
 
 		//Assert
 		hit.Should().BeInRange(0, layout.Text.Length);
+	}
+
+	[Theory]
+	[InlineData("\uD83D")]
+	[InlineData("\uDE00")]
+	[InlineData("a\uD83D")]
+	[InlineData("a\uDE00b")]
+	[InlineData("\uD83D\uD83D\uDE00")]
+	[InlineData("\uDE00\uD83D")]
+	[InlineData("ש\uD83Dל")]
+	public void Half_a_surrogate_pair_is_laid_out_as_one_character(string text)
+	{
+		//Act - a text box can hold such a text: a program can set it, and half an emoji can be deleted.
+		using var layout = TextLayoutEngine.Layout(text, TestFamily, TestSize);
+
+		//Assert
+		layout.Text.Should().Be(text);
+		layout.LineCount.Should().Be(1);
+		layout.Size.Width.Should().BeGreaterThan(0f);
+	}
+
+	[Fact]
+	public void A_surrogate_pair_is_one_cluster()
+	{
+		//Arrange
+		using var layout = TextLayoutEngine.Layout("a\uD83D\uDE00b", TestFamily, TestSize);
+
+		//Act
+		var firstHalf = layout.GetRectForIndex(1);
+		var secondHalf = layout.GetRectForIndex(2);
+
+		//Assert
+		firstHalf.Width.Should().BeGreaterThan(0f);
+		secondHalf.Should().Be(firstHalf);
+	}
+
+	[Fact]
+	public void Half_a_surrogate_pair_survives_wrapping_where_nothing_fits()
+	{
+		//Act - each line holds one character, so the text is split at every place it can be.
+		using var layout = TextLayoutEngine.Layout("\uD83Dx\uD83D\uDE00\uDE00", TestFamily, TestSize, new TextLayoutOptions { MaxWidth = 1f });
+
+		//Assert - the pair stays together: four lines for five units.
+		layout.LineCount.Should().Be(4);
 	}
 }

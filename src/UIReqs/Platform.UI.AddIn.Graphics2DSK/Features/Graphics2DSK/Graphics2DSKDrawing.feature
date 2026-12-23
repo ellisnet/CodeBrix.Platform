@@ -1,6 +1,6 @@
 @needs-graphics2dsk
 Feature: Graphics2DSK drawing
-	An SKCanvasElement draws with SkiaSharp straight onto the frame the panel is showing: it is
+	An SKCanvasElement draws with Skia straight onto the frame the panel is showing: it is
 	handed a canvas whose origin is its own top left and an area that is the size the layout gave
 	it, and whatever it paints there is what a person sees. It paints as soon as it is shown,
 	without being asked; it paints again when it is invalidated, and what it paints then is the

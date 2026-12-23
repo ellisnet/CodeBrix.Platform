@@ -7,8 +7,8 @@ using System.Runtime.CompilerServices;
 using CodeBrix.Platform.AppSettings.Contracts;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.AudioPlayer.Skia.Contracts;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
-using CodeBrix.Platform.WinUI.Graphics3DGL.Contracts;
+using CodeBrix.Platform.UI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL.Contracts;
 using Microsoft.UI.Composition;
 
 namespace CodeBrix.Platform.UI.Core.Tests;

@@ -10,7 +10,7 @@ using CodeBrix.Platform.UI.VideoPlayer.Skia;
 using CodeBrix.VideoPlayback.Effects;
 using CodeBrix.VideoPlayback.Rendering;
 using CodeBrix.VideoPlayback.Sources;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace VideoPlayerDemo.Views;
 

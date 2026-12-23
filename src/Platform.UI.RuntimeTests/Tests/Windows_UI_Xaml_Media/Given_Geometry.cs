@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Media;
 
 using SilverAssertions.Execution;
 #if __SKIA__
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Media;
 #endif
 

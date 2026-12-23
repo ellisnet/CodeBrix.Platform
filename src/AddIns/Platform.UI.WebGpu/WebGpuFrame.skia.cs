@@ -1,6 +1,6 @@
 using System;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 
 namespace CodeBrix.Platform.UI.WebGpu;
 
@@ -66,7 +66,7 @@ public sealed class WebGpuFrame : IDisposable
 	public bool IsOpen { get; internal set; }
 
 	/// <summary>
-	/// The frame as a native-module hand-off (CodeBrix.WebGpu.Native's <c>WGPUCodebrixFrameHandoff</c>): format, size,
+	/// The frame as a native-module hand-off (CodeBrix.GraphicsCore's <c>WGPUCodebrixFrameHandoff</c>): format, size,
 	/// sample count, usage, texture, view and this frame's command encoder, filled when the frame opened. Pass it to a
 	/// module's per-frame call; the module records into its <c>commandEncoder</c> under the same rules as
 	/// <see cref="Encoder"/>.
@@ -76,8 +76,8 @@ public sealed class WebGpuFrame : IDisposable
 	public unsafe CodebrixFrameHandoff* GetHandoff() => _engine.FrameHandoff;
 
 	/// <summary>Ends the frame: the same as <see cref="WebGpuRenderView.EndFrame"/>. Does nothing when it is not open.</summary>
-	/// <exception cref="CodeBrix.WebGpu.Skia.WebGpuSkiaValidationException">The frame's commands failed WebGPU
-	/// validation and were not submitted.</exception>
+	/// <exception cref="WebGpuValidationException">The frame's commands failed WebGPU validation and were not
+	/// submitted.</exception>
 	public void Dispose()
 	{
 		if (IsOpen)

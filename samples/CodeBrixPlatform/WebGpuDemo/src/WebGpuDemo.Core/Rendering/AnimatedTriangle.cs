@@ -1,11 +1,11 @@
 using System;
 using CodeBrix.Platform.UI.WebGpu;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 
 namespace WebGpuDemo.Rendering;
 
 /// <summary>
-/// The Triangle page's drawing, with nothing but the raw CodeBrix.WebGpu.Native binding the add-in brings: one WGSL
+/// The Triangle page's drawing, with nothing but the raw CodeBrix.GraphicsCore WebGPU binding the add-in brings: one WGSL
 /// triangle in the middle of the frame whose colour walks round the colour wheel (a uniform written every frame). It
 /// is drawn with LoadOp.Load, so the view's clear colour stays around it.
 /// </summary>

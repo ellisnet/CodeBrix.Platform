@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 // ReSharper disable CheckNamespace
 
@@ -10,7 +10,7 @@ namespace EvaluateUIElementsDemo.Views.Scenarios;
 
 /// <summary>
 /// Scenario 6: one two-colour picture under each Stretch mode. The picture is drawn at run time
-/// with SkiaSharp and encoded as a PNG, so what the page expects and what the picture holds cannot
+/// with Skia and encoded as a PNG, so what the page expects and what the picture holds cannot
 /// drift apart; it is the same picture the frame review used.
 /// </summary>
 public sealed partial class ImageUniformToFillView : UserControl

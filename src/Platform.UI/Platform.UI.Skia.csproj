@@ -2,7 +2,7 @@
 	<!--
 	CodeBrix.Platform.UI: since the Core/Skia split, the Skia half of the framework's UI assembly. It compiles ONLY the
 	*.skia.cs files (the Skia implementations of the platform contracts that CodeBrix.Platform.UI.Core calls, the text
-	engine, the Vulkan backend and the other Skia-only types) and references the Core assembly, whose shared tree,
+	engine and the other Skia-only types) and references the Core assembly, whose shared tree,
 	XAML, string resources and embedded resources are built by Platform.UI.Core.csproj.
 	-->
 	<PropertyGroup>
@@ -30,7 +30,7 @@
 		<EnableAutomaticXamlPageInclusion>false</EnableAutomaticXamlPageInclusion>
 
 		<!-- This project is not packed on its own (the aggregate is built from the
-		     Platform.WinUI.nuspec). This PackageId only governs how head/runtime
+		     Platform.UI.nuspec). This PackageId only governs how head/runtime
 		     packages that ProjectReference this project resolve their dependency:
 		     it must equal the aggregate package id so they depend on the aggregate. -->
 		<PackageId Condition="'$(CODEBRIX_UWP_BUILD)'!='true'">CodeBrix.Platform.ApacheLicenseForever</PackageId>
@@ -42,8 +42,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
-		<PackageReference Include="HarfBuzzSharp" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>

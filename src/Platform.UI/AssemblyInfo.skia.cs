@@ -3,16 +3,13 @@ using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Graphics;
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.HRApp")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost.Skia.Wpf")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia.Wpf")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
@@ -44,7 +41,6 @@ using CodeBrix.Platform.UI.Graphics;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.CommandBar")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Maps")]
 [assembly: InternalsVisibleTo("SamplesApp")]
 [assembly: InternalsVisibleTo("SamplesApp.Droid")]
@@ -57,28 +53,27 @@ using CodeBrix.Platform.UI.Graphics;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.FluentTheme.v1")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.FluentTheme.v2")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
+// Its test suite and UIReqs pair: they stand in for a head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs.Portrait")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.HotDesign.Client")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics2DSK")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
 
-// The WebGpu add-in's test suite: its direct-path GPU tests run a head's own Vulkan device (VulkanContext, initialized
-// headless) behind the provider the X11 and Wayland heads register (Vulkan/VulkanNativeGpuDeviceProvider.skia.cs).
+// The WebGpu add-in's test suite: its GPU tests stand in for a head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia.Tests")]
 
-// The WebGpu add-in itself: it registers the engine's adopt-requirements source the heads' Vulkan devices are created
-// with while direct GPU rendering is on (Vulkan/IVulkanAdoptRequirementsSource.skia.cs, Vulkan/VulkanAdoptionProfile.skia.cs).
+// The WebGpu add-in itself: it draws on the head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia")]
 
-// The WebGpu add-in's UIReqs pair: the direct-path scenarios offer a head's Vulkan device (VulkanContext, initialized
-// headless, behind VulkanNativeGpuDeviceProvider) as the window's provider on the software frame-buffer harness.
+// The WebGpu add-in's UIReqs pair: its GPU scenarios offer a GPU device as the window's (Graphics/IHeadGraphiteDevice.skia.cs)
+// on the software frame-buffer harness.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Portrait")]

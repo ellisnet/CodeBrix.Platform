@@ -18,7 +18,7 @@
 		     matching the Lottie package's configuration. -->
 		<PackageIcon>icon-codebrix-128.png</PackageIcon>
 		<PackageId Condition="'$(CODEBRIX_UWP_BUILD)'=='false'">CodeBrix.Platform.WebView.ApacheLicenseForever</PackageId>
-		<Description>WebView support for CodeBrix.Platform Skia apps. Reference it once in your app's .Core project and the XAML WebView2 control works on every head: Windows (Win32), Skia-on-WPF, Linux (X11, Wayland, FrameBuffer), and macOS. Linux heads require the system WPE WebKit engine.</Description>
+		<Description>WebView support for CodeBrix.Platform Skia apps. Reference it once in your app's .Core project and the XAML WebView2 control works on every head: Windows, Linux (X11 and Wayland desktops, and the frame buffer), and macOS. Linux heads require the system WPE WebKit engine.</Description>
 
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
 		<PlatformItemsBasePath>.\</PlatformItemsBasePath>
@@ -30,7 +30,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 
 		<!-- Platform.UI.Skia packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the
 		     same family version as this build (the whole family ships together). Extensions.Logging is
@@ -70,7 +70,7 @@
 
 	<!--
 		Bundle the Microsoft Edge WebView2 runtime redistributable into buildTransitive\webview2 so the
-		Windows heads (Skia.Win32 / Skia.Wpf) can copy it to their output. The variants match what
+		Windows head (Skia.Windows) can copy it to its output. The variants match what
 		Microsoft.Web.WebView2's own build/Common.targets selects for net5.0+ managed heads (Core and
 		WinForms from netcoreapp3.0, Wpf from net5.0-windows) plus the three native loaders.
 

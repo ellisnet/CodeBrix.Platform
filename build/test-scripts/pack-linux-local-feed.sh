@@ -23,10 +23,9 @@
 # does not (Windows would not notice).
 #
 # NOT packed here (and why):
-#   - CodeBrix.Platform.Runtime.Skia.Win32 / .Wpf  : Windows heads - packed by the Windows driver only.
 #   - CodeBrix.Platform.Runtime.Skia.MacOS          : needs the native libCodeBrixNativeMac.dylib, which
 #                                                    only builds on Apple Silicon (Xcode).
-#   Everything else the driver packs is packed here: the 6 nuspecs and the 16 remaining csprojs.
+#   Everything else the driver packs is packed here, the Windows head included: it is plain net10.0.
 # =====================================================================================================
 set -euo pipefail
 
@@ -63,22 +62,24 @@ GIT_COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || true)"
 GIT_BRANCH="${GIT_BRANCH:-unknown}"
 GIT_COMMIT="${GIT_COMMIT:-unknown}"
 
-# ---- what the driver packs, minus the Windows/macOS-only packages ----------------------------------
+# ---- what the driver packs, minus the macOS head ---------------------------------------------------
 NUSPECS=(
-	Platform.WinUI.nuspec
-	Platform.WinUI.Graphics2DSK.nuspec
-	Platform.WinUI.Graphics3DGL.nuspec
-	Platform.WinUI.Lottie.nuspec
-	Platform.WinUI.Svg.nuspec
+	Platform.UI.nuspec
+	Platform.UI.Graphics3DGL.nuspec
+	Platform.UI.Lottie.nuspec
+	Platform.UI.Svg.nuspec
 	CodeBrix.Platform.SkiaSharp.Views.nuspec
 )
 
 CSPROJS=(
 	src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj
+	src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj
+	src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj
+	src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj
+	src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj
+	src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj
 	src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj
 	src/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj
-	src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj
-	src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj
 	src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj
 	src/AddIns/Platform.UI.AudioPlayer.Skia/Platform.UI.AudioPlayer.Skia.csproj
 	src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Skia.csproj

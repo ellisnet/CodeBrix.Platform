@@ -10,7 +10,3 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.SkiaSharp.Views.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.SkiaSharp.Views")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.SkiaSharp.Views.Tests")]
-
-// The drawing add-ins that build on the Skia-canvas host seam (Hosting/SKCanvasHost.cs, SKCanvasHostElement.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]

@@ -13,8 +13,8 @@
 
     GATING: this file is imported only by the *.MacOS heads, and every target below is additionally
     gated on $(_IsCodeBrixMacOSHead) (project name ends with ".MacOS"). So even if this file were
-    imported by a non-macOS head by mistake, it would be inert. Nothing here affects the Win32 /
-    Wpf / X11 / Wayland / WinUI heads, which never import it.
+    imported by a non-macOS head by mistake, it would be inert. Nothing here affects the
+    Linux, frame buffer and Windows heads, which never import it.
 
     Paths are relative to THIS file's directory (samples/CodeBrixPlatform), so "..\..\src" is the
     repo's src tree (two levels up), not the four levels a head folder would need.

@@ -69,7 +69,7 @@ namespace Microsoft.UI.Xaml.Media.Animation
 				return base.GetCalculatedDuration();
 			}
 
-			if (KeyFrames.Any())
+			if (KeyFrames.Count > 0)
 			{
 				var lastKeyTime = KeyFrames.Max(kf => kf.KeyTime);
 				return lastKeyTime.TimeSpan;

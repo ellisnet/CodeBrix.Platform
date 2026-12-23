@@ -4,7 +4,7 @@ using System;
 using System.Runtime.InteropServices;
 using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.VideoPlayer.Tests;

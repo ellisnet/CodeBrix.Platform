@@ -329,7 +329,7 @@ public partial class Given_Parser
 		var test = new Verify.Test(xamlFiles) { TestState = { Sources = { _emptyCodeBehind } } }.AddGeneratedSources();
 
 		test.ExpectedDiagnostics.AddRange([
-			DiagnosticResult.CompilerWarning("Uno0008").WithSpan("//Project/0/MainPage.xaml", 6, 3, 6, 3).WithArguments("IsEnabled", "StackPanel"),
+			DiagnosticResult.CompilerWarning("CBX0008").WithSpan("//Project/0/MainPage.xaml", 6, 3, 6, 3).WithArguments("IsEnabled", "StackPanel"),
 			// ==> A warning, not an error: the page still builds and the binding does nothing at run time, as before.
 		]);
 

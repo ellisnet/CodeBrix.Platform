@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,8 +41,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="TriPaneViewDemo.Core/TriPaneViewDemo.Core.csproj" />
-  <Project Path="TriPaneViewDemo.LinuxX11/TriPaneViewDemo.LinuxX11.csproj" />
+  <Project Path="TriPaneViewDemo.Linux/TriPaneViewDemo.Linux.csproj" />
   <Project Path="TriPaneViewDemo.LinuxFrameBuffer/TriPaneViewDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="TriPaneViewDemo.LinuxWayland/TriPaneViewDemo.LinuxWayland.csproj" />
   <Project Path="TriPaneViewDemo.UI/TriPaneViewDemo.UI.shproj" Id="f464a9aa-b29c-4f3f-89e6-a98771e1fe1a" />
 </Solution>

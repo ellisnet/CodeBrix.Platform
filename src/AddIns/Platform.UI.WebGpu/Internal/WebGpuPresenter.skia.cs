@@ -1,14 +1,13 @@
 using System;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 
 namespace CodeBrix.Platform.UI.WebGpu.Internal;
 
 /// <summary>
 /// One render path's GPU side, as the render engine drives it: the device the view's frames run on, the target the
 /// next frame renders into, and how a finished frame reaches the surface. <see cref="WebGpuReadbackPresenter"/> is the
-/// default (its own device, one readback per frame); <see cref="WebGpuDirectPresenter"/> and its Vulkan / Metal
-/// adapters run on the head's own GPU device and hand the surface GPU-resident frames.
+/// default (its own device, one readback per frame); <see cref="WebGpuSharedDevicePresenter"/> runs on the head's own
+/// GPU device and hands the surface GPU-resident frames.
 /// </summary>
 /// <remarks>
 /// Every member runs on the thread that holds the view's frame gate (one at a time, never concurrently), except
@@ -26,10 +25,10 @@ internal abstract class WebGpuPresenter : IDisposable
 	internal abstract WebGpuRenderPath Path { get; }
 
 	/// <summary>The device the view's frames run on.</summary>
-	internal abstract WebGpuSkiaDevice Device { get; }
+	internal abstract WebGpuViewDevice Device { get; }
 
 	/// <summary>The target the open (or next) frame renders into, or null before the first sized frame.</summary>
-	internal abstract WebGpuSkiaTarget? Target { get; }
+	internal abstract WebGpuViewTarget? Target { get; }
 
 	/// <summary>
 	/// Makes sure <see cref="Target"/> is a usable <paramref name="width"/> x <paramref name="height"/> target for the
@@ -47,19 +46,17 @@ internal abstract class WebGpuPresenter : IDisposable
 	}
 
 	/// <summary>
-	/// Ends the frame's pass: validates and submits the frame's commands (with whatever the path adds to the same
-	/// submission).
+	/// Ends the frame's pass: validates and submits the frame's commands.
 	/// </summary>
-	/// <param name="encoder">The frame's encoder (the one the target's BeginWebGpuPass handed out).</param>
-	/// <exception cref="WebGpuSkiaValidationException">The commands failed validation; nothing was submitted.</exception>
-	internal abstract void EndPass(CommandEncoder encoder);
+	/// <exception cref="WebGpuValidationException">The commands failed validation; none of them ran.</exception>
+	internal abstract void EndPass();
 
 	/// <summary>Shows the frame <see cref="EndPass"/> submitted.</summary>
 	/// <param name="host">The engine's owner, which presents to the surface.</param>
 	/// <param name="allowDeferred">True when another frame is sure to follow (the Continuous driver, not paused): a path
 	/// that reads frames back may then finish this frame's read-back during the NEXT frame and present the previous
-	/// frame now (one frame of latency). False: the frame is presented before this returns. The direct paths ignore
-	/// it (they present GPU-resident frames at once).</param>
+	/// frame now (one frame of latency). False: the frame is presented before this returns. The direct path ignores
+	/// it (it presents GPU-resident frames at once).</param>
 	internal abstract void Show(IWebGpuRenderEngineHost host, bool allowDeferred);
 
 	/// <summary>
@@ -93,7 +90,7 @@ internal abstract class WebGpuPresenter : IDisposable
 	/// </summary>
 	internal virtual string? FailureReason => null;
 
-	/// <summary>True when <see cref="FailureReason"/> is the head's device going away (its window closing), not a fault.</summary>
+	/// <summary>True when <see cref="FailureReason"/> is the head's device going away or being replaced, not a fault of the path.</summary>
 	internal virtual bool HeadDeviceGone => false;
 
 	/// <summary>Releases the targets, then the device.</summary>

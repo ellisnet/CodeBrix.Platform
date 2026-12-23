@@ -1,8 +1,8 @@
 ﻿#if !__NETSTD_REFERENCE__
 using System;
 using System.IO;
-using SkiaSharp;
-using CodeBrix.SkiaSvg;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.Svg;
 using CodeBrix.Platform.Extensions.Disposables;
 using Windows.Foundation;
 using Windows.Graphics.Display;
@@ -10,14 +10,14 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using SKMatrix = SkiaSharp.SKMatrix;
-using SKRect = SkiaSharp.SKRect;
-using SkiaSharp.Views.Windows;
+using SKMatrix = CodeBrix.GraphicsCore.Skia.SKMatrix;
+using SKRect = CodeBrix.GraphicsCore.Skia.SKRect;
+using CodeBrix.Platform.UI.Graphics;
 
 //was previously: the base class was chosen per platform - Graphics2DSK's SKCanvasElement on Skia (__SKIA__), an
 //SKXamlCanvas or SKSwapChainPanel elsewhere. Since the Core/Skia split this element is platform-neutral and draws on
-//the Skia-canvas host seam of the SkiaSharp views add-in (SKCanvasHostElement, which behaves as SKCanvasElement did);
-//the platform supplies the canvas behind it.
+//the framework's Skia-canvas host seam (SKCanvasHostElement, which behaves as SKCanvasElement does and is link-compiled
+//into this assembly); the platform supplies the canvas behind it.
 
 namespace CodeBrix.Platform.UI.Svg; //Was previously: Uno.UI.Svg
 

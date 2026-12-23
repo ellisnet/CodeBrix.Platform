@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 using Xunit;
 
@@ -121,7 +121,7 @@ public class RasterIconSourceTests
 		using var bitmap = SKBitmap.Decode(IconFixtures.Bytes(IconFixtures.AlphaPng));
 
 		//Assert
-		//Decoded by SkiaSharp's codec, which IS the platform's image decoder on every Skia head.
+		//Decoded by Skia's codec, which IS the platform's image decoder on every Skia head.
 		bitmap.Should().NotBeNull();
 		bitmap.Width.Should().Be(8);
 		bitmap.GetPixel(1, 4).Should().Be(new SKColor(0x00, 0xAA, 0x00, 0xFF));

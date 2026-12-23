@@ -16,9 +16,8 @@ public enum RuntimeTestPlatforms
 	NativeTvOS = 1 << 5,
 
 	// Skia platforms
-	SkiaWpf = 1 << 6,
-	SkiaWin32 = 1 << 7,
-	SkiaX11 = 1 << 8,
+	SkiaWindows = 1 << 7,
+	SkiaLinux = 1 << 8,
 	SkiaMacOS = 1 << 9,
 	SkiaIslands = 1 << 10,
 	SkiaWasm = 1 << 11,
@@ -32,7 +31,7 @@ public enum RuntimeTestPlatforms
 	NativeUIKit = NativeIOS | NativeTvOS | NativeMacCatalyst,
 	SkiaUIKit = SkiaIOS | SkiaTvOS | SkiaMacCatalyst,
 	SkiaMobile = SkiaAndroid | SkiaUIKit,
-	SkiaDesktop = SkiaWpf | SkiaWin32 | SkiaX11 | SkiaMacOS | SkiaIslands | SkiaFrameBuffer,
+	SkiaDesktop = SkiaWindows | SkiaLinux | SkiaMacOS | SkiaIslands | SkiaFrameBuffer,
 	Skia = SkiaDesktop | SkiaWasm | SkiaMobile,
 	Native = NativeWasm | NativeAndroid | NativeIOS | NativeMacCatalyst | NativeTvOS | NativeWinUI,
 

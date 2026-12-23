@@ -74,7 +74,7 @@ public class CodeBrixMissingAssemblyAnalyzerTests
 		await test.RunAsync();
 	}
 
-	// WPE1-13 (c): an Android head renders ProgressRing natively; Uno0007 must stay silent there.
+	// WPE1-13 (c): an Android head renders ProgressRing natively; CBX0007 must stay silent there.
 	[TestMethod]
 	[DataRow("build_property.TargetPlatformIdentifier = android")]
 	[DataRow("build_property.TargetFramework = net10.0-android")]

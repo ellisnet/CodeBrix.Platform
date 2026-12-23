@@ -8,13 +8,11 @@ using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Dispatching;
 using CodeBrix.Platform.UI.Hosting;
 using CodeBrix.Platform.UI.Xaml.Controls;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 using Microsoft.UI.Xaml;
 using CodeBrix.Platform.Helpers;
 using WUX = Microsoft.UI.Xaml;
 using System.Threading.Tasks;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: Uno.UI.Runtime.Skia.Linux.FrameBuffer
 {
@@ -22,11 +20,6 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 	{
 		[ThreadStatic]
 		private static bool _isDispatcherThread = false;
-
-		// Overrides the host builder's UseDRM when set: "0"/"false"/"off" forces
-		// the software /dev/fb0 renderer, "1"/"true"/"on" forces DRM, and unset
-		// (or any other value) leaves the host builder's choice in place.
-		private const string EnvironmentCodeBrixUseDrm = "CODEBRIX_FRAMEBUFFER_USE_DRM";
 
 		private readonly EventLoop _eventLoop;
 		private readonly CoreApplicationExtension? _coreApplicationExtension;
@@ -248,34 +241,9 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 
 			FrameBufferInputProvider.Instance.Initialize();
 
-			var drmInitOptions = new DRMRenderer.DRMInitOptions(_hostBuilder.DRMCardPath, _hostBuilder.DRMConnectorChooser, _hostBuilder.GBMSurfaceColorFormat);
 			var mouseIndicatorOptions = new FrameBufferRenderer.MouseIndicatorOptions(_hostBuilder.ShowMouseCursor, _hostBuilder.MouseCursorRadius, _hostBuilder.MouseCursorColor);
 
-			// A launcher can pin the renderer via CODEBRIX_FRAMEBUFFER_USE_DRM,
-			// overriding the host builder's UseDRM. This is what lets an SSH
-			// remote run force software /dev/fb0 rendering, since DRM master is
-			// never available to a process that is not the active console.
-			var useDrm = ResolveUseDrm(_hostBuilder.UseDRM);
-			if (useDrm ?? false)
-			{
-				_renderer = new DRMRenderer(this, drmInitOptions, mouseIndicatorOptions);
-			}
-			else if (useDrm is null)
-			{
-				try
-				{
-					_renderer = new DRMRenderer(this, drmInitOptions, mouseIndicatorOptions);
-				}
-				catch (Exception e)
-				{
-					this.LogError()?.Error($"Failed to create an OpenGLES context with error '{e.Message}', falling back to software rendering");
-					_renderer = new SoftwareRenderer(this, mouseIndicatorOptions);
-				}
-			}
-			else
-			{
-				_renderer = new SoftwareRenderer(this, mouseIndicatorOptions);
-			}
+			_renderer = new SoftwareRenderer(this, mouseIndicatorOptions);
 
 			// Runtime orientation instructions (the sensor via iio-sensor-proxy,
 			// or CodeBrix.Develop's testing signal — see DeviceOrientationSource)
@@ -290,33 +258,6 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 			}));
 
 			WUX.Application.Start(CreateApp);
-		}
-
-		// Applies the CODEBRIX_FRAMEBUFFER_USE_DRM override to the host builder's
-		// UseDRM: an explicit env value wins, otherwise the builder's value stands.
-		private static bool? ResolveUseDrm(bool? fromBuilder)
-		{
-			var value = Environment.GetEnvironmentVariable(EnvironmentCodeBrixUseDrm);
-			if (string.IsNullOrEmpty(value))
-			{
-				return fromBuilder;
-			}
-
-			if (value == "0"
-				|| string.Equals(value, "false", StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(value, "off", StringComparison.OrdinalIgnoreCase))
-			{
-				return false;
-			}
-
-			if (value == "1"
-				|| string.Equals(value, "true", StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(value, "on", StringComparison.OrdinalIgnoreCase))
-			{
-				return true;
-			}
-
-			return fromBuilder;
 		}
 
 		void IXamlRootHost.InvalidateRender() => _renderer?.InvalidateRender();

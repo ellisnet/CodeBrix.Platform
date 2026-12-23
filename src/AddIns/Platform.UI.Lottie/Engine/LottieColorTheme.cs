@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Lottie.Engine;
 /// finds the shapes whose names carry colour bindings ("{Color=MyBinding}", PropertyBindingsParser), and rewrites their
 /// colour keyframes when a binding's colour is set. Moved verbatim out of ThemableLottieVisualSource, which wraps it;
 /// names no XAML or WinRT type. Colours are packed ARGB values (0xAARRGGBB - the packing of SKColor and of
-/// Windows.UI.Color), so this compiles in every flavor of the add-in, including the unit-test one without SkiaSharp.
+/// Windows.UI.Color), so this compiles in every flavor of the add-in, including the unit-test one without Skia.
 /// </summary>
 internal sealed class LottieColorTheme
 {

@@ -1,7 +1,7 @@
 @needs-graphics2dsk
 Feature: Graphics2DSK placement
 	An SKCanvasElement is an ordinary element of the tree that happens to paint itself with
-	SkiaSharp. Its drawing starts at its own top left wherever the layout puts it, it cannot
+	Skia. Its drawing starts at its own top left wherever the layout puts it, it cannot
 	reach outside the area it was given, and everything the tree does to an element - a container
 	that clips it, an Opacity, a RenderTransform - happens to the drawing too. The canvas it is
 	handed is not cleared first: whatever was already painted underneath is still there where the
@@ -9,7 +9,7 @@ Feature: Graphics2DSK placement
 
 	Deliberately out of scope here: hover (this is a touch and keyboard panel), display scale
 	(pinned at 1.0), and pointer input on the element - what a tap does with the drawing is the
-	application's business, not the add-in's.
+	application's business, not the element's.
 
 Scenario: A FillCanvas draws from its own top left, not the panel's
 	Given the application shows a Canvas named "board" with:

@@ -9,7 +9,7 @@ using CodeBrix.Platform.UI.AdvancedTextEdit.Highlighting;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 using CodeBrix.Platform.UI.TextLayout;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;

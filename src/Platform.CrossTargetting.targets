@@ -48,7 +48,7 @@
   List of known constants:
   - __SKIA__: Used when building for the Skia backend
   - __CODEBRIX_CORE__: Used when building the platform-neutral Core assemblies (CodeBrixRuntimeIdentifier 'Core'):
-						the Skia set of constants minus __SKIA__. Code under this constant must not use SkiaSharp.
+						the Skia set of constants minus __SKIA__. Code under this constant must not use a Skia library.
   - __WASM__: Used when building for the WebAssembly backend
   - CODEBRIX_REFERENCE_API: Used when the Reference API is used (it's true for Skia, Wasm, and Reference).
   - __CROSSRUNTIME__: Currently have the same semantics as CODEBRIX_REFERENCE_API

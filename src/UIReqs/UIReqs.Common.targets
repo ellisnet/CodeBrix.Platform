@@ -29,6 +29,11 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 
+		<!-- The Skia and HarfBuzz natives: a test project does not count on a head to bring them
+		     (src/Directory.Build.targets). ICU comes from the system dynamic linker search path on
+		     Linux, so it needs no package. -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
+
 		<!-- Keeps Reqnroll's generated *.feature.cs in obj/ instead of beside the .feature file.
 		     Mandatory in BOTH projects of a pair: without it the Portrait twin, which links the
 		     Landscape project's feature files, writes its generated code into that project's own
@@ -44,10 +49,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="Reqnroll.xunit.v3" Version="3.3.4" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -56,14 +61,6 @@
 		     TRX report option, which is otherwise reported as "Zero tests ran". -->
 		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<!-- Skia's and HarfBuzz's native binaries have to be named per-OS and there is no head in
-		     a test run. ICU comes from the system dynamic linker search path on Linux, so it needs
-		     no package. Versions are central (src/Directory.Build.targets). -->
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
 	</ItemGroup>
 
 	<ItemGroup>

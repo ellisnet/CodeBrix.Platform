@@ -1,4 +1,4 @@
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace UIReqsFrameCompare
 {
@@ -190,7 +190,7 @@ namespace UIReqsFrameCompare
 		}
 
 		/// <summary>
-		/// Draws an inverted rectangle into the frame and re-encodes it with SkiaSharp. Inverting every
+		/// Draws an inverted rectangle into the frame and re-encodes it with Skia. Inverting every
 		/// channel changes every pixel in the rectangle, so the expected count is exactly its area.
 		/// </summary>
 		private static long AlterFrame(string path)

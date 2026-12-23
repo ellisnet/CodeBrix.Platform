@@ -2,8 +2,8 @@
 	<!--
 	CodeBrix.Platform.UI.PlotterView.Core: the chart control (PlotterControl) and its drawing on an SKCanvas through
 	CodeBrix.Plotter, the input mapping, the tracker layout and the application-font typeface resolver - the shared
-	tree of this folder. It references SkiaSharp (plan rule R7), CodeBrix.Plotter and the framework's Core assemblies,
-	never the framework's Skia assemblies. Two platform contracts: Contracts/IRenderCanvasPlatform.cs (the element that
+	tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7), CodeBrix.Plotter.GraphicsCore and the
+	framework's Core assemblies, never the framework's Skia assemblies. Two platform contracts: Contracts/IRenderCanvasPlatform.cs (the element that
 	supplies the canvas) and Contracts/ITypefacePlatform.cs (typefaces from the framework's font cache); the Skia
 	project in this folder (Platform.UI.PlotterView.Skia.csproj, assembly CodeBrix.Platform.UI.PlotterView)
 	implements both and carries the package.
@@ -46,8 +46,8 @@
 	<ItemGroup>
 		<!-- The same packages the Skia project references (it declares them for the package); keep
 		     the Plotter version in step with it. -->
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="CodeBrix.Plotter.MitLicenseForever" Version="1.0.278.1156" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Plotter.GraphicsCore.MitLicenseForever" Version="1.0.355.1300" />
 	</ItemGroup>
 
 	<!-- Trimmable and AOT-compatible (WPE1 C1): IsAotCompatible implies IsTrimmable (the IsTrimmable assembly

@@ -3,22 +3,17 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
 
-    <!-- Runtime identity. Formerly set by the Skia.MacOS runtime package's buildTransitive props. -->
+    <!-- Runtime identity. The macOS runtime package sets it in its buildTransitive props. -->
     <CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
     <IsCodeBrixHead Condition="'$(OutputType)'=='Exe' OR '$(OutputType)'=='WinExe'">true</IsCodeBrixHead>
 
-    <!-- CodeBrix.Platform feature defines. The NuGet supplied these via its buildTransitive
-         targets (platform.winui.common.targets + the Skia.MacOS runtime targets); this head is
-         outside the src tree so it does not inherit them from Directory.Build, hence they are set
-         explicitly here. The Skia.MacOS runtime defines HAS_CODEBRIX_SKIA_MACOS / __CODEBRIX_SKIA_MACOS__. -->
+    <!-- CodeBrix.Platform feature defines. The NuGet packages (the framework's and the macOS runtime's) supply these
+         via their buildTransitive targets; a head that references the projects does not get them, hence they are set
+         explicitly here. -->
     <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_MACOS;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_MACOS__</DefineConstants>
-
-    <!-- MSB3277: benign reference-version conflicts that can flow in transitively via the Skia
-         runtimes (same rationale as the platform's own runtime csprojs, which NoWarn it). -->
-    <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 
-  <!-- Tell MSBuild to treat .xaml files as Uno XAML pages -->
+  <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
   <ItemGroup>
     <Page Include="**\*.xaml" Exclude="bin\**\*.xaml;obj\**\*.xaml" />
     <None Remove="**\*.xaml" />
@@ -31,12 +26,11 @@
   </ItemGroup>
 
   <!--
-    Platform-specific runtime: Skia macOS backend, formerly the
-    CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever NuGet. The macOS runtime references
-    the Linux.FrameBuffer runtime (it builds on its frame-buffer functionality), so that flows in
-    transitively. The native macOS dylib is built only on Apple Silicon; on Windows/Intel the
-    managed build still succeeds (the head just can't run without the native libs). All other
-    platform references come transitively via TerminalViewDemo.Core.
+    Platform-specific runtime: the macOS head (SDL3 windows), normally the
+    CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever NuGet. It brings the macOS natives of
+    CodeBrix.GraphicsCore and CodeBrix.Sdl3. Its own native library, libCodeBrixNativeMac.dylib, is built only on a
+    Mac; elsewhere the managed build still succeeds (the head just can't run). All other platform references come
+    transitively via TerminalViewDemo.Core.
   -->
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
@@ -62,9 +56,9 @@
   <Import Project="..\..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\Content\Platform.UI.Tasks.targets" Condition="'$(SkipCodeBrixResourceGeneration)' == '' " />
 
   <!--
-    Shared macOS-head build logic (native dylib copy and de-quarantine). Lives in one file so all *.MacOS sample heads stay in sync; see that file
-    for the full rationale. Imported only by *.MacOS heads and self-gated to them, so it never
-    affects the other platform heads.
+    Shared macOS-head build logic (native dylib copy and de-quarantine). Lives in one file so all *.MacOS sample
+    heads stay in sync; see that file for the full rationale. Imported only by *.MacOS heads and self-gated to them,
+    so it never affects the other platform heads.
   -->
   <Import Project="..\..\..\CodeBrix.MacOSHead.targets" />
 

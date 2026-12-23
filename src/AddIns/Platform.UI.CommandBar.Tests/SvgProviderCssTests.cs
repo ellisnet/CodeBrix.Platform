@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.UI.Svg;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 using Xunit;
 
@@ -14,7 +14,7 @@ namespace CodeBrix.Platform.UI.CommandBar.Tests;
 /// <remarks>
 /// <para>
 /// This is the fence for the change the ICONS stream made to the Svg add-in's <c>SvgProvider</c>:
-/// a stylesheet can now be attached to an <c>SvgImageSource</c> and is handed to CodeBrix.SkiaSvg
+/// a stylesheet can now be attached to an <c>SvgImageSource</c> and is handed to CodeBrix.GraphicsCore.Svg
 /// as <c>SvgParameters.Css</c> when the document is parsed. Every test here drives the real
 /// provider - the same class an application head uses - and reads the picture it produced.
 /// </para>
@@ -24,7 +24,6 @@ namespace CodeBrix.Platform.UI.CommandBar.Tests;
 /// what makes an icon pixel-exact on a 125% display instead of stretched.
 /// </para>
 /// </remarks>
-[Collection(DisplayScaleCollection.Name)]
 public class SvgProviderCssTests
 {
 	private static readonly Color Blue = Color.FromArgb(0xFF, 0x22, 0x66, 0xDD);

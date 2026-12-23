@@ -12,10 +12,6 @@ namespace CodeBrix.Platform.PackageDependencyValidator.Validation;
 /// literal, the nuspec carries <c>version="$dep_Some_Package_Id$"</c>, and the value comes straight
 /// from the packed project's own PackageReference. The .csproj — the view Visual Studio's Solution
 /// NuGet package view manages — is then the only place a version exists.
-///
-/// Locked package ids (SkiaSharp / HarfBuzzSharp) are deliberately NOT emitted: they stay literal
-/// in the nuspec and are governed by the family hard lock instead, so that moving them is always a
-/// deliberate, visible edit rather than something that follows a csproj automatically.
 /// </remarks>
 public static class NuspecPropertyWriter
 {
@@ -26,13 +22,11 @@ public static class NuspecPropertyWriter
 	public static void Write(
 		string outputDirectory,
 		MappedPackage package,
-		IReadOnlyDictionary<string, string> referenced,
-		IReadOnlyCollection<string> lockedPackages)
+		IReadOnlyDictionary<string, string> referenced)
 	{
 		Directory.CreateDirectory(outputDirectory);
 
 		var tokens = referenced
-			.Where(r => !lockedPackages.Contains(r.Key, StringComparer.OrdinalIgnoreCase))
 			.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase)
 			.Select(r => $"{ToToken(r.Key)}={r.Value}");
 

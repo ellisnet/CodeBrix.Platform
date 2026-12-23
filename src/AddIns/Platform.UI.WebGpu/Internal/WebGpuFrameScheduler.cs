@@ -25,7 +25,7 @@ internal enum WebGpuFrameOutcome
 
 /// <summary>
 /// The frame-driver ENGINE of the WebGpu add-in: decides WHEN a frame runs for each <see cref="WebGpuFrameDriver"/>,
-/// and nothing else. It names no XAML, SkiaSharp or WebGPU type, so every platform's view reuses it unchanged; it
+/// and nothing else. It names no XAML, Skia or WebGPU type, so every platform's view reuses it unchanged; it
 /// reaches the owner's thread through the <see cref="IWebGpuFrameTimer"/> contract and asks for a frame through a
 /// delegate.
 /// </summary>

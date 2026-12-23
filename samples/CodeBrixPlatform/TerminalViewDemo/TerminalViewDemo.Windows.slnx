@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -44,7 +42,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="src/TerminalViewDemo.Core/TerminalViewDemo.Core.csproj" />
+  <Project Path="src/TerminalViewDemo.Windows/TerminalViewDemo.Windows.csproj" />
   <Project Path="src/TerminalViewDemo.UI/TerminalViewDemo.UI.shproj" Id="05957ddc-1858-46b2-a5e4-2022e2189d2e" />
-  <Project Path="src/TerminalViewDemo.Win32Skia/TerminalViewDemo.Win32Skia.csproj" />
-  <Project Path="src/TerminalViewDemo.WinWpfSkia/TerminalViewDemo.WinWpfSkia.csproj" />
 </Solution>

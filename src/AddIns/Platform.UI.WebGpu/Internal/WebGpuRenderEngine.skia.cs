@@ -6,12 +6,11 @@ using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Extensions.Logging;
 using CodeBrix.Platform.Graphics;
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using Microsoft.Extensions.Logging;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
-using SkiaSharp;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.Skia;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.WebGpu.Internal;
 
@@ -78,12 +77,13 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private static readonly TimeSpan DetachWait = TimeSpan.FromSeconds(2);
 
 	private readonly object _frameGate = new();
-	private readonly Func<WebGpuSkiaDeviceOptions?, WebGpuSkiaDevice> _createDevice;
+	private readonly CreateDeviceFunc _createDevice;
 	private readonly IWebGpuRenderEngineHost _host;
 	private readonly WebGpuHandoffBlock _handoff;
 
 	private WebGpuDeviceGateDecision _gate = WebGpuDeviceGateDecision.Proceed;
-	private Func<INativeGpuDeviceProvider?>? _providerProbe;
+	private Func<IHeadGraphiteDevice?>? _headProbe;
+	private IHeadGraphiteDevice? _awaitedHead;   // the head whose device went away while the view ran on it
 	private volatile bool _isLive;
 	private long _pixelSize;        // width << 32 | height, written by the UI thread, read by the frame's thread
 	private long _clearColor;       // premultiplied BGRA as SKColor bits, the same
@@ -103,7 +103,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private int _devicesLost;
 	private bool _creationFailed;
 	private bool _ownedNoticeLogged;
-	private volatile WebGpuSkiaDeviceOptions? _deviceOptions;
+	private volatile WebGpuDeviceOptions? _deviceOptions;
 	private volatile bool _requireOwnedDevice;
 	private int _settingsChanged;   // DeviceSettingChange bits, set by the UI thread, taken by the frame's thread
 	private volatile WebGpuDeviceInfo? _deviceInfo;
@@ -116,15 +116,20 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		RequireOwnedDevice = 2,
 	}
 
+	/// <summary>Creates the view's own device from its options.</summary>
+	/// <param name="options">The options (null = the defaults).</param>
+	/// <param name="reason">Why there is no device, or null.</param>
+	/// <returns>The device, or null.</returns>
+	internal delegate WebGpuViewDevice? CreateDeviceFunc(WebGpuDeviceOptions? options, out string? reason);
+
 	/// <summary>Creates the engine. Nothing is created on the GPU until the first frame after <see cref="Attach"/>.</summary>
 	/// <param name="host">Its owner.</param>
 	/// <param name="createDevice">Creates the owned device from <see cref="DeviceOptions"/> (null:
-	/// <see cref="WebGpuSkiaDevice.Create(WebGpuSkiaDeviceOptions)"/>, or <see cref="WebGpuSkiaDevice.Create()"/> for
-	/// null options).</param>
-	internal WebGpuRenderEngine(IWebGpuRenderEngineHost host, Func<WebGpuSkiaDeviceOptions?, WebGpuSkiaDevice>? createDevice = null)
+	/// <see cref="WebGpuViewDevice.CreateOwned"/>).</param>
+	internal WebGpuRenderEngine(IWebGpuRenderEngineHost host, CreateDeviceFunc? createDevice = null)
 	{
 		_host = host ?? throw new ArgumentNullException(nameof(host));
-		_createDevice = createDevice ?? CreateOwnedDevice;
+		_createDevice = createDevice ?? WebGpuViewDevice.CreateOwned;
 		Frame = new WebGpuFrame(this);
 		_handoff = new WebGpuHandoffBlock(this);
 		ClearColor = SKColors.Black;
@@ -155,7 +160,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	internal CodebrixFrameHandoff* FrameHandoff => _handoff.Frame;
 
 	/// <summary>The current device (null without one). Read on the frame's thread.</summary>
-	internal WebGpuSkiaDevice? Device => _presenter?.Device;
+	internal WebGpuViewDevice? Device => _presenter?.Device;
 
 	/// <summary>What the current device is (null without one). Any thread.</summary>
 	internal WebGpuDeviceInfo? DeviceInfo => _deviceInfo;
@@ -164,7 +169,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	/// The options the view's OWN device is created with (null = the engine's defaults). Any thread. A change while the
 	/// view owns a device replaces it at the next frame (DeviceLost "Device options changed.", then DeviceReady).
 	/// </summary>
-	internal WebGpuSkiaDeviceOptions? DeviceOptions
+	internal WebGpuDeviceOptions? DeviceOptions
 	{
 		get => _deviceOptions;
 		set
@@ -175,7 +180,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	}
 
 	/// <summary>
-	/// True: never adopt a head's device - always create the view's own (Readback), even with direct GPU rendering
+	/// True: never use the head's device - always create the view's own (Readback), even with direct GPU rendering
 	/// enabled. Any thread. A change while a device exists with the latch on replaces it at the next frame.
 	/// </summary>
 	internal bool RequireOwnedDevice
@@ -194,9 +199,6 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	}
 
 	private void MarkChanged(DeviceSettingChange change) => Interlocked.Or(ref _settingsChanged, (int)change);
-
-	private static WebGpuSkiaDevice CreateOwnedDevice(WebGpuSkiaDeviceOptions? options) =>
-		options is null ? WebGpuSkiaDevice.Create() : WebGpuSkiaDevice.Create(options);
 
 	/// <summary>The colour every frame's texture is cleared to before the renderer draws (unpremultiplied).</summary>
 	internal SKColor ClearColor
@@ -223,17 +225,18 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 
 	/// <summary>
 	/// The view entered a live visual tree (Loaded with a XamlRoot): remember what the head's gate said and how to find
-	/// its native GPU device provider, and allow frames again. Creates nothing.
+	/// the GPU device the head draws its window with, and allow frames again. Creates nothing.
 	/// </summary>
 	/// <param name="gate">The owned-device gate's decision for this XamlRoot.</param>
-	/// <param name="providerProbe">Returns the head's native GPU device provider for the window, or null; consulted only
-	/// when direct GPU rendering is enabled, when a device is created.</param>
-	internal void Attach(WebGpuDeviceGateDecision gate, Func<INativeGpuDeviceProvider?>? providerProbe)
+	/// <param name="headProbe">Returns the head's shared GPU device for the window, or null; consulted only when direct GPU
+	/// rendering is enabled, when a device is created.</param>
+	internal void Attach(WebGpuDeviceGateDecision gate, Func<IHeadGraphiteDevice?>? headProbe)
 	{
 		lock (_frameGate)
 		{
 			_gate = gate;
-			_providerProbe = providerProbe;
+			_headProbe = headProbe;
+			_awaitedHead = null;
 			_unavailableLatched = false;
 			_creationFailed = false;
 			_directFailed = false;
@@ -320,7 +323,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	/// EndFrame, Manual frames, native modules).
 	/// </summary>
 	/// <exception cref="InvalidOperationException">This thread holds no open frame.</exception>
-	/// <exception cref="WebGpuSkiaValidationException">The frame's commands failed validation; nothing was submitted
+	/// <exception cref="WebGpuValidationException">The frame's commands failed validation; nothing was submitted
 	/// or presented (the previous picture stays).</exception>
 	internal void EndFrame() => EndFrame(allowDeferredPresent: false);
 
@@ -343,7 +346,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	/// </summary>
 	/// <param name="allowDeferredPresent">True to allow the deferred presentation.</param>
 	/// <exception cref="InvalidOperationException">This thread holds no open frame.</exception>
-	/// <exception cref="WebGpuSkiaValidationException">The frame's commands failed validation; nothing was submitted,
+	/// <exception cref="WebGpuValidationException">The frame's commands failed validation; nothing was submitted,
 	/// begun or presented (the previous picture stays).</exception>
 	internal void EndFrame(bool allowDeferredPresent)
 	{
@@ -359,9 +362,9 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			var presenter = _presenter!;
 			try
 			{
-				presenter.EndPass(Frame.Encoder);
+				presenter.EndPass();
 			}
-			catch (WebGpuSkiaValidationException e)
+			catch (WebGpuValidationException e)
 			{
 				rejected = ExceptionDispatchInfo.Capture(e);
 			}
@@ -463,9 +466,26 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 
 		if (_presenter?.FailureReason is { } failure)
 		{
-			// A direct path stopped working (its paint side could not wrap a frame, the head's device went away):
-			// one line, DeviceLost, and the view continues on Readback from this very frame.
-			FallBackToReadback(_presenter.Path, failure, _presenter.HeadDeviceGone);
+			// The direct path stopped working (its paint side could not wrap a frame, the head's device went away): one line,
+			// DeviceLost, and the view continues on Readback from this very frame. A head that lost its device creates a new
+			// one; the view moves onto that as soon as it exists.
+			var headDeviceGone = _presenter.HeadDeviceGone;
+			if (headDeviceGone)
+			{
+				_awaitedHead = (_presenter as WebGpuSharedDevicePresenter)?.Head;
+			}
+
+			if (_awaitedHead is not { IsAvailable: true })
+			{
+				FallBackToReadback(_presenter.Path, failure, headDeviceGone);
+			}
+		}
+
+		if (!_requireOwnedDevice && _awaitedHead is { IsAvailable: true })
+		{
+			_awaitedHead = null;
+			_directFailed = false;
+			Teardown(WebGpuRenderViewRules.HeadDeviceBackReason, WebGpuRenderPath.None);
 		}
 
 		if (_presenter is null)
@@ -615,8 +635,8 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			return WebGpuFrameOutcome.Unavailable;
 		}
 
-		var direct = TryCreateDirect(out var waitForProvider);
-		if (waitForProvider)
+		var direct = TryCreateDirect(out var waitForHead);
+		if (waitForHead)
 		{
 			return WebGpuFrameOutcome.NotReady;
 		}
@@ -626,10 +646,11 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			return Start(direct);
 		}
 
-		WebGpuSkiaDevice device;
+		WebGpuViewDevice? device;
+		string? refusal;
 		try
 		{
-			device = _createDevice(_deviceOptions);
+			device = _createDevice(_deviceOptions, out refusal);
 		}
 		catch (Exception e)
 		{
@@ -644,10 +665,9 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			return WebGpuFrameOutcome.Unavailable;
 		}
 
-		if (!device.IsAvailable)
+		if (device is null)
 		{
-			var reason = device.Reason ?? "No WebGPU device could be created.";
-			device.Dispose();
+			var reason = refusal ?? "No WebGPU device could be created.";
 			_unavailableLatched = true;
 			_creationFailed = true;
 			if (this.Log().IsEnabled(LogLevel.Warning))
@@ -663,7 +683,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	}
 
 	// Frame gate held. A device exists: install its presenter, then DeviceReady (inside the presenter's error capture:
-	// an adopted device has no handler of ours, so what a renderer creates there must not end the process).
+	// the errors of the head's device that no scope catches go to the head, not to the view).
 	private WebGpuFrameOutcome Start(WebGpuPresenter presenter)
 	{
 		var device = presenter.Device;
@@ -671,7 +691,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		Volatile.Write(ref _presenter, presenter);
 		_frameIndex = 0;
 		CodebrixDeviceHandoff.Fill(this, _handoff.Device);
-		_deviceInfo = WebGpuDeviceInfo.Query(device.Adapter, device.Device, ((IWebGpuDeviceSource)device).Backend);
+		_deviceInfo = WebGpuDeviceInfo.Query(device.Adapter, device.Device, device.Backend);
 
 		if (this.Log().IsEnabled(LogLevel.Information))
 		{
@@ -699,14 +719,14 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		return WebGpuFrameOutcome.Rendered;
 	}
 
-	// Plan 2.5/2.6: the latch is read here. With it on, the head's native GPU device provider is resolved (afresh for
-	// every device: the Wayland head's appears only with its first frame, so an announced-but-not-created device is
-	// waited for, briefly) and, when it is eligible, adopted by the direct adapter for its kind. Every way this can
-	// fail ends in ONE log line and null - the caller then creates the view's own device: Readback.
-	private WebGpuDirectPresenter? TryCreateDirect(out bool waitForProvider)
+	// The latch is read here. With it on, the GPU device the head draws its window with is resolved (afresh for every
+	// device: a head may create it only with its first frame, so an announced-but-not-created device is waited for,
+	// briefly) and shared. Every way this can fail ends in ONE log line and null - the caller then creates the view's own
+	// device: Readback.
+	private WebGpuSharedDevicePresenter? TryCreateDirect(out bool waitForHead)
 	{
-		waitForProvider = false;
-		if (!DirectGpuRenderingMode.IsEnabled || _providerProbe is null || _directFailed)
+		waitForHead = false;
+		if (!DirectGpuRenderingMode.IsEnabled || _headProbe is null || _directFailed)
 		{
 			return null;
 		}
@@ -722,60 +742,52 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			return null;
 		}
 
-		INativeGpuDeviceProvider? provider;
+		IHeadGraphiteDevice? head;
 		try
 		{
-			provider = _providerProbe();
+			head = _headProbe();
 		}
 		catch (Exception e)
 		{
 			if (this.Log().IsEnabled(LogLevel.Debug))
 			{
-				this.Log().Debug("The head's native GPU device provider could not be resolved: " + e.Message);
+				this.Log().Debug("The head's GPU device could not be resolved: " + e.Message);
 			}
 
 			return null;
 		}
 
-		if (provider is null)
+		if (head is null)
 		{
 			return null;
 		}
 
-		var kind = provider.Kind;
-		var available = provider.IsAvailable;
-		var waited = Stopwatch.GetElapsedTime(_attachTimestamp).TotalMilliseconds;
-		if (WebGpuRenderViewRules.ShouldWaitForProvider(true, kind, available, waited))
+		if (WebGpuRenderViewRules.ShouldWaitForHeadDevice(head.IsAvailable, Stopwatch.GetElapsedTime(_attachTimestamp).TotalMilliseconds))
 		{
-			waitForProvider = true;
+			waitForHead = true;
 			return null;
 		}
 
-		var eligible = WebGpuRenderViewRules.IsDirectPathEligible(true, kind, available);
-		var adapterExists = WebGpuRenderViewRules.DirectAdapterExists(kind, OperatingSystem.IsMacOS());
-		var path = WebGpuRenderViewRules.ChooseRenderPath(eligible, kind, adapterExists);
-		if (path == WebGpuRenderPath.Readback)
+		if (!head.IsAvailable)
 		{
 			if (!_directNoticeLogged && this.Log().IsEnabled(LogLevel.Information))
 			{
 				_directNoticeLogged = true;
-				this.Log().Info(!eligible
-					? WebGpuRenderViewRules.DirectPathFallbackMessage(WebGpuRenderViewRules.DirectPathFor(kind),
-						provider.Reason ?? "the head's GPU device is not available")
-					: WebGpuRenderViewRules.DirectPathNotImplementedMessage(kind));
+				this.Log().Info(WebGpuRenderViewRules.HeadDeviceUnavailableMessage(head.UnavailableReason));
 			}
 
 			_directFailed = true;
 			return null;
 		}
 
-		var presenter = WebGpuDirectPresenter.TryCreate(provider, out var reason);
+		var path = WebGpuSharedDevicePresenter.PathFor(head.Backend);
+		var presenter = WebGpuSharedDevicePresenter.TryCreate(head, path, out var reason);
 		if (presenter is null)
 		{
 			_directFailed = true;
 			if (this.Log().IsEnabled(LogLevel.Warning))
 			{
-				this.Log().Warn(WebGpuRenderViewRules.DirectPathFallbackMessage(path, reason ?? "the head's device could not be adopted"));
+				this.Log().Warn(WebGpuRenderViewRules.DirectPathFallbackMessage(path, reason ?? "the head's device could not be used"));
 			}
 		}
 
@@ -783,12 +795,12 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	}
 
 	// Frame gate held. The direct path that was running cannot go on: the one line, DeviceLost (the renderer lets go of
-	// what it made on the adopted device), and the next device is the view's own.
+	// what it made on the head's device), and the next device is the view's own.
 	private void FallBackToReadback(WebGpuRenderPath path, string reason, bool headDeviceGone = false)
 	{
 		_directFailed = true;
 
-		// The head's device going away (its window closing) is not a fault: Information, not Warning.
+		// The head's device going away is not a fault of the path: Information, not Warning.
 		var level = headDeviceGone ? LogLevel.Information : LogLevel.Warning;
 		if (this.Log().IsEnabled(level))
 		{
@@ -912,20 +924,20 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	public Adapter Adapter => _presenter?.Device.Adapter ?? Adapter.Null;
 
 	/// <inheritdoc/>
-	Device IWebGpuDeviceSource.Device => _presenter?.Device.Device ?? CodeBrix.WebGpu.Native.Device.Null;
+	Device IWebGpuDeviceSource.Device => _presenter?.Device.Device ?? CodeBrix.GraphicsCore.WebGpu.Native.Device.Null;
 
 	/// <inheritdoc/>
 	public Queue Queue => _presenter?.Device.Queue ?? Queue.Null;
 
 	/// <inheritdoc/>
-	public BackendType Backend => _presenter?.Device is { } device ? ((IWebGpuDeviceSource)device).Backend : BackendType.Undefined;
+	public BackendType Backend => _presenter?.Device.Backend ?? BackendType.Undefined;
 
 	/// <inheritdoc/>
-	public bool HasUncapturedErrorHandler => _presenter?.Device is { } device && ((IWebGpuDeviceSource)device).HasUncapturedErrorHandler;
+	public bool HasUncapturedErrorHandler => _presenter?.Device.HasUncapturedErrorHandler ?? false;
 
 	// ------------------------------------------------------------------ IWebGpuTextureTarget
 
-	private WebGpuSkiaTarget? OpenTarget => Frame.IsOpen ? _presenter?.Target : null;
+	private WebGpuViewTarget? OpenTarget => Frame.IsOpen ? _presenter?.Target : null;
 
 	/// <inheritdoc/>
 	public Texture Texture => OpenTarget?.Texture ?? Texture.Null;

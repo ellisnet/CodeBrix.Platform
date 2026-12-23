@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.WebGpu.Skia: the *.skia.cs files - the WebGpuRenderView element (its public API is made of
-	CodeBrix.WebGpu.Native and SkiaSharp types, so it lives with that dependency), IWebGpuRenderer, WebGpuFrame, the
-	render/overlay/device-ready event args, the native-module hand-off struct, the Readback presenter, the surface
+	CodeBrix.GraphicsCore types, so it lives with that dependency), IWebGpuRenderer, WebGpuFrame, the
+	render/overlay/device-ready event args, the native-module hand-off struct, the two render paths, the surface
 	painter, the frame timer the Core's scheduler runs on, and the bootstrap that registers this assembly's
 	implementations of the Core's platform contracts - and the package. The element's rules, the frame scheduler and
 	the enums/event args that name no WebGPU type are in CodeBrix.Platform.UI.WebGpu.Core
@@ -27,7 +27,7 @@
 		     rather than the repository's. -->
 		<PackageIcon>icon-codebrix-128.png</PackageIcon>
 		<PackageId Condition="'$(CODEBRIX_UWP_BUILD)'=='false'">CodeBrix.Platform.WebGpu.ApacheLicenseForever</PackageId>
-		<Description>Adds a WebGPU render view to your app: put a WebGpuRenderView in a page, handle its Render event (or give it an IWebGpuRenderer), and record WebGPU commands into the frame it hands you. It works on every Skia head, owns its GPU device, and can run continuously at a target frame rate, render only when invalidated, or be driven frame by frame from any thread you choose. A SkiaSharp overlay draws HUD text and shapes over each frame, and the view shares its device and texture with other WebGPU libraries and with native (Rust, C, C++) modules through the CodeBrix.WebGpu hand-off contracts.</Description>
+		<Description>Adds a WebGPU render view to your app: put a WebGpuRenderView in a page, handle its Render event (or give it an IWebGpuRenderer), and record WebGPU commands into the frame it hands you. It works on every Skia head, owns its GPU device, and can run continuously at a target frame rate, render only when invalidated, or be driven frame by frame from any thread you choose. A Skia overlay draws HUD text and shapes over each frame, and the view shares its device and texture with other WebGPU libraries and with native (Rust, C, C++) modules through the CodeBrix.GraphicsCore hand-off contracts.</Description>
 
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
 		<PlatformItemsBasePath>.\</PlatformItemsBasePath>
@@ -49,18 +49,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- The family's one SkiaSharp ($(SkiaSharpVersion) in src/Directory.Build.targets). The overlay hands the
-		     application an SKCanvas, and the Readback presenter wraps the read-back pixels as SKImages. -->
-		<PackageReference Include="SkiaSharp" />
-
-		<!-- The WebGPU side: CodeBrix.WebGpu.Skia owns the device (WebGpuSkiaDevice) and the off-screen target
-		     (WebGpuSkiaTarget) and brings CodeBrix.WebGpu.Native - the raw binding, the wgpu engine's natives for
-		     every runtime identifier, the sharing contracts the view implements and the native-module hand-off
-		     structs. It requires exactly the SkiaSharp this family pins, so the two never disagree. NEVER add
-		     CodeBrix.WebGpu.Graphics here: that higher layer is the APPLICATION's choice, and it composes with the
-		     view through the sharing contracts (IWebGpuDeviceSource, IWebGpuTextureTarget) without this package
-		     knowing it exists. -->
-		<PackageReference Include="CodeBrix.WebGpu.Skia.MitLicenseForever" Version="1.0.341.275" />
+		<!-- CodeBrix.GraphicsCore is both sides of this add-in: the WebGPU binding with its device helper, sharing
+		     contracts and native-module hand-off structs, and the Skia types of the overlay and the presented
+		     pictures. Its version is pinned centrally (src/Directory.Build.targets); the head brings its natives.
+		     NEVER add CodeBrix.GraphicsCore.Graphics3D here: that higher layer is the APPLICATION's choice, and it
+		     composes with the view through the sharing contracts (IWebGpuDeviceSource, IWebGpuTextureTarget)
+		     without this package knowing it exists. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 
 		<!-- Platform.UI.Skia packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the same family
 		     version as this build (the whole family ships together). Extensions.Logging is PrivateAssets="all"

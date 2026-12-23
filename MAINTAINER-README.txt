@@ -6,27 +6,24 @@ Notes for people and agents MAINTAINING this repository - not for package consum
 PURPOSE AND SCOPE
 =================
 This repository produces the CodeBrix.Platform cross-platform UI framework
-(WinUI XAML API surface rendered with Skia on Windows, Linux and macOS), its
+(WinUI XAML API surface rendered with Skia on Linux, Windows and macOS), its
 platform head packages, its optional add-in packages, and three helper
 toolkits for Microsoft's own UI frameworks. Consumer documentation lives in
 per-package AGENT-README.txt files; README-INDEX.txt maps them.
 
 Package ids and the AGENT-README that covers each:
 
-  AGENT-README.txt (repo root) - core, base runtime and the seven heads:
+  AGENT-README.txt (repo root) - core, base runtime and the heads:
     CodeBrix.Platform.ApacheLicenseForever
     CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever
-    CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever
-    CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever
-    CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever
-    CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever
+    CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
+    CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever
     CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever
     CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever
     CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever
 
   Add-ins (one AGENT-README.txt in each source folder):
-    CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever      src/AddIns/Platform.WinUI.Graphics2DSK
-    CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      src/AddIns/Platform.WinUI.Graphics3DGL
+    CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      src/AddIns/Platform.UI.Graphics3DGL
     CodeBrix.Platform.Lottie.ApacheLicenseForever            src/AddIns/Platform.UI.Lottie
     CodeBrix.Platform.Svg.ApacheLicenseForever               src/AddIns/Platform.UI.Svg
     CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever      src/AddIns/CodeBrix.Platform.SkiaSharp.Views
@@ -38,7 +35,9 @@ Package ids and the AGENT-README that covers each:
     CodeBrix.Platform.FlexPanel.ApacheLicenseForever         src/AddIns/Platform.UI.FlexPanel
     CodeBrix.Platform.PlotterView.ApacheLicenseForever       src/AddIns/Platform.UI.PlotterView
     CodeBrix.Platform.PlayTest.ApacheLicenseForever          src/Platform.UI.Runtime.Skia.PlayTest
-        (a test head, not an add-in: referenced by test projects only)
+        (a test head, not an add-in: referenced by test projects only; its two
+        provider packages, .PlayTest.OpenGL and .PlayTest.WebGpu, have their own
+        AGENT-README in src/Platform.UI.Runtime.Skia.PlayTest.OpenGL / .WebGpu)
     CodeBrix.Platform.TerminalView.ApacheLicenseForever      src/AddIns/Platform.UI.TerminalView
     CodeBrix.Platform.TextLayout.ApacheLicenseForever        src/AddIns/Platform.UI.TextLayout
     CodeBrix.Platform.VideoPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.VideoPlayer.Skia
@@ -53,15 +52,6 @@ Package ids and the AGENT-README that covers each:
     CodeBrix.Platform.Mobile.ApacheLicenseForever            src-platforms/Platform.Mobile
 
   NOT published (in-repo only):
-    src/AddIns/Platform.UI.MediaPlayer.Skia.X11 and .Win32 (package ids
-    CodeBrix.Platform.WinUI.MediaPlayer.Skia.{X11,Win32}.LgplLicenseForever) -
-    the superseded native-child-window media add-ons (set_xwindow / set_hwnd
-    embedding; X11/Win32 only, incompatible with Wayland and FrameBuffer).
-    They remain for reference. Both csprojs are packable and self-pack on a
-    Release build (GeneratePackageOnBuild), so .nupkg files for those two ids do
-    appear in a local Release output - but they are deliberately excluded from
-    the central pack driver's _CsprojPackage list, never reach nuget.org, and
-    must NEVER be published.
     src/AddIns/Platform.UI.MSAL / Platform.UI.Maps - not in the pack list.
 
 Every package id carries a license suffix that permanently binds the id to its
@@ -103,10 +93,11 @@ REPOSITORY LAYOUT
       unit-test FLAVOR of that library (the shared tree compiled with IS_UNIT_TESTS),
       consumed by Platform.UI.Automated.Tests; they are not test runners.
       Platform.UI.Runtime.Skia             base Skia runtime (SkiaHost, FontFamilyHelper)
-      Platform.UI.Runtime.Skia.Win32, .Win32.Support, .Wpf, .X11, .Wayland,
-      Platform.UI.Runtime.Skia.Linux.FrameBuffer, .Linux.FrameBuffer.Emulated,
-      Platform.UI.Runtime.Skia.MacOS       the heads
-      Platform.UI.XamlHost, .XamlHost.Skia.Wpf
+                                           and, in Sdl/, the host all desktop heads share
+                                           (see THE SHARED SDL3 HOST)
+      Platform.UI.Runtime.Skia.Linux, .Windows, .MacOS                 the desktop heads
+      Platform.UI.Runtime.Skia.Linux.FrameBuffer, .Linux.FrameBuffer.Emulated
+      Platform.UI.Runtime.Skia.PlayTest (+ .OpenGL, .WebGpu)           the test head, its providers
       SourceGenerators/                    the XAML source generator (+ tests)
       Platform.Analyzers (+ .Tests)
       Platform.PackageDependencyValidator  the pack-time dependency gate
@@ -122,7 +113,7 @@ REPOSITORY LAYOUT
                              Compiles the SHARED tree (every unsuffixed file and the
                              *.crossruntime.cs files), the framework's XAML, string resources
                              and embedded resources. References only Core projects,
-                             Platform.Xaml and Microsoft packages - never SkiaSharp/HarfBuzz.
+                             Platform.Xaml and Microsoft packages - never a Skia library.
         <Name>.Skia.csproj   the OLD AssemblyName (CodeBrix.Platform.UI, ...), compiles ONLY
                              the *.skia.cs files (EnableDefaultCompileItems=false) and
                              references its Core project. It implements the platform
@@ -192,26 +183,33 @@ REPOSITORY LAYOUT
       tools/MacOsWebViewHelper/PlayTestWebView.m; WebViewScriptsTests fail when either literal differs
       from the C# constant, so change all three together and rebuild the dylib and the helper. On the
       macOS head the page's window.chrome.webview itself comes from a bridge script in CDBRXWebView.m
-      whose postMessage sends JSON.stringify(value) to the unoWebView handler (CoreWebView2 reads what
-      the handler forwards as WebMessageAsJson, so a string arrives for TryGetWebMessageAsString and any
-      other value as its JSON, as on WebView2). The head also registers the codebrixWebView handler, the
+      whose postMessage sends JSON.stringify(value) to the head's first message handler (its name is in
+      that file and stays, because pages may post to it directly; CoreWebView2 reads what it forwards
+      as WebMessageAsJson, so a string arrives for TryGetWebMessageAsString and any other value as its
+      JSON, as on WebView2). The head also registers the codebrixWebView handler, the
       WebKit idiom of the Linux heads and the PlayTest helper: it JSON-encodes the posted value natively
       (NSJSONSerialization, fragments allowed, '/' unescaped; a value with no JSON form is dropped).
-      The three Windows views (the Win32 head, the WPF head and the add-in's offscreen PlayTest view)
+      Both Windows views (the Windows head's and the add-in's offscreen PlayTest view)
       implement it with no script: they forward to Edge's own PostWebMessageAsJson / AsString, whose
       window.chrome.webview already has the listeners. Core validates a JSON payload (JsonDocument.Parse)
       before it calls the seam, so an invalid one throws the same ArgumentException on every head. The
       macOS views were checked on Apple Silicon with the WEBVIEWDEMO_SELFTEST_MESSAGING self-test (head)
       and a PlayTest round trip (offscreen view), the head also with both page-to-host idioms.
-      SkiaSharp.Views: its Core holds SKXamlCanvas, SKSwapChainPanel and the Skia-canvas host
-      seam the drawing add-ins build on (Hosting/: SKCanvasHost and SKCanvasHostElement, an
-      SKCanvas-typed paint over the framework's SKCanvasVisualBase; a consumer needs the Core's
-      InternalsVisibleTo grant); its Skia assembly holds the views' surfaces (per-element
-      contracts). Graphics2DSK is Core by whole (CodeBrix.Platform.WinUI.Graphics2DSK.Core.dll).
+      SkiaSharp.Views (the "bridge"): its Core holds SKXamlCanvas; its Skia assembly holds the
+      canvas's surface, a SkiaSharp surface over the memory of the WriteableBitmap it presents.
+      It is the only add-in that uses SkiaSharp, and nothing may reference it. It needs one
+      internal of the framework: Platform.UWP grants it the direct access to a PixelBuffer's
+      memory (the public API only copies).
+      CANVAS HOST: SKCanvasElement (src/Platform.UI/Graphics/SKCanvasElement.skia.cs, public, in
+      the framework's Skia assembly) is built on an internal seam beside it, SKCanvasHost and
+      SKCanvasHostElement (an SKCanvas-typed paint over the framework's SKCanvasVisualBase).
+      Svg.Core and Lottie.Core need the seam too, and a Core may not reference a Skia assembly,
+      so the seam's files are LINK-COMPILED into both, internal in each - like the text engine in
+      TextLayout.Core. Platform.UI.Composition's Core grants the two Cores for it.
       Svg: Core = SvgProvider and SvgCanvas (on the seam); the Skia assembly is the
       [assembly: ApiExtension] registration of SvgProvider. Lottie: Core = the sources, the
       provider and the Skottie playback; the Skia assembly is the canvas supply
-      (ILottieCanvasPlatform, a Graphics2DSK SKCanvasElement).
+      (ILottieCanvasPlatform, an SKCanvasElement).
       TextLayout: Core BY WHOLE (CodeBrix.Platform.UI.TextLayout.Core.dll, no Skia assembly):
       the code API plus its own copy of the text engine. The engine is ONE source
       (src/Platform.UI/UI/Xaml/Documents: UnicodeText*, TextFormatting/FontDetails*,
@@ -221,29 +219,31 @@ REPOSITORY LAYOUT
       TextEngineXamlConversions are framework-only). The only platform input is the font
       source, CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform<SKTypeface> (Skia:
       FontSourceSkiaPlatform, one typeface cache for both copies). TextLayout.Core references
-      only Foundation(.Logging).Core, SkiaSharp, HarfBuzz and ICU.
+      only Foundation(.Logging).Core, CodeBrix.GraphicsCore (Skia and HarfBuzz) and ICU.
       AdvancedTextEdit, TerminalView, PlotterView: Core = the control and all its drawing on an
       SKCanvas; the Skia assembly is the canvas supply (IRenderCanvasPlatform: the add-in's
       software RenderCanvas, unchanged). PlotterView's typefaces come straight from the
       platform's font source (IFontSourcePlatform<SKTypeface>, the text engine's typeface
       cache), so its package does NOT depend on the TextLayout package.
-      Graphics3DGL: Core = GLCanvasElement (CodeBrix.Platform.WinUI.Graphics3DGL.Core.dll, over
+      Graphics3DGL: Core = GLCanvasElement (CodeBrix.Platform.UI.Graphics3DGL.Core.dll, over
       the managed CodeBrix.Platform.OpenGL binding, whose GL type its API names); the Skia
-      assembly is the element's visual (IGLCanvasPlatform) plus SkiaGLCanvasElement,
-      SkiaGpuContext and OffscreenGLContext (their API is made of SkiaSharp types). Both are in
+      assembly is the element's visual (IGLCanvasPlatform) plus OffscreenGLContext. It names no
+      Skia library. Both are in
       the nuspec, from bin/<project name>/. VideoPlayer: the element stays in the Skia assembly
-      (its API is made of CodeBrix.VideoPlayback and SkiaSharp types); its Core holds the rules,
-      the source resolver and VideoPlayerFailedEventArgs. WebGpu has the same shape: the element
+      (its API is made of CodeBrix.VideoPlayback and Skia types); its Core holds the rules,
+      the source resolver and VideoPlayerFailedEventArgs. The presenter and the drawing seams
+      (IVideoLayer, VideoComposingEventArgs) are CodeBrix.VideoPlayback.GraphicsCore's; the add-in
+      only drives it (Internal/VideoRenderDriver.skia.cs). WebGpu has the same shape: the element
       (WebGpuRenderView), IWebGpuRenderer, WebGpuFrame, the hand-off struct and the Readback
-      presenter stay in the Skia assembly (their API is made of CodeBrix.WebGpu and SkiaSharp
-      types); its Core holds the enums and event args that name no WebGPU type, the rules, the
+      presenter stay in the Skia assembly (their API is made of CodeBrix.GraphicsCore's WebGPU
+      and Skia types); its Core holds the enums and event args that name no WebGPU type, the rules, the
       frame scheduler and the IWebGpuFrameTimer contract the scheduler runs on (Skia:
       WebGpuFrameTimerSkiaPlatform, a DispatcherQueueTimer). WebView and MediaPlayer are not split:
       their Core content (WebView2/CoreWebView2, MediaPlayerElement/MediaPlayer) is the
       framework's own, and the add-in assemblies are only the per-OS plumbing (WPE, LibVLC).
       ENGINES (WPE1): inside a Core, the part a non-XAML platform (CodeBrix.Mobile) reuses is
       an ENGINE - an internal type that names NO XAML/WinRT type in its bases, fields,
-      parameters, returns or static initialisers (SkiaSharp and BCL only), with the control
+      parameters, returns or static initialisers (CodeBrix.GraphicsCore and BCL only), with the control
       wrapping it. A Core's engine types live in its Engine/ folder (<root namespace>.Engine):
       TerminalView TerminalRenderer + TerminalInputEncoder; PlotterView PlotHost; Lottie
       LottiePlayer + LottieColorTheme; AudioPlayer AudioTransport; Toolkit TriPaneLayoutState;
@@ -262,7 +262,7 @@ REPOSITORY LAYOUT
       They share no build-time code with src/.
   build/
       CodeBrix.Platform.Build.csproj       the pack driver (see below)
-      nuget/*.nuspec, package-dependency-map.json, platform.winui.*.props/.targets
+      nuget/*.nuspec, package-dependency-map.json, platform.ui.*.props/.targets
                                            nuspec-driven packages and the
                                            buildTransitive assets they ship
       nuget-pack-shim/                     turns -p: values into NuspecFile/NuspecProperties
@@ -300,6 +300,60 @@ samples/CodeBrixPlatform/CodeBrix.MacOSHead.targets for the one thing the
 NuGet would otherwise do for them (copying the native macOS dylib into the
 output); a new macOS sample head needs only that one import line.
 
+THE SKIA PACKAGE VERSIONS are in one place, src/Directory.Build.targets:
+$(CodeBrixGraphicsCoreVersion) for the whole CodeBrix.GraphicsCore family (the
+managed package and its platform packages are only valid together) and
+$(CodeBrixSdl3Version). Project files name these packages WITHOUT a version. A
+test project or tool that has no head sets CodeBrixUseGraphicsCoreNatives=true
+and gets the platform packages of the build machine's OS; a shipping head never
+does, because it must name its platform packages itself for them to become
+dependencies of its own package. The bridge is the exception to everything
+here: its project files carry SkiaSharp's version as a literal.
+
+AFTER A CodeBrix.GraphicsCore BUMP check two things the compiler cannot:
+  - THE COMPOSITOR'S DIRECT NATIVE CALLS.
+    src/Platform.UI.Composition/Composition/Platform/PlatformSkiaApi.skia.cs
+    (CodeBrixSkiaApi) calls a few Skia C functions on raw handles, once per
+    visual and frame, to avoid a managed (and finalized) object per recorded
+    picture. They are exports of GraphicsCore's native library with its
+    codebrix_ prefix, which its managed API does not cover: draw_picture,
+    draw_text_blob and set_matrix of the canvas, picture_recorder_end_recording,
+    refcnt_safe_unref, rrect_set_rect_radii, textblob_builder_alloc_run_pos,
+    textblob_builder_make and textblob_unref. Check that the new native library
+    still exports each name (nm -D) with the same parameters in GraphicsCore's
+    own declarations, and run Platform.UI.Headless.Tests, whose
+    CompositorNativeSkiaTests call two of them and prove that the compositor
+    resolves the very library the drawing API loaded (never a second copy).
+  - THE IMAGE GUARD, below, if it is still there.
+Then run the framework suites and the Core UIReqs pair.
+
+THE GUARD FOR GPU IMAGES (to be removed). CodeBrix.GraphicsCore up to the
+version pinned here has a fault: SKGraphiteContext.InvokeFindOrCreate shows an
+image provider each raster image in an SKImage that does not own it, and leaves
+that object registered. When the native image is freed and its address goes to a
+new one, the library takes the stale object for the new image and gives its only
+reference away; the process ends with a segmentation fault some frames later. The
+shared host's image provider therefore keeps every source image alive as long as
+its managed object: Sdl/Rendering/GpuImageSource.cs, called in one line of
+Sdl/Rendering/GpuImages.cs. The price is that pixel memory is freed by the
+garbage collector, somewhat later. The fault is fixed in the CodeBrix.GraphicsCore
+repository. When a release with the fix is published: set
+CodeBrixGraphicsCoreVersion to it, delete GpuImageSource.cs and the call, reword
+the comment in SdlGpuDeviceTests.cs that mentions them, do the checks above, and
+run Platform.UI.Runtime.Skia.Tests
+(short_lived_images_never_take_each_others_place is the fence). Never remove the
+guard under an older GraphicsCore. Then delete this paragraph.
+
+ROSLYN STAYS AT 5.9.0 IN WHAT SHIPS. Platform.UI.SourceGenerators,
+Platform.UI.SourceGenerators.Internal and Platform.Analyzers reference
+Microsoft.CodeAnalysis.CSharp 5.9.0 on purpose. A compiler refuses a generator or
+analyzer built against a newer Roslyn than its own (CS9057), the .NET 10 SDK has
+5.9.0, and without the XAML generator no application with XAML builds. So a
+package sweep must not move these three; tests and tools may be on a newer one.
+Raising it means requiring a newer SDK of every application: a decision, not a
+bump. Check with a sample built by the oldest SDK applications are allowed to
+use.
+
 BUILD FAILS WITH CS2012 (task DLL locked): the solution build may fail with
     error CS2012: Cannot open '...\Platform.XamlMerge.Task\obj\Release\
     CodeBrix.Platform.XamlMerge.Task.v0.dll' for writing -- The process cannot
@@ -316,40 +370,43 @@ Studio instance can also hold the lock; close it if the shutdown does not clear
 it.
 
 macOS native library: src/Platform.UI.Runtime.Skia.MacOS/PlatformNativeMac is
-built by the head csproj on macOS. Apple Silicon keeps its normal Xcode build
+built by the head csproj on macOS. It holds only what SDL3 has no call for: the
+application name and the Dock badge, opening URLs, the minimize and maximize
+buttons and the frame size, the system menu bar, hosted native views with
+WKWebView and the media player, and the file panels. It has no window, input,
+clipboard, theme, display, Metal or Skia code and links neither SDL nor Skia; it
+works on the NSWindow SDL made. Its rules (never touch NSApplication before
+SDL_Init, no modal loops, hosted views only in its own container) are in
+PlatformNativeMac/README.md. The managed side imports it in Native/*.cs; a
+function is added on both sides or not at all.
+Apple Silicon keeps its normal Xcode build
 through build.sh; Intel defaults to build-clang.sh using Apple's Command Line
 Tools. Either Release route produces one universal x86_64 + arm64 dylib. Select the
 Command Line Tools route explicitly with -p:NativeMacBuildTool=Clang on either
-CPU. Both builds include CDBRXMenus.m (also listed in the Xcode project), which
-implements the opt-in system menu bar; the native dylib is packaged by the
+CPU. A source file is listed in the Xcode project (build.sh) and picked up by
+wildcard in build-clang.sh, so check both routes after adding one. The native
+dylib is packaged by the
 existing _AddNativeMacToPackage target. BuildNativeMac=false remains a managed-
 only build. Native sources and build instructions live in this repository.
-
-Wayland protocol bindings under src/Platform.UI.Runtime.Skia.Wayland/
-Wayland_Bindings/ are GENERATED and committed; regenerate them with
-tools/WaylandBindingsGenerator (see EXTRAS-README.txt), never by hand.
 
 WINDOW SIZING, ONE RULE ACROSS THE HEADS. The two public seams an application
 sets - ApplicationView.PreferredLaunchViewSize and
 OverlappedPresenter.PreferredMinimum*/Maximum* - are in EFFECTIVE (logical)
 PIXELS on every head, and each head converts to its own native units at the
-native call. The arithmetic is in one place,
-src/Platform.UI.Runtime.Skia/Xaml/Window/WindowSizeConversion.cs; the X11 and
-Win32 heads multiply by the display scale, the Wayland, macOS and WPF heads
-pass the numbers through because their native calls already speak logical
-units, and every call site says which it is. AppWindow.Size and
+native call. The desktop heads do it in the shared SDL3 host, from two numbers
+SDL gives for every window: the pixel density (pixels per SDL coordinate) and the
+display scale (Sdl/Display/SdlUnits.cs has the table of what an SDL coordinate is
+on each system). The rounding rules are in
+src/Platform.UI.Runtime.Skia/Xaml/Window/WindowSizeConversion.cs. AppWindow.Size and
 AppWindow.Resize are the exception: they are RAW pixels of the FRAMED window,
-a matched pair, on every head. AppWindow.ResizeClient follows the rule: it
-takes EFFECTIVE pixels of the CLIENT area, the pair of Window.Bounds. X11
-converts to raw pixels and sizes its own (client) window; Wayland and macOS
-pass the number through as the content size; Win32 converts to raw pixels and
-adds the frame it measures (window rect minus client rect, or
-AdjustWindowRectEx[ForDpi] when there is no client rect to measure); WPF adds
-the chrome it measures (window size minus content-host size, corrected once
-after the first layout if it was not measurable yet). The frame-buffer and
-PlayTest heads are whole-screen, so ResizeClient is a no-op there, as Resize
-is. Whether a seam means the client area or the framed window still differs
-per head and is stated in the XML docs of each member.
+a matched pair, on every head (where the system does not tell the size of the
+frame - Wayland, macOS - Size equals ClientSize). AppWindow.ResizeClient follows
+the rule: it takes EFFECTIVE pixels of the CLIENT area, the pair of
+Window.Bounds. The frame-buffer and PlayTest heads are whole-screen, so
+ResizeClient is a no-op there, as Resize is. Whether a launch size or a size
+limit means the client area or the framed window differs per head, and the head
+says so through ISdlPlatform.LaunchSizeFrame and SizeLimitFrame: framed for both
+on Windows, framed for the limits on macOS, the client area on Linux.
 
 TESTING
 =======
@@ -362,16 +419,20 @@ Microsoft.Testing.Platform per global.json):
         Tests.ViewLibraryProps helper projects)
     src/Platform.UWP/Platform.Tests.csproj
     src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj
-        (runtime tests hosted in a real Skia head; the .Windows.csproj variant
+        (runtime tests hosted in a real Skia head; the .WinUI.csproj variant
         is Windows-only and excluded from the Linux solution)
+    src/Platform.UI.Headless.Tests/Platform.UI.Headless.Tests.csproj
+        (the framework with its Skia assemblies and no head: layout, SKCanvasElement
+        with its recorder and context against a stand-in GPU head, the compositor's
+        direct native calls)
     src/Platform.UI.Runtime.Skia.Tests/Platform.UI.Runtime.Skia.Tests.csproj
-        (host-free unit tests for the Skia runtime's pure window-sizing
-        arithmetic - effective-pixel to raw-pixel conversion, framed-to-client
-        conversion - for the X11 head's EWMH window-state rule, the X11 and
-        Wayland renderer selection rules and the native GPU device provider
-        rule (which windows get an INativeGpuDeviceProvider); xunit.v3
-        under Microsoft.Testing.Platform, no window, no X server, no Skia
-        surface. Linux solution only)
+        (the shared SDL3 host and the three desktop heads, without a window: units
+        and size limits, key map, key and text pairing, touch and pen sequences,
+        clipboard and drop formats, frame pacing, the renderer and video-driver
+        choices, GPU loss and image-budget rules, the Graphite device on the
+        software adapter, Windows frame styles and hit test, macOS menu
+        shortcuts; it references all three heads, so all of them must compile.
+        xunit.v3 under Microsoft.Testing.Platform. Linux solution only)
     src/Platform.UI.Runtime.Skia.PlayTest.Tests/Platform.UI.Runtime.Skia.PlayTest.Tests.csproj
         (host-free unit tests for the PlayTest head's preferences, command-line
         adapter, recording-folder rules, preview frame format, OpenGL and WebGPU seams and
@@ -399,11 +460,15 @@ Microsoft.Testing.Platform per global.json):
     Platform.UI.WebView.Tests, CodeBrix.Platform.SkiaSharp.Views.Tests (all *.Tests.csproj),
     src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Tests.csproj
 
-    CodeBrix.Platform.SkiaSharp.Views.Tests is the guard for a SkiaSharp version
-    bump: it pins the managed/native agreement, the add-in version's tie to
-    $(SkiaSharpVersion), and the SKXamlCanvas paint-and-present path down to the
-    presented pixels. Run it after changing $(SkiaSharpVersion) in
-    src/Directory.Build.targets, before launching any head.
+    CodeBrix.Platform.SkiaSharp.Views.Tests is the guard for the bridge and for a
+    bump of its SkiaSharp version (a literal in its two project files and in its
+    nuspec, which must agree): it pins the managed/native agreement, the add-in
+    version's tie to SkiaSharp's, the SKXamlCanvas paint-and-present path down to
+    the presented pixels, and both Skia libraries working in one process. Its
+    SkiaSharpIsolationTests keep SkiaSharp where it belongs: no project under
+    src/, samples/CodeBrixPlatform, tools/ or build/ except the bridge, its tests
+    and SkiaSharpViewsDemo may use SkiaSharp or HarfBuzzSharp, directly or through
+    a package, and none may reference the bridge.
 
     Platform.UI.WebGpu.Tests runs the WebGpu add-in's frame protocol on this
     machine's real WebGPU device (owned device, Readback path): clear-colour and
@@ -424,14 +489,12 @@ Microsoft.Testing.Platform per global.json):
     skips with the engine's reason where no adapter exists; the suite runs one
     test at a time. Its element tests construct the view host-free, with the
     CommandBar suite's dispatcher bootstrap and Skia-assembly swap.
-    Its DirectVulkan tests (WebGpuDirectVulkanGpuTests) adopt a HEAD's Vulkan
-    device: the shared VulkanContext initialized headless (InitializeHeadless,
-    latch on so the device is adoptable) behind the very
-    VulkanNativeGpuDeviceProvider the X11/Wayland heads register, then wrap the
-    frame textures on that context's GRContext and play a recorded picture
-    onto a GPU surface - the head's paint in miniature - and force a failure at
-    each step to prove the Readback fallback. They skip with the reason where
-    there is no Vulkan device (or libvulkan.so.1). Platform.UI's Skia
+    Its direct-path tests (WebGpuDirectGpuTests) run on a HEAD's device: a
+    stand-in head (TestGraphiteHead) that implements IHeadGraphiteDevice with a
+    Graphite context on the software WebGPU adapter. They wrap the frame textures
+    on that head's recorder and play a recorded picture onto a GPU surface - the
+    head's paint in miniature -, replace and lose the device, and force a failure
+    at each step to prove the Readback fallback. Platform.UI's Skia
     AssemblyInfo grants this suite (and the WebGpu UIReqs pair) for that.
 
     A host-free add-in suite that builds XAML objects must run its
@@ -524,40 +587,38 @@ drag inertia, GL timing, indeterminate progress), each with a comment saying
 why. Exit code 0 means no differences. Options: --threshold <n>,
 --report <file>, --informational <entry>, and --self-test <baseline-folder>.
 
-COVERAGE. 275 scenarios per orientation at the time of writing: 274 pass and
-one is skipped, the skip being the Harness group's orientation-tagged scenario
-that belongs to the other panel (@landscape-only and @portrait-only are the
-only way a scenario is excluded from one of the two runs). By coverage group,
-again at the time of writing:
+COVERAGE. A scenario is excluded from one of the two runs only by its
+orientation tag (@landscape-only, @portrait-only); it is then reported as
+skipped there. Everything else must pass. The coverage groups:
 
-    Harness     10  harness smoke: the panel size, a Border fill, TextBlock
+    Harness         harness smoke: the panel size, a Border fill, TextBlock
                     ink, a Button tap, the between-scenario reset, and the
-                    orientation tags (the one skip per run is in the Harness
-                    group)
-    Layout      62  layout and visuals: Grid, StackPanel, Canvas, Border, the
+                    orientation tags
+    Layout          layout and visuals: Grid, StackPanel, Canvas, Border, the
                     shapes, solid, linear-gradient and radial-gradient
                     brushes (including an off-centre GradientOrigin),
                     Opacity and Visibility, RenderTransform, Clip,
                     margin/padding/alignment, and the width a container
                     offers its content, which arrange alone cannot show
-    Text        28  text: TextBlock appearance and wrapping, TextBox focus,
-                    typing, MaxLength and read-only, PasswordBox masking
-    Buttons     36  buttons and toggles: Button, Command and CanExecute,
+    Text            text: TextBlock appearance and wrapping, TextBox focus,
+                    typing, MaxLength and read-only, PasswordBox masking,
+                    an emoji typed and deleted as one character
+    Buttons         buttons and toggles: Button, Command and CanExecute,
                     ToggleButton, CheckBox, RadioButton, ToggleSwitch,
                     HyperlinkButton, RepeatButton, SplitButton, DropDownButton
-    Range       21  range and progress: Slider, ProgressBar, ProgressRing,
+    Range           range and progress: Slider, ProgressBar, ProgressRing,
                     RatingControl, ScrollBar
-    Items       35  items and selection: ListView, GridView, ComboBox,
+    Items           items and selection: ListView, GridView, ComboBox,
                     ItemsControl, ItemsRepeater, FlipView, TreeView, Pivot,
                     TabView, SelectorBar
-    Popups      25  popups and dialogs: Flyout, MenuFlyout, Popup,
+    Popups          popups and dialogs: Flyout, MenuFlyout, Popup,
                     ContentDialog, TeachingTip, InfoBar, and the two
                     requirements a popup surface has to meet: a flyout too
                     tall for the panel stays on it and scrolls, and a
                     flyout's presenter covers what is behind it
-    Navigation  32  navigation and containers: Frame, NavigationView,
+    Navigation      navigation and containers: Frame, NavigationView,
                     SplitView, Expander, ScrollViewer, TwoPaneView
-    ThemeFocus  26  theme, focus, keyboard, animation and images: the dark
+    ThemeFocus      theme, focus, keyboard, animation and images: the dark
                     theme, focus visuals and Tab, Enter/Space/Escape,
                     Storyboard, VisualState, and Image under each Stretch mode
 
@@ -580,12 +641,10 @@ safely run twice. The Portrait twin needs no edit at all.
 ADD-IN UIREQS PROJECTS. Every add-in under src/AddIns that ships as its own
 package and has something to look at has its own pair, alongside the core
 pair, under src/UIReqs/Platform.UI.AddIn.<Name>/ and .../<Name>.Portrait/,
-with the assembly and namespace CodeBrix.Platform.UI.AddIn.<Name>.UIReqs. The
-sixteen at the time of writing: FlexPanel, Graphics2DSK, SkiaSharpViews, Svg,
-PlotterView, TextLayout, CommandBar, AdvancedTextEdit, TerminalView, Lottie,
-Graphics3DGL, WebView, AudioPlayer, VideoPlayer, MediaPlayer and WebGpu
-(AppSettings has no UI and MSAL is not packed from this repository). All
-thirty-two projects
+with the assembly and namespace CodeBrix.Platform.UI.AddIn.<Name>.UIReqs
+(AppSettings has no UI and MSAL is not packed from this repository, so they have
+none; the Graphics2DSK pair keeps its old name and tests the framework's own
+SKCanvasElement). All these projects
 sit in the "UI Requirements/AddIns" folder of CodeBrix.Platform.Linux.slnx and
 run from the same solution-wide command as the core pair.
 
@@ -648,20 +707,17 @@ animation ticks) are stopped or hidden by an explicit Given before any
 two-frame comparison.
 
 RUNNING THEM TOGETHER. WebView spawns WebKit child processes, MediaPlayer
-holds a libvlc instance, Graphics3DGL and VideoPlayer take the one off-screen
-EGL context a process gets, and AudioPlayer opens the audio device, so cap the
+holds a libvlc instance, Graphics3DGL takes the one off-screen EGL context a
+process gets, and AudioPlayer and VideoPlayer open the audio device, so cap the
 solution-wide run at four test modules at a time:
 
     dotnet test --solution CodeBrix.Platform.Linux.slnx -c Release --max-parallel-test-modules 4
 
-Scenario counts per orientation at the time of writing: FlexPanel 15,
-Graphics2DSK 13, SkiaSharpViews 14, Svg 13, PlotterView 15, TextLayout 15,
-CommandBar 16, AdvancedTextEdit 15, TerminalView 14, Lottie 14, Graphics3DGL
-14, WebView 17, AudioPlayer 14, VideoPlayer 17, MediaPlayer 16, WebGpu 11 - 233 per
-orientation beside the core's 275. (WebGpu's direct-path feature runs on this
-software harness by offering the headless head Vulkan device as the window's
-provider and reading the picture through the view's capture: a software head
-cannot draw a GPU image, so a DirectVulkan window proof is a live X11 run.) None of this belongs in an add-in's
+(WebGpu's direct-path feature runs on this
+software harness by offering the headless head's Graphite device, on the software
+adapter, as the window's device and reading the picture through the view's
+capture: a software head cannot draw a GPU image, so a proof of a direct path in
+a window is a live run on a desktop head.) None of this belongs in an add-in's
 AGENT-README: self-test material is maintainer material.
 
 MAINTENANCE FACTS, none of them obvious from the source:
@@ -811,14 +867,14 @@ failure count. EXTRAS-README.txt names each variable in the demo's entry (the
 package AGENT-READMEs do not; this is maintainer material). The full set:
 
     AudioPlayerDemo   AUDIOPLAYERDEMO_SELFTEST=1
-                      X11 head; "APD-SELFTEST: PASS|FAIL <step>" lines
+                      Linux head; "APD-SELFTEST: PASS|FAIL <step>" lines
     CommandBarDemo    COMMANDBARDEMO_SELFTEST=1  (+ COMMANDBARDEMO_RESULTS=<path>)
-                      X11 head with DISPLAY set; xdotool and window captures
+                      Linux head on X11; xdotool and window captures
     ParityDemo        exactly one of PARITYDEMO_SELFTEST / PARITYDEMO_CLIPTEST /
                       PARITYDEMO_CHROMETEST / PARITYDEMO_TOUCHTEST = 1
-                      (+ PARITYDEMO_RESULTS=<path>); X11 or Wayland head; "PARITY|" lines
+                      (+ PARITYDEMO_RESULTS=<path>); any head; "PARITY|" lines
     TriPaneViewDemo   TRIPANEVIEWDEMO_SELFTEST=1  (+ TRIPANEVIEWDEMO_RESULTS=<path>)
-                      X11 head with DISPLAY set; injected pointer input and xdotool
+                      Linux head on X11; injected pointer input and xdotool
     WebViewDemo       WEBVIEWDEMO_SELFTEST_DOWNLOAD_URL=<url>
                       navigates there, logs "WVD-SELFTEST:" lines, exits when the
                       download completes (pair it with a local server that sends
@@ -829,13 +885,18 @@ package AGENT-READMEs do not; this is maintainer material). The full set:
                       echoes arrive in WebMessageReceived (1 after 30 seconds);
                       any head, no server needed - the scripted check of
                       PostWebMessageAsString / PostWebMessageAsJson on a head
+    VideoPlayerDemo   CODEBRIX_VIDEOPLAYER_SMOKE=<asset name or path>
+                      any head; plays the clip, captures the picture to a PNG,
+                      "VPD-SMOKE:" lines (its companions _OUT, _RENDERPATH, _LUT
+                      and _PAUSEDLUT are in EXTRAS-README.txt)
 
 CommandBarDemo drives the tool bars through xdotool and window captures, so
-run it on the X11 head with DISPLAY set:
+run its Linux head on X11 (SDL_VIDEO_DRIVER=x11 forces that in a Wayland
+session):
 
-    cd samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.LinuxX11
-    DISPLAY=:0 COMMANDBARDEMO_SELFTEST=1 \
-        dotnet bin/Release/net10.0/CommandBarDemo.LinuxX11.dll
+    cd samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.Linux
+    SDL_VIDEO_DRIVER=x11 COMMANDBARDEMO_SELFTEST=1 \
+        dotnet bin/Release/net10.0/CommandBarDemo.Linux.dll
 
 Every window it opens is titled "CommandBar Demo", so the self-test never goes
 by title: it takes the windows the desktop attributes to its own process id and
@@ -844,12 +905,11 @@ left running on the same display does not disturb it.
 
 TriPaneViewDemo works the same way: TRIPANEVIEWDEMO_SELFTEST=1, with
 TRIPANEVIEWDEMO_RESULTS=<path> for the file, drags the dividers with injected
-pointer input and reshapes the window with xdotool, so it too needs the X11 head
-with DISPLAY set:
+pointer input and reshapes the window with xdotool, so it too needs X11:
 
-    cd samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.LinuxX11
-    DISPLAY=:0 TRIPANEVIEWDEMO_SELFTEST=1 \
-        dotnet bin/Release/net10.0/TriPaneViewDemo.LinuxX11.dll
+    cd samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.Linux
+    SDL_VIDEO_DRIVER=x11 TRIPANEVIEWDEMO_SELFTEST=1 \
+        dotnet bin/Release/net10.0/TriPaneViewDemo.Linux.dll
 
 PACKAGING AND PUBLISHING
 ========================
@@ -862,7 +922,7 @@ packs them into NuGet packages under:
 Packing only runs in the Release configuration. Two kinds of package:
 
   - NUSPEC-DRIVEN (build/nuget/*.nuspec, packed through build/nuget-pack-shim):
-    Platform.WinUI.nuspec           -> CodeBrix.Platform.ApacheLicenseForever
+    Platform.UI.nuspec           -> CodeBrix.Platform.ApacheLicenseForever
                                        (folds in Foundation, WinRT, Dispatching,
                                        Toolkit and the logging adapter; the
                                        "Simple" helpers come from the folded Toolkit).
@@ -875,8 +935,8 @@ Packing only runs in the Release configuration. Two kinds of package:
                                        folder's content, so an assembly shipped only in
                                        lib/ would be missing from the app's output.
                                        There are no Reference-flavor files any more.
-    Platform.WinUI.Graphics2DSK.nuspec, Platform.WinUI.Graphics3DGL.nuspec,
-    Platform.WinUI.Lottie.nuspec, Platform.WinUI.Svg.nuspec,
+    Platform.UI.Graphics3DGL.nuspec,
+    Platform.UI.Lottie.nuspec, Platform.UI.Svg.nuspec,
     CodeBrix.Platform.SkiaSharp.Views.nuspec
                                        Lottie and Svg: lib/net10.0 carries the add-in's
                                        *.Core.dll (+pdb) AND its Skia dll (the compile
@@ -884,11 +944,12 @@ Packing only runs in the Release configuration. Two kinds of package:
                                        registration attribute and the name Lottie's
                                        analyzer looks for), and the runtime folder
                                        carries both too. SkiaSharp.Views ships its Core
-                                       and Skia dll (+pdb) in lib/ only; Graphics2DSK's
-                                       only dll is its .Core.
-    The nuspec names a dependency-version TOKEN, never a literal version.
+                                       and Skia dll (+pdb) in lib/ only.
+    The nuspec names a dependency-version TOKEN, never a literal version (the
+    bridge's SkiaSharp and package versions are the exception; the gate checks
+    them).
   - CSPROJ-DRIVEN (`dotnet pack <csproj> -p:PackageVersion=$(BuildVersion)`):
-    Platform.UI.Runtime.Skia and the seven heads (including the Emulated head),
+    Platform.UI.Runtime.Skia and the heads (including the Emulated head),
     the PlayTest head and its two providers - OpenGL (Platform.UI.Runtime.Skia
     .PlayTest.OpenGL, whose one package dependency is Graphics3DGL) and WebGPU
     (Platform.UI.Runtime.Skia.PlayTest.WebGpu, whose one package dependency is
@@ -897,49 +958,32 @@ Packing only runs in the Release configuration. Two kinds of package:
     and the add-ins WebView, AudioPlayer, VideoPlayer, WebGpu, MediaPlayer, TextLayout,
     FlexPanel, AdvancedTextEdit, TerminalView, PlotterView, AppSettings,
     CommandBar.
-    CommandBar is the second add-in that ProjectReferences another add-in (Svg,
-    for the SVG icon route, which is a HARD dependency - there is no version of
-    it without SVG icons); that is why Platform.UI.Svg.Skia.csproj carries its
-    PUBLISHED PackageId (CodeBrix.Platform.Svg.ApacheLicenseForever) for the
-    same reason Graphics3DGL does.
-    VideoPlayer also ProjectReferences another add-in (Graphics3DGL, for its
-    off-screen GPU Skia context); that is why
-    Platform.WinUI.Graphics3DGL.csproj carries its PUBLISHED PackageId
-    (CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever) rather than its legacy
-    assembly name - the SDK packer reads a referenced project's PackageId to
-    build the dependency, and the legacy id is never published.
-    VideoPlayer must NEVER depend on CodeBrix.VideoPlayback.Skia. That package is
-    the playback engine's presenter for hosts outside this family and it pins its
-    own SkiaSharp; this family publishes as one unit and pins one SkiaSharp
-    ($(SkiaSharpVersion) in src/Directory.Build.targets), and an assembly compiled
-    against one SkiaSharp and run against another fails as soon as SkiaSharp
-    changes a signature it uses. The Skia-bound part - the composing presenter and
-    the colour-shader binding - is therefore the add-in's OWN code, ported into
-    src/AddIns/Platform.UI.VideoPlayer.Skia/ and built against the family's pin.
-    Five files carry the "Ported from CodeBrix.VideoPlayback.Skia" header: the
-    public drawing seams IVideoLayer.cs and VideoComposingEventArgs.cs at the
-    project root, and Internal/VideoPresenter.cs, Internal/YuvSurfaceRenderer.cs
-    and Internal/VideoRectangles.cs.
-    Everything that needs no canvas - the render paths, the letterbox arithmetic,
-    the effect chain, the shader SOURCE, the composition context - stays in the
-    engine and is consumed from it, never re-declared. The same rule applies to
-    any future add-in that draws frames from a library with its own Skia package.
+    AdvancedTextEdit and TerminalView ProjectReference TextLayout, CommandBar
+    ProjectReferences Svg (for the SVG icon route, which is a HARD dependency -
+    there is no version of it without SVG icons), and the PlayTest OpenGL provider
+    ProjectReferences Graphics3DGL. That is why Platform.UI.Svg.Skia.csproj and
+    Platform.UI.Graphics3DGL.csproj carry their PUBLISHED PackageIds
+    (CodeBrix.Platform.Svg.ApacheLicenseForever,
+    CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever) rather than their legacy
+    assembly names - the SDK packer reads a referenced project's PackageId to
+    build the dependency, and a legacy id is never published.
+    VideoPlayer composes its picture with the playback engine's own presenter for
+    CodeBrix.GraphicsCore: CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever,
+    referenced beside CodeBrix.VideoPlayback.MitLicenseForever at the same version.
+    A fault in the presenter or its shader is fixed there, not here. It must NEVER
+    depend on CodeBrix.VideoPlayback.Skia, the same presenter on SkiaSharp.
     WebGpu (CodeBrix.Platform.WebGpu.ApacheLicenseForever) depends on exactly
-    CodeBrix.Platform, CodeBrix.WebGpu.Skia.MitLicenseForever (which brings
-    CodeBrix.WebGpu.Native and the WebGPU engine's natives) and SkiaSharp at the
-    family pin - the version CodeBrix.WebGpu.Skia itself requires; its Core
-    assembly rides inside the package. It must NEVER depend on
-    CodeBrix.WebGpu.Graphics: that layer is the application's choice and composes
-    with the view through the WebGpu sharing contracts. A CodeBrix.WebGpu.Skia
-    bump is a csproj PackageReference change, checked against the family's
-    SkiaSharp pin.
+    CodeBrix.Platform and CodeBrix.GraphicsCore (whose WebGPU binding and Skia it
+    uses); its Core assembly rides inside the package. It must NEVER depend on
+    CodeBrix.GraphicsCore.Graphics3D: that layer is the application's choice and
+    composes with the view through GraphicsCore's sharing contracts.
     PUBLISHING the WebGpu add-in and its PlayTest provider needs no step of its
     own: both are in the _CsprojPackage list, build in the Windows solution and
     ride the family publish at the family version. Inspect the two nupkgs
     before uploading (unzip -l and the nuspec): the add-in carries
     lib/net10.0/CodeBrix.Platform.UI.WebGpu.Core.dll and
     CodeBrix.Platform.UI.WebGpu.Skia.dll (+ .xml each) and depends on exactly
-    the three packages above; the provider carries
+    the two packages above; the provider carries
     lib/net10.0/CodeBrix.Platform.PlayTest.WebGpu.dll (+ .xml) and depends on
     the add-in only. CodeBrix.Android ships the add-in's Core assembly through
     its intake from a PINNED published family version (its
@@ -954,8 +998,8 @@ VERSIONING: the driver computes a date-stamped BuildVersion automatically
 stamps that ONE version on every package in the run. The whole family is
 always published together at one version (an add-in implements internal
 framework seams, so the core's InternalsVisibleTo grants must match). The
-SkiaSharp.Views package is the exception: its nuspec carries a literal version
-tracking the SkiaSharp release it vendors. NEVER pass -p:BuildVersion on
+SkiaSharp.Views package (the bridge) is the exception: its nuspec carries a
+literal version tracking the SkiaSharp release it vendors. NEVER pass -p:BuildVersion on
 Windows - every Windows run takes a fresh auto-stamped version, and reusing
 one is never wanted. Pinning a version belongs ONLY to the macOS rebuild below.
 
@@ -964,17 +1008,25 @@ build/nuget/package-dependency-map.json) runs inside the driver automatically,
 twice: before packing, to generate each nuspec's dependency version tokens
 from the packed projects' own PackageReferences (--emit-properties into
 build/obj/nuspec-props); and after packing, as a HARD GATE over the produced
-nuspec-driven packages (--package-dir). A mismatch FAILS the pack. Fix it in
+packages (--package-dir). A mismatch FAILS the pack. Fix it in
 the offending project's .csproj PackageReference - the .csproj is the single
-version authority; never author a version literal into a nuspec.
+version authority; never author a version literal into a nuspec. Over EVERY
+produced package, its dependencies and the assemblies inside it, the gate also
+enforces (rules in the map's restrictedPackages and assemblyPackages):
+  - SkiaSharp appears in the bridge only; HarfBuzzSharp, SkiaSharp.*,
+    CodeBrix.SkiaSvg.*, CodeBrix.WebGpu.* and the retired Graphics2DSK package
+    appear nowhere; nothing depends on the bridge;
+  - a package whose assembly uses CodeBrix.GraphicsCore (or .Svg, .Graphics3D)
+    declares that package itself: arriving through another one is not enough;
+  - the bridge's version is the version of the SkiaSharp it references (a fourth
+    segment is allowed, for fixes to the package itself).
 
 WHAT SHIPS IN A NUPKG: the assemblies, the buildTransitive props/targets,
 icon-codebrix-128.png, README, THIRD-PARTY-NOTICES.txt, and an AGENT-README.txt
-at the package root. The head csprojs (Win32, Wpf, X11, Wayland, MacOS,
-FrameBuffer.Emulated) pack the REPO-ROOT AGENT-README.txt
+at the package root. The base runtime and head csprojs (Linux, Windows, MacOS,
+FrameBuffer, FrameBuffer.Emulated) pack the REPO-ROOT AGENT-README.txt
 (`<None Include="..\..\AGENT-README.txt" Pack="true" PackagePath="\" />`);
-each add-in csproj packs its own folder's AGENT-README.txt (the legacy
-MediaPlayer .X11/.Win32 and WebView .X11 projects point at the sibling's file).
+each add-in csproj packs its own folder's AGENT-README.txt.
 When you rename or split an AGENT-README, update these None items.
 
 --- ON WINDOWS: build the ENTIRE package set (auto version) ---
@@ -997,7 +1049,7 @@ so it is NOT produced by the Windows run above (a macOS package built
 on Windows is managed-only: fine to compile against, useless at run time).
 Rebuild it on an Apple Silicon Mac, pinning the version to the SAME version
 the Windows run already produced and published to nuget.org. That keeps its
-sibling dependencies (aggregate / base runtime / FrameBuffer) version-locked to
+sibling dependencies (aggregate / base runtime) version-locked to
 the published set, so publishing ONLY the rebuilt macOS package still restores
 cleanly.
 
@@ -1018,9 +1070,8 @@ still flowing to the ProjectReference dependency versions. This produces:
 
 PREREQUISITES: full Xcode for the default Apple Silicon build; Apple's Command
 Line Tools for the default Intel build or -p:NativeMacBuildTool=Clang on either
-CPU. The latter links the restored SkiaSharp native asset, without downloading
-an extra copy. A correctly built macOS package is a universal binary and runs
-on both Apple Silicon and Intel Macs.
+CPU. Neither links anything but Apple's frameworks. A correctly built macOS
+package is a universal binary and runs on both Apple Silicon and Intel Macs.
 
 VERIFY THE macOS PACKAGE BEFORE UPLOADING. A managed-only package (no native
 dylib) packs WITHOUT error on any machine where the native step is skipped
@@ -1037,12 +1088,13 @@ After packing, confirm the native universal binary is inside the .nupkg:
 On an Apple-Silicon build the csproj FAILS the pack with an explicit error if
 the native dylib is absent (so a green pack there means the dylib is present);
 the verify step above still matters when packing anywhere the native step is
-skipped. The WebView add-in's macOS download support needs a dylib rebuilt
-from PlatformNativeMac sources dated 2026-07-17 or later, and host-to-page
-messaging (PostWebMessageAsString / PostWebMessageAsJson), the page's
-window.chrome.webview and the codebrixWebView handler one rebuilt from
-sources dated 2026-10-18 or later (with an older dylib the page has no
-'message' listeners and every post is dropped with a Debug line).
+skipped. The dylib committed under src/Platform.UI.Runtime.Skia.MacOS/runtimes
+must come from the same sources as the managed head: an older one lacks functions
+the head imports, and the application fails at start. After any change under
+PlatformNativeMac, rebuild it on a Mac, and check what it needs and offers:
+
+    otool -L libCodeBrixNativeMac.dylib            # Apple frameworks only, no Skia
+    nm -gU libCodeBrixNativeMac.dylib | grep codebrix_
 
 --- ON LINUX: a VERIFICATION aid only - it never publishes ---
 
@@ -1054,7 +1106,7 @@ Release build of CodeBrix.Platform.Linux.slnx:
 
     build/test-scripts/pack-linux-local-feed.sh <output-folder> [version]
 
-The Win32, Wpf and macOS head packages are left out; the header of the script
+The macOS head package is left out; the header of the script
 says why. Linux file names are case-sensitive, so a nuspec <file src> path
 whose letter case differs from the folder on disk (which Windows would not
 notice) stops the script with the path named.
@@ -1150,31 +1202,21 @@ CodeBrix.Platform is a fork of the upstream open-source WinUI-compatible UI
 framework, taken from its 6.5.x development line, re-licensed and re-packaged
 under the CodeBrix.Platform name. Every renamed namespace carries a
 "//Was previously: <upstream namespace>" comment on its namespace line; that
-comment is the record of the mapping - keep it when touching a file. The
-Vulkan renderer under the X11 head was pulled from the upstream 6.7.x line; it
-is selectable through X11RenderingBackend.Vulkan / the public tri-state
-FeatureConfiguration.Rendering.UseVulkanOnX11, and preferred (null flag, no
-other renderer choice) when DirectGpuRenderingMode is on. The "try Vulkan
-first?" rule is the pure X11RendererSelection.ShouldTryVulkan (fenced in
-Platform.UI.Runtime.Skia.Tests); keep X11XamlRootHost calling it rather than
-re-reading the flags.
+comment is the record of the mapping - keep it when touching a file. The shared
+SDL3 host and the Linux and Windows heads are CodeBrix code; the parts of the
+earlier heads that SDL has no call for were ported into them (file pickers, drop
+targets, OpenGL wrappers, WebView2, native element hosting) and keep their notes.
 
 Other vendored / derived components:
-  - tools/WaylandBindingsGenerator: a frozen fork of the MIT-licensed NWayland
-    bindings generator (LICENSE-NWayland.md, PORTING-NOTES.txt there), driven
-    by pinned copies of the freedesktop wayland / wayland-protocols XML.
   - The FrameBuffer head's libinput and xkbcommon interop derives from
     Avalonia (MIT) - see the file headers under
     src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Native and Devices/Input.
-  - SkiaSharp is used AS-IS (never forked); CodeBrix.Platform.SkiaSharp.Views
-    vendors the SkiaSharp views for the framework.
+  - CodeBrix.GraphicsCore (Skia, HarfBuzz, Dawn) and CodeBrix.Sdl3 (SDL3) are
+    the family's own packages, used as packages; their contents are covered by
+    their own notices. SkiaSharp is used AS-IS (never forked) by
+    CodeBrix.Platform.SkiaSharp.Views only, which vendors SkiaSharp's XAML views.
   - The add-ins vendor their own upstreams (MAUI FlexLayout, AvalonEdit, ...);
     each add-in's AGENT-README states its provenance.
-  - The VideoPlayer add-in's five Skia-bound files (IVideoLayer.cs,
-    VideoComposingEventArgs.cs and the three under Internal/) carry a "Ported
-    from CodeBrix.VideoPlayback.Skia" header. That is the same author's own MIT
-    package, so it is recorded here and in the add-in's AGENT-README rather than
-    as a numbered THIRD-PARTY-NOTICES item.
   - Complete attribution and license texts: THIRD-PARTY-NOTICES.txt (numbered
     items; the add-in docs cite item numbers).
 
@@ -1185,14 +1227,14 @@ TRIMMING
 ========
   - Trimmable assemblies: every framework Core is IsTrimmable (Foundation.Core,
     Extensions.Logging.Core and UI.Core with IsAotCompatible); the add-in Cores
-    AdvancedTextEdit, AudioPlayer, CommandBar, FlexPanel, Graphics2DSK,
+    AdvancedTextEdit, AudioPlayer, CommandBar, FlexPanel,
     Graphics3DGL, Lottie, PlotterView, SkiaSharp.Views, TerminalView,
     TextLayout and VideoPlayer, plus Foundation.Logging.Core and the
     M.E.Logging adapter Core, set IsAotCompatible (implies IsTrimmable and
     turns on the trim/AOT/single-file analyzers; src has TreatWarningsAsErrors,
     so a new finding fails the build and is fixed at source). NOT marked yet:
     AppSettings.Core (reflection-based JSON over the open Get<T>/Set(object)
-    API - a public-surface decision) and Svg.Core (CodeBrix.SkiaSvg's
+    API - a public-surface decision) and Svg.Core (CodeBrix.GraphicsCore.Svg's
     SKSvg.Load is RequiresUnreferencedCode - fixed in that repository). The
     reason stands in a comment in each csproj.
   - Embedded linker descriptors: ILLink honors both ILLink.Descriptors.xml and
@@ -1206,7 +1248,7 @@ TRIMMING
     engines) drops them with
       <RuntimeHostConfigurationOption Include="CodeBrix.Platform.UI.Toolkit.RootXamlControls" Value="false" Trim="true" />
     The same RuntimeHostConfigurationOption mechanism carries the framework's
-    own trimming switches (build/nuget/platform.winui.common.targets). The
+    own trimming switches (build/nuget/platform.ui.common.targets). The
     M.E.Logging adapter Core's descriptor roots that whole (small) assembly.
   - XAML resource trimming (CodeBrixXamlResourcesTrimming=true in an app's
     head csproj, with PublishTrimmed; opt-in, off by default): the
@@ -1221,7 +1263,7 @@ TRIMMING
     named with typeof(...) somewhere (Frame.Navigate(typeof(MainPage)) is
     enough); a page reached only by a type-name string is trimmed. Verify a
     change here by publishing the template app trimmed in this mode and
-    starting it (frame buffer and X11): MainPage must load. Fence:
+    starting it (frame buffer and Linux desktop): MainPage must load. Fence:
     SourceGenerators.Tests Given_LinkerHintBindableMetadata.
   - Engine proof: src/Platform.UI.Engine.Tests drives each add-in engine
     host-free and asserts (EngineIsolation) that no WinUI assembly
@@ -1246,8 +1288,8 @@ CODING CONVENTIONS
   - Head-neutral FrameBuffer code goes under
     src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Shared/ so the Emulated
     head links it.
-  - Head-specific compilation constants (HAS_CODEBRIX_SKIA, HAS_CODEBRIX_SKIA_WIN32,
-    __DESKTOP__, ...) are injected by each head's buildTransitive props;
+  - Head-specific compilation constants (HAS_CODEBRIX_SKIA, HAS_CODEBRIX_SKIA_LINUX,
+    __DESKTOP__, ...) are injected by each head's buildTransitive targets;
     HAS_CODEBRIX / HAS_CODEBRIX_WINUI by the core package's common targets.
     Consumer docs still tell apps to declare HAS_CODEBRIX;HAS_CODEBRIX_WINUI
     explicitly (the reference-app convention).
@@ -1258,7 +1300,7 @@ CODING CONVENTIONS
     .cursor/rules/agent-readme.mdc, .windsurfrules,
     .github/copilot-instructions.md, .junie/guidelines.md) all point at
     AGENT-README.txt and are maintained centrally across the family.
-  - XML documentation: the eleven packable add-ins under src/AddIns (the
+  - XML documentation: the csproj-packed add-ins under src/AddIns (the
     _CsprojPackage list in build/CodeBrix.Platform.Build.csproj) each set
     GenerateDocumentationFile, so their packages carry lib/net10.0/*.xml and a
     consumer gets IntelliSense text; CS1591 is fixed at source in those
@@ -1266,8 +1308,8 @@ CODING CONVENTIONS
     the switch has not been turned on for them, because the ported framework
     sources would raise CS1591 in the thousands and each one is a comment to
     be written rather than a warning to be silenced. That sweep is a separate,
-    later decision. The five add-ins packed by the hand-written nuspecs in
-    build/nuget (Svg, Lottie, SkiaSharp.Views, Graphics2DSK, Graphics3DGL)
+    later decision. The add-ins packed by the hand-written nuspecs in
+    build/nuget (Svg, Lottie, SkiaSharp.Views, Graphics3DGL)
     also ship no .xml: their nuspecs name each lib file explicitly, so adding
     one is a packaging change.
   - Root doc filenames use dashes (CODEBRIX-PLATFORM-README.md,
@@ -1295,82 +1337,170 @@ CODING CONVENTIONS
     the result before keeping it: anything beyond format normalization means a
     hand edit or a hand-written member was missed.
 
+THE SHARED SDL3 HOST (src/Platform.UI.Runtime.Skia/Sdl)
+=======================================================
+The Linux, Windows and macOS heads are ONE host in SDL3 windows, in the base
+runtime (namespace CodeBrix.Platform.UI.Runtime.Skia.Sdl, internal; only
+HostRenderer and UseRenderer in Hosting/HostRenderer.cs are public). A head
+derives a host class from SdlHost (LinuxHost, WindowsHost, MacOSHost) and passes
+an ISdlPlatform (LinuxPlatform, WindowsPlatform, MacOSPlatform).
+
+  Hosting/      SdlHost (the run, window registry, exit rule), SDL's main
+                callbacks, the dispatcher queue, the frame pacer and timer,
+                ISdlPlatform, SdlServices, the debug hooks
+  Window/       SdlWindow (.Sizing, .State, .Rendering), the window factory
+  Input/        event queue, key map, key and text pairing, mouse, touch, pen,
+                cursor, relative mouse, text input area
+  DataTransfer/ clipboard, drop target, data formats
+  Display/, Theming/
+  Rendering/    see RENDERERS below
+
+THE HEAD INTERFACE. ISdlPlatform is everything that differs between systems and
+that SDL has no call for: the video driver, window flags, frame sizes, title bar
+buttons, content extended into the title bar, scan codes, wheel units and signs,
+the Metal layer, a look at a key before the framework sees it. Members with a
+default body are optional. Nothing under Sdl/ tests the operating system for
+behaviour that belongs to a head; it asks this interface. A new difference is a
+new member there, with a default. RegisterExtensions is where a head registers
+its own ApiExtensibility builders, after the shared ones; a second registration
+of a contract throws, so a head that has its own clipboard says UsesSdlClipboard
+= false (Windows does), and a head that wants SDL's drops calls
+SdlDropTarget.Attach (Linux on Wayland and macOS do; X11 and Windows have their
+own targets, and SDL's drop events stay off there). SdlHost.AddEventHandler gives
+a part any SDL event the host does not use.
+
+ONE UI THREAD, the process's main thread, on all systems. SDL sleeps
+("waitevent"); AppEvent only copies the event into a queue, and AppIterate then
+delivers input, runs posted work for a bounded time, draws the windows that are
+due. Rules that follow:
+  - Never block in a callback: no modal loop, no Wait(). The dialogs are
+    asynchronous (portal on Linux, a thread of its own per dialog on Windows,
+    sheets on macOS).
+  - A nested AppIterate comes from a system loop (dragging a window's edge); it
+    only draws. Keep it that way.
+  - SDL's callback rate stays at "waitevent", also while something animates; a
+    timer (SdlFrameTimer) wakes the loop when a frame is due. With a fixed rate
+    SDL sleeps between two callbacks without listening, and every await that
+    comes back from another thread waits for the next frame.
+  - Work from other threads goes through SdlHost.Post; Wake is the only other
+    call allowed off the main thread.
+
+RENDERERS. Two per window: GraphiteWindowRenderer (Skia's Graphite on a WebGPU
+device) and SoftwareWindowRenderer (Skia's CPU rasteriser into the SDL window
+surface). SdlRendering decides, and is the only place that does:
+RendererSelection.Choose (UseRenderer, then CODEBRIX_RENDERER, then on Wayland
+CODEBRIX_WAYLAND_NO_GPU, then the GPU), software when a step of the start-up
+fails (one Warning with step and reason), GpuLossPolicy after a loss (a new
+device once; software after a second loss within 30 seconds, after a device
+destroyed on purpose, never back to the GPU). SdlGpuDevice is the one device,
+Graphite context and recorder of the process; SdlGpuSurface makes a window's
+surface per system. Facts worth keeping:
+  - Vulkan must not get SDL's own X11 connection: Mesa reads it on a thread of
+    its own and takes the message that wakes SDL, and the application stands
+    still for seconds. LinuxPlatform.GetX11SurfaceDisplay opens a second
+    connection for the surfaces.
+  - The adapter is asked for WITH the window's surface, because on a machine with
+    several GPUs not each can show each window. Software adapters are refused.
+  - Present mode is Fifo (vsync); on Wayland Mailbox where offered, because Fifo
+    can wait for ever for a window nobody sees, and the UI thread with it.
+  - After a loss every recorded picture is dropped
+    (VisualSkiaPlatform.DiscardAllRecordings) and recorded again: it may hold
+    images of the dead device. The old device is disposed last.
+  - Uploaded raster images are kept in GraphicsCore's image cache, which is
+    bounded by count; GpuImageBudget adds a bound in bytes, and GpuUpkeep gives
+    memory back when the application is idle, hidden or short of memory. (For
+    GpuImageSource see THE GUARD FOR GPU IMAGES under BUILDING.)
+  - The largest texture is the GPU's own limit, not WebGPU's default.
+
+TEXT INPUT. A key press and the text that follows it are one framework key event
+(SdlInputQueue); committed text without a key arrives as key events with
+VirtualKey.None. While an input method composes, keys are withheld. Text that is
+still being composed is handed to SdlTextInput.OnComposition, which only logs it:
+showing it in the control needs a member in the Core that does not exist (a text
+control that takes composition text and a caret in it).
+
+A KNOWN SDL FAULT, not worked round here: on X11 a very quick click (a touchpad
+tap, "xdotool click") on a window that does not have the focus arrives twice. SDL
+listens to all XInput2 devices and drops the second copy of a press only while
+the button is down, and the window manager's click-to-focus grab delays that copy
+until after the release. The fix belongs in CodeBrix.Sdl3 or SDL. A click held
+for a normal time arrives once.
+
+DEBUG HOOKS (Debug builds only; off unless the variable is set):
+  CODEBRIX_SDL_DEBUG_SCRIPT   commands separated by ";" (or the path of a file
+                              with one per line) that drive a running window
+                              without a person: wait, stats, dump <png>, key,
+                              text, move, down, up, wheel, resize, maximize,
+                              minimize, restore, fullscreen, newwindow, close,
+                              quit ... (SdlDebugHooks.Execute); clipboard, drops,
+                              pickers, touch, pen, composing, OpenGL
+                              (SdlDebugServices); gpu, seam, probe, frames,
+                              losegpu [destroyed], failframes, images, acrylic
+                              (SdlDebugGpu). The lists are in those files. Input
+                              commands push SDL events, so they take the way of
+                              real input.
+  CODEBRIX_SDL_DEBUG_EVENTS=1            prints every SDL event
+  CODEBRIX_SDL_DEBUG_LOG=Information     the head's log on standard error,
+                                         whatever the application filters
+  CODEBRIX_SDL_DEBUG_PRESENT=Mailbox     the GPU renderer's present mode
+Example:
+    CODEBRIX_SDL_DEBUG_SCRIPT="wait 3000;stats;dump /tmp/frame.png;quit" \
+        dotnet samples/CodeBrixPlatform/ParityDemo/ParityDemo.Linux/bin/Debug/net10.0/ParityDemo.Linux.dll
+"stats" names the renderer and the video driver, so a run proves which path it
+took. On a machine with several GPUs, Mesa's DRI_PRIME chooses one.
+
+WHAT EACH HEAD ADDS
+  Linux     driver choice (LinuxVideoDriverSelection), Motif hints, an XDND
+            target through SDL's X11 event hook, the desktop portal's file
+            dialogs over CodeBrix.Platform.LinuxDBus, GLX and EGL wrappers, one
+            Warning per API for what Wayland cannot do (WaylandNotSupported; its
+            text points at PERMANENT WAYLAND DIFFERENCES in AGENT-README.txt, so
+            keep that heading)
+  Windows   a window procedure in front of SDL's (WindowsWindowSubclass: title
+            bar, caption buttons, snap layouts, dark mode), its own clipboard and
+            OLE drop target and drag source, the shell dialogs, WebView2, child
+            windows, a WGL wrapper on a private window. It is plain net10.0 and
+            compiles on every system. Its buildTransitive props set
+            CodeBrixWindowsWebViewHost=true, which the WebView add-in's targets
+            need.
+  macOS     the native library (see BUILDING), the menu projection and its
+            shortcuts (MacOSMenuShortcuts: SDL sees a key before AppKit gives it
+            to a menu, so the head drops it for the page and the command runs
+            once), ANGLE's OpenGL wrapper, AVFoundation media
+
 GPU DEVICE SEAMS (DIRECT GPU RENDERING)
 ======================================
-Three framework seams exist for add-ins that produce GPU content (the WebGpu
-add-in is the first user); none of them names an add-in.
+For add-ins that produce GPU content; none of the seams names an add-in.
 
   - DirectGpuRenderingMode (src/Platform.UI/Hosting, Core assembly): the
-    one-way latch set by UseDirectGpuRenderingMode(), shaped exactly like
-    DirectSkiaCanvasMode (private static _isEnabled, internal Enable(); the
-    Core.Tests switch resets it by reflection and asserts the shape). The
-    Android head reaches Enable() through the Core assembly's friend grant.
-    Its framework effects are the X11 Vulkan preference (see PROVENANCE) and
-    the adoptable Vulkan device profile (below).
-  - INativeGpuDeviceProvider (src/Platform.UI/Graphics, .skia.cs - it names
-    GRContext) + NativeGpuDeviceKind (non-.skia, so it is in the Core
-    assembly, like SkiaGpuBackend). Public. Each head registers ONE
-    ApiExtensibility builder at startup (ApiExtensibility.Register throws on a
-    second registration, so it cannot be registered late) and the builder
-    answers null - "no provider" - for a window without a device of its own:
-    X11 -> VulkanNativeGpuDeviceProvider.For(host.Renderer); Wayland ->
-    WaylandXamlRootHost.NativeGpuDeviceProviderFor (Vulkan renderer, or no
-    renderer yet and WaylandRendererSelection.Choose() == Vulkan, because the
-    Wayland renderer is created on the first render tick); macOS ->
-    MacOSNativeGpuDeviceProvider (Metal mode only; the window's own device,
-    queue and compositor GRContext, nothing owned - not to be confused with
-    MacOSNativeSkiaGpuContext, a separate context on its own queue). The
-    Vulkan provider reads VulkanContext.NativeDeviceInfo, captured once in
-    Initialize under the device lock (VulkanDevice.MainQueueHandle demands the
-    lock) and cleared in Dispose; its BeginFrame() is the device lock, which
-    the X11 and Wayland Vulkan renderers hold around every frame, so adopters
-    are externally synchronized with the head. The macOS provider compiles
-    with the Linux solution but has only run on macOS.
-  - VulkanAdoptionProfile (src/Platform.UI/Vulkan, internal): with the latch
-    ON, VulkanDevice.Create (both VulkanContext.Initialize, i.e. X11 and
-    Wayland, and the headless InitializeHeadless the tests use) also enables
-    what the WebGPU engine requires of a device it adopts. It ASKS THE ENGINE:
-    the add-in registers an IVulkanAdoptRequirementsSource
-    (src/Platform.UI/Vulkan/IVulkanAdoptRequirementsSource.skia.cs; the add-in's
-    Internal/WebGpuVulkanAdoptRequirementsSource.skia.cs calls
-    CodeBrix.WebGpu.Native.VulkanAdoptRequirements.Query) in
-    VulkanAdoptionProfile.RequirementsSource from its SkiaPlatformBootstrap
-    module initializer (Platform.UI grants the add-in assembly
-    InternalsVisibleTo for this). The query's descriptor is filled exactly as
-    the later AdoptVulkan fills the adoption's (instance, physical device,
-    instance apiVersion, vkGetInstanceProcAddr resolved through itself, enabled
-    instance extensions, no required features). The device then enables
-    VK_KHR_swapchain + the engine's extensions (filtered against the device's
-    supported list; VK_KHR_image_format_list added below Vulkan 1.2 if the
-    engine names VK_KHR_swapchain_mutable_format without it - wgpu-hal adds it
-    itself there, this is defensive) and takes the engine's
-    VkPhysicalDeviceFeatures2 chain as pNext unchanged; the profile's Dispose
-    (after vkCreateDevice) frees it. A future head feature must be MERGED into
-    that chain, never replace it.
-    TIMING: X11 creates the window's device when the window opens, before
-    anything has loaded the add-in, so with no source registered the profile
-    loads VulkanAdoptionProfile.AddInBootstrapTypeName by Type.GetType and runs
-    the module constructor (fenced by the add-in suite: a rename breaks a
-    test). Wayland creates its device lazily at the first frame (often already
-    registered). FALLBACK when no source exists (app without the add-in) or the
-    query throws (no Vulkan backend, wgpu cannot use the GPU): the fixed list
-    VulkanAdoptionProfile.FallbackDeviceExtensions where supported + every
-    SUPPORTED feature of the Vulkan 1.0-1.3 structures (+ VK_EXT_robustness2's
-    when enabled), through a vkGetPhysicalDeviceFeatures2-filled chain. Nothing
-    can make device creation fail (an unadoptable device is refused at
-    adoption and the add-in uses Readback). One Information line (category
-    ...Vulkan.Interop.VulkanDevice) names the route (engine query / fallback
-    list + reason), the extensions and the instance/device API versions; the
-    created VulkanDevice keeps it (AdoptionRoute, AdoptionDescription) for the
-    tests. With the latch OFF device creation is byte-for-byte the old one
-    (VK_KHR_swapchain, no features) - fenced by the WebGpu suite's
-    VulkanAdoptionProfileTests, which also compare the head's extensions with
-    an independent query for the same GPU. On a WebGpu package bump nothing
-    needs revisiting unless the fallback list should track the engine again.
-  - IVulkanContextOwner.HasDisposedContext (default false; the X11/Wayland
-    Vulkan renderers and the Wayland host implement it) lets the provider's
-    Reason say "disposed (the window was closed)" rather than "not created
-    yet" once a renderer is gone.
+    one-way latch set by UseDirectGpuRenderingMode() (private static _isEnabled,
+    internal Enable(); the Core.Tests switch resets it by reflection and asserts
+    the shape). The Android head reaches Enable() through the Core assembly's
+    friend grant. It chooses no renderer; an add-in reads it to decide whether to
+    use the head's device (the WebGpu add-in does).
+  - IHeadGraphiteDevice (src/Platform.UI/Graphics/IHeadGraphiteDevice.skia.cs,
+    INTERNAL): the head's one GPU device. It extends GraphicsCore's
+    IWebGpuDeviceSource (instance, adapter, device, queue, backend) with
+    IsAvailable, UnavailableReason, GraphiteContext and Recorder. Resolved per
+    window: ApiExtensibility.CreateInstance<IHeadGraphiteDevice>(xamlRoot, ...).
+    The shared SDL3 host registers it once (Sdl/Rendering/HeadGraphiteDevice.cs)
+    and answers null for a window drawn in software; the frame buffer and
+    PlayTest heads register nothing. The object is live: after a lost device
+    Recorder is another object, and a consumer that keeps GPU images compares and
+    makes them again. Asked on the main thread before the first frame, it makes
+    the window's renderer at once, so the answer is final. The WebGPU handles may
+    be used from any thread, the context and the recorder only on the head's
+    thread inside a paint; the head snaps, inserts and submits the recorder once
+    per frame, so a consumer never calls Snap() on it. The head owns everything
+    it hands out.
+  - THE PUBLIC PART is two protected properties of SKCanvasElement:
+    GraphiteRecorder and GraphiteContext, null outside RenderOverride and on the
+    software renderer. The context exists for libraries that compose pictures of
+    their own (CodeBrix.VideoPlayback.GraphicsCore takes one). Their XML
+    documentation is the contract; the root AGENT-README repeats it. There is no
+    public way to the WebGPU device itself.
+  - NativeGpuDeviceKind and SkiaGpuBackend (Core) stay because other platforms'
+    code names them; no desktop head uses them.
   - IOwnedGpuDeviceGate (src/Platform.UI/Graphics, internal, Core): asked by
     an element that creates its OWN device (OwnedGpuDeviceApis.WebGpu) before
     it does. Desktop heads register none. The PlayTest head registers one for
@@ -1408,15 +1538,15 @@ XAML GENERATOR CONTRACTS
     process does not throw on the duplicate.
   - Diagnostic ids. XAML generation: UXAML0001 (error), UXAML0002 (warning),
     UXAML0003 (resource error) - XamlCodeGeneration.Diagnostics.cs. The
-    UnoNNNN family (analyzers and generators): Uno0001 not-implemented
-    member, Uno0002 native-view disposal, Uno0003 native view implementing
-    DependencyObject, Uno0006 InitializeComponent, Uno0007 missing assembly,
-    Uno0008 binding target property not found (a warning: a {Binding},
+    CBXNNNN family (analyzers and generators): CBX0001 not-implemented
+    member, CBX0002 native-view disposal, CBX0003 native view implementing
+    DependencyObject, CBX0006 InitializeComponent, CBX0007 missing assembly,
+    CBX0008 binding target property not found (a warning: a {Binding},
     {x:Bind} or {TemplateBinding} on a member the element's type does not
     have; checked only for DependencyObject types whose base chain has no
     partial type in the compilation being built, because other generators add
-    members the XAML generator cannot see). Uno0004/Uno0005 are unused; the
-    next new id is Uno0009.
+    members the XAML generator cannot see). CBX0004/CBX0005 are unused; the
+    next new id is CBX0009.
   - Generator test baselines. The XamlCodeGeneratorTests suite in
     src/SourceGenerators/Platform.UI.SourceGenerators.Tests compares the
     generated sources with baselines under XamlCodeGeneratorTests/Out/
@@ -1477,24 +1607,18 @@ Element-level RequestedTheme themes the element's subtree, the WinUI way
 
 NOTES
 =====
-  - The X11 head's DISPLAY check is a regex over "[host]:display[.screen]";
-    the Wayland head deliberately does NOT sniff the environment - the
-    authoritative check is wl_display_connect at startup, so a missing
-    compositor produces the clean "This application requires a Wayland
-    compositor." fail-fast rather than an opaque "No platform host could be
-    selected".
-  - The FrameBuffer head reads CODEBRIX_FRAMEBUFFER_USE_DRM before the builder's
-    UseKMSDRM/DisableKMSDRM so a launcher (CodeBrix.Develop, an SSH remote run)
-    can pin software rendering; it also reads FRAMEBUFFER, XKB_DEFAULT_LAYOUT,
+  - With only UseLinux() on a bare console the head is "not supported" (no
+    DISPLAY of the form "[host]:display[.screen]", no sign of a Wayland session,
+    no forced driver) and Build() throws "No platform host could be selected".
+    When there is a sign but SDL cannot start, the host prints one message with
+    the reason and advice and ends with exit code 1.
+  - The FrameBuffer head draws on the CPU (Rendering/SoftwareRenderer.cs); it has
+    no DRM or other GPU renderer, and UseKMSDRM/DisableKMSDRM are obsolete calls
+    that do nothing (their public argument types stay for source compatibility).
+    Its OpenGL wrapper, for GLCanvasElement, still opens the DRM card with GBM and
+    EGL. It reads FRAMEBUFFER, XKB_DEFAULT_LAYOUT,
     CODEBRIX_DISPLAY_SCALE_OVERRIDE, CODEBRIX_FRAMEBUFFER_ORIENTATION_SOURCE and
     CODEBRIX_FRAMEBUFFER_TOUCH_ROTATION.
-  - The Wayland head's drag-and-drop is implemented per protocol; failures on
-    Cinnamon/Muffin (garbage enter coordinates from XWayland sources) are a
-    compositor bug, not planned work here. Touch, subsurface-hosted native
-    content (parity plan P7) and IME remain deferred on Wayland; IME is
-    missing on X11 too.
-  - Legacy MediaPlayer .X11/.Win32 add-ins: never publish (see PURPOSE AND
-    SCOPE).
   - templates/TemplateApp.zip is the scaffold CodeBrix.Develop's "New
     CodeBrix.Platform Application" uses; keep it in step with the reference
     structure documented in AGENT-README.txt.
@@ -1513,9 +1637,9 @@ MACOS APPLICATION NAMING AND SYSTEM MENU VALIDATION
 --------------------------------------------------
 UseMacOS(mac => mac.UseSystemAppName("My App")) applies a startup-only,
 process-wide name independently of menu projection. It sets NSProcessInfo's
-name and AppKit's process-local bundle-name caches before creating NSApplication,
-then synchronizes the running-application display name during
-applicationWillFinishLaunching. No bundle/executable/assembly files are renamed
+name and AppKit's process-local bundle-name caches before SDL_Init (which creates
+NSApplication), then synchronizes the running-application display name right
+after it. No bundle/executable/assembly files are renamed
 or modified. See PlatformNativeMac/README.md under the macOS head for the guarded
 LaunchServices SPI and cache-mutability compatibility behavior.
 
@@ -1530,7 +1654,9 @@ items preserved. NSApplication.helpMenu points to an unlisted menu while the
 projection is active, using AppKit's supported opt-out from automatic Spotlight
 Help search. This avoids Help opening and immediately closing on macOS 15 and
 keeps the Help contents defined by the application. Deactivation restores the
-host's original Help-menu policy.
+host's original Help-menu policy. Without the option SDL's standard application
+and Window menus show; the head takes the shortcuts off the Window menu
+(codebrix_menu_release_window_shortcuts), so Cmd+W belongs to the application.
 
 A real-AppKit regression probe (run from an interactive macOS desktop):
 
@@ -1552,33 +1678,24 @@ in process, observes sustained AppKit tracking before dismissal, and repeats
 after refreshes. It needs an interactive desktop but no Accessibility or Screen
 Recording grant. The close mode finishes through Window.Close
 rather than Application.Exit, checking the existing last-window exit policy.
-The native mode uses DirectSkiaCanvasMode; composition uses the default renderer.
-These checks use the real macOS host, not PlayTest's virtual host. On the Intel
-Mac (2026-09-30), both name+menu option orders passed 49 checks, name-only passed
-6, menu-only passed 45, and default passed 4. Validation rejects null/blank/
+All menu modes use the head's default renderer; CODEBRIX_RENDERER=software
+chooses the other one.
+These checks use the real macOS host, not PlayTest's virtual host. The native
+mode also checks that a menu shortcut runs its command once. Validation rejects null/blank/
 embedded-null names and checks that configuring the builder is fluent and does
 not mutate process state.
 The naming checks include Unicode, NSProcessInfo.processName, AppKit's actual
 application-menu accessibility title, NSRunningApplication.localizedName, and
-unchanged assembly identity. Apple Silicon execution still needs validation on
-that machine. The native Release binary contains both CPUs.
+unchanged assembly identity. Run them on Apple Silicon and on Intel after a
+change; the native Release binary contains both CPUs.
 
 Local prerelease packages for testing without a public release:
 
-    python3 build/pack-macos-preview.py --version 1.0.273.1-macosmenu.4
+    python3 build/pack-macos-preview.py --version <fresh-prerelease-version>
 
 Choose a fresh prerelease version after changing code. The script builds the
-core, shared runtime, framebuffer dependency and macOS head into nugets/MacOSPreview,
+core, shared runtime and macOS head into nugets/MacOSPreview,
 checks both native architectures and the menu/name exports, and never publishes.
-Preview 1.0.273.1-macosmenu.4 was consumed by Fresco.Brix's macOS head on Intel:
-Cocoa's process name, NSRunningApplication.localizedName and the actual AppKit
-application-menu caption all reported Fresco.Brix, while the assembly remained
-Fresco.Brix.MacOS. Help opened and stayed visible on five successive menu-bar
-activations, Help > About opened its dialog, and Help worked again after that dialog closed. Help
-contained only the application's commands, without an automatic search item.
-Native File > New Document and File > Quit also passed with clean process exit.
-The head's normal build and osx-arm64 cross-build passed without warnings or
-errors; Apple Silicon runtime validation still needs that machine.
 
 THE PLAYTEST HEAD PACKAGE
 =========================
@@ -1615,8 +1732,7 @@ src/Platform.UI.Runtime.Skia.PlayTest; consumer guide: its AGENT-README.txt.)
     dependency with none of its own; no SDL initialization occurs in the offscreen
     application process.
   - AssemblyInfo.cs grants InternalsVisibleTo to
-    CodeBrix.Platform.UI.Runtime.Skia.PlayTest.Tests (the Runtime.Skia/X11
-    pattern).
+    CodeBrix.Platform.UI.Runtime.Skia.PlayTest.Tests.
   - Normal packaging: build/CodeBrix.Platform.Build.csproj includes this
     project in _CsprojPackage and applies the shared PackageVersion. Do not set
     the assembly Version to a NuGet version. The core/runtime packages must
@@ -1716,12 +1832,12 @@ orientation. A truncated or malformed frame must fail the headed run.
 
 VirtualWindow reports SupportsClosingCancellation = true, like the desktop
 heads, so AppWindow.Closing and Window.Closed handlers can keep the window
-open. RequestCloseAsync follows the X11/Wayland close-button path (RaiseClosing;
+open. RequestCloseAsync follows the desktop heads' close-button path (RaiseClosing;
 the framework runs Closing/Closed and hides the window); an accepted close
 never stops the process or the application. MinimizeAsync/RestoreAsync follow
-the X11/Wayland reports: Deactivated + IsVisible false, then IsVisible true +
-CodeActivated (the Win32/WPF heads differ: WPF also raises Entered/
-LeavingBackground, Win32 raises Suspending on close - PlayTest does not).
+the desktop heads' reports: Deactivated + IsVisible false, then IsVisible true +
+CodeActivated (the Windows head also raises Suspending on close - PlayTest does
+not).
 SetContentAsync calls ShowForNextTest so a closed or minimized window never
 leaks into the next test. Note the framework itself raises
 Window.VisibilityChanged(false) twice for an accepted close on single-window
@@ -1863,7 +1979,7 @@ serialized.
     (PlayTestSettingsScope). Put new configuration-only cases HERE.
   - samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.PlayTests: the
     control/picker contract tests that need the running application, next to
-    the dedicated six-head demo application, including the OpenGL page (it
+    the dedicated demo application, including the OpenGL page (it
     registers CodeBrix.Platform.PlayTest.OpenGL); PlayTestDemo.NoOpenGL.PlayTests
     beside it launches the same application with OpenGL Unavailable. They exercise that application's
     actual shared XAML and build the framework from source. Put general control
@@ -1903,7 +2019,7 @@ The essentials:
     opted out. VirtualHost.Dispose disposes the provider after both threads
     have stopped; an opted-out launch never touches it.
   - The "no provider registered" failure: the registered factory throws, but
-    GLCanvasElement and SkiaGLCanvasElement catch every exception and report
+    GLCanvasElement catches every exception and reports
     "initialization failed", so the factory ALSO records the PlayTestException
     as the host's failure (VirtualHost.FailConfiguration). Every following
     PlayTest call, including the one during which the element loaded, then
@@ -1928,12 +2044,12 @@ The essentials:
     picks the provider with OperatingSystem.Is*.
   - Packaging: the head is a PrivateAssets ProjectReference (compile only);
     Graphics3DGL is the one package dependency (its PackageId is the published
-    one, as for VideoPlayer). It packs its OWN README.md and AGENT-README.txt.
+    one, see PACKAGING AND PUBLISHING). It packs its OWN README.md and AGENT-README.txt.
     It is in the _CsprojPackage list right after the head. The local
     preview-feed script build/pack-playtest-preview.py does not pack it (pack
-    it with the command below), and build/test-scripts/pack-linux-local-feed.sh
-    packs neither the head nor this package.
-  - GPU readback needs nothing from the head: both elements read their frame
+    it with the command below); build/test-scripts/pack-linux-local-feed.sh
+    packs the head and both providers.
+  - GPU readback needs nothing from the head: the element reads its frame
     back into a WriteableBitmap on the UI thread, which the CPU renderer
     composites. A single CaptureAsync (two passes with a UI barrier) already
     shows the GL frame an action caused (measured with non-Stable captures).
@@ -1947,25 +2063,15 @@ Build, pack and test it (Linux):
     dotnet test --project samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj -c Release
     dotnet test --project samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.NoOpenGL.PlayTests/PlayTestDemo.NoOpenGL.PlayTests.csproj -c Release
 
-The project is plain net10.0, so all three providers COMPILE on every OS; only
-the Linux provider has RUN (Mesa surfaceless EGL, on this repository's Linux
-machine). Still to verify on the maintainer's machines:
-
-  Windows (interactive desktop, GPU driver): the PlayTestDemo suites, default
-  and --theme=dark --orientation=portrait. Expect PlayTestApplication.OpenGL to
-  report the WGL provider, the vendor's renderer, IsGles false. Check that the
-  OpenGL tests pass (the "#version 300 es" shaders compile on desktop OpenGL
-  through ARB_ES3_compatibility, as the UIReqs fixtures assume) and that no
-  hidden window lingers after the run. On Windows on ARM without the
-  Compatibility Pack the launch must fail naming GDI Generic / OpenGL 1.1.
-  macOS (Metal): the same two suites. First the U1 probe - whether SkiaSharp's
-  macOS binary builds a GRContext on ANGLE-GLES (source comments say it
-  cannot): run PlayTestDemo.PlayTests with --filter-method "*GPU_Skia*". If
-  SkiaGLStatus reads "GPU Skia unavailable" while GLStatus reads
-  "OpenGL: initialized", U1 is answered "no": SkiaGLCanvasElement then fails on
-  the real macOS head too, which is a Graphics3DGL/macOS-head matter (stop and
-  report; do not work round it in PlayTest). Also confirm ANGLE initializes on
-  the PlayTest UI thread (a background thread, no AppKit) - U4.
+The project is plain net10.0, so all three providers COMPILE on every OS; each
+RUNS on its own only. On Windows (interactive desktop, GPU driver) run the
+PlayTestDemo suites, default and --theme=dark --orientation=portrait. Expect
+PlayTestApplication.OpenGL to report the WGL provider, the vendor's renderer,
+IsGles false; the "#version 300 es" shaders compile on desktop OpenGL through
+ARB_ES3_compatibility, as the UIReqs fixtures assume; no hidden window may linger
+after the run. On Windows on ARM without the Compatibility Pack the launch must
+fail naming GDI Generic / OpenGL 1.1. On macOS (Metal) run the same two suites:
+ANGLE initializes on the PlayTest UI thread, a background thread with no AppKit.
 
 --- WebGPU option (provider package: CodeBrix.Platform.PlayTest.WebGpu) ---
 
@@ -2001,25 +2107,24 @@ PlayTestOpenGLTests):
 
   - The PACKAGE, src/Platform.UI.Runtime.Skia.PlayTest.WebGpu (assembly and
     namespace CodeBrix.Platform.PlayTest.WebGpu), implements the seam with ONE
-    provider for every OS, Providers/WebGpuSkiaDeviceProvider: the WebGpu
-    add-in's own device route (WebGpuSkiaDevice.Create - Vulkan on Linux,
+    provider for every OS, Providers/WebGpuViewDeviceProvider: the WebGpu
+    add-in's own device and off-screen target (WebGpuViewDevice, reached through
+    a friend grant - Vulkan on Linux,
     Direct3D 12 then Vulkan on Windows, Metal on macOS), so the launch proves
     exactly what the views will do. Probe() creates a device (unavailable ->
     InvalidOperationException with the engine's reason plus a per-OS remedy,
     which the head turns into the failed launch), runs DeviceCheck (a 4x4
     BGRA8Unorm headless target cleared by one render pass and read back - "a
     device exists" means "it renders and reads back", the OpenGL
-    ContextCheck's twin), describes the adapter through AdapterGetInfo (never
-    DeviceGetAdapterInfo, which the engine does not implement and which ends
-    the process) and DISPOSES the device before returning. State is null:
-    each WebGpuRenderView creates its own device on its first frame, exactly
+    ContextCheck's twin), describes the adapter and DISPOSES the device before
+    returning. State is null: each WebGpuRenderView creates its own device on its first frame, exactly
     as on a desktop head. Two owned devices in one process are no problem for
     the engine; keeping the probe's alive would only hold GPU memory for the
     run. CodeBrixPlayTestWebGpu.Register() registers it on Linux, Windows and
     macOS (PlatformNotSupportedException elsewhere).
   - Under PlayTest the view runs Readback only: the head renders in software
-    and registers no INativeGpuDeviceProvider, so DirectGpuRenderingMode has
-    nothing to adopt. Assert RenderPath == Readback in PlayTests, never a
+    and registers no IHeadGraphiteDevice, so DirectGpuRenderingMode has
+    nothing to use. Assert RenderPath == Readback in PlayTests, never a
     direct path.
   - Packaging: the head is a PrivateAssets ProjectReference (compile only); the
     WebGpu add-in is the one package dependency (CodeBrix.Platform comes
@@ -2030,8 +2135,7 @@ PlayTestOpenGLTests):
     csproj also sets NoBuild during a pack and packs the Release output that
     precedes it - a pack that built it would ask the add-in to build and fail
     with NETSDK1085. Build Release first (the driver does). Like the OpenGL
-    provider it is not in build/pack-playtest-preview.py or
-    build/test-scripts/pack-linux-local-feed.sh.
+    provider it is not in build/pack-playtest-preview.py.
   - Tests: src/Platform.UI.Runtime.Skia.PlayTest.WebGpu.Tests (IVT from the
     PlayTest head, Platform.UI for IOwnedGpuDeviceGate, and the add-in's Core
     for WebGpuDeviceGate): registration, the real probe and the launch info,
@@ -2052,10 +2156,9 @@ Build, pack and test it (Linux):
     dotnet test --project samples/CodeBrixPlatform/WebGpuDemo/tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj -c Release
     dotnet test --project samples/CodeBrixPlatform/WebGpuDemo/tests/WebGpuDemo.NoWebGpu.PlayTests/WebGpuDemo.NoWebGpu.PlayTests.csproj -c Release
 
-Only the Linux route has RUN (Vulkan on this repository's Intel UHD). Still to
-verify on the maintainer's machines: Windows (Direct3D 12) and macOS (Metal) -
-the two WebGpuDemo PlayTests suites; expect PlayTestApplication.WebGpu to name
-the GPU and BackendName "Direct3D 12" / "Metal".
+On Windows (Direct3D 12) and macOS (Metal) run the two WebGpuDemo PlayTests
+suites; expect PlayTestApplication.WebGpu to name the GPU and BackendName
+"Direct3D 12" / "Metal".
 
 --- Third-party code ---
 
@@ -2065,7 +2168,7 @@ THIRD-PARTY-NOTICES.txt whenever adapting additional upstream code.
 
 PLAYTEST DESKTOP CONTROL AND EDITOR COVERAGE
 ==========================================
-The PlayTestDemo shared UI now includes DesktopControlsView, accessible through
+The PlayTestDemo shared UI has a DesktopControlsView, accessible through
 "Try desktop controls" in every head. DesktopControlTests exercises typed/role
 locators, composite editor focus, IValueProvider fill/undo/read-only, empty
 completion, toolbar commands/toggles/overflow/split buttons, nested menus,
@@ -2084,12 +2187,3 @@ test-only head consumes a local PlayTest/AdvancedTextEdit set; build both with:
 
 The optional switch adds TextLayout and AdvancedTextEdit to the local feed.
 Nothing is published. Existing app heads retain their own package versions.
-
-Intel macOS validation (2026-09-30): the full PlayTestDemo suite passed headless
-and headed dark/portrait, including protected editor sections and disabled
-drags. The desktop-control cases have not yet been executed on Windows, Linux or
-Apple Silicon. Fresco's package-consumer suite passed in full headlessly and in a
-dark portrait preview against a local preview feed, with every automatic PNG
-validated. Its README records the application fixes, final wizard checks and
-remaining limits. (The configuration-only cases that used to live in the demo
-now run in src/Platform.UI.Runtime.Skia.PlayTest.Tests.)

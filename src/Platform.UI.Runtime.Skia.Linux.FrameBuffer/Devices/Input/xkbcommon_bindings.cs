@@ -82,7 +82,7 @@ using System;
 using System.Runtime.InteropServices;
 using CodeBrix.Platform.UI.Runtime.Skia;
 
-namespace CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.Devices.Input; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer.Devices.Input
+namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Devices.Input; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer.Devices.Input
 
 internal class LibXKBCommon
 {

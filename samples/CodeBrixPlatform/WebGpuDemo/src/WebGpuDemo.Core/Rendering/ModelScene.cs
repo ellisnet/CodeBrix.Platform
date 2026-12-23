@@ -1,14 +1,14 @@
 using System;
 using System.IO;
 using System.Numerics;
-using CodeBrix.WebGpu.Graphics;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.Graphics3D;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using Gltf = CodeBrix.Graphics3D.Gltf2.Schema2;
 
 namespace WebGpuDemo.Rendering;
 
 /// <summary>
-/// The Models page's scene, drawn with the OPTIONAL higher layer, CodeBrix.WebGpu.Graphics, straight into the view:
+/// The Models page's scene, drawn with the OPTIONAL higher layer, CodeBrix.GraphicsCore.Graphics3D, straight into the view:
 /// <see cref="GraphicsContext.Wrap(IWebGpuDeviceSource)"/> over the view's device (DeviceReady) and
 /// <see cref="GraphicsContext.BeginFrame(IWebGpuTextureTarget, GpuTexture)"/> over the view itself (Render) - the
 /// two sharing contracts the view implements, so neither package knows about the other. Three Cube Pets animals and

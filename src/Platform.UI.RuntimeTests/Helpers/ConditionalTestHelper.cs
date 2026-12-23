@@ -54,9 +54,8 @@ internal static class ConditionalTestHelper
 			RuntimeTestPlatforms.NativeIOS => IsNativeIOS(),
 			RuntimeTestPlatforms.NativeMacCatalyst => IsNativeMacCatalyst(),
 			RuntimeTestPlatforms.NativeTvOS => IsNativetvOS(),
-			RuntimeTestPlatforms.SkiaWpf => IsSkia() && IsSkiaWpf(),
-			RuntimeTestPlatforms.SkiaWin32 => IsSkia() && IsSkiaWin32(),
-			RuntimeTestPlatforms.SkiaX11 => IsSkia() && IsSkiaX11(),
+			RuntimeTestPlatforms.SkiaWindows => IsSkia() && IsSkiaWindows(),
+			RuntimeTestPlatforms.SkiaLinux => IsSkia() && IsSkiaLinux(),
 			RuntimeTestPlatforms.SkiaMacOS => IsSkia() && IsSkiaMacOS(),
 			RuntimeTestPlatforms.SkiaIslands => IsSkia() && IsSkiaIslands(),
 			RuntimeTestPlatforms.SkiaWasm => IsSkia() && OperatingSystem.IsBrowser(),
@@ -89,14 +88,11 @@ internal static class ConditionalTestHelper
 		false;
 #endif
 
-	private static bool IsSkiaWpf()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Wpf");
+	private static bool IsSkiaWindows()
+		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Windows");
 
-	private static bool IsSkiaWin32()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Win32");
-
-	private static bool IsSkiaX11()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.X11");
+	private static bool IsSkiaLinux()
+		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Linux");
 
 	private static bool IsSkiaMacOS()
 		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.MacOS");

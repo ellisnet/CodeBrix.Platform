@@ -37,14 +37,14 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 																							);
 
 		/// <summary>
-		/// Uno0008: a {Binding}, {x:Bind} or {TemplateBinding} targets a property the element's type does not have
+		/// CBX0008: a {Binding}, {x:Bind} or {TemplateBinding} targets a property the element's type does not have
 		/// (no dependency property, no attached property, no CLR property). The binding is resolved by name at run
 		/// time and silently does nothing, so this is reported at build time - as a warning, because such XAML has
 		/// always compiled.
 		/// </summary>
 		public static readonly DiagnosticDescriptor BindingTargetPropertyNotFoundRule = new DiagnosticDescriptor(
 #pragma warning disable RS2008 // Enable analyzer release tracking
-																							 "Uno0008",
+																							 "CBX0008",
 #pragma warning restore RS2008 // Enable analyzer release tracking
 																							 "Binding target property not found",
 																							 "Property '{0}' does not exist on '{1}'; the binding has no target and does nothing at run time",

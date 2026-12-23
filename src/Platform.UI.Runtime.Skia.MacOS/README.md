@@ -24,27 +24,14 @@ Apple Silicon package builds retain the Xcode workflow and universal Release
 binary. See [native build details](PlatformNativeMac/README.md) for the
 Command Line Tools option available on either architecture.
 
-## Preparation
+## What runs where
 
-Before you can build you need the libSkiaSharp.dylib.
-```bash
-cd PlatformNativeMac/PlatformNativeMac
-./getSkiaSharpDylib.sh
-```
-See [PlatformNativeMac/PlatformNativeMac/README.md](PlatformNativeMac/PlatformNativeMac/README.md) for more info.
+SDL3 owns `NSApplication`, the windows, the event loop, input, cursors, the clipboard, the display information and the
+theme, through the SDL host all desktop heads share (`Platform.UI.Runtime.Skia/Sdl`). Drawing is
+`CodeBrix.GraphicsCore`'s. The native library `libCodeBrixNativeMac.dylib` holds only what SDL3 has no call for: the
+system menu bar, the application name, the Dock badge, hosted native views with `WKWebView` and the media player, the file
+panels, and two title bar buttons. It works on the `NSWindow` SDL made, and links neither SDL nor Skia.
 
 ## Requirements
 
 * Minimum OS version: same as the [dotnet version used](https://learn.microsoft.com/en-us/dotnet/core/install/macos)
-
-## Pros
-
-* Faster startup: Fewer dependencies
-  * Removing GTK3+ (native, requires separate installation)
-  * Removing Silk.NET on macOS (not needed for Metal)
-
-* Faster execution: Reduced number of managed<->native transitions
-
-* Faster builds: No dependency on the Xamarin/Microsoft macOS SDK and toolchain
-
-* Faster rendering: Use Metal (not OpenGL, which was disabled for Gtk/Skia/macOS) by default. Software rendering is used as a fallback.

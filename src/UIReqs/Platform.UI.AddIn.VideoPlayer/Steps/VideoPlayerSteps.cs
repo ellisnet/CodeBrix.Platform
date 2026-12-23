@@ -492,8 +492,8 @@ public sealed class VideoPlayerSteps
 
 	/// <summary>
 	/// Asserts that a player left to choose for itself came up on one of the two paths. Which
-	/// one it is is a fact about the MACHINE - whether an off-screen graphics context could be
-	/// created - so the requirement is that the player settled on a real path and says which,
+	/// one it is is a fact about the HEAD - whether it draws its window on a graphics device
+	/// - so the requirement is that the player settled on a real path and says which,
 	/// not that it settled on a particular one.
 	/// </summary>
 	/// <param name="name">The Gherkin name of the player.</param>
@@ -525,7 +525,7 @@ public sealed class VideoPlayerSteps
 	/// <summary>
 	/// Tries to change the render path of a player that has a clip open, and remembers what
 	/// happened. The path is chosen before anything is opened - the presenter's surface, its
-	/// shaders and the graphics context are all built around it - so this is the attempt a
+	/// shaders and the graphics resources are all built around it - so this is the attempt a
 	/// requirement says must be refused.
 	/// </summary>
 	/// <param name="name">The Gherkin name of the player.</param>
@@ -664,7 +664,7 @@ public sealed class VideoPlayerSteps
 	// Every player is built silent, on the processor path, and with a position that refreshes
 	// often enough for a bound scrubber to be seen moving. The render path in particular is a
 	// CONSTRUCTION-time decision: it may not be changed once a source is open, and GpuAuto's
-	// answer depends on whether the machine could give the element an off-screen graphics
+	// answer depends on whether the head could give the element a graphics
 	// context - which is a fact about the machine, not about the requirement.
 	private static FrameworkElement BuildVideoPlayer()
 	{

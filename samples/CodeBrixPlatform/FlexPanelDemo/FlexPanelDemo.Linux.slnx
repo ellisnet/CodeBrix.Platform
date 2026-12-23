@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,8 +41,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="FlexPanelDemo.Core/FlexPanelDemo.Core.csproj" />
-  <Project Path="FlexPanelDemo.LinuxX11/FlexPanelDemo.LinuxX11.csproj" />
+  <Project Path="FlexPanelDemo.Linux/FlexPanelDemo.Linux.csproj" />
   <Project Path="FlexPanelDemo.LinuxFrameBuffer/FlexPanelDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="FlexPanelDemo.LinuxWayland/FlexPanelDemo.LinuxWayland.csproj" />
   <Project Path="FlexPanelDemo.UI/FlexPanelDemo.UI.shproj" Id="8c7ba0df-f60d-4231-8802-d3dbd2f2aa06" />
 </Solution>

@@ -16,7 +16,7 @@ using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 using CodeBrix.Platform.UI.WebGpu;
 using CodeBrix.Platform.UI.WebGpu.Contracts;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using CodeBrix.Platform.OpenGL;
 using Microsoft.Web.WebView2.Core;
 using MediaPlayerEngine = Windows.Media.Playback.MediaPlayer;
@@ -34,7 +34,7 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// <summary>
 /// The host-free proof for the add-ins split into a platform-neutral Core assembly (Phase C): each add-in's Core
 /// assembly is used on the Core framework assemblies alone - no Skia assembly of the framework or of the add-in, and
-/// no SkiaSharp (or HarfBuzz) assembly is loaded into the process.
+/// no Skia library (CodeBrix.GraphicsCore, SkiaSharp, HarfBuzz) is loaded into the process.
 /// </summary>
 public class AddInCoreTests
 {
@@ -163,8 +163,8 @@ public class AddInCoreTests
 		canvas.GetGLInitializationState().Status.Should().Be(GLInitializationStatus.NotYetInitialized);
 		canvas.IsGLInitialized.Should().BeNull("the element is not loaded");
 		canvas.RenderOverrides.Should().Be(0, "a canvas that is not loaded has no context to render with");
-		typeof(GLCanvasElement).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.WinUI.Graphics3DGL.Core");
-		AssertOnlyCoreAssembliesAreLoaded("CodeBrix.Platform.WinUI.Graphics3DGL.Core");
+		typeof(GLCanvasElement).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.Graphics3DGL.Core");
+		AssertOnlyCoreAssembliesAreLoaded("CodeBrix.Platform.UI.Graphics3DGL.Core");
 	}
 
 	[Fact]
@@ -229,7 +229,7 @@ public class AddInCoreTests
 	/// The WebView package's Core content (plan section 4.6: the WebView2 API surface and the CoreWebView2 model) is the
 	/// framework's own, in CodeBrix.Platform.UI.Core; the add-in assembly holds only the per-OS plumbing (the Linux WPE
 	/// engine and its INativeWebViewProvider registration). Proof: the control and its model work with neither the
-	/// add-in nor SkiaSharp in the process.
+	/// add-in nor a Skia library in the process.
 	/// </summary>
 	[Fact]
 	public void When_A_WebView2_Is_Created_Then_Its_Api_And_Model_Are_Framework_Core_And_No_Plumbing_Is_Loaded()
@@ -249,7 +249,7 @@ public class AddInCoreTests
 	/// The MediaPlayer package's Core content (plan section 4.6: the MediaPlayerElement API surface) is the framework's
 	/// own, in CodeBrix.Platform.UI.Core and CodeBrix.Platform.Core; the add-in assembly holds only the LibVLC plumbing
 	/// (CodeBrix.Platform.MediaPlayerCore) behind the framework's IMediaPlayerExtension. Proof: the element and its
-	/// player work with neither the add-in, LibVLC's managed side nor SkiaSharp in the process.
+	/// player work with neither the add-in, LibVLC's managed side nor a Skia library in the process.
 	/// </summary>
 	[Fact]
 	public void When_A_MediaPlayerElement_Gets_A_Player_Then_Its_Api_Is_Framework_Core_And_No_LibVlc_Is_Loaded()
@@ -270,22 +270,22 @@ public class AddInCoreTests
 	}
 
 	/// <summary>
-	/// The Skia-canvas add-ins (plan rule R7) draw with SkiaSharp, so their Core assemblies reference it - but never
+	/// The Skia-canvas add-ins (plan rule R7) draw with Skia, so their Core assemblies reference CodeBrix.GraphicsCore
+	/// (the SkiaSharp views add-in SkiaSharp, and neither of them the other's library) - but never
 	/// the framework's Skia assemblies, the heads or the add-ins' own Skia assemblies. Read from each assembly's
-	/// metadata only: nothing is loaded, so the SkiaSharp these assemblies reference stays out of this process (the
+	/// metadata only: nothing is loaded, so the library these assemblies reference stays out of this process (the
 	/// other tests here assert that it is not loaded). The paths come from this project's csproj (the R7Core
 	/// assembly metadata), which builds these Core projects without referencing them.
 	/// </summary>
 	[Theory]
+	[InlineData("CodeBrix.Platform.UI.TextLayout.Core")]
 	[InlineData("CodeBrix.Platform.SkiaSharp.Views.Core")]
-	[InlineData("CodeBrix.Platform.WinUI.Graphics2DSK.Core")]
 	[InlineData("CodeBrix.Platform.UI.Svg.Core")]
 	[InlineData("CodeBrix.Platform.UI.Lottie.Core")]
-	[InlineData("CodeBrix.Platform.UI.TextLayout.Core")]
 	[InlineData("CodeBrix.Platform.UI.AdvancedTextEdit.Core")]
 	[InlineData("CodeBrix.Platform.UI.TerminalView.Core")]
 	[InlineData("CodeBrix.Platform.UI.PlotterView.Core")]
-	public void When_A_Skia_Canvas_AddIn_Core_Is_Read_Then_It_References_SkiaSharp_And_No_Skia_Assembly_Of_The_Platform(string addInCore)
+	public void When_A_Skia_Canvas_AddIn_Core_Is_Read_Then_It_References_Its_Skia_Library_And_No_Skia_Assembly_Of_The_Platform(string addInCore)
 	{
 		//Arrange
 		var path = typeof(AddInCoreTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -302,7 +302,9 @@ public class AddInCoreTests
 
 		//Assert
 		name.Should().Be(addInCore);
-		references.Should().Contain("SkiaSharp");
+		var isSkiaSharpBridge = addInCore == "CodeBrix.Platform.SkiaSharp.Views.Core";
+		references.Should().Contain(isSkiaSharpBridge ? "SkiaSharp" : "CodeBrix.GraphicsCore");
+		references.Should().NotContain(isSkiaSharpBridge ? "CodeBrix.GraphicsCore" : "SkiaSharp");
 		if (addInCore == "CodeBrix.Platform.UI.TextLayout.Core")
 		{
 			// Since the text-engine home change (WPE1 C5) TextLayout is Core by whole and carries its own copy of the text
@@ -332,7 +334,7 @@ public class AddInCoreTests
 	private static void AssertOnlyCoreAssembliesAreLoaded(string addInCore)
 	{
 		var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName().Name ?? "").ToArray();
-		loaded.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal));
+		loaded.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal) || n.StartsWith("CodeBrix.GraphicsCore", StringComparison.Ordinal));
 		loaded.Should().Contain(addInCore);
 		loaded.Should().NotContain(new[]
 		{
@@ -340,7 +342,7 @@ public class AddInCoreTests
 			"CodeBrix.Platform.UI.CommandBar", "CodeBrix.Platform.UI.Svg", "CodeBrix.Platform.UI.FlexPanel",
 			"CodeBrix.Platform.AppSettings", "CodeBrix.Sqlite", "Microsoft.Data.Sqlite",
 			"CodeBrix.Platform.UI.AudioPlayer.Skia", "CodeBrix.Audio", "CodeBrix.Audio.Engine",
-			"CodeBrix.Platform.WinUI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia", "CodeBrix.VideoPlayback",
+			"CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia", "CodeBrix.VideoPlayback",
 			"CodeBrix.Platform.UI.WebView.Skia", "CodeBrix.Platform.UI.MediaPlayer.Skia", "CodeBrix.MediaCore",
 			"CodeBrix.Platform.UI.WebGpu.Skia", "CodeBrix.WebGpu.Native", "CodeBrix.WebGpu.Skia",
 		});

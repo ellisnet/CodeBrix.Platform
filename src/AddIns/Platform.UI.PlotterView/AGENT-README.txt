@@ -11,8 +11,8 @@ applications. Its one application-facing type, PlotterControl (a XAML Control
 that implements the CodeBrix.Plotter IPlotView contract), hosts a
 CodeBrix.Plotter PlotModel - the CodeBrix port of OxyPlot: 40+ series types,
 linear / logarithmic / date-time / category / polar axes, annotations and
-legends - on a Skia surface, on every head the framework has: Windows (Win32
-and Skia-on-WPF), Linux (X11, Wayland, FrameBuffer) and macOS.
+legends - on a Skia surface, on every head the framework has: Linux (desktop
+and FrameBuffer), Windows and macOS.
 
 The library's FULL interaction model is wired in out of the box:
   - pan:      right-drag, or the arrow keys
@@ -28,8 +28,8 @@ property, which takes a CodeBrix.Plotter PlotController.
 Every font family a chart names resolves to one of the APPLICATION's fonts,
 never to a host font of that name: a bare family name (including the plot
 model's "Segoe UI" default) becomes the control's plot font. Text is
-shaped by the plot engine itself (SkiaSharp.HarfBuzz), so this package has no
-TextLayout dependency.
+shaped by the plot engine itself (the HarfBuzz in CodeBrix.GraphicsCore), so
+this package has no TextLayout dependency.
 
 Target: .NET 10 or later, inside a CodeBrix.Platform application (the control
 is a XAML element and needs the visual tree of one of the heads).
@@ -53,20 +53,24 @@ the per-platform head projects.
 
 NuGet dependencies (all flow in automatically):
   - CodeBrix.Platform.ApacheLicenseForever   the framework itself
-  - CodeBrix.Plotter.MitLicenseForever       the plotting engine (PlotModel,
+  - CodeBrix.Plotter.GraphicsCore.MitLicenseForever
+                                             the plotting engine (PlotModel,
                                              series, axes, controller,
                                              exporters)
-  - SkiaSharp                                declared directly by this package
+  - CodeBrix.GraphicsCore.ApacheLicenseForever
+                                             declared directly by this package
                                              (and also carried by the framework
-                                             and by CodeBrix.Plotter)
-  - SkiaSharp.HarfBuzz                       (through CodeBrix.Plotter)
+                                             and by the plotting engine)
+Do not also reference CodeBrix.Plotter.MitLicenseForever: it is the same engine
+on another drawing library, and both declare the same types in the same
+namespaces.
 Deliberately NOT a dependency: CodeBrix.Platform.TextLayout - the plot engine
 shapes its own text.
 
-License: Apache-2.0 (the CodeBrix.Plotter dependency is MIT).
+License: Apache-2.0 (the CodeBrix.Plotter.GraphicsCore dependency is MIT).
 
 Requirements: a running CodeBrix.Platform application head. There is no
-head-specific setup; the control works on all six heads the same way.
+head-specific setup; the control works on every head the same way.
 
 
 KEY NAMESPACES / USINGS
@@ -352,7 +356,7 @@ consults a replacement, and their shape may change without notice.
 
 Export
 ------
-This control does not export. Export the SAME PlotModel with the SkiaSharp
+This control does not export. Export the SAME PlotModel with the
 exporters in CodeBrix.Plotter.Skia - PngExporter, JpegExporter, PdfExporter,
 SvgExporter:
 
@@ -365,7 +369,7 @@ The application-font routing described above belongs to THIS control's
 render context; an exporter builds its own. If exported text must use the
 same fonts, see the TypefaceResolver section of the CodeBrix.Plotter
 AGENT-README:
-    https://github.com/ellisnet/CodeBrix.Plotter/blob/main/AGENT-README.txt
+    https://github.com/ellisnet/CodeBrix.Plotter/blob/main/AGENT-README-GRAPHICSCORE.txt
 That file is also the reference for everything model-side: series, axes,
 annotations, legends, palettes, the controller and command model, and the
 IRenderContext / SkiaRenderContext drawing abstraction.
@@ -497,7 +501,7 @@ Then a page:
         Plotter.Model = model;
     }
 
-No head project changes are needed; the package works on all six heads.
+No head project changes are needed; the package works on every head.
 
 
 PERFORMANCE TIPS
@@ -558,7 +562,8 @@ WHAT THIS PACKAGE DOES NOT DO
   - It does not export images or documents (use the CodeBrix.Plotter.Skia
     exporters on the same PlotModel).
   - It does not lay out text through the framework's TextLayout engine; the
-    plot engine shapes its own text via SkiaSharp.HarfBuzz.
+    plot engine shapes its own text with the HarfBuzz in
+    CodeBrix.GraphicsCore.
   - It does not host more than one model per control, and does not
     synchronise axes between controls.
   - It does not look up fonts on the host system - ever.
@@ -572,7 +577,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - PlotterViewDemo - six heads; a chart gallery (streaming line, function
+  - PlotterViewDemo - every head; a chart gallery (streaming line, function
     series, scatter clusters, bar chart on a CategoryAxis, pie, heat map
     through the Viridis palette with a LinearColorAxis) plus a "Reset view"
     button that shows the ActualModel / InvalidatePlot(false) pattern. No
@@ -583,13 +588,14 @@ WORKING EXAMPLES ON GITHUB
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/AddIns/Platform.UI.PlotterView
   - The plotting engine's own AGENT-README (series, axes, annotations,
     palettes, controller, exporters):
-    https://github.com/ellisnet/CodeBrix.Plotter/blob/main/AGENT-README.txt
+    https://github.com/ellisnet/CodeBrix.Plotter/blob/main/AGENT-README-GRAPHICSCORE.txt
 
 
 QUICK REFERENCE CARD
 ====================
     Package:      CodeBrix.Platform.PlotterView.ApacheLicenseForever
-                  (+ CodeBrix.Plotter.MitLicenseForever, automatic)
+                  (+ CodeBrix.Plotter.GraphicsCore.MitLicenseForever,
+                  automatic)
     XAML:         xmlns:plot="using:CodeBrix.Platform.UI.PlotterView"
                   <plot:PlotterControl x:Name="Plotter" />
     Code:         using CodeBrix.Platform.UI.PlotterView;

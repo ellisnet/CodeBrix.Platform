@@ -52,14 +52,14 @@ public class ValidateWinAppSDKReferences_v0 : Microsoft.Build.Utilities.Task
 				{
 					Log.LogError(
 						subcategory: null,
-						errorCode: "UNOB0002",
+						errorCode: "CBXB0002",
 						helpKeyword: null,
 						file: null,
 						lineNumber: 0,
 						columnNumber: 0,
 						endLineNumber: 0,
 						endColumnNumber: 0,
-						message: "Project {0} contains a reference to Uno Platform but does not contain a WinAppSDK compatible target framework. https://aka.platform.uno/UNOB0002",
+						message: "Project {0} contains a reference to CodeBrix.Platform but does not contain a WinAppSDK compatible target framework.",
 						messageArgs: project.ItemSpec
 					);
 

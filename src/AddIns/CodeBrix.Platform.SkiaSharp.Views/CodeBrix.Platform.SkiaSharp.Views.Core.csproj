@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
-	CodeBrix.Platform.SkiaSharp.Views.Core: the platform-neutral half of the SkiaSharp views add-in. It holds the
-	element API applications and XAML name - SKXamlCanvas, SKSwapChainPanel, their paint event arguments and the
-	bitmap extensions (the vendored shared SkiaSharp sources) - and the Skia-canvas host seam that drawing add-ins
-	build on (Hosting/: an SKCanvas-typed paint callback over the framework's Skia-agnostic SKCanvasVisualBase). It
-	references SkiaSharp and the framework's Core assemblies only, never the framework's Skia assemblies (plan rule
-	R7). How each view presents its pixels on a platform is a per-element contract (Contracts/); the Skia project in
-	this folder (CodeBrix.Platform.SkiaSharp.Views.Skia.csproj, assembly CodeBrix.Platform.SkiaSharp.Views)
-	implements it and is loaded by name through Contracts/PlatformContract.cs.
+	CodeBrix.Platform.SkiaSharp.Views.Core: the platform-neutral half of the SkiaSharp views add-in, the "bridge" for
+	application developers who must use SkiaSharp in a CodeBrix.Platform application. It is the ONE place in this
+	repository that references SkiaSharp: the framework draws with CodeBrix.GraphicsCore, and nothing else here may
+	reference this add-in. This assembly holds the element API applications and XAML name - SKXamlCanvas, its paint
+	event arguments and the conversion extensions (the vendored shared SkiaSharp sources). It references SkiaSharp and
+	the framework's Core assemblies only, never the framework's Skia assemblies (plan rule R7). How the canvas presents
+	its pixels on a platform is a per-element contract (Contracts/); the Skia project in this folder
+	(CodeBrix.Platform.SkiaSharp.Views.Skia.csproj, assembly CodeBrix.Platform.SkiaSharp.Views) implements it and is
+	loaded by name through Contracts/PlatformContract.cs.
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
@@ -17,7 +18,7 @@
 
 	<PropertyGroup>
 		<!-- CS0109: see the .Skia project - keeps vendored files byte-identical with upstream. -->
-		<NoWarn>$(NoWarn);Uno0001;CS0109</NoWarn>
+		<NoWarn>$(NoWarn);CBX0001;CS0109</NoWarn>
 		<Deterministic>true</Deterministic>
 
 		<AssemblyName>CodeBrix.Platform.SkiaSharp.Views.Core</AssemblyName>
@@ -31,14 +32,14 @@
 
 		<!-- See the .Skia project: the version is tied to the vendored SkiaSharp version (the element API lives
 		     here, so the version agreement the add-in's tests measure is measured on this assembly). -->
-		<Version>4.153.1</Version>
-		<PackageVersion>4.153.1</PackageVersion>
+		<Version>4.159.0</Version>
+		<PackageVersion>4.159.0</PackageVersion>
 
 		<!-- Ships inside the SkiaSharp.Views package (build/nuget/CodeBrix.Platform.SkiaSharp.Views.nuspec); there
 		     is no package of its own. -->
 		<IsPackable>false</IsPackable>
 
-		<Description>SkiaSharp views (SKXamlCanvas, SKSwapChainPanel) for CodeBrix.Platform applications - the platform-neutral element API. Vendored from SkiaSharp (MIT) and compiled against CodeBrix.Platform.</Description>
+		<Description>SkiaSharp views (SKXamlCanvas) for CodeBrix.Platform applications - the platform-neutral element API. Vendored from SkiaSharp (MIT) and compiled against CodeBrix.Platform.</Description>
 		<Copyright>Copyright (c) 2026 Jeremy Ellis and contributors. Portions copyright Microsoft Corporation (SkiaSharp, MIT licensed).</Copyright>
 		<NeutralLanguage>en</NeutralLanguage>
 
@@ -50,7 +51,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp" />
+		<!-- A literal version: the bridge is the only user of SkiaSharp here, so it is not a central pin. The Skia project
+		     names the same version, and so do <Version> above and the nuspec. -->
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<PropertyGroup>
+	
+		<!-- Wrap WinAppSDK detection until a stable property can be used -->
+		<_CodeBrixIsWinAppSDKDefined>false</_CodeBrixIsWinAppSDKDefined>
+		<_CodeBrixIsWinAppSDKDefined Condition="'$(WindowsAppSDKWinUI)'=='true' or '$(UseWinUITools)'=='true'">true</_CodeBrixIsWinAppSDKDefined>
+
+		<!-- This fork ships a single WinUI aggregate package; this entry is always it.
+		     (Was a filename check; the file is renamed to the package id at pack time.) -->
+		<_IsCodeBrixWinUIPackage>true</_IsCodeBrixWinUIPackage>
+	</PropertyGroup>
+
+	<!-- Sibling targets live next to this entry in buildTransitive/; reference them
+	     location-independently so this works as the root <id>.targets entry file. -->
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.common.targets" Condition="'$(_CodeBrixIsWinAppSDKDefined)'!='true'" />
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.cross-runtime.targets" Condition="'$(_CodeBrixIsWinAppSDKDefined)'!='true'" />
+
+	<!--
+		Design-time-only XAML IntelliSense support for the VS XAML language service.
+		Imported unconditionally: it must apply to multi-head applications too, not just
+		single-project ones (a WinAppSDK project already has all of it from its own SDK).
+	-->
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.intellisense.targets" Condition="'$(_CodeBrixIsWinAppSDKDefined)'!='true'" />
+
+	<!--
+		If SingleProject is set, we're in a 5.1 or earlier template.
+		Starting 5.2, `SingleProject` is named `CodeBrixSingleProject`
+	-->
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.single-project.targets" Condition=" $(SingleProject) == 'true' AND '$(_CodeBrixIsWinAppSDKDefined)'!='true'" />
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.runtime-replace.targets" Condition="'$(_CodeBrixIsWinAppSDKDefined)'!='true'" />
+
+	<Import Project="$(MSBuildThisFileDirectory)platform.ui.winappsdk.targets" Condition="'$(_CodeBrixIsWinAppSDKDefined)'=='true'" />
+
+</Project>

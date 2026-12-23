@@ -17,12 +17,11 @@
 		     its steps and hooks run for THESE scenarios. -->
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
 
-		<!-- The add-in whose requirements these are. The CROSSRUNTIME flavour is the one that runs
-		     on a Skia head; the .Windows flavour is never referenced from here. The element needs
-		     nothing registered and nothing initialised: the compositor factory it draws through is
-		     registered by the framework's own Application, which the virtual application is one of.
-		     The add-in brings the managed SkiaSharp assembly the fixtures draw with. -->
-		<ProjectReference Include="..\..\AddIns\Platform.WinUI.Graphics2DSK\Platform.WinUI.Graphics2DSK.Core.csproj" />
+		<!-- The element whose requirements these are, SKCanvasElement, is part of the framework itself
+		     (namespace CodeBrix.Platform.UI.Graphics, src/Platform.UI/Graphics), which the common
+		     targets reference; there is no add-in project to name. The element needs nothing
+		     registered and nothing initialised: the compositor factory it draws through is registered
+		     by the framework's own Application, which the virtual application is one of. -->
 	</ItemGroup>
 
 </Project>

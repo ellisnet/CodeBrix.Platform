@@ -8,7 +8,7 @@ using System.Text;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Utils;
 using CodeBrix.Platform.UI.TextLayout;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

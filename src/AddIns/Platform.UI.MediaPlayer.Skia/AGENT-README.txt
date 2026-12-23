@@ -9,8 +9,8 @@ OVERVIEW
 CodeBrix.Platform.MediaPlayer.LgplLicenseForever is the optional media-player
 add-on for CodeBrix.Platform desktop apps (.NET 10 or later). It makes the
 XAML MediaPlayerElement control (audio and video playback) work on every Skia
-head except macOS: Windows (Win32), Skia-on-WPF, Linux X11, Linux native
-Wayland, and Linux FrameBuffer. ONE package covers all five heads.
+head except macOS: the Linux desktop (X11 and Wayland), Windows, and Linux
+FrameBuffer. ONE package covers them all.
 
 How it works: LibVLC decodes the media, and decoded video frames are delivered
 into memory (libvlc's windowing-system-agnostic "vmem" output, surfaced by the
@@ -20,7 +20,7 @@ XAML content. Consequences that matter to you:
   - No native child windows, so no "airspace" problems: clipping, transforms,
     opacity and z-order all behave normally, and XAML content can be drawn on
     top of the video.
-  - No XWayland: the Wayland head stays native.
+  - Nothing depends on the windowing system: X11 and Wayland are the same.
   - The FrameBuffer head (no windowing system at all) is covered too.
   - The XAML Stretch mode is applied at paint time by the add-in, not by VLC.
 
@@ -32,7 +32,7 @@ framework and are not something app code normally touches (see "THE ADD-IN'S
 OWN TYPES").
 
 Head coverage summary:
-  Win32, WPF, X11, Wayland, FrameBuffer   this package (LibVLC engine)
+  Linux, Windows, FrameBuffer             this package (LibVLC engine)
   macOS                                   NOT this package - the macOS head has
                                           built-in AVFoundation media support;
                                           the add-in is inert there and needs
@@ -50,7 +50,7 @@ NuGet dependencies (pulled in automatically):
   - CodeBrix.Platform.MediaPlayerCore.LgplLicenseForever
                                                       managed LibVLC binding
                                                       (a port of LibVLCSharp)
-  - SkiaSharp
+  - CodeBrix.GraphicsCore.ApacheLicenseForever
 
 WHERE TO REFERENCE IT (the only correct placement)
 --------------------------------------------------
@@ -58,9 +58,9 @@ Reference this package ONCE, in your app's .Core project - the same rule as the
 WebView and other extension add-ons. Every head project inherits it
 transitively. Do NOT reference it from a head project, and do not look for a
 per-head variant: there is none.
-  - The Windows (Win32 and Skia-on-WPF) and Linux (X11, Wayland, FrameBuffer)
-    heads activate it automatically (OS-gated ApiExtension registrations that
-    the XAML source generator emits into your app).
+  - The Linux (desktop and FrameBuffer) and Windows heads activate it
+    automatically (OS-gated ApiExtension registrations that the XAML source
+    generator emits into your app).
   - Each generated registration is skipped when an IMediaPlayerExtension (or
     IMediaPlayerPresenterExtension) is already registered. A test that wants a
     recording engine instead of libvlc registers it with
@@ -76,13 +76,13 @@ THE NATIVE libvlc RUNTIME IS NOT IN THE PACKAGE
 The package ships managed code only. You must provide the native LibVLC
 runtime per OS:
 
-  Linux (all three Linux heads) - install via apt; the base plugin set is
+  Linux (desktop and FrameBuffer heads) - install via apt; the base plugin set is
   enough, the full vlc application is NOT needed:
 
       sudo apt install libvlc5 vlc-plugin-base
 
-  Windows (Win32 and WPF heads) - add the "VideoLAN.LibVLC.Windows" NuGet
-  package to the WINDOWS HEAD project(s) only (not to .Core - it is a Windows
+  Windows - add the "VideoLAN.LibVLC.Windows" NuGet
+  package to the WINDOWS HEAD project only (not to .Core - it is a Windows
   native payload). It copies libvlc.dll, libvlccore.dll and the plugins folder
   into the head's output.
 
@@ -102,15 +102,6 @@ this package; on macOS you do not need it at all, and for audio-only playback
 consider the Apache-2.0 CodeBrix.Platform.AudioPlayer.ApacheLicenseForever
 add-on instead (see its AGENT-README under src/AddIns/Platform.UI.AudioPlayer
 .Skia in the repository).
-
-Legacy projects: the repository also contains two superseded native-child-window
-add-ins (X11 and Win32 only, incompatible with Wayland and FrameBuffer), whose
-package ids are CodeBrix.Platform.WinUI.MediaPlayer.Skia.Win32.LgplLicenseForever
-and CodeBrix.Platform.WinUI.MediaPlayer.Skia.X11.LgplLicenseForever. Both projects
-are packable and self-pack on a Release build - and both pack THIS file as their
-AGENT-README - but they are excluded from the central pack driver, so neither id
-is published to nuget.org and neither is available to install. Use the
-CodeBrix.Platform.MediaPlayer.LgplLicenseForever package documented here.
 
 KEY NAMESPACES / USINGS
 =======================
@@ -316,13 +307,6 @@ force libvlc's plugin cache to load. It is entirely optional.
 
     CodeBrix.Platform.UI.MediaPlayer.Skia.SkiaMediaPlayerExtension.PreloadVlc();
 
-HOST-BUILDER PreloadMediaPlayer(bool) DOES NOT APPLY TO THIS PACKAGE: the X11
-and Win32 host builders expose X11HostBuilder.PreloadMediaPlayer(bool) and
-Win32HostBuilder.PreloadMediaPlayer(bool), but those look up the legacy,
-never-published add-ins' types by name and do nothing when this package is the
-one installed. Call SkiaMediaPlayerExtension.PreloadVlc() directly instead. The
-Wayland, FrameBuffer and WPF host builders have no such option at all.
-
 WHAT HAPPENS WHEN libvlc IS MISSING
 -----------------------------------
 The engine is created the first time a MediaPlayer is constructed - which
@@ -338,10 +322,10 @@ MediaPlayerCore VLCException as InnerException:
 The same exception is logged (not thrown) from PreloadVlc(), which runs on a
 background thread.
 
-LINUX AUDIO NOTES (X11, Wayland AND FrameBuffer)
+LINUX AUDIO NOTES (desktop AND FrameBuffer)
 ------------------------------------------------
 This package contains no head-specific audio code: libvlc picks its own audio
-output (PulseAudio/PipeWire/ALSA) on all three Linux heads, including the
+output (PulseAudio/PipeWire/ALSA) on both Linux heads, including the
 FrameBuffer head, which has no desktop session. One Linux-only diagnostic is
 built in: the OS audio server (PulseAudio/PipeWire via WirePlumber
 stream-restore) may restore a saved per-application or per-media-role
@@ -474,8 +458,8 @@ MyApp.Core/MyApp.Core.csproj (references go HERE, once):
       </ItemGroup>
     </Project>
 
-MyApp.Win32Skia/MyApp.Win32Skia.csproj and MyApp.WinWpfSkia (Windows heads
-ONLY) additionally carry the native runtime:
+MyApp.Windows/MyApp.Windows.csproj (the Windows head ONLY) additionally carries
+the native runtime:
 
       <ItemGroup>
         <PackageReference Include="VideoLAN.LibVLC.Windows"
@@ -486,7 +470,7 @@ Linux heads: nothing extra in the csproj; install the runtime on the machine:
 
     sudo apt install libvlc5 vlc-plugin-base
 
-MyApp.LinuxX11/Program.cs (optional warm-up shown):
+MyApp.Linux/Program.cs (optional warm-up shown):
 
     using CodeBrix.Platform.UI.Hosting;
     using CodeBrix.Platform.UI.MediaPlayer.Skia;
@@ -500,7 +484,7 @@ MyApp.LinuxX11/Program.cs (optional warm-up shown):
 
             var host = CodeBrixPlatformHostBuilder.Create()
                 .App(() => new App())
-                .UseLinuxX11()
+                .UseLinux()
                 .Build();
             host.Run();
         }
@@ -536,7 +520,7 @@ PERFORMANCE TIPS
 COMMON PITFALLS TO AVOID
 ========================
   - Referencing the package in a head project, or looking for a per-head
-    package: reference it ONCE in .Core. The Windows heads still need the
+    package: reference it ONCE in .Core. The Windows head still needs the
     separate VideoLAN.LibVLC.Windows package; the Linux machines need apt.
   - Forgetting the native runtime: creating the first MediaPlayer (which
     MediaPlayerElement does at first layout) throws PlatformNotSupportedException
@@ -553,16 +537,13 @@ COMMON PITFALLS TO AVOID
     deprecated and throw; set MediaPlayer.Source instead.
   - AutoPlay on the element is copied to the MediaPlayer when the element
     LOADS; if you swap in your own MediaPlayer later, set its AutoPlay yourself.
-  - Windows heads: MediaPlayer.Stop() is dispatched to a thread-pool thread
+  - Windows: MediaPlayer.Stop() is dispatched to a thread-pool thread
     (calling libvlc's stop on the UI thread deadlocks there), so Stop() returns
     before playback has actually stopped. Do not immediately assume the state
     is None after Stop() on Windows; watch PlaybackStateChanged instead.
   - Linux: silent playback with no error is usually an OS-level mute (see LINUX
     AUDIO NOTES) - check the log for the "muted at the OS audio layer" warning
     and unmute in the system mixer; the app will not override it.
-  - X11HostBuilder.PreloadMediaPlayer(true) / Win32HostBuilder
-    .PreloadMediaPlayer(true) have no effect with this package; call
-    SkiaMediaPlayerExtension.PreloadVlc() yourself.
   - IsFullWindow before the element is in the visual tree does nothing (a
     warning is logged). Toggle it from a handler that runs after Loaded.
   - MediaFailed always reports MediaPlayerError.Unknown; inspect ErrorMessage
@@ -574,8 +555,8 @@ WHAT THIS PACKAGE DOES NOT DO
 =============================
   - macOS: not used there; the macOS head plays media with AVFoundation on its
     own, without libvlc.
-  - No native libvlc binaries are shipped: Linux needs apt packages, Windows
-    heads need VideoLAN.LibVLC.Windows.
+  - No native libvlc binaries are shipped: Linux needs apt packages, the Windows
+    head needs VideoLAN.LibVLC.Windows.
   - No stream, storage-file or embedded-resource sources (URI only).
   - No public natural-video-size readback (MediaPlaybackSession
     .NaturalVideoWidth/Height throw); no backward frame stepping; no compact
@@ -585,17 +566,15 @@ WHAT THIS PACKAGE DOES NOT DO
     system memory (that is what makes the add-in head-agnostic).
   - Full-screen is the host window's full-screen mode; there is no separate
     full-screen window or multi-monitor targeting.
-  - The legacy X11/Win32 native-child-window add-ins in the repository are not
-    published and are not an alternative.
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - MediaPlayerDemo (all six heads, URL box + Stretch selector +
+  - MediaPlayerDemo (every head, URL box + Stretch selector +
     MediaPlayerElement with transport controls):
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/MediaPlayerDemo
     The shared page is MediaPlayerDemo.UI/Views/MainPage.xaml(.cs): it sets
     Player.Source = MediaSource.CreateFromUri(uri) and switches Player.Stretch
-    from a ComboBox. The Windows heads carry the VideoLAN.LibVLC.Windows
+    from a ComboBox. The Windows head carries the VideoLAN.LibVLC.Windows
     reference; the Linux heads rely on the apt-installed runtime.
   - The add-in source itself (small; two public types):
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/AddIns/Platform.UI.MediaPlayer.Skia
@@ -604,9 +583,9 @@ QUICK REFERENCE CARD
 ====================
 Package        CodeBrix.Platform.MediaPlayer.LgplLicenseForever   LGPL-2.1-or-later
 Reference in   .Core ONLY (once); heads inherit it
-Heads          Win32, WPF, X11, Wayland, FrameBuffer (macOS: inert, AVFoundation)
+Heads          Linux, Windows, FrameBuffer (macOS: inert, AVFoundation)
 Native runtime Linux: sudo apt install libvlc5 vlc-plugin-base
-               Windows heads: VideoLAN.LibVLC.Windows package (head csproj)
+               Windows head: VideoLAN.LibVLC.Windows package (head csproj)
                Optional Linux HW copy-back: sudo apt install vlc-plugin-video-output
 Warm-up        CodeBrix.Platform.UI.MediaPlayer.Skia.SkiaMediaPlayerExtension.PreloadVlc()
 Missing libvlc PlatformNotSupportedException (inner VLCException) at first MediaPlayer
@@ -632,4 +611,3 @@ Stretch        None | Fill | Uniform | UniformToFill (applied at paint time)
 Full screen    Player.IsFullWindow = true/false (element must be loaded)
 No-ops/throws  ToggleCompactOverlay (no-op); StepBackwardOneFrame,
                MediaPlaybackSession.NaturalVideoWidth/Height (throw)
-Host builders  X11/Win32 PreloadMediaPlayer(bool) has NO effect with this package

@@ -270,7 +270,7 @@ NSView* codebrix_webview_create(NSWindow *window, const char *ok, const char *ca
     webview.okString = [NSString stringWithUTF8String:ok];
     webview.cancelString = [NSString stringWithUTF8String:cancel];
 
-    webview.originalSuperView = window.contentViewController.view;
+    webview.originalSuperView = codebrix_native_container(window);
     return webview;
 }
 
@@ -574,8 +574,10 @@ static NSString *const CDBRXMessageListenerScript =
     NSAlert *alert = [[NSAlert alloc] init];
     alert.alertStyle = NSAlertStyleInformational;
     alert.informativeText = message;
-    [alert runModal];
-    completionHandler();
+    // a sheet like the other two, never `runModal`: it would stop the main loop, which SDL runs
+    [alert beginSheetModalForWindow:webView.window completionHandler:^(NSModalResponse returnCode) {
+        completionHandler();
+    }];
 }
 
 - (void)webView:(WKWebView *)webView runJavaScriptTextInputPanelWithPrompt:(NSString *)prompt defaultText:(nullable NSString *)defaultText initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(NSString * _Nullable result))completionHandler {

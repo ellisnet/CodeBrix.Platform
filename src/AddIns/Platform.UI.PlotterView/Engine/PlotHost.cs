@@ -5,7 +5,7 @@ using CodeBrix.Platform.UI.PlotterView.Input;
 using CodeBrix.Platform.UI.PlotterView.Rendering;
 using CodeBrix.Plotter;
 using CodeBrix.Plotter.Skia;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using PlotterHorizontalAlignment = CodeBrix.Plotter.HorizontalAlignment; //Explicit: the enclosing namespaces'
 using PlotterVerticalAlignment = CodeBrix.Plotter.VerticalAlignment;     //  simple-name lookup never reaches XAML enums
 

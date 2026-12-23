@@ -1,7 +1,7 @@
 using System;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
-namespace SkiaSharp;
+namespace CodeBrix.GraphicsCore.Skia;
 
 internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInternal>
 {

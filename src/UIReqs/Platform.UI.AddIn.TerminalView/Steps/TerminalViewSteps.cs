@@ -14,7 +14,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Reqnroll;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 using CellMetrics = CodeBrix.Platform.UI.TerminalView.Rendering.CellMetrics;
 using Colors = CodeBrix.Platform.UI.Core.UIReqs.Support.Colors;

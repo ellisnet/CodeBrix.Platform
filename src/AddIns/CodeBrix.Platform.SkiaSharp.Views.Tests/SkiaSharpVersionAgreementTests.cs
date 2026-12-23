@@ -11,7 +11,7 @@ namespace CodeBrix.Platform.SkiaSharp.Views.Tests;
 /// <summary>
 /// The SkiaSharp-bump guard. Nothing here constructs a XAML object, so these tests run even if
 /// every other test in the suite is broken by a framework change - they are the first thing to
-/// look at after $(SkiaSharpVersion) moves in src/Directory.Build.targets.
+/// look at after the SkiaSharp version moves in the add-in's project files.
 /// </summary>
 public class SkiaSharpVersionAgreementTests
 {
@@ -69,12 +69,12 @@ public class SkiaSharpVersionAgreementTests
 		//The add-in's <Version> is deliberately tied to the SkiaSharp it vendors (see the comment
 		//in CodeBrix.Platform.SkiaSharp.Views.Skia.csproj); the fourth segment is reserved for
 		//glue-only fixes between SkiaSharp bumps, so only Major.Minor.Build is compared. A bump of
-		//$(SkiaSharpVersion) that forgets the two csproj <Version>/<PackageVersion> literals fails
+		//the SkiaSharp PackageReference that forgets the <Version>/<PackageVersion> literals fails
 		//here. (The nuspec's literal version is not visible to a test - check it by hand.)
 		addInTriple.Should().Be(skiaSharpTriple,
 			$"the add-in assembly version {addIn} must track SkiaSharp {skiaSharp}: bump the "
 			+ "<Version>/<PackageVersion> literals in both add-in csprojs (and the nuspec) with "
-			+ "$(SkiaSharpVersion) in src/Directory.Build.targets");
+			+ "their SkiaSharp PackageReference");
 	}
 
 	[Fact]
@@ -114,7 +114,7 @@ public class SkiaSharpVersionAgreementTests
 	public void a_raster_surface_can_be_created_over_pinned_memory_and_flushed()
 	{
 		//Arrange
-		//This is the exact call shape SKXamlCanvas.Skia.cs uses to paint: a BGRA premultiplied
+		//This is the call shape the canvas uses to paint: a BGRA premultiplied
 		//SKImageInfo, an SKSurface over memory the caller owns, a draw, a Flush. A SkiaSharp
 		//signature or behaviour change fails here with a readable message instead of inside the
 		//control's present path.

@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
-using CodeBrix.WebGpu.Native;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.WebGpu;
 
 /// <summary>
 /// What a <see cref="WebGpuRenderView"/>'s device actually is: its adapter, its backend, and the features and limits
-/// it was created with, as CodeBrix.WebGpu.Native reports them. Read once when the device is created (on its own
-/// device or on a head's device it adopted alike) and never changed afterwards; a new device brings a new instance.
+/// it was created with, as the WebGPU engine reports them. Read once when the view gets the device (its own
+/// or the head's alike) and never changed afterwards; a new device brings a new instance.
 /// </summary>
 /// <remarks>
 /// A module or library with requirements (a feature, a minimum limit) checks them here in
 /// <see cref="WebGpuRenderView.DeviceReady"/> before it initialises. Features cannot be added to a device after it was
 /// created: what the view's own device is created with is decided by <see cref="WebGpuRenderView.DeviceOptions"/>, and
-/// <see cref="WebGpuRenderView.RequireOwnedDevice"/> makes the view create its own device instead of adopting a head's.
+/// <see cref="WebGpuRenderView.RequireOwnedDevice"/> makes the view create its own device instead of using the head's.
 /// </remarks>
 public sealed class WebGpuDeviceInfo
 {
@@ -135,9 +135,8 @@ public sealed class WebGpuDeviceInfo
 		$"of {AdapterFeatures.Count} + {AdapterNativeFeatures.Count} native available";
 
 	/// <summary>
-	/// Reads what a device is. Uses only queries the engine implements (AdapterGetInfo - never DeviceGetAdapterInfo,
-	/// which ends the process -, AdapterGetFeatures, AdapterGetLimits, DeviceGetFeatures, DeviceGetLimits). Call on the
-	/// thread that uses the device.
+	/// Reads what a device is (AdapterGetInfo, AdapterGetFeatures, AdapterGetLimits, DeviceGetFeatures,
+	/// DeviceGetLimits).
 	/// </summary>
 	/// <param name="adapter">The device's adapter (may be null: no adapter information then).</param>
 	/// <param name="device">The device.</param>

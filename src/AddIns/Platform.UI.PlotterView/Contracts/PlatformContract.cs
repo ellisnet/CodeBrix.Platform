@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.Foundation.Extensibility;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.PlotterView.Contracts;
 

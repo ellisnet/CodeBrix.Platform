@@ -1,6 +1,6 @@
 <Solution>
   <!-- EmulateFrameBufferDemo.slnx
-       A CodeBrix.Platform application with Linux heads only (X11, Wayland, Frame Buffer).
+       A CodeBrix.Platform application with Linux heads only (the desktop, on X11 or Wayland, and the frame buffer).
        The platform is consumed from PACKAGES — exactly like a real application, from
        nuget.org. That makes this sample the end-to-end proof of the CodeBrix.Develop
        frame-buffer emulator: its .LinuxFrameBuffer head holds a real PackageReference to
@@ -9,7 +9,6 @@
        at build time. -->
   <Project Path="src/EmulateFrameBufferDemo.UI/EmulateFrameBufferDemo.UI.shproj" />
   <Project Path="src/EmulateFrameBufferDemo.Core/EmulateFrameBufferDemo.Core.csproj" />
-  <Project Path="src/EmulateFrameBufferDemo.LinuxX11/EmulateFrameBufferDemo.LinuxX11.csproj" />
-  <Project Path="src/EmulateFrameBufferDemo.LinuxWayland/EmulateFrameBufferDemo.LinuxWayland.csproj" />
+  <Project Path="src/EmulateFrameBufferDemo.Linux/EmulateFrameBufferDemo.Linux.csproj" />
   <Project Path="src/EmulateFrameBufferDemo.LinuxFrameBuffer/EmulateFrameBufferDemo.LinuxFrameBuffer.csproj" />
 </Solution>

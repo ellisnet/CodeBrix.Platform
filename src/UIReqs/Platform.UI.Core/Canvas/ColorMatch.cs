@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Canvas;

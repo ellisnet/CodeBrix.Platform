@@ -15,14 +15,15 @@
 		<IsPackable>false</IsPackable>
 
 		<!-- Host-free by design: everything under test is pure arithmetic or a pure decision, so no
-		     window, no X server and no Skia surface is created. That is what makes the window-sizing
-		     rule cheap to fence. -->
+		     window and no X server is needed. That is what makes the window-sizing rule cheap to fence.
+		     The one exception, SdlGpuDeviceTests, draws on WebGPU's software adapter; it needs no
+		     graphics card (on Linux: Mesa's lavapipe). -->
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -30,10 +31,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- A data package needs the framework's dispatcher when it is collected. -->
+		<Compile Include="..\Platform.UI.Headless.Tests\DispatcherInitializer.cs" Link="DispatcherInitializer.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia\Platform.UI.Runtime.Skia.csproj" />
-		<ProjectReference Include="..\Platform.UI.Runtime.Skia.X11\Platform.UI.Runtime.Skia.X11.csproj" />
-		<!-- The Wayland head's renderer selection and native GPU device provider rule (host-free, no compositor). -->
-		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Wayland\Platform.UI.Runtime.Skia.Wayland.csproj" />
+		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Linux\Platform.UI.Runtime.Skia.Linux.csproj" />
+		<ProjectReference Include="..\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
+		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Windows\Platform.UI.Runtime.Skia.Windows.csproj" />
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Skia.csproj" />
 	</ItemGroup>
 

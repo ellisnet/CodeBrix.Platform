@@ -7,7 +7,7 @@ using Windows.Foundation;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Composition;
 using CodeBrix.Platform.UI.Contracts;

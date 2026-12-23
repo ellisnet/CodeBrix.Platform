@@ -26,7 +26,7 @@
 		     their shaders with. Nothing has to be registered from here: the emulated panel's own
 		     host registers the off-screen OpenGL wrapper, lazily, so it is only ever built when a
 		     scenario actually shows a GL element. -->
-		<ProjectReference Include="..\..\AddIns\Platform.WinUI.Graphics3DGL\Platform.WinUI.Graphics3DGL.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.Graphics3DGL\Platform.UI.Graphics3DGL.csproj" />
 	</ItemGroup>
 
 </Project>

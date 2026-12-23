@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.Composition.Core: the platform-neutral half of the composition API (the Visual tree, brushes,
-	clips, shapes, animations; the shared tree only). No SkiaSharp reference: the Skia half
+	clips, shapes, animations; the shared tree only). No Skia library reference: the Skia half
 	(Platform.UI.Composition.Skia.csproj, assembly CodeBrix.Platform.UI.Composition) paints it.
 	-->
 	<PropertyGroup>

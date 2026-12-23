@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
 using CodeBrix.Platform.UI.WebGpu;
-using CodeBrix.WebGpu.Native;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace WebGpuDemo.Rendering;
 
@@ -88,7 +88,7 @@ public sealed class QuadrantSquaresRenderer : IWebGpuRenderer, IDisposable
     /// <inheritdoc/>
     public void OnOverlay(SKCanvas canvas, SKSize size)
     {
-        // The head's paint: SkiaSharp only, never a WebGPU object.
+        // The head's paint: Skia only, never a WebGPU object.
         canvas.DrawRoundRect(new SKRect(12, 12, 260, 44), 8, 8, _panel);
         canvas.DrawText(_label, 24, 34, SKTextAlign.Left, _font, _text);
     }

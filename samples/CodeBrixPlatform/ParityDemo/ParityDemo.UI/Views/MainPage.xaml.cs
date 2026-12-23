@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Storage;
@@ -12,7 +13,6 @@ using Windows.UI.Input.Preview.Injection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
 
 // ReSharper disable CheckNamespace
 
@@ -270,7 +270,7 @@ public sealed partial class MainPage : Page
 
     /// <summary>
     /// Injects TOUCH pointer sequences and asserts the contract a touch-capable head owes the
-    /// input manager. This is head-agnostic on purpose: it runs on X11, Wayland, Win32 and the
+    /// input manager. This is head-agnostic on purpose: it runs on X11, Wayland, Windows and the
     /// frame-buffer heads, so the same assertions cover every head that grows touch support.
     ///
     /// The first two checks reproduce a real, shipped defect as a regression test. On the

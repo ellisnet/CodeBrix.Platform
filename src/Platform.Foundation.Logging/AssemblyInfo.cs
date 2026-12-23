@@ -30,15 +30,12 @@ using global::System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32.Support")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Maps")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
@@ -60,6 +57,7 @@ using global::System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Dispatching")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Dispatching.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tests")]
 
 // CodeBrix.Platform.Foundation.Logging.Core (the platform-neutral Core assembly this file is compiled into since the Core/Skia split):
 // and, by rule (decision P4), the CodeBrix.Android and CodeBrix.Mobile assemblies (and their tests) for the same library.

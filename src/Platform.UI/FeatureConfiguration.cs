@@ -983,68 +983,49 @@ namespace CodeBrix.Platform.UI //Was previously: Uno.UI
 
 		public static class Rendering
 		{
+			private const string RendererFlagMessage =
+				"This flag does nothing. The head chooses between its GPU renderer and its CPU renderer. To choose yourself, call UseRenderer(HostRenderer.Gpu) or UseRenderer(HostRenderer.Software) on the host builder, or set the environment variable CODEBRIX_RENDERER to gpu or software.";
+
 			/// <summary>
-			/// Determines if Vulkan rendering should be enabled on the X11 target. When true, Vulkan is
-			/// attempted first, falling back to the OpenGL chain (<see cref="UseOpenGLOnX11"/>,
-			/// <see cref="PreferGLESOverGLOnX11"/>) and then to software rendering if Vulkan is
-			/// unavailable. When false, Vulkan is never used. If null (the default), Vulkan is used only
-			/// when <c>CodeBrix.Platform.UI.Hosting.DirectGpuRenderingMode</c> is enabled AND the
-			/// application made no other X11 renderer choice (<see cref="UseOpenGLOnX11"/> is null and
-			/// <see cref="PreferGLESOverGLOnX11"/> is false); otherwise the X11 default (OpenGL, else
-			/// software) applies unchanged. Normally set via <c>X11RenderingBackend.Vulkan</c>.
+			/// Does nothing. It chose a renderer of the X11 head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseVulkanOnX11 { get; set; }
 
 			/// <summary>
-			/// Determines if OpenGL rendering should be enabled on the X11 target. If null, defaults to
-			/// OpenGL if available. Otherwise, software rendering will be used.
+			/// Does nothing. It chose a renderer of the X11 head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseOpenGLOnX11 { get; set; }
 
 			/// <summary>
-			/// Determines if OpenGL ES + EGL should be used instead of OpenGL + GLX if both are available. This value is only
-			/// used if <see cref="UseOpenGLOnX11"/> is true or null. This property only affects the order of attempting
-			/// to create a GL/GlES context but even when true, if the preferred API fails, the other will be attempted.
+			/// Does nothing. It chose a renderer of the X11 head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool PreferGLESOverGLOnX11 { get; set; }
 
 			/// <summary>
-			/// Determines if Vulkan rendering should be enabled on the Wayland target, presenting
-			/// natively via VK_KHR_wayland_surface. If null (the default), Vulkan is used unless
-			/// <see cref="UseOpenGLOnWayland"/> is set or an environment variable selects another
-			/// renderer (CODEBRIX_WAYLAND_NO_GPU=1 forces wl_shm software rendering,
-			/// CODEBRIX_WAYLAND_USE_EGL=1 selects OpenGL ES). When true, Vulkan is attempted with
-			/// a fallback to wl_shm software rendering — never to OpenGL ES: Vulkan and OpenGL ES
-			/// are peer GPU paths that each fall back directly to software. When false, Vulkan is
-			/// not used and <see cref="UseOpenGLOnWayland"/> decides the renderer.
+			/// Does nothing. It chose a renderer of the Wayland head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseVulkanOnWayland { get; set; }
 
 			/// <summary>
-			/// When true, Vulkan rendering on the Wayland target is required: if the Vulkan
-			/// renderer cannot be created, the application writes a clear error to stderr and
-			/// exits with a non-zero exit code instead of falling back to wl_shm software
-			/// rendering. Normally set via <c>WaylandRenderingBackend.VulkanForced</c>; useful
-			/// to verify that a device really renders with Vulkan rather than silently falling
-			/// back to software.
+			/// Does nothing. It chose a renderer of the Wayland head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool ForceVulkanOnWayland { get; set; }
 
 			/// <summary>
-			/// Determines if OpenGL ES (EGL) rendering should be enabled on the Wayland target.
-			/// If null (the default), the environment decides: CODEBRIX_WAYLAND_USE_EGL=1 selects
-			/// OpenGL ES and CODEBRIX_WAYLAND_NO_GPU=1 forces wl_shm software rendering (with
-			/// neither set, Vulkan is the default renderer). When true, OpenGL ES is attempted
-			/// with a fallback to software rendering; when false, software rendering is forced.
-			/// This property is only consulted when <see cref="UseVulkanOnWayland"/> did not
-			/// select the Vulkan renderer.
+			/// Does nothing. It chose a renderer of the Wayland head, which the Linux head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseOpenGLOnWayland { get; set; }
 
 			/// <summary>
-			/// Determines if OpenGL rendering should be enabled on the Win32 target. If null, defaults to
-			/// OpenGL if available. Otherwise, software rendering will be used.
+			/// Does nothing. It chose a renderer of the Win32 head, which the Windows head replaced.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseOpenGLOnWin32 { get; set; }
 
 			/// <summary>
@@ -1100,9 +1081,9 @@ namespace CodeBrix.Platform.UI //Was previously: Uno.UI
 			}
 
 			/// <summary>
-			/// Force the use of Metal (true) or Software (false) rendering on macOS.
-			/// If null (default) use Metal if available, otherwise fallback to Software rendering.
+			/// Does nothing. It chose between the two renderers the macOS head had.
 			/// </summary>
+			[Obsolete(RendererFlagMessage)]
 			public static bool? UseMetalOnMacOS { get; set; }
 		}
 

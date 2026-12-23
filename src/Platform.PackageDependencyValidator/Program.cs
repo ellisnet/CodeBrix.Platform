@@ -12,6 +12,11 @@ using CodeBrix.Platform.PackageDependencyValidator.Validation;
 // (done in Visual Studio's Solution NuGet package view); this tool only enforces that every other
 // file agrees with what was selected there. It never contacts a package feed and never forms an
 // opinion about whether a version is up to date.
+//
+// Two more rules, both written down in the package map:
+//   - restrictedPackages: names the family may not use at all, or only in the packages the map lists. Checked against
+//     every nuspec, every packed project and, after packing, EVERY produced package and the assemblies inside it;
+//   - assemblyPackages: a package that ships an assembly referencing one of these must declare the matching package.
 
 string? mapPath = null;
 string? repoRoot = null;
@@ -65,20 +70,10 @@ var map = JsonSerializer.Deserialize<PackageMap>(
 var validator = new DependencyValidator(map);
 var findings = new List<Finding>();
 
-// locked package id -> version -> projects that resolved it
-var lockObservations = new Dictionary<string, Dictionary<string, List<string>>>(StringComparer.OrdinalIgnoreCase);
-
 Console.WriteLine($"CodeBrix.Platform package dependency gate — {map.Packages.Count} package(s) mapped.");
 
 foreach (var package in map.Packages)
 {
-	if (map.ExcludedPackages.Contains(package.PackageId, StringComparer.OrdinalIgnoreCase))
-	{
-		Console.WriteLine($"  SKIP  {package.PackageId} (excluded by the package map)");
-
-		continue;
-	}
-
 	var referenced = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 	var requiredFromProjectReferences = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -102,23 +97,6 @@ foreach (var package in map.Packages)
 		foreach (var (id, version) in ProjectEvaluator.GetPackageReferences(projectPath, targetFramework))
 		{
 			referenced[id] = version;
-
-			if (map.LockedPackages.Contains(id, StringComparer.OrdinalIgnoreCase))
-			{
-				if (!lockObservations.TryGetValue(id, out var byVersion))
-				{
-					byVersion = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-					lockObservations[id] = byVersion;
-				}
-
-				if (!byVersion.TryGetValue(version, out var projects))
-				{
-					projects = new List<string>();
-					byVersion[version] = projects;
-				}
-
-				projects.Add(Path.GetFileName(project));
-			}
 		}
 
 		foreach (var referencedProject in ProjectEvaluator.GetFlowingProjectReferences(projectPath, targetFramework))
@@ -150,10 +128,11 @@ foreach (var package in map.Packages)
 
 	if (emitPropertiesDir is not null)
 	{
-		NuspecPropertyWriter.Write(emitPropertiesDir, package, referenced, map.LockedPackages);
+		NuspecPropertyWriter.Write(emitPropertiesDir, package, referenced);
 	}
 
 	Dictionary<string, string> declared;
+	string packageVersion;
 
 	if (packageDir is not null)
 	{
@@ -183,15 +162,21 @@ foreach (var package in map.Packages)
 		}
 
 		declared = NuspecReader.ReadFromPackage(nupkg);
+		packageVersion = NuspecReader.ReadIdentityFromPackage(nupkg).Version;
 	}
 	else
 	{
-		declared = NuspecReader.ReadFromNuspec(Path.Combine(nuspecDir, package.Nuspec));
+		var nuspecPath = Path.Combine(nuspecDir, package.Nuspec);
+		declared = NuspecReader.ReadFromNuspec(nuspecPath);
+		packageVersion = NuspecReader.ReadIdentity(nuspecPath).Version;
 	}
 
 	var packageFindings = validator
 		.Validate(package, declared, referenced, requiredFromProjectReferences)
 		.Concat(validator.ValidateProjectReferenceDependencies(package, declared, requiredFromProjectReferences))
+		.Concat(validator.ValidateRestrictions(package.PackageId, declared.Keys, "declared by the nuspec"))
+		.Concat(validator.ValidateRestrictions(package.PackageId, referenced.Keys, "referenced by a packed project"))
+		.Concat(validator.ValidateVersionFollows(package, packageVersion, referenced))
 		.ToList();
 
 	findings.AddRange(packageFindings);
@@ -201,53 +186,38 @@ foreach (var package in map.Packages)
 		: $"  FAIL  {package.PackageId} ({packageFindings.Count} finding(s))");
 }
 
-findings.AddRange(validator.ValidateLock(lockObservations));
-
-if (map.LockDeclaration is { } lockDeclaration && lockDeclaration.Properties.Count > 0)
+if (packageDir is not null)
 {
-	var lockFile = Path.Combine(nuspecDir, lockDeclaration.File);
+	// Every produced package, not only the nuspec-driven ones: what the SDK packer generated from a project's
+	// references has to obey the same two rules.
+	var produced = Directory
+		.EnumerateFiles(packageDir, "*.nupkg")
+		.Order(StringComparer.OrdinalIgnoreCase)
+		.ToList();
 
-	if (!File.Exists(lockFile))
+	Console.WriteLine();
+	Console.WriteLine($"Contents of the {produced.Count} produced package(s):");
+
+	foreach (var nupkg in produced)
 	{
-		findings.Add(new Finding(
-			FindingSeverity.Error,
-			"(consumer lock)",
-			lockDeclaration.File,
-			$"The lock declaration file '{lockDeclaration.File}' does not exist."));
-	}
-	else
-	{
-		var properties = MsBuildPropertyReader.ReadProperties(lockFile);
-		var declaredLockVersions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		var packageId = NuspecReader.ReadIdentityFromPackage(nupkg).Id;
+		var declared = NuspecReader.ReadFromPackage(nupkg);
+		var assemblyReferences = PackageAssemblyReader.ReadReferences(nupkg);
 
-		foreach (var (packageId, propertyName) in lockDeclaration.Properties)
-		{
-			if (properties.TryGetValue(propertyName, out var value))
-			{
-				declaredLockVersions[packageId] = value;
-			}
-			else
-			{
-				findings.Add(new Finding(
-					FindingSeverity.Error,
-					"(consumer lock)",
-					packageId,
-					$"'{lockDeclaration.File}' does not define the required-version property "
-					+ $"'{propertyName}', so consuming applications have no lock for '{packageId}'."));
-			}
-		}
+		var packageFindings = validator
+			.ValidateRestrictions(packageId, declared.Keys, "declared by the produced package")
+			.Concat(validator.ValidateRestrictions(
+				packageId,
+				assemblyReferences.Values.SelectMany(r => r),
+				"referenced by an assembly in the produced package"))
+			.Concat(validator.ValidateAssemblyReferences(packageId, declared, assemblyReferences))
+			.ToList();
 
-		findings.AddRange(validator.ValidateLockDeclaration(declaredLockVersions, lockObservations));
-	}
-}
+		findings.AddRange(packageFindings);
 
-Console.WriteLine();
-
-foreach (var lockedId in map.LockedPackages)
-{
-	if (lockObservations.TryGetValue(lockedId, out var versions) && versions.Count == 1)
-	{
-		Console.WriteLine($"  LOCK  {lockedId} = {versions.Keys.First()}");
+		Console.WriteLine(packageFindings.Count == 0
+			? $"  OK    {Path.GetFileName(nupkg)} ({assemblyReferences.Count} assemblies)"
+			: $"  FAIL  {Path.GetFileName(nupkg)} ({packageFindings.Count} finding(s))");
 	}
 }
 

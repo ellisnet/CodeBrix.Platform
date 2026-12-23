@@ -1,8 +1,8 @@
 # PlayTestDemo
 
 A dedicated application for exercising CodeBrix.Platform.PlayTest controls and
-interaction contracts. The same XAML runs in six desktop heads and the PlayTest
-head. It contains a checkbox, a toggle switch, a nested scrolling target, and
+interaction contracts. The same XAML runs in four heads (Linux, Linux frame
+buffer, Windows, macOS) and in the PlayTest head. It contains a checkbox, a toggle switch, a nested scrolling target, and
 folder, single-file, multiple-file and save-path pickers. Status text shows the
 results and event counts. File opening reads text; choosing a save path does not
 write or replace file contents.
@@ -25,14 +25,13 @@ held keys, visible-only locators, strictness while waiting,
 actions, the application's own window, and element and stable screenshots.
 
 “Try OpenGL” opens `OpenGLView`: a flat orange square lit from the left, drawn
-with raw OpenGL (`GLCanvasElement`), a blue circle drawn with GPU Skia
-(`SkiaGLCanvasElement`), a button that turns the square, and the message the
-application shows when the machine gives it no OpenGL. The demo references the
+with raw OpenGL (`GLCanvasElement`), a button that turns the square, and the
+message the application shows when the machine gives it no OpenGL. The demo references the
 Graphics3DGL add-in; the PlayTests project references
 CodeBrix.Platform.PlayTest.OpenGL and registers it in `AppFixture`.
-`OpenGLTests.cs` measures the canvases with `PixelStats` (coverage, bounds,
-centroid, lit half against dark half, variance, mirror symmetry, the
-difference a rotation makes) and checks `PlayTestApplication.OpenGL`.
+`OpenGLTests.cs` measures the canvas with `PixelStats` (coverage, bounds,
+centroid, lit half against dark half, variance, the difference a rotation
+makes) and checks `PlayTestApplication.OpenGL`.
 `tests/PlayTestDemo.NoOpenGL.PlayTests` launches the same application with
 `PlayTestOptions.OpenGL = PlayTestOpenGL.Unavailable` - OpenGL is a launch
 option and PlayTest runs one application per process - and asserts the
@@ -43,8 +42,10 @@ fallback message. On Linux the OpenGL tests need `libegl1` and
 
 - `src/PlayTestDemo.Core`: view model and shared framework/font references.
 - `src/PlayTestDemo.UI`: shared App and MainPage XAML, compiled into each head.
-- `src/PlayTestDemo.{LinuxX11,LinuxWayland,LinuxFrameBuffer,Win32Skia,WinWpfSkia,MacOS}`:
-  ordinary interactive desktop applications.
+- `src/PlayTestDemo.{Linux,Windows,MacOS}`: ordinary interactive desktop
+  applications. The Linux one runs on X11 and on Wayland.
+- `src/PlayTestDemo.LinuxFrameBuffer`: the same application on a Linux console,
+  without a desktop.
 - `tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj`: executable xUnit v3
   tests with a direct SilverAssertions reference. Nullable and implicit usings
   are disabled throughout the sample.
@@ -65,8 +66,8 @@ FrameBuffer heads also import the repository's existing head-specific targets.
 From this directory:
 
 ```sh
-# Normal, interactive X11 application, using the desktop theme and native pickers.
-dotnet run --project src/PlayTestDemo.LinuxX11 -c Release
+# Normal, interactive Linux application, using the desktop theme and native pickers.
+dotnet run --project src/PlayTestDemo.Linux -c Release
 
 # Offscreen tests: Landscape and Light unless explicitly overridden.
 dotnet test --project tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj -c Release
@@ -85,7 +86,7 @@ preferences and fixture options, the action delay (`CODEBRIX_PLAYTEST_SLOWMO`)
 and the recording folder layout are described in the PlayTest
 [consumer guide](../../../src/Platform.UI.Runtime.Skia.PlayTest/AGENT-README.txt).
 
-Use the relevant desktop head on other operating systems; the PlayTests project
+Use `src/PlayTestDemo.Windows` or `src/PlayTestDemo.MacOS` on the other operating systems; the PlayTests project
 is the same on all of them. FrameBuffer requires a device or an emulator; it is
 not a normal desktop preview.
 

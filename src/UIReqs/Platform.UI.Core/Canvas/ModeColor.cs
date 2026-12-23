@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 

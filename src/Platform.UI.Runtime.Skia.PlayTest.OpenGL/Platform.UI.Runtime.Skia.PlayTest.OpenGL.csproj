@@ -47,7 +47,7 @@
 		<!-- Packs as the CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever dependency at the family version
 		     (the VideoPlayer add-in's precedent). It brings CodeBrix.Platform.OpenGL, whose GL binding this
 		     package uses, at the version the application under test also gets. -->
-		<ProjectReference Include="..\AddIns\Platform.WinUI.Graphics3DGL\Platform.WinUI.Graphics3DGL.csproj" />
+		<ProjectReference Include="..\AddIns\Platform.UI.Graphics3DGL\Platform.UI.Graphics3DGL.csproj" />
 		<!-- The provider seam lives in the PlayTest head. A test project that uses this package always
 		     references the head itself, so the head is a compile-time reference only, not a second
 		     package dependency. -->

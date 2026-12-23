@@ -1,4 +1,4 @@
-﻿using SkiaSharp;
+﻿using CodeBrix.GraphicsCore.Skia;
 
 #if IS_CODEBRIX_COMPOSITION
 namespace CodeBrix.Platform.UI.Composition; //Was previously: Uno.UI.Composition

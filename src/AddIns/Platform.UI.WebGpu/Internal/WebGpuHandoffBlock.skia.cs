@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Extensions.Logging;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using Microsoft.Extensions.Logging;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 

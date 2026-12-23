@@ -81,7 +81,7 @@ public static class DemoScenarios
             DialogText =
                 "An active ProgressRing.\n"
                 + "The survey's test suite deliberately has no Lottie add-in, and there the ring painted a "
-                + "red UNOX0001 diagnostic line instead of a ring. This application references the add-in, "
+                + "red CBXX0001 diagnostic line instead of a ring. This application references the add-in, "
                 + "the way a real application must.",
             Instructions =
                 "Switch the ring on and off with the toggle.\n"

@@ -1,8 +1,8 @@
 ﻿#nullable enable
 
 using System.Runtime.InteropServices;
-using HarfBuzzSharp;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.HarfBuzz;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 

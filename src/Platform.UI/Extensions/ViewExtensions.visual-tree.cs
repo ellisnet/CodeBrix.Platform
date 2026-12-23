@@ -1,6 +1,6 @@
 ﻿#nullable enable
 
-// note: This file is selectively included on windows build in: src\Platform.UI.Toolkit\Platform.UI.Toolkit.Windows.csproj
+// note: This file is selectively included on windows build in: src\Platform.UI.Toolkit\Platform.UI.Toolkit.WinUI.csproj
 // Any other source file that we depends here should also be made available there.
 
 using System;
@@ -86,7 +86,7 @@ static partial class ViewExtensions
 		void Print(object o, int depth)
 		{
 			buffer
-				.Append(new string(' ', depth * 4))
+				.Append(' ', depth * 4)
 				.Append(describe(o))
 				.AppendLine();
 		}

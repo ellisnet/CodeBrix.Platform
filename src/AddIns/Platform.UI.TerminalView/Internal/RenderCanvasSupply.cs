@@ -3,7 +3,7 @@
 using System;
 using CodeBrix.Platform.UI.TerminalView.Contracts;
 using Microsoft.UI.Xaml;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TerminalView.Internal;
 

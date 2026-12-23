@@ -19,11 +19,11 @@ Please update your C#/.NET code and projects to the latest LTS version of Micros
 ## Installation
 
 An application needs exactly two packages to start: the core framework in its shared class
-library, and one platform head package in each head executable. For a Linux X11 head:
+library, and one platform head package in each head executable. For a Linux desktop head:
 
 ```
 dotnet add package CodeBrix.Platform.ApacheLicenseForever
-dotnet add package CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever
+dotnet add package CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
 ```
 
 Note that the NuGet package ID and the namespace are different - there is no package named plain `CodeBrix.Platform`:
@@ -52,18 +52,21 @@ dotnet add package CodeBrix.Platform.AudioPlayer.ApacheLicenseForever
 
 * The WinUI XAML API surface — controls, panels, styles, resource dictionaries, templates,
   visual states, animations and data binding — written exactly as documented for WinUI
-* Skia rendering on six platform heads: Windows Win32, Windows WPF, Linux X11, native Linux
-  Wayland, the Linux frame buffer (kiosk and embedded devices with no desktop), and macOS
-  (Apple Silicon and Intel)
-* Software and GPU render paths per head (OpenGL on Win32 and X11, Metal on macOS), selected
-  by the host builder or by `FeatureConfiguration`
+* Skia rendering, with one head per platform: the Linux desktop (X11 and Wayland, in one head),
+  Windows, macOS (Apple Silicon and Intel), and the Linux frame buffer (kiosk and embedded
+  devices with no desktop)
+* Drawing on the GPU — Vulkan on Linux, Direct3D 12 on Windows, Metal on macOS — with software
+  rendering as an automatic fallback and as a choice (`UseRenderer`); the frame buffer head draws
+  in software
+* x64 and ARM64 on Linux, Windows and macOS, and RISC-V 64 on Linux (glibc-based distributions)
+* Custom 2D drawing with Skia straight into the window's frame (`SKCanvasElement`)
 * One shared codebase: a `.Core` class library, a `.UI` shared project of XAML, and one thin
   executable head project per target platform
 * Application windowing (`AppWindow`, `OverlappedPresenter`), UI-thread dispatching
   (`DispatcherQueue`) and navigation
 * `Windows.Storage` files and folders, file/folder/save pickers, and the clipboard
 * Font loading and preloading, Unicode/ICU text handling, and shaped bidirectional text
-* Add-in packages for 2D and 3D drawing, SVG, Lottie animation, media, audio and MIDI, video,
+* Add-in packages for OpenGL and WebGPU drawing, SVG, Lottie animation, media, audio and MIDI, video,
   an embedded browser, a terminal view, charts, flex layout, host-free text layout,
   persisted settings, and a full code editor
 * A diagnostics overlay, and a logging bridge onto `Microsoft.Extensions.Logging`
@@ -94,22 +97,19 @@ A CodeBrix.Platform solution has three kinds of projects:
 | `CodeBrix.Platform.AudioPlayer.ApacheLicenseForever` | Audio playback (`AudioPlayer` element + `SoundEffect`) and MIDI music through a SoundFont, SFZ or Decent Sampler instrument (`MidiPlayer` element — with the preset's own control model, the MPE settings and a beat clock), fully managed on all heads |
 | `CodeBrix.Platform.CommandBar.ApacheLicenseForever` | Desktop tool bars (`ToolBarTray` / `ToolBar` / `ToolButton` family with groups, separators, spacers and chevron overflow) bound to `ICommand`, with SVG and raster icons |
 | `CodeBrix.Platform.FlexPanel.ApacheLicenseForever` | CSS flexbox-style layout panel (`FlexPanel` element with `Grow` / `Shrink` / `Basis` / `Order` / `AlignSelf` attached properties) |
-| `CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever` | 2D SkiaSharp drawing |
 | `CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever` | 3D OpenGL drawing (`GLCanvasElement`) |
 | `CodeBrix.Platform.Lottie.ApacheLicenseForever` | Lottie / Skottie animations |
-| `CodeBrix.Platform.MediaPlayer.LgplLicenseForever` | Makes the XAML `MediaPlayerElement` (audio and video) work on the Win32, WPF, X11, Wayland and frame-buffer heads, via libvlc |
+| `CodeBrix.Platform.MediaPlayer.LgplLicenseForever` | Makes the XAML `MediaPlayerElement` (audio and video) work on the Linux, Windows and frame-buffer heads, via libvlc |
 | `CodeBrix.Platform.PlotterView.ApacheLicenseForever` | Chart plotting view (`PlotterControl` element hosting a CodeBrix.Plotter `PlotModel`: 40+ series types, linear / logarithmic / date-time / category / polar axes, annotations, legends) with pan, zoom, data-point tracker and reset from mouse, keyboard and touch |
 | `CodeBrix.Platform.Svg.ApacheLicenseForever` | SVG (`SvgImageSource`) support |
-| `CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever` | SkiaSharp XAML views |
+| `CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever` | `SKXamlCanvas` for applications that draw with SkiaSharp itself; the framework does not use SkiaSharp |
 | `CodeBrix.Platform.TerminalView.ApacheLicenseForever` | Terminal emulator view (`TerminalControl` element rendering a CodeBrix.Terminal engine: VT100 / VT220 / xterm escape sequences, 256-color ANSI attributes, scrollback, selection, clipboard copy and paste) — transport-agnostic, for SSH clients, embedded consoles and build-output panes |
 | `CodeBrix.Platform.TextLayout.ApacheLicenseForever` | Shaped, bidirectional text layout without XAML — measurement, caret and hit-test geometry, selection rectangles, glyph outlines, drawing to any `SKCanvas` |
-| `CodeBrix.Platform.VideoPlayer.ApacheLicenseForever` | Video playback (`VideoPlayer` element: AV1 in WebM, Matroska and CodeBrix `.cbv` files, with the AudioPlayer transport surface plus muting, `Stretch` letterboxing, a colour-grading effect chain, drawable layers, and captions and chapters as data) — composed on the GPU wherever a head can supply a context, on the processor everywhere else, with the framework's own SkiaSharp and no second copy; AV1 and Opus decoding arrive as separate packages the application registers |
-| `CodeBrix.Platform.WebGpu.ApacheLicenseForever` | WebGPU rendering in a page (`WebGpuRenderView` element: Continuous, OnDemand and Manual frame drivers over one `BeginFrame`/`EndFrame` protocol callable from any thread, an `IWebGpuRenderer` class or events, a SkiaSharp overlay for HUDs, and the device shared with other WebGPU libraries and native modules) — composited like any other XAML content on every head, with a direct GPU path where the head offers one to applications that opt in |
+| `CodeBrix.Platform.VideoPlayer.ApacheLicenseForever` | Video playback (`VideoPlayer` element: AV1 in WebM, Matroska and CodeBrix `.cbv` files, with the AudioPlayer transport surface plus muting, `Stretch` letterboxing, a colour-grading effect chain, drawable layers, and captions and chapters as data) — composed on the GPU the window is drawn with, or on the processor where the head has none; AV1 and Opus decoding arrive as separate packages the application registers |
+| `CodeBrix.Platform.WebGpu.ApacheLicenseForever` | WebGPU rendering in a page (`WebGpuRenderView` element: Continuous, OnDemand and Manual frame drivers over one `BeginFrame`/`EndFrame` protocol callable from any thread, an `IWebGpuRenderer` class or events, a Skia overlay for HUDs, and the device shared with other WebGPU libraries and native modules) — composited like any other XAML content on every head, with a direct GPU path where the head offers one to applications that opt in |
 | `CodeBrix.Platform.WebView.ApacheLicenseForever` | WebView on every head (adds Linux support via the system WPE WebKit engine) |
-| `CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever` | Windows (Win32) host |
-| `CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever` | Windows (WPF) host |
-| `CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever` | Linux (X11) host |
-| `CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever` | Linux (native Wayland) host |
+| `CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever` | Linux desktop host (X11 and Wayland) |
+| `CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever` | Windows host |
 | `CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever` | Linux framebuffer host |
 | `CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever` | The frame-buffer head rendered off-screen, used by the CodeBrix.Develop IDE when it debugs a frame-buffer application in its emulator — the IDE substitutes it at build time; never reference it directly |
 | `CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever` | macOS host |
@@ -121,8 +121,9 @@ The framework and add-in packages are referenced by the `.Core` library; each
 head project references exactly one of the `Runtime.Skia.*` host packages.
 
 The WebView package is referenced once, in the `.Core` library, like the other
-add-in packages — every head gets it, it activates on the Linux heads, and it
-is inert on Windows/WPF/macOS (which have built-in WebView support). On Linux it
+add-in packages — every head gets it, and it activates where it is needed: it
+renders web pages itself on the Linux heads, supplies the WebView2 files on
+Windows, and is inert on macOS (which has WebKit built in). On Linux it
 uses the distro's WPE WebKit engine at run time, which must be installed:
 
 ```
@@ -138,7 +139,7 @@ using CodeBrix.Platform.UI.Hosting;
 
 var host = CodeBrixPlatformHostBuilder.Create()
     .App(() => new App())
-    .UseWindowsWin32()   // or UseWindowsWpf / UseLinuxX11 / UseLinuxWayland / UseLinuxFrameBuffer / UseMacOS
+    .UseLinux()   // or UseWindows / UseMacOS / UseLinuxFrameBuffer
     .Build();
 
 host.Run();
@@ -201,8 +202,8 @@ Additional sample code and usage examples are available in the sample applicatio
 repository — one per add-in plus framework-level demos, most of them building for every head:
 https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform
 
-The canonical reference application, **JustBetweenUs**, ships a complete app across all six
-platform heads: https://github.com/ellisnet/JustBetweenUs — see the `CodeBrixPlatform/` folder.
+The canonical reference application, **JustBetweenUs**, is a complete app on all the platform heads:
+https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
 
 ## License
 

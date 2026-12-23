@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI.Text;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Engine;

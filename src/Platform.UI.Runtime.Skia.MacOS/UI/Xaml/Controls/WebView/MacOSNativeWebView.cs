@@ -6,17 +6,19 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
 using Windows.ApplicationModel.Resources;
 using CodeBrix.Platform.Foundation.Logging;
+using CodeBrix.Platform.UI.Dispatching;
 using CodeBrix.Platform.UI.Xaml.Controls;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia.MacOS; //Was previously: Uno.UI.Runtime.Skia.MacOS
 
 internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeWebViewMessaging
 {
-	private readonly MacOSWindowNative _window;
+	private readonly MacOSNativeWindow _window;
 	private readonly CoreWebView2 _owner;
 	private readonly nint _webview;
 	private string _previousTitle;
@@ -24,13 +26,17 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 	private bool _isCancelling;
 	private string? _lastHtmlContent;
 
+	// What WebKit told, in order, and the application was not told yet.
+	private readonly Queue<Action> _deferred = new();
+	private bool _isDisposed;
+
 	private const string OkResourceKey = "WebView_Ok";
 	private const string CancelResourceKey = "WebView_Cancel";
 
 	private readonly string OkString;
 	private readonly string CancelString;
 
-	public MacOSNativeWebView(MacOSWindowNative window, CoreWebView2 owner)
+	public MacOSNativeWebView(MacOSNativeWindow window, CoreWebView2 owner)
 	{
 		_window = window;
 		_owner = owner;
@@ -62,6 +68,10 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 		Unloaded += (s, e) =>
 		{
 			_webViews.Remove(NativeHandle);
+
+			// The native view is gone, and what is deferred would read from it.
+			_isDisposed = true;
+			_deferred.Clear();
 		};
 
 		_webViews.Add(NativeHandle, new WeakReference<MacOSNativeWebView>(this));
@@ -80,7 +90,8 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			this.Log().Debug($"ExecuteScriptAsync: {executedScript}");
 		}
 
-		var tcs = new TaskCompletionSource<string>();
+		// The caller goes on through the dispatcher, not inside WebKit's callback.
+		var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 		using (token.Register(() => tcs.TrySetCanceled()))
 		{
 			var handle = GCHandle.Alloc(tcs);
@@ -92,6 +103,11 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	static internal unsafe void ExecuteScriptCallback(IntPtr handle, sbyte* result, sbyte* error)
+	{
+		CompleteScript(handle, result, error);
+	}
+
+	private static unsafe void CompleteScript(nint handle, sbyte* result, sbyte* error)
 	{
 		var gch = GCHandle.FromIntPtr(handle);
 		var tcs = gch.Target as TaskCompletionSource<string?>;
@@ -133,7 +149,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			this.Log().Debug($"InvokeScriptAsync: {javascript}");
 		}
 
-		var tcs = new TaskCompletionSource<string?>();
+		var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 		using (token.Register(() => tcs.TrySetCanceled()))
 		{
 			var handle = GCHandle.Alloc(tcs);
@@ -146,22 +162,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 	// note: cannot use `string` in the signature since it's not blittable
 	static internal unsafe void InvokeScriptCallback(nint handle, sbyte* result, sbyte* error)
 	{
-		var gch = GCHandle.FromIntPtr(handle);
-		var tcs = gch.Target as TaskCompletionSource<string?>;
-		if (tcs is null)
-		{
-			typeof(MacOSNativeWebView).Log().Error("GCHandle returning a null TaskCompletionSource");
-		}
-		else if (error is not null)
-		{
-			tcs.TrySetException(new InvalidOperationException(new string(error)));
-		}
-		else
-		{
-			var s = result == null ? null : new string(result);
-			tcs.TrySetResult(s);
-		}
-		gch.Free();
+		CompleteScript(handle, result, error);
 	}
 
 	public void ProcessNavigation(Uri uri)
@@ -309,6 +310,48 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 		return null;
 	}
 
+	/// <summary>
+	/// Tells the application something later, from the dispatcher: WebKit calls from inside SDL's event pump, and the
+	/// application must not run there.
+	/// </summary>
+	private void Defer(Action action)
+	{
+		if (_isDisposed)
+		{
+			return;
+		}
+
+		_deferred.Enqueue(action);
+		NativeDispatcher.Main.Enqueue(RunDeferred);
+	}
+
+	private void RunDeferred()
+	{
+		while (_deferred.TryDequeue(out var action))
+		{
+			action();
+		}
+	}
+
+	/// <summary>
+	/// Asks the application something WebKit waits for, which cannot be deferred. What it was not told yet comes first, so
+	/// it hears everything in order.
+	/// </summary>
+	private T Ask<T>(Func<T> question, T otherwise)
+	{
+		try
+		{
+			using var synchronizationContext = NativeDispatcher.Main.SynchronizationContext.Apply();
+			RunDeferred();
+			return question();
+		}
+		catch (Exception e)
+		{
+			Application.Current.RaiseRecoverableUnhandledException(e);
+			return otherwise;
+		}
+	}
+
 	private void SetHistoryProperties()
 	{
 		_owner.SetHistoryProperties(
@@ -325,16 +368,19 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			var s = url == null ? null : new string(url);
 			if (Uri.TryCreate(s, UriKind.Absolute, out var uri))
 			{
-				webview._isCancelling = false;
-				webview.SetHistoryProperties();
-				webview._owner.RaiseNavigationStarting(uri, out var cancel);
-
-				if (cancel)
+				return webview.Ask(() =>
 				{
-					webview._isCancelling = true;
-					webview.Stop();
-				}
-				return cancel ? 0 : 1;
+					webview._isCancelling = false;
+					webview.SetHistoryProperties();
+					webview._owner.RaiseNavigationStarting(uri, out var cancel);
+
+					if (cancel)
+					{
+						webview._isCancelling = true;
+						webview.Stop();
+					}
+					return cancel ? 0 : 1;
+				}, otherwise: 1);
 			}
 		}
 		else if (typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Warning))
@@ -350,16 +396,19 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 		var webview = GetWebView(handle);
 		if (webview is not null)
 		{
-			webview.SetHistoryProperties();
-			webview.QueueHistoryChange();
-
-			webview.CheckForTitleChange();
-
 			var s = url == null ? null : new string(url);
-			if (Uri.TryCreate(s, UriKind.Absolute, out var uri))
+			webview.Defer(() =>
 			{
-				webview._owner.RaiseNavigationCompleted(uri, isSuccess: true, httpStatusCode: 200, errorStatus: CoreWebView2WebErrorStatus.Unknown, shouldSetSource: true);
-			}
+				webview.SetHistoryProperties();
+				webview.QueueHistoryChange();
+
+				webview.CheckForTitleChange();
+
+				if (Uri.TryCreate(s, UriKind.Absolute, out var uri))
+				{
+					webview._owner.RaiseNavigationCompleted(uri, isSuccess: true, httpStatusCode: 200, errorStatus: CoreWebView2WebErrorStatus.Unknown, shouldSetSource: true);
+				}
+			});
 		}
 		else if (typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Warning))
 		{
@@ -378,7 +427,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 				var s = url == null ? null : new string(url);
 				Uri.TryCreate(s, UriKind.Absolute, out var uri);
 				// url might be null
-				webview._owner.RaiseNavigationCompleted(uri, isSuccess: false, httpStatusCode: 0, errorStatus: CoreWebView2WebErrorStatus.Unknown, shouldSetSource: true);
+				webview.Defer(() => webview._owner.RaiseNavigationCompleted(uri, isSuccess: false, httpStatusCode: 0, errorStatus: CoreWebView2WebErrorStatus.Unknown, shouldSetSource: true));
 			}
 			else
 			{
@@ -396,7 +445,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 		if (!_isHistoryChangeQueued)
 		{
 			_isHistoryChangeQueued = true;
-			MacOSDispatcher.DispatchNativeSingle(RaiseQueuedHistoryChange, Dispatching.NativeDispatcherPriority.Normal);
+			NativeDispatcher.Main.Enqueue(RaiseQueuedHistoryChange);
 		}
 	}
 
@@ -415,13 +464,16 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			switch (key)
 			{
 				case 0: // Title
-					webview.CheckForTitleChange();
+					webview.Defer(webview.CheckForTitleChange);
 					break;
 				case 1: // URL
 				case 2: // CanGoBack
 				case 3: // CanGoForward
-					webview.SetHistoryProperties();
-					webview.QueueHistoryChange();
+					webview.Defer(() =>
+					{
+						webview.SetHistoryProperties();
+						webview.QueueHistoryChange();
+					});
 					break;
 				default:
 					typeof(MacOSNativeWebView).Log().Warn($"MacOSNativeWebView.DidChangeValue could not map key {key} to a property of WKWebView");
@@ -467,10 +519,11 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 				typeof(MacOSNativeWebView).Log().Debug($"MacOSNativeWebView.NewWindowRequestedCallback: Target='{targetString}', Referer='{refererUri}'");
 			}
 
-			webview._owner.RaiseNewWindowRequested(
-				targetString,
-				refererUri,
-				out var handled);
+			var handled = webview.Ask(() =>
+			{
+				webview._owner.RaiseNewWindowRequested(targetString, refererUri, out var isHandled);
+				return isHandled;
+			}, otherwise: false);
 
 			if (typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Debug))
 			{
@@ -490,7 +543,8 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 	}
 
 	// Downloads: one seam operation per native WKDownload, keyed by the native download handle.
-	// All download callbacks arrive on the AppKit main thread, which is the UI thread here.
+	// All download callbacks arrive on the AppKit main thread, which is the UI thread here; the table is only used from the
+	// dispatcher, where they are handled.
 	private static readonly Dictionary<nint, CoreWebView2DownloadOperation> _downloads = [];
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -503,13 +557,20 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			return;
 		}
 
-		var defaultPath = DownloadDefaults.GetCollisionFreePath(
-			DownloadDefaults.GetDownloadsFolder(),
-			suggestedFilename == null ? "" : new string(suggestedFilename));
+		var urlString = url == null ? "" : new string(url);
+		var mimeTypeString = mimeType == null ? "" : new string(mimeType);
+		var contentDispositionString = contentDisposition == null ? "" : new string(contentDisposition);
+		var suggestedFilenameString = suggestedFilename == null ? "" : new string(suggestedFilename);
+		webview.Defer(() => webview.StartDownload(download, urlString, mimeTypeString, contentDispositionString, totalBytes, suggestedFilenameString));
+	}
+
+	private void StartDownload(nint download, string url, string mimeType, string contentDisposition, long totalBytes, string suggestedFilename)
+	{
+		var defaultPath = DownloadDefaults.GetCollisionFreePath(DownloadDefaults.GetDownloadsFolder(), suggestedFilename);
 		var operation = new CoreWebView2DownloadOperation(
-			url == null ? "" : new string(url),
-			contentDisposition == null ? "" : new string(contentDisposition),
-			mimeType == null ? "" : new string(mimeType),
+			url,
+			contentDisposition,
+			mimeType,
 			totalBytes,
 			defaultPath,
 			cancelRequested: () => NativeCodeBrix.codebrix_webview_download_cancel(download));
@@ -517,7 +578,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 
 		// The native download stays parked until the app's DownloadStarting decision
 		// (including any deferral) resolves to a destination or a cancellation.
-		webview._owner.RaiseDownloadStarting(operation, args =>
+		_owner.RaiseDownloadStarting(operation, args =>
 		{
 			if (args.Cancel)
 			{
@@ -534,33 +595,42 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	internal static void DownloadProgressCallback(nint download, long receivedBytes, long totalBytes)
 	{
-		if (_downloads.TryGetValue(download, out var operation))
+		NativeDispatcher.Main.Enqueue(() =>
 		{
-			operation.ReportProgress(receivedBytes, totalBytes > 0 ? totalBytes : null);
-		}
+			if (_downloads.TryGetValue(download, out var operation))
+			{
+				operation.ReportProgress(receivedBytes, totalBytes > 0 ? totalBytes : null);
+			}
+		});
 	}
 
 	[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
 	internal static unsafe void DownloadFinishedCallback(nint download, int success, int wasCancelled, sbyte* errorMessage)
+	{
+		var error = errorMessage == null ? null : new string(errorMessage);
+		NativeDispatcher.Main.Enqueue(() => FinishDownload(download, success != 0, wasCancelled != 0, error));
+	}
+
+	private static void FinishDownload(nint download, bool isSuccess, bool wasCancelled, string? error)
 	{
 		if (!_downloads.Remove(download, out var operation))
 		{
 			return;
 		}
 
-		if (success != 0)
+		if (isSuccess)
 		{
 			operation.ReportStateChanged(CoreWebView2DownloadState.Completed);
 		}
 		else
 		{
-			if (wasCancelled == 0 && errorMessage != null && typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Error))
+			if (!wasCancelled && error is not null && typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Error))
 			{
-				typeof(MacOSNativeWebView).Log().Error($"WebView download failed: {new string(errorMessage)}");
+				typeof(MacOSNativeWebView).Log().Error($"WebView download failed: {error}");
 			}
 			operation.ReportStateChanged(
 				CoreWebView2DownloadState.Interrupted,
-				wasCancelled != 0 ? CoreWebView2DownloadInterruptReason.UserCanceled : CoreWebView2DownloadInterruptReason.NetworkFailed);
+				wasCancelled ? CoreWebView2DownloadInterruptReason.UserCanceled : CoreWebView2DownloadInterruptReason.NetworkFailed);
 		}
 	}
 
@@ -571,7 +641,7 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 		if (webview is not null)
 		{
 			var message = messageBody == null ? "" : new string(messageBody);
-			webview._owner.RaiseWebMessageReceived(message);
+			webview.Defer(() => webview._owner.RaiseWebMessageReceived(message));
 		}
 		else if (typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Warning))
 		{
@@ -588,8 +658,11 @@ internal class MacOSNativeWebView : MacOSNativeElement, INativeWebView, INativeW
 			var s = url == null ? null : new string(url);
 			if (Uri.TryCreate(s, UriKind.Absolute, out var uri))
 			{
-				webview._owner.RaiseUnsupportedUriSchemeIdentified(uri, out var handled);
-				return handled ? 1 : 0;
+				return webview.Ask(() =>
+				{
+					webview._owner.RaiseUnsupportedUriSchemeIdentified(uri, out var handled);
+					return handled ? 1 : 0;
+				}, otherwise: 0);
 			}
 			else if (typeof(MacOSNativeWebView).Log().IsEnabled(LogLevel.Warning))
 			{

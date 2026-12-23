@@ -1,21 +1,18 @@
 using System;
 using CodeBrix.Platform.OpenGL;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
 
 namespace PlayTestDemo.Views;
 
-/// <summary>OpenGL content: a lit square drawn with raw OpenGL, a circle drawn with GPU Skia, and the
-/// message the application shows when the machine gives it no OpenGL.</summary>
+/// <summary>OpenGL content: a lit square drawn with raw OpenGL, and the message the application shows when
+/// the machine gives it no OpenGL.</summary>
 public sealed class OpenGLView : Grid
 {
     public LitSquareCanvas Square { get; } = new() { Width = 360, Height = 360 };
-    public SkiaGLCanvasElement Circle { get; } = new() { Width = 360, Height = 360 };
     public TextBlock GLStatus { get; } = new();
-    public TextBlock SkiaStatus { get; } = new();
     public TextBlock Fallback { get; } = new() { Text = "3D preview unavailable on this machine", Visibility = Visibility.Collapsed };
 
     public OpenGLView()
@@ -28,10 +25,8 @@ public sealed class OpenGLView : Grid
 
         var statuses = new StackPanel { Spacing = 4 };
         AutomationProperties.SetAutomationId(GLStatus, "GLStatus");
-        AutomationProperties.SetAutomationId(SkiaStatus, "SkiaGLStatus");
         AutomationProperties.SetAutomationId(Fallback, "GLFallback");
         statuses.Children.Add(GLStatus);
-        statuses.Children.Add(SkiaStatus);
         statuses.Children.Add(Fallback);
         SetRow(statuses, 1);
         Children.Add(statuses);
@@ -45,29 +40,18 @@ public sealed class OpenGLView : Grid
         SetRow(rotate, 2);
         Children.Add(rotate);
 
-        var canvases = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
+        Square.HorizontalAlignment = HorizontalAlignment.Left;
         AutomationProperties.SetAutomationId(Square, "GLCanvas");
-        AutomationProperties.SetAutomationId(Circle, "SkiaGLCanvas");
-        canvases.Children.Add(Square);
-        canvases.Children.Add(Circle);
-        SetRow(canvases, 3);
-        Children.Add(canvases);
+        SetRow(Square, 3);
+        Children.Add(Square);
 
-        // The elements set their state in their own Loaded handlers, which run before these.
+        // The element sets its state in its own Loaded handler, which runs before this one.
         Square.Loaded += (_, _) =>
         {
             var state = Square.GetGLInitializationState();
             var ready = state.Status == GLInitializationStatus.Initialized;
             GLStatus.Text = ready ? "OpenGL: initialized" : "OpenGL unavailable: " + state.FailedReason;
             Fallback.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
-        };
-        Circle.Loaded += (_, _) => SkiaStatus.Text = Circle.IsGpuInitialized == true ? "GPU Skia: initialized" : "GPU Skia unavailable";
-        Circle.PaintSurface += (_, e) =>
-        {
-            var canvas = e.Surface.Canvas;
-            canvas.Clear(SKColors.White);
-            using var paint = new SKPaint { Color = new SKColor(0, 0x50, 0xC8), IsAntialias = true };
-            canvas.DrawCircle(e.Info.Width / 2f, e.Info.Height / 2f, e.Info.Width / 4f, paint);
         };
     }
 }

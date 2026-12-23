@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+
+    <!-- Not the default, the project's name: the code generated for the XAML would create a namespace EvaluateUIElementsDemo.Windows,
+         and "Windows.UI" in the application's own code would then mean that one. Not the .Core project's either: both
+         projects would then generate a class EvaluateUIElementsDemo.GlobalStaticResources (warning CS0436). -->
+    <RootNamespace>EvaluateUIElementsDemo.WindowsHead</RootNamespace>
+
+    <!-- Runtime identity. The Windows runtime package sets it in its buildTransitive props. -->
+    <CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
+    <IsCodeBrixHead Condition="'$(OutputType)'=='Exe' OR '$(OutputType)'=='WinExe'">true</IsCodeBrixHead>
+
+    <!-- CodeBrix.Platform feature defines. The NuGet packages (the framework's and the Windows runtime's) supply these
+         via their buildTransitive targets; a head that references the projects does not get them, hence they are set
+         explicitly here. -->
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_WINDOWS;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_WINDOWS__</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
+  <ItemGroup>
+    <Page Include="**\*.xaml" Exclude="bin\**\*.xaml;obj\**\*.xaml" />
+    <None Remove="**\*.xaml" />
+  </ItemGroup>
+
+  <!-- Shared UI files (linked from EvaluateUIElementsDemo.UI) -->
+  <Import Project="..\EvaluateUIElementsDemo.UI\EvaluateUIElementsDemo.UI.projitems" Label="Shared" />
+  <ItemGroup>
+    <ProjectReference Include="..\EvaluateUIElementsDemo.Core\EvaluateUIElementsDemo.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Platform-specific runtime: the Windows desktop head (SDL3 windows), normally the
+    CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever NuGet. It brings the Windows natives of
+    CodeBrix.GraphicsCore and CodeBrix.Sdl3. All other platform references come transitively via EvaluateUIElementsDemo.Core.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Platform.UI.Runtime.Skia.Windows\Platform.UI.Runtime.Skia.Windows.csproj" />
+  </ItemGroup>
+
+  <!--
+    XAML source-generator + build-task pipeline. The NuGet flowed this into heads via its
+    buildTransitive targets; it does NOT flow across a ProjectReference, so a head that compiles
+    .xaml must wire it up directly. Mirrors the repo's own from-source build
+    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj).
+  -->
+  <PropertyGroup>
+    <CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DocsGeneration)'==''">
+    <ProjectReference Include="..\..\..\..\src\SourceGenerators\Platform.UI.SourceGenerators\Platform.UI.SourceGenerators.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <UndefineProperties>TargetFramework</UndefineProperties>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="..\..\..\..\src\SourceGenerators\Platform.UI.SourceGenerators\Content\Platform.UI.SourceGenerators.props" />
+  <Import Project="..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\Content\Platform.UI.Tasks.targets" Condition="'$(SkipCodeBrixResourceGeneration)' == '' " />
+
+</Project>

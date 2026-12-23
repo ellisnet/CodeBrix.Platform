@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 namespace Windows.Graphics.Interop.Direct2D;

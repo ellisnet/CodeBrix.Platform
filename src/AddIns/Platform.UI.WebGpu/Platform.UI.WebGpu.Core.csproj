@@ -1,14 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.WebGpu.Core: the platform-neutral part of the WebGpu add-in - the public enums and event args
-	that name no WebGPU or SkiaSharp type (WebGpuFrameDriver, WebGpuRenderPath, the render-path and device-lost event
+	that name no WebGPU or Skia type (WebGpuFrameDriver, WebGpuRenderPath, the render-path and device-lost event
 	args), the element's pure rules (frame-driver timing, direct-path eligibility, target size, resize settle), the
 	frame scheduler engine that decides WHEN a frame runs for each driver, and the platform contract that engine
 	reaches its owner's thread through (Contracts/). It references only the platform-neutral framework Core assembly:
-	no SkiaSharp and no CodeBrix.WebGpu, so CodeBrix.Android can re-ship it through its intake unchanged.
+	no CodeBrix.GraphicsCore, so CodeBrix.Android can re-ship it through its intake unchanged.
 	The WebGpuRenderView element itself is in the Skia project in this folder (Platform.UI.WebGpu.Skia.csproj, assembly
-	CodeBrix.Platform.UI.WebGpu.Skia): its public API is made of CodeBrix.WebGpu.Native types (Device, Texture,
-	CommandEncoder, the sharing contracts and hand-off structs) and SkiaSharp types (the overlay's SKCanvas). That
+	CodeBrix.Platform.UI.WebGpu.Skia): its public API is made of CodeBrix.GraphicsCore's WebGPU types (Device,
+	Texture, CommandEncoder, the sharing contracts and hand-off structs) and Skia types (the overlay's SKCanvas). That
 	project carries the package, with this assembly inside it.
 	-->
 	<PropertyGroup>

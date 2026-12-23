@@ -65,7 +65,7 @@ public partial class App : Application
             builder.AddConsole();
             builder.SetMinimumLevel(LogLevel.Information);
             builder.AddFilter("CodeBrix.Platform", LogLevel.Warning);
-            builder.AddFilter("CodeBrix.Platform.WinUI.Runtime.Skia.Wayland", LogLevel.Debug);
+            builder.AddFilter("CodeBrix.Platform.UI.Runtime.Skia.Linux", LogLevel.Debug);
             builder.AddFilter("Windows", LogLevel.Warning);
             builder.AddFilter("Microsoft", LogLevel.Warning);
         });

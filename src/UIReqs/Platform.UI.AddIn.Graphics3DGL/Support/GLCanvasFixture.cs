@@ -1,7 +1,7 @@
 using System;
 using CodeBrix.Platform.OpenGL;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 
 namespace CodeBrix.Platform.UI.AddIn.Graphics3DGL.UIReqs.Support;
 

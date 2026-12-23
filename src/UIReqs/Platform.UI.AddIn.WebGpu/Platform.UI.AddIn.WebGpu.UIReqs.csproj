@@ -20,8 +20,7 @@
 		     its steps and hooks run for THESE scenarios. -->
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
 
-		<!-- The add-in whose requirements these are, in its .Skia flavour. CodeBrix.WebGpu.Skia (and through it
-		     CodeBrix.WebGpu.Native with the engine's natives) flows in through it. -->
+		<!-- The add-in whose requirements these are, in its .Skia flavour. CodeBrix.GraphicsCore flows in through it. -->
 		<ProjectReference Include="..\..\AddIns\Platform.UI.WebGpu\Platform.UI.WebGpu.Skia.csproj" />
 
 		<!-- The add-in references this with PrivateAssets="all" - the assembly has no nuget of its
@@ -29,6 +28,12 @@
 		     project reference into a test run, and the view logs through it (device ready, device
 		     lost). The add-in's own .Tests csproj names it for exactly this reason. -->
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
 	</ItemGroup>
 
 </Project>

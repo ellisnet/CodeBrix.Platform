@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices.WindowsRuntime;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.TextLayout;
-using SkiaSharp;
-using SkiaSharp.Views.Windows;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using XamlCanvas = Microsoft.UI.Xaml.Controls.Canvas;
 
 namespace CodeBrix.Platform.UI.AddIn.TextLayout.UIReqs.Support;
 
@@ -33,34 +36,47 @@ public enum TextLayoutPaintMode
 }
 
 /// <summary>
-/// The element a TextLayout scenario looks at: a Skia canvas whose paint handler clears the
-/// surface and then paints the layout the scenario built, in one of the
-/// <see cref="TextLayoutPaintMode"/> modes, at a stated origin.
+/// The element a TextLayout scenario looks at: it paints the layout the scenario built onto a
+/// Skia bitmap the size of the element, in one of the <see cref="TextLayoutPaintMode"/> modes,
+/// at a stated origin, and shows that bitmap.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The clear is the FIRST line of the handler and it is not optional. This surface keeps its
-/// staging buffer between frames and leaves clearing to the handler, so a handler that forgot
-/// it would carry the previous frame's ink into this one and every two-frame comparison in
-/// these features would be about a picture nobody painted. A scenario states the clear as a
-/// requirement of its own by capturing the untouched canvas and asserting that it is blank.
+/// It is a plain framework surface, built from public API only: the engine draws with the
+/// framework's own Skia library (CodeBrix.GraphicsCore) into a bitmap in memory, and a
+/// WriteableBitmap in an ImageBrush background puts those pixels on the panel.
 /// </para>
 /// <para>
-/// The surface never invalidates itself: a step changes what it holds and then asks it to
-/// repaint, so that the frame handshake decides when a picture exists. Paths handed out by
-/// the layout belong to the caller and are disposed inside the handler that asked for them;
-/// a glyph's font belongs to the engine's cache and is never touched.
+/// The clear is the FIRST thing a paint does and it is not optional. The bitmap is kept between
+/// frames, so a paint that forgot it would carry the previous frame's ink into this one and
+/// every two-frame comparison in these features would be about a picture nobody painted. A
+/// scenario states the clear as a requirement of its own by capturing the untouched canvas and
+/// asserting that it is blank.
+/// </para>
+/// <para>
+/// Apart from being loaded and resized, the surface never repaints itself: a step changes what
+/// it holds and then asks it to repaint, so that the frame handshake decides when a picture
+/// exists. Paths handed out by the layout belong to the caller and are disposed inside the
+/// paint that asked for them; a glyph's font belongs to the engine's cache and is never touched.
 /// </para>
 /// </remarks>
-public sealed class TextLayoutSurface : SKXamlCanvas
+public sealed class TextLayoutSurface : XamlCanvas
 {
 	/// <summary>How wide the stroke is when the combined outline path is stroked.</summary>
 	public const float OutlineStrokeWidth = 1f;
 
 	private TextLayoutResult? _layout;
 
+	private SKBitmap? _painted;
+
+	private WriteableBitmap? _shown;
+
 	/// <summary>Builds the surface with nothing on it.</summary>
-	public TextLayoutSurface() => PaintSurface += Paint;
+	public TextLayoutSurface()
+	{
+		Loaded += (_, _) => Invalidate();
+		SizeChanged += (_, _) => Invalidate();
+	}
 
 	/// <summary>
 	/// The layout the surface paints, or <c>null</c> while the scenario has not built one.
@@ -103,13 +119,36 @@ public sealed class TextLayoutSurface : SKXamlCanvas
 	/// <summary>How many characters of the range <see cref="TextLayoutPaintMode.Selection"/> fills.</summary>
 	public int SelectionLength { get; set; }
 
-	private void Paint(object? sender, SKPaintSurfaceEventArgs e)
+	/// <summary>Paints the surface now and shows the result. Display scale is pinned at 1.0 on this panel.</summary>
+	public void Invalidate()
 	{
-		ArgumentNullException.ThrowIfNull(e);
+		var info = new SKImageInfo((int) ActualWidth, (int) ActualHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+		if (info.Width <= 0 || info.Height <= 0)
+		{
+			return;
+		}
 
-		var canvas = e.Surface.Canvas;
+		if (_painted is null || _shown is null || _painted.Info != info)
+		{
+			_painted?.Dispose();
+			_painted = new SKBitmap(info);
+			_shown = new WriteableBitmap(info.Width, info.Height);
+			Background = new ImageBrush { ImageSource = _shown, Stretch = Stretch.Fill };
+		}
 
-		// FIRST, always: this surface does not clear between frames.
+		using (var canvas = new SKCanvas(_painted))
+		{
+			Paint(canvas);
+			canvas.Flush();
+		}
+
+		_painted.Bytes.CopyTo(_shown.PixelBuffer);
+		_shown.Invalidate();
+	}
+
+	private void Paint(SKCanvas canvas)
+	{
+		// FIRST, always: the bitmap is not cleared between frames.
 		canvas.Clear(SKColors.Transparent);
 
 		var layout = _layout;

@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// The VideoPlayer engine part (WPE1 C11): the source resolver finds ms-appx:/// assets and embedded://./ resources
 /// through the platform's IAssetLocation, and the transport rules (seek clamp, render-path rule) and the failure args are
 /// plain - all with only the engine Core in the process: no WinUI assembly loads. (The element itself stays in the Skia
-/// assembly: its API is made of CodeBrix.VideoPlayback and SkiaSharp types.)
+/// assembly: its API is made of CodeBrix.VideoPlayback and CodeBrix.GraphicsCore types.)
 /// </summary>
 public class VideoPlayerEngineTests
 {

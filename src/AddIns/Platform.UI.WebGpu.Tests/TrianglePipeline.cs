@@ -1,6 +1,6 @@
 using System;
-using CodeBrix.WebGpu.Native;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.WebGpu.Tests;
 

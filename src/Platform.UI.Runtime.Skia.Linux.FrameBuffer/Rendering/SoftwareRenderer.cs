@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Threading;
 using Windows.Foundation;
-using SkiaSharp;
-using CodeBrix.Platform.Extensions.Disposables;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Skia
 {
@@ -49,8 +48,6 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 		}
 
 		public override void InvalidateRender() => _renderInvalidationEvent.Set();
-
-		protected override IDisposable MakeCurrent() => Disposable.Empty;
 
 		protected override SKSurface UpdateSize(int width, int height)
 			=> SKSurface.Create(new SKImageInfo(width, height, _fbDev.PixelFormat, SKAlphaType.Premul));

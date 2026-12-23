@@ -1,14 +1,14 @@
 #nullable enable
 
 using System.Collections.Generic;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Contracts;
 
 /// <summary>
 /// The TextLayout add-in's text engine: shaping, bidi resolution, font resolution and line breaking. The code API
 /// (<see cref="TextLayoutEngine"/>) validates its input and settles the options, and asks the engine for the layout
-/// itself. The signatures name only this add-in's own types, SkiaSharp and the BCL (WPE1 C4): no XAML or WinRT type.
+/// itself. The signatures name only this add-in's own types, Skia and the BCL (WPE1 C4): no XAML or WinRT type.
 /// </summary>
 /// <remarks>
 /// Implementers: this assembly (<c>Engine.TextLayoutEnginePlatform</c>, over its own copy of the shared text engine).

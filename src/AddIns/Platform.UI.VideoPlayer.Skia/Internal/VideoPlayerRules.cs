@@ -20,7 +20,7 @@ internal static class VideoPlayerRules
 	/// </returns>
 	/// <remarks>
 	/// The render path is chosen once, before anything is opened: the presenter's surface, its
-	/// shaders and the graphics context are all built around it, exactly as the game engine's
+	/// shaders and the graphics resources are all built around it, exactly as the game engine's
 	/// canvas chooses its render tier before its pipeline exists.
 	/// </remarks>
 	public static bool IsRenderPathChangeAllowed<TRenderPath>(bool isSourceLoaded, TRenderPath oldValue, TRenderPath newValue)

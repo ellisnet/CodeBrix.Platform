@@ -2,8 +2,8 @@
 
 WebGPU rendering in a [CodeBrix.Platform](https://github.com/ellisnet/CodeBrix.Platform) page: one XAML element,
 `WebGpuRenderView`, that owns a WebGPU device, hands you a frame to record into, and shows the result like any other
-XAML content - clipped, overlapped and transformed - on every Skia head (Windows, Linux X11, Wayland and frame
-buffer, macOS).
+XAML content - clipped, overlapped and transformed - on every Skia head (Linux desktop and frame buffer, Windows,
+macOS).
 
 ```xml
 <Page xmlns:webGpu="using:CodeBrix.Platform.UI.WebGpu">
@@ -22,10 +22,9 @@ private unsafe void OnRender(object sender, WebGpuRenderEventArgs e)
 }                                          // the view validates, submits and shows the frame
 ```
 
-The WebGPU API itself is the raw [CodeBrix.WebGpu](https://github.com/ellisnet/CodeBrix.WebGpu) binding
-(`CodeBrix.WebGpu.Native`), which this package brings with it, together with the WebGPU engine's native library for
-every platform. Recording commands takes pointers, so the project with your renderer needs
-`<AllowUnsafeBlocks>true</AllowUnsafeBlocks>`.
+The WebGPU API itself is the raw binding of [CodeBrix.GraphicsCore](https://github.com/ellisnet/CodeBrix.GraphicsCore)
+(`CodeBrix.GraphicsCore.WebGpu.Native`), which this package brings with it. Recording commands takes pointers, so the
+project with your renderer needs `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>`.
 
 ## Three ways to drive frames
 
@@ -41,9 +40,9 @@ Handle the view's events (`DeviceReady`, `Render`, `Overlay`, `DeviceLost`, `Ren
 `Renderer` to an `IWebGpuRenderer` (only `OnRender` is required). The view calls the renderer first, then raises the
 event, so the two can be mixed.
 
-## A SkiaSharp overlay
+## A Skia overlay
 
-`Overlay` (and `IWebGpuRenderer.OnOverlay`) draws over every frame with SkiaSharp - a HUD, labels, a selection box -
+`Overlay` (and `IWebGpuRenderer.OnOverlay`) draws over every frame with Skia - a HUD, labels, a selection box -
 in the view's own coordinates. It runs while the head paints the window, not on the frame's thread, so it must not
 touch WebGPU objects: copy what it shows into a field while rendering.
 
@@ -55,8 +54,8 @@ driver that copy is double-buffered - it overlaps the next frame, so the picture
 while `OnDemand`, `Manual` and native-module frames are shown before `EndFrame` returns; the frame in flight is shown
 as soon as continuous ticking stops (the driver changes, `IsPaused`, the view unloads). An application that
 opts in with `UseDirectGpuRenderingMode()` on the host builder (experimental, app-wide) lets the view render on the
-head's own GPU device where the head offers one - `DirectVulkan` on the X11 head's Vulkan renderer and on Wayland,
-`DirectMetal` on macOS - with no copy at all; on every other head, and whenever any step of a direct path fails, the
+head's own GPU device where the head shares one - `DirectVulkan`, `DirectD3D12` or `DirectMetal`, after the API that
+device runs on - with no copy at all; on every other head, and whenever any step of a direct path fails, the
 view silently (one log line) uses `Readback` with the same picture. Read `RenderPath` after `DeviceReady`, or handle
 `RenderPathChanged`; the renderer code is the same either way.
 
@@ -69,8 +68,8 @@ behind it.
 
 ## Choosing the device
 
-`DeviceOptions` (a `WebGpuSkiaDeviceOptions` from CodeBrix.WebGpu.Skia: preferred backend, fallback, power preference,
-fallback adapter) decides how the view creates its own device; leave it null for the engine's defaults. Setting it
+`DeviceOptions` (a `WebGpuDeviceOptions` from CodeBrix.GraphicsCore: GPU or software adapter, backends, power
+preference, required features and limits) decides how the view creates its own device; leave it null for the engine's defaults. Setting it
 while the view has its own device replaces that device at the next frame (`DeviceLost` with "Device options
 changed.", then `DeviceReady`). `RequireOwnedDevice = true` makes the view always create its own device, even where
 the application opted in to direct GPU rendering, for a renderer the head's device cannot satisfy. `DeviceInfo` (and
@@ -93,8 +92,8 @@ Android specifics.
 
 ## Sharing and native modules
 
-The view is an `IWebGpuDeviceSource` and an `IWebGpuTextureTarget`, the CodeBrix.WebGpu sharing contracts, so a
-library that accepts them - such as `CodeBrix.WebGpu.Graphics`, which you add yourself if you want it - renders into
+The view is an `IWebGpuDeviceSource` and an `IWebGpuTextureTarget`, CodeBrix.GraphicsCore's sharing contracts, so a
+library that accepts them - such as `CodeBrix.GraphicsCore.Graphics3D`, which you add yourself if you want it - renders into
 the view directly. `GetViewHandoff()` hands the whole view to a native (Rust, C, C++) module as a C struct with
 `begin_frame` / `end_frame` function pointers, so the module can run its own render loop on its own thread.
 
@@ -102,4 +101,4 @@ The [WebGpuDemo sample](https://github.com/ellisnet/CodeBrix.Platform/tree/main/
 shows all of it on every head, with its PlayTests. The package's `AGENT-README.txt` documents the full API, the threading contract, the lifetime rules, the native
 hand-off's C declaration, the module contract and the limits inherited from the WebGPU engine.
 
-License: Apache-2.0. The CodeBrix.WebGpu packages are MIT; the engine's notices travel with them.
+License: Apache-2.0.

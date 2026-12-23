@@ -4,7 +4,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Graphics;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.WebView.Skia.Linux;
 

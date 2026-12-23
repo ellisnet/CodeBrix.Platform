@@ -112,7 +112,7 @@ public sealed partial class ApplicationTests
 
         // And on screen: the plain text inside the themed Border is drawn in that theme's text colour.
         var png = await Page.GetByTestId("ThemeTextInside").ScreenshotAsync();
-        using var bitmap = SkiaSharp.SKBitmap.Decode(png);
+        using var bitmap = CodeBrix.GraphicsCore.Skia.SKBitmap.Decode(png);
         double darkest = 1, brightest = 0;
         for (var y = 0; y < bitmap.Height; y++)
         {

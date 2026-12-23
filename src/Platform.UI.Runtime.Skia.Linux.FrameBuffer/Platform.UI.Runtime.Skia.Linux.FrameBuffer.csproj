@@ -33,15 +33,16 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="HarfBuzzSharp" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<!-- The head brings the natives of every Linux architecture it runs on, so an application needs no native package
+		     of its own. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxRiscv64.ApacheLicenseForever" />
 		<!-- Orientation instructions ride the D-Bus system bus: sensor rotations from
 		     iio-sensor-proxy (UseOrientationSensor) and CodeBrix.Develop's testing
-		     signal. Same version the X11 and Wayland heads reference. -->
-		<PackageReference Include="CodeBrix.Platform.LinuxDBus.MitLicenseForever" Version="1.0.252.1225" />
+		     signal. Same version the Linux head references. -->
+		<PackageReference Include="CodeBrix.Platform.LinuxDBus.MitLicenseForever" Version="1.0.353.1322" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -54,11 +55,11 @@
 	<ItemGroup>
 		<!-- Pack the buildTransitive props/targets renamed to <PackageId>.props/.targets so
 		     NuGet auto-imports them for consumers (and to satisfy NU5129). -->
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.props">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.Linux.FrameBuffer.props">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever.props</PackagePath>
 		</Content>
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.targets">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.Linux.FrameBuffer.targets">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever.targets</PackagePath>
 		</Content>

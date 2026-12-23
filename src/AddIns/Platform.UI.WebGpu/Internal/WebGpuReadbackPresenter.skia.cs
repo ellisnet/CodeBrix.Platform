@@ -1,7 +1,6 @@
 using System;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.WebGpu.Internal;
 
@@ -34,14 +33,12 @@ namespace CodeBrix.Platform.UI.WebGpu.Internal;
 /// target: the frame is gone with its texture), teardown and device loss.
 /// </para>
 /// <para>
-/// Every method runs on the thread that holds the view's frame (one at a time, never concurrently). Disposal order is
-/// the WebGpu.Skia rule: targets before their device.
+/// Every method runs on the thread that holds the view's frame (one at a time, never concurrently). Targets are disposed
+/// before their device.
 /// </para>
 /// </remarks>
 internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 {
-	private static readonly WebGpuSkiaTargetOptions TargetOptions = new() { Format = Format };
-
 	/// <summary>
 	/// The longest wait for a deferred frame's read-back to complete (the engine's own bounded wait, the same as its
 	/// detach wait). In steady state the map is complete long before; a GPU that does not finish a frame's copy in
@@ -55,13 +52,13 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	// The buffers this presenter owns a reference to. Small (two or three in steady state); a list, not a pool type,
 	// because it is only walked on the frame's thread.
 	private readonly System.Collections.Generic.List<ReadbackBuffer> _buffers = new(4);
-	private WebGpuSkiaTarget? _target;
-	private WebGpuSkiaReadback _pending;   // the deferred frame's read-back on _target, or default
+	private WebGpuViewTarget? _target;
+	private WebGpuViewReadback _pending;   // the deferred frame's read-back on _target, or default
 	private bool _disposed;
 
 	/// <summary>Creates the presenter over an AVAILABLE device, which it then owns.</summary>
 	/// <param name="device">The device (checked available by the caller).</param>
-	internal WebGpuReadbackPresenter(WebGpuSkiaDevice device)
+	internal WebGpuReadbackPresenter(WebGpuViewDevice device)
 	{
 		Device = device ?? throw new ArgumentNullException(nameof(device));
 	}
@@ -70,10 +67,10 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	internal override WebGpuRenderPath Path => WebGpuRenderPath.Readback;
 
 	/// <summary>The view's own device.</summary>
-	internal override WebGpuSkiaDevice Device { get; }
+	internal override WebGpuViewDevice Device { get; }
 
 	/// <summary>The current target, or null before the first sized frame (and after a size the device refused).</summary>
-	internal override WebGpuSkiaTarget? Target => _target;
+	internal override WebGpuViewTarget? Target => _target;
 
 	/// <summary>
 	/// Makes sure the target is <paramref name="width"/> x <paramref name="height"/>: a new size is a new target (and new
@@ -97,20 +94,12 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 		_target?.Dispose();
 		_target = null;
 
-		var target = WebGpuSkiaTarget.CreateHeadless(Device, width, height, TargetOptions);
-		if (!target.IsAvailable)
-		{
-			reason = target.TierReason;
-			target.Dispose();
-			return false;
-		}
-
-		_target = target;
-		return true;
+		_target = WebGpuViewTarget.Create(Device, width, height, out reason);
+		return _target is not null;
 	}
 
 	/// <inheritdoc/>
-	internal override void EndPass(CommandEncoder encoder) => _target!.EndWebGpuPass();
+	internal override void EndPass() => _target!.EndWebGpuPass();
 
 	/// <summary>
 	/// Synchronous (allowDeferred false): reads the finished frame back and presents its picture before returning
@@ -212,7 +201,7 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	}
 
 	/// <summary>
-	/// Reads the target's finished frame into the write-side bitmap and returns a wrapper of it (no copy), or null when
+	/// Reads the target's finished frame into a free buffer and returns a picture over it (no copy), or null when
 	/// the read failed (the target's LastError says why).
 	/// </summary>
 	/// <returns>The picture; ownership passes to the caller (the surface disposes it when it is replaced).</returns>
@@ -228,7 +217,7 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 		var height = target.Height;
 		var buffer = TakeFreeBuffer(width, height);
 		var pixels = new Span<byte>((void*)buffer.Pixels, buffer.RowBytes * height);
-		if (!target.ReadPixels(pixels))
+		if (!target.ReadPixels(pixels, buffer.RowBytes))
 		{
 			return null;
 		}

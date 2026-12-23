@@ -11,8 +11,6 @@ using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
 using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.Transport;
 using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 using CodeBrix.Platform.UI.Xaml.Controls;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
 using Microsoft.UI.Xaml;
 using Windows.Graphics.Display;
 using WUX = Microsoft.UI.Xaml;

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 #nullable enable
 

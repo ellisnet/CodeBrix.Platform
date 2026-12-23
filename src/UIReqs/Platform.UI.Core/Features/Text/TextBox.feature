@@ -168,6 +168,35 @@ Scenario: Backspace removes the character that was typed last
 	And the key "Back" is pressed
 	Then the Text of "entry" is "Hell"
 
+Scenario: An emoji, which comes as two halves, is typed as one character
+	Given the application shows a TextBox named "entry" with:
+		| Property        | Value |
+		| Width           | 500   |
+		| Height          | 70    |
+		| FontSize        | 32    |
+		| Foreground      | Blue  |
+		| Background      | White |
+		| BorderThickness | 0     |
+	When "entry" is tapped
+	And the text "a😀b" is typed
+	Then the Text of "entry" is "a😀b"
+	When the frame is captured
+	Then the region of "entry" has ink
+
+Scenario: Backspace removes a whole emoji
+	Given the application shows a TextBox named "entry" with:
+		| Property        | Value |
+		| Width           | 500   |
+		| Height          | 70    |
+		| FontSize        | 32    |
+		| Foreground      | Blue  |
+		| Background      | White |
+		| BorderThickness | 0     |
+	When "entry" is tapped
+	And the text "a😀" is typed
+	And the key "Back" is pressed
+	Then the Text of "entry" is "a"
+
 Scenario: A selection is drawn where the selected text is
 	Given the application shows a TextBox named "entry" with:
 		| Property        | Value    |

@@ -11,8 +11,8 @@
 
 		<!-- The add-in binds the Skia flavour of Platform.UI (like the VideoPlayer suite), so this suite does too.
 		     No window is ever created: the rules and the frame scheduler are pure logic, the surface paints onto raster
-		     canvases, the render engine runs the real frame protocol on a real WebGPU device (each GPU test skips with
-		     the engine's reason where no adapter exists), and the element tests construct the view host-free. -->
+		     canvases, the render engine runs the real frame protocol on the platform's software WebGPU adapter (each GPU
+		     test skips with the engine's reason where there is none), and the element tests construct the view host-free. -->
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
 
 		<AssemblyName>CodeBrix.Platform.UI.WebGpu.Skia.Tests</AssemblyName>
@@ -23,31 +23,20 @@
 		<!-- The GPU tests record WebGPU commands (pointers to descriptor structs) and call the view's native-module
 		     hand-off through its function pointers. -->
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<!-- The surface and engine tests really paint, render and read pixels, so the natives have to be here: a head
+		     project normally supplies them and there is no head in a test run (src/Directory.Build.targets). -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
-	</ItemGroup>
-
-	<!-- The surface and engine tests really paint and read pixels, so Skia's own native binary has to be here: a head
-	     project normally supplies it and there is no head in a test run. Only Skia - nothing in this suite lays out
-	     text. The WebGPU natives come with CodeBrix.WebGpu.Native through the add-in. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
 	</ItemGroup>
 
 	<ItemGroup>

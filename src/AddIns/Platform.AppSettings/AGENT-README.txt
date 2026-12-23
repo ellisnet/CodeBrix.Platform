@@ -56,7 +56,7 @@ Dependencies (flow in automatically):
   Microsoft.Extensions.Logging.Abstractions   ILogger/ILoggerFactory
 
 License: Apache-2.0. Requirements: a writable per-user configuration folder
-(or any folder you pass to Initialize). Works on all six heads; the store is a
+(or any folder you pass to Initialize). Works on every head; the store is a
 plain file, so the same settings.sqlite can be copied between machines.
 
 KEY NAMESPACES / USINGS

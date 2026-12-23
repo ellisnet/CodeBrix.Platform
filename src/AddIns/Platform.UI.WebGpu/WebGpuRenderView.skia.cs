@@ -7,8 +7,7 @@ using CodeBrix.Platform.Graphics;
 using CodeBrix.Platform.UI.Graphics;
 using CodeBrix.Platform.UI.WebGpu.Contracts;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using Microsoft.Extensions.Logging;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 using Microsoft.UI;
@@ -17,7 +16,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 using WinColor = Windows.UI.Color;
 
@@ -26,7 +25,7 @@ namespace CodeBrix.Platform.UI.WebGpu;
 /// <summary>
 /// A XAML element that shows what WebGPU renders. Give it a size in a page, then either handle <see cref="Render"/>
 /// or set <see cref="Renderer"/> to an <see cref="IWebGpuRenderer"/>, and record WebGPU commands (the raw
-/// CodeBrix.WebGpu.Native API) into the <see cref="WebGpuFrame"/> it hands you: a command encoder, and a texture the
+/// CodeBrix.GraphicsCore WebGPU API) into the <see cref="WebGpuFrame"/> it hands you: a command encoder, and a texture the
 /// size of the element (times its rasterization scale) already cleared to <see cref="ClearColor"/>.
 /// </summary>
 /// <remarks>
@@ -49,15 +48,15 @@ namespace CodeBrix.Platform.UI.WebGpu;
 /// next frame (the picture on screen is one frame behind); OnDemand, Manual and native-module frames are presented
 /// before <see cref="EndFrame"/> returns, and the frame in flight is presented when continuous ticking stops (the
 /// driver changes, <see cref="IsPaused"/>, the view unloads). Where the application opted in to direct GPU
-/// rendering (<c>UseDirectGpuRenderingMode()</c>) the view ADOPTS the head's own GPU device where the head offers one
-/// (DirectVulkan on the X11 Vulkan renderer and on Wayland, DirectMetal on macOS) and hands the head GPU-resident
+/// rendering (<c>UseDirectGpuRenderingMode()</c>) the view renders on the head's OWN GPU device where the head shares one
+/// (DirectVulkan, DirectMetal or DirectD3D12, after the API that device runs on) and hands the head GPU-resident
 /// frames with no readback; everywhere else, and whenever a step of a direct path fails, it uses Readback (one log
-/// line). On a direct path the device has no uncaptured-error handler: the view wraps every frame and DeviceReady in a
+/// line). On a direct path the errors no scope catches go to the head: the view wraps every frame and DeviceReady in a
 /// validation error scope - wrap device work you do elsewhere in your own.
 /// </para>
 /// <para>
 /// <b>Overlay.</b> <see cref="Overlay"/> (and <see cref="IWebGpuRenderer.OnOverlay"/>) draw over each frame with
-/// SkiaSharp. They run while the head paints the window, not on the frame's thread: never touch WebGPU objects
+/// Skia. They run while the head paints the window, not on the frame's thread: never touch WebGPU objects
 /// there.
 /// </para>
 /// <para>
@@ -89,7 +88,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	/// <summary>Creates the view. Nothing touches the GPU until the first frame after the view is loaded.</summary>
 	public WebGpuRenderView()
 	{
-		// The load-order rule for native modules: codebrix_wgpu is loaded (and checked) by .NET BEFORE any module's
+		// The load-order rule for native modules: the WebGPU library is loaded (and checked) by .NET BEFORE any module's
 		// native library, so a module linked against it reuses this one copy instead of making the loader find its own.
 		try
 		{
@@ -138,7 +137,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	/// <summary>
 	/// Raised every time the head paints the view (not on the frame's thread), after the frame has been drawn and after
-	/// <see cref="IWebGpuRenderer.OnOverlay"/>: draw a HUD with SkiaSharp. Never touch WebGPU objects here.
+	/// <see cref="IWebGpuRenderer.OnOverlay"/>: draw a HUD with Skia. Never touch WebGPU objects here.
 	/// </summary>
 	public event EventHandler<WebGpuOverlayEventArgs>? Overlay;
 
@@ -244,20 +243,20 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	/// <summary>Identifies the <see cref="DeviceOptions"/> dependency property.</summary>
 	public static readonly DependencyProperty DeviceOptionsProperty = DependencyProperty.Register(
-		nameof(DeviceOptions), typeof(WebGpuSkiaDeviceOptions), typeof(WebGpuRenderView),
-		new PropertyMetadata(null, (o, e) => ((WebGpuRenderView)o).OnDeviceOptionsChanged(e.NewValue as WebGpuSkiaDeviceOptions)));
+		nameof(DeviceOptions), typeof(WebGpuDeviceOptions), typeof(WebGpuRenderView),
+		new PropertyMetadata(null, (o, e) => ((WebGpuRenderView)o).OnDeviceOptionsChanged(e.NewValue as WebGpuDeviceOptions)));
 
 	/// <summary>
-	/// How the view's OWN device is created (CodeBrix.WebGpu.Skia's options: backend, fallback, power preference,
-	/// fallback adapter); null (the default) = the engine's defaults. Consulted every time the view creates its own
-	/// device. Setting it while the view owns a device replaces that device at the next frame: DeviceLost("Device
+	/// How the view's OWN device is created (CodeBrix.GraphicsCore's options: GPU or software adapter, backends, power
+	/// preference, required features and limits, error callbacks); null (the default) = the engine's defaults.
+	/// Consulted every time the view creates its own device. Setting it while the view owns a device replaces that device at the next frame: DeviceLost("Device
 	/// options changed.") then DeviceReady. Assign a NEW options object to apply a change; changing the members of the
-	/// object already set is seen only by the next device creation. An adopted device (a direct path) is the head's
+	/// object already set is seen only by the next device creation. The device of a direct path is the head's
 	/// and is not affected - see <see cref="RequireOwnedDevice"/>.
 	/// </summary>
-	public WebGpuSkiaDeviceOptions? DeviceOptions
+	public WebGpuDeviceOptions? DeviceOptions
 	{
-		get => (WebGpuSkiaDeviceOptions?)GetValue(DeviceOptionsProperty);
+		get => (WebGpuDeviceOptions?)GetValue(DeviceOptionsProperty);
 		set => SetValue(DeviceOptionsProperty, value);
 	}
 
@@ -267,7 +266,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		new PropertyMetadata(false, (o, e) => ((WebGpuRenderView)o).OnRequireOwnedDeviceChanged((bool)e.NewValue)));
 
 	/// <summary>
-	/// True: the view never adopts a head's GPU device, even when the application enabled direct GPU rendering - it
+	/// True: the view never uses the head's GPU device, even when the application enabled direct GPU rendering - it
 	/// always creates its own device from <see cref="DeviceOptions"/> and runs Readback. For a renderer whose
 	/// requirements (features, limits) the head's device cannot meet. Default false. Setting it while a device exists
 	/// with direct GPU rendering enabled replaces the device at the next frame (DeviceLost("Device options changed.")).
@@ -284,8 +283,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	/// <summary>
 	/// What the current device is - adapter, backend, the features and limits it was created with - or null without a
-	/// device. Set before <see cref="DeviceReady"/>, cleared at <see cref="DeviceLost"/>; the same on an owned and on an
-	/// adopted device. Any thread.
+	/// device. Set before <see cref="DeviceReady"/>, cleared at <see cref="DeviceLost"/>; the same on an owned device
+	/// and on the head's. Any thread.
 	/// </summary>
 	public WebGpuDeviceInfo? DeviceInfo => _engine.DeviceInfo;
 
@@ -331,7 +330,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	/// before returning, on every driver.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">This thread has no open frame.</exception>
-	/// <exception cref="CodeBrix.WebGpu.Skia.WebGpuSkiaValidationException">The frame's commands failed WebGPU
+	/// <exception cref="WebGpuValidationException">The frame's commands failed WebGPU
 	/// validation: nothing was submitted and the previous picture stays. The view is still usable.</exception>
 	public void EndFrame() => _engine.EndFrame();
 
@@ -342,7 +341,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	public void Invalidate() => _scheduler.Invalidate();
 
 	/// <summary>
-	/// The view's device as a native-module hand-off (CodeBrix.WebGpu.Native's <c>WGPUCodebrixDeviceHandoff</c>): the
+	/// The view's device as a native-module hand-off (CodeBrix.GraphicsCore's <c>WGPUCodebrixDeviceHandoff</c>): the
 	/// function table and the instance, adapter, device and queue. Filled when a device is created; its device member
 	/// is null while the view has none.
 	/// </summary>
@@ -378,8 +377,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	public BackendType Backend => _engine.Backend;
 
 	/// <summary>
-	/// True on Readback: the view's own device reports errors to the view instead of ending the process. False on a
-	/// direct path: the adopted device has no such handler (the view scopes its frames and DeviceReady instead).
+	/// True on Readback: the view hears the errors of its own device. On a direct path it is whether the head hears
+	/// those of its device (the view scopes its frames and DeviceReady there).
 	/// </summary>
 	public bool HasUncapturedErrorHandler => _engine.HasUncapturedErrorHandler;
 
@@ -478,7 +477,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		UpdatePixelSize();
 
 		var gate = WebGpuDeviceGate.Resolve(xamlRoot);
-		_engine.Attach(gate, () => ResolveNativeGpuDeviceProvider(xamlRoot));
+		_engine.Attach(gate, () => ResolveHeadDevice(xamlRoot));
 		_scheduler.Attach();
 	}
 
@@ -497,9 +496,9 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		_surface.IsResizing = false;
 	}
 
-	// The head's native GPU device for this window, when it registered one (only consulted with the latch on).
-	private static INativeGpuDeviceProvider? ResolveNativeGpuDeviceProvider(XamlRoot xamlRoot) =>
-		ApiExtensibility.CreateInstance<INativeGpuDeviceProvider>(xamlRoot, out var provider) ? provider : null;
+	// The GPU device the head draws this window with, when it shares one (only consulted with the latch on).
+	private static IHeadGraphiteDevice? ResolveHeadDevice(XamlRoot xamlRoot) =>
+		ApiExtensibility.CreateInstance<IHeadGraphiteDevice>(xamlRoot, out var head) ? head : null;
 
 	private void HookXamlRoot(XamlRoot? xamlRoot)
 	{
@@ -717,7 +716,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		_canvasVisual?.Invalidate();
 	}
 
-	private void OnDeviceOptionsChanged(WebGpuSkiaDeviceOptions? options)
+	private void OnDeviceOptionsChanged(WebGpuDeviceOptions? options)
 	{
 		_engine.DeviceOptions = options;
 		_scheduler.Invalidate();

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.WebGpu.Tests;
 

@@ -1,7 +1,7 @@
 #nullable enable
 
 using CodeBrix.Terminal.Engine;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TerminalView.Rendering;
 

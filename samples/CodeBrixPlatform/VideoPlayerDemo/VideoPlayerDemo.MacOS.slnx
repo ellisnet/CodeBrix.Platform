@@ -24,7 +24,6 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
@@ -37,8 +36,6 @@
   <Folder Name="/Platform/AddIns/">
     <Project Path="../../../src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Skia.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Core.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.Core.csproj" />
   </Folder>
   <Folder Name="/Platform/Tools/">
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />

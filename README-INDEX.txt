@@ -12,17 +12,18 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
   AGENT-README.txt
       CodeBrix.Platform.ApacheLicenseForever,
       CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever,
-      CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever,
-      CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever,
-      CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever,
-      CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever,
+      CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever,
+      CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever,
       CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever,
       CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever,
       CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever
           The cross-platform WinUI-XAML framework rendered with Skia, its base Skia
-          runtime, and the six shipping platform heads (Win32, WPF, X11, Wayland,
-          Linux frame buffer and macOS) plus the IDE-only emulated frame buffer
-          head. START HERE for any CodeBrix.Platform application.
+          runtime, and the platform heads (Linux desktop, Windows, macOS and Linux
+          frame buffer) plus the IDE-only emulated frame buffer head. START HERE for
+          any CodeBrix.Platform application.
+          Also covers SKCanvasElement (custom Skia drawing), choosing the renderer,
+          and moving an application from the earlier head packages and SkiaSharp
+          (MIGRATING FROM THE EARLIER HEADS AND SKIASHARP).
           Includes independent UseSystemAppName("My App") and UseSystemMenuBar()
           options in UseMacOS(...), the first-visible
           MenuBar selection rule, and native menu behavior. Native build details:
@@ -68,14 +69,10 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
         without WebGPU): what each page shows, the direct-rendering opt-in
         lines, and how to run the PlayTests.
 
-  src/AddIns/Platform.WinUI.Graphics2DSK/AGENT-README.txt
-      CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever
-          Immediate-mode 2D drawing: one XAML element you draw into with SkiaSharp.
-
-  src/AddIns/Platform.WinUI.Graphics3DGL/AGENT-README.txt
+  src/AddIns/Platform.UI.Graphics3DGL/AGENT-README.txt
       CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever
-          OpenGL for a XAML page: two GPU-rendered elements plus two helpers for
-          off-screen GPU work.
+          OpenGL for a XAML page: an element rendered with your own OpenGL code, and a
+          helper for off-screen OpenGL work.
 
   src/AddIns/Platform.UI.Lottie/AGENT-README.txt
       CodeBrix.Platform.Lottie.ApacheLicenseForever
@@ -87,19 +84,13 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
 
   src/AddIns/CodeBrix.Platform.SkiaSharp.Views/AGENT-README.txt
       CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever
-          The SkiaSharp XAML view types (SKXamlCanvas and friends) in SkiaSharp's own
-          namespace, for CodeBrix.Platform applications.
+          SKXamlCanvas, in SkiaSharp's own namespace, for applications that must draw
+          with SkiaSharp itself. The framework does not use SkiaSharp.
 
   src/AddIns/Platform.UI.MediaPlayer.Skia/AGENT-README.txt
-      CodeBrix.Platform.MediaPlayer.LgplLicenseForever,
-      CodeBrix.Platform.WinUI.MediaPlayer.Skia.Win32.LgplLicenseForever,
-      CodeBrix.Platform.WinUI.MediaPlayer.Skia.X11.LgplLicenseForever
+      CodeBrix.Platform.MediaPlayer.LgplLicenseForever
           Makes the XAML MediaPlayerElement (audio and video playback) work on the
-          Skia heads, via LibVLC. The same file is packed as the AGENT-README of the
-          two superseded native-child-window projects that carry the other two ids
-          above; those projects are packable and self-pack on a Release build, but
-          they are excluded from the central pack driver and are never published -
-          use the CodeBrix.Platform.MediaPlayer.LgplLicenseForever package instead.
+          Linux, Windows and frame buffer heads, via LibVLC.
 
   src/AddIns/Platform.UI.AdvancedTextEdit/AGENT-README.txt
       CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever
@@ -146,7 +137,7 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
   src/AddIns/Platform.UI.WebGpu/AGENT-README.txt
       CodeBrix.Platform.WebGpu.ApacheLicenseForever
           WebGPU rendering in a XAML element (WebGpuRenderView) on every head:
-          frame drivers, the Readback and direct GPU render paths, a SkiaSharp
+          frame drivers, the Readback and direct GPU render paths, a Skia
           overlay, device choice and information, and the native-module
           hand-off and module contract. The same element exists in
           CodeBrix.Android.
@@ -189,8 +180,7 @@ GENERAL
       The family-wide catalogue of the CodeBrix.Platform packages.
   NOT-IMPLEMENTED.md
       What a "not implemented" exception from the framework means, and what to do
-      about it; also the features implemented for every head but not yet verified
-      on all of them.
+      about it.
   src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/README.md
       Human-facing overview for the PlayTest OpenGL provider package (its
       package README).

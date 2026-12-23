@@ -1,25 +1,22 @@
 <Solution>
   <!-- CodeBrix.Platform.Linux.slnx
-       Linux-buildable subset of CodeBrix.Platform.Windows.slnx. Four projects
+       Linux-buildable subset of CodeBrix.Platform.Windows.slnx. Three projects
        from the Windows solution are omitted because they require Windows-host-only
        WinAppSDK build tooling that cannot run on Linux even with
        EnableWindowsTargeting=true (see Directory.Build.props for that flag):
 
          - tools/ResourcesExtractor/ResourcesExtractor/ResourcesExtractor.csproj
              needs XamlCompiler.exe (Win32 PE binary; exits 126 on Linux).
-         - src/Platform.UI.Toolkit/Platform.UI.Toolkit.Windows.csproj
+         - src/Platform.UI.Toolkit/Platform.UI.Toolkit.WinUI.csproj
              same XamlCompiler.exe dependency.
-         - src/AddIns/Platform.WinUI.Graphics2DSK/Platform.WinUI.Graphics2DSK.Windows.csproj
-             needs Microsoft.Build.Packaging.Pri.Tasks.dll (PRI generator), which
-             is not present in the Linux .NET SDK's VisualStudio MSBuild path.
-         - src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Windows.csproj
-             its only ProjectReference is to Uno.UI.Toolkit.Windows above, so
+         - src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.WinUI.csproj
+             its only ProjectReference is to Platform.UI.Toolkit.WinUI above, so
              excluding the dependency forces this consumer out too.
 
-       Build these four on a Windows host using CodeBrix.Platform.Windows.slnx.
-       All other Windows-targeting projects (-windows WPF, plus the
+       Build these three on a Windows host using CodeBrix.Platform.Windows.slnx.
+       All other Windows-targeting projects (the
        -windows10.0.19041.0 WinAppSDK projects that don't trigger XAML compilation
-       or PRI generation — e.g. Uno.UI.MSAL.Windows) build cleanly on Linux with
+       or PRI generation — e.g. Platform.UI.MSAL.WinUI) build cleanly on Linux with
        EnableWindowsTargeting=true and remain in scope here. -->
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
@@ -53,11 +50,9 @@
     <Project Path="src/Platform.UI/Platform.UI.Skia.csproj" />
     <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj" />
     <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj" />
-    <!-- CodeBrix.Platform Linux solution: Uno.UI.Toolkit.Windows excluded — WinAppSDK
+    <!-- CodeBrix.Platform Linux solution: Platform.UI.Toolkit.WinUI excluded — WinAppSDK
          XAML compilation needs Win32 XamlCompiler.exe (exit 126 on Linux). Build on
          Windows via CodeBrix.Platform.Windows.slnx. -->
-    <Project Path="src/Platform.UI.XamlHost/Platform.UI.XamlHost.Skia.csproj" />
-    <Project Path="src/Platform.UI.XamlHost.Skia.Wpf/Platform.UI.XamlHost.Skia.Wpf.csproj" />
     <Project Path="src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
     <Project Path="src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj" />
     <Project Path="src/Platform.UI.FluentTheme.v2/Platform.UI.FluentTheme.v2.Core.csproj" />
@@ -66,15 +61,14 @@
     <Project Path="src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
+    <!-- The three desktop heads (SDL3 windows). They are plain net10.0 and build on every OS; each runs on its own. The
+         native library of the macOS head is built on a Mac only. -->
+    <Project Path="src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
+    <Project Path="src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Solution Items/src/">
     <File Path="src/Directory.Build.props" />
@@ -107,25 +101,18 @@
     <Project Path="src/AddIns/Platform.AppSettings/Platform.AppSettings.csproj" />
     <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.MediaPlayer.Skia.Win32/Platform.UI.MediaPlayer.Skia.Win32.csproj" />
     <Project Path="src/AddIns/Platform.UI.MediaPlayer.Skia/Platform.UI.MediaPlayer.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.MediaPlayer.Skia.X11/Platform.UI.MediaPlayer.Skia.X11.csproj" />
     <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.Reference.csproj" />
     <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.Windows.csproj" />
+    <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.WinUI.csproj" />
     <Project Path="src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Skia.csproj" />
     <Project Path="src/AddIns/Platform.UI.TextLayout/Platform.UI.TextLayout.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Skia.csproj" />
     <Project Path="src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.WinUI.Graphics2DSK/Platform.WinUI.Graphics2DSK.Core.csproj" />
-    <!-- CodeBrix.Platform Linux solution: Uno.WinUI.Graphics2DSK.Windows excluded —
-         WinAppSDK PRI generation needs Microsoft.Build.Packaging.Pri.Tasks.dll, which
-         the Linux .NET SDK does not ship under Microsoft/VisualStudio/v18.0/AppxPackage/.
-         Build on Windows via CodeBrix.Platform.Windows.slnx. -->
-    <Project Path="src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.csproj" />
-    <Project Path="src/AddIns/Platform.WinUI.Graphics3DGL/Platform.WinUI.Graphics3DGL.Core.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.Core.csproj" />
   </Folder>
   <Folder Name="/Tools/">
     <Project Path="src/Platform.Analyzers/Platform.Analyzers.csproj" />
@@ -154,8 +141,8 @@
     <Project Path="src/Platform.UI.Runtime.Skia.Tests/Platform.UI.Runtime.Skia.Tests.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.Tests/Platform.UI.Runtime.Skia.PlayTest.Tests.csproj" />
     <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.WebGpu.Tests/Platform.UI.Runtime.Skia.PlayTest.WebGpu.Tests.csproj" />
-    <!-- CodeBrix.Platform Linux solution: Uno.UI.RuntimeTests.Windows excluded — its only
-         ProjectReference is to Platform.UI.Toolkit.Windows.csproj (which is itself excluded above
+    <!-- CodeBrix.Platform Linux solution: Platform.UI.RuntimeTests.WinUI excluded — its only
+         ProjectReference is to Platform.UI.Toolkit.WinUI.csproj (which is itself excluded above
          due to the XamlCompiler.exe dependency), so it cannot be satisfied on Linux. Build
          on Windows via CodeBrix.Platform.Windows.slnx. -->
     <Project Path="src/Platform.Foundation/Platform.Foundation.Tests.csproj" />
@@ -236,5 +223,139 @@
     <Project Path="src/UIReqs/Platform.UI.AddIn.AudioPlayer.Portrait/Platform.UI.AddIn.AudioPlayer.UIReqs.Portrait.csproj" />
     <Project Path="src/UIReqs/Platform.UI.AddIn.Graphics3DGL/Platform.UI.AddIn.Graphics3DGL.UIReqs.csproj" />
     <Project Path="src/UIReqs/Platform.UI.AddIn.Graphics3DGL.Portrait/Platform.UI.AddIn.Graphics3DGL.UIReqs.Portrait.csproj" />
+  </Folder>
+  <!-- The sample applications, built from this source tree. Every head is plain net10.0 and builds on every OS; each runs on
+       its own. Not here: KeyPressTester_packages and EmulateFrameBufferDemo, which consume the published packages, and the
+       shared .UI projects, which are in each sample's own solutions. -->
+  <Folder Name="/Samples/" />
+  <Folder Name="/Samples/AdvancedTextEditDemo/">
+    <Project Path="samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.Core/AdvancedTextEditDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.Linux/AdvancedTextEditDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.LinuxFrameBuffer/AdvancedTextEditDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.MacOS/AdvancedTextEditDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AdvancedTextEditDemo/src/AdvancedTextEditDemo.Windows/AdvancedTextEditDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/AudioPlayerDemo/">
+    <Project Path="samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.Core/AudioPlayerDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.Linux/AudioPlayerDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.LinuxFrameBuffer/AudioPlayerDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.MacOS/AudioPlayerDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/AudioPlayerDemo/AudioPlayerDemo.Windows/AudioPlayerDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/CommandBarDemo/">
+    <Project Path="samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.Core/CommandBarDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.Linux/CommandBarDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.LinuxFrameBuffer/CommandBarDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.MacOS/CommandBarDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/CommandBarDemo/CommandBarDemo.Windows/CommandBarDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/EvaluateUIElementsDemo/">
+    <Project Path="samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.Core/EvaluateUIElementsDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.Linux/EvaluateUIElementsDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.LinuxFrameBuffer/EvaluateUIElementsDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.MacOS/EvaluateUIElementsDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/EvaluateUIElementsDemo/EvaluateUIElementsDemo.Windows/EvaluateUIElementsDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/FileFolderDialogDemo/">
+    <Project Path="samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.Core/FileFolderDialogDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.Linux/FileFolderDialogDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.LinuxFrameBuffer/FileFolderDialogDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.MacOS/FileFolderDialogDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FileFolderDialogDemo/FileFolderDialogDemo.Windows/FileFolderDialogDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/FlexPanelDemo/">
+    <Project Path="samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.Core/FlexPanelDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.Linux/FlexPanelDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.LinuxFrameBuffer/FlexPanelDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.MacOS/FlexPanelDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/FlexPanelDemo/FlexPanelDemo.Windows/FlexPanelDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/JustBetweenUs/">
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Core/JustBetweenUs.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Encryption/JustBetweenUs.Encryption.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Linux/JustBetweenUs.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.LinuxFrameBuffer/JustBetweenUs.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.MacOS/JustBetweenUs.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Windows/JustBetweenUs.Windows.csproj" />
+    <Project Path="samples/CodeBrixPlatform/JustBetweenUs/Tests/JustBetweenUs.Encryption.Tests/JustBetweenUs.Encryption.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Samples/KeyPressTester/">
+    <Project Path="samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.Core/KeyPressTester.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.Linux/KeyPressTester.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.LinuxFrameBuffer/KeyPressTester.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.MacOS/KeyPressTester.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/KeyPressTester/KeyPressTester.Windows/KeyPressTester.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/MediaPlayerDemo/">
+    <Project Path="samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.Core/MediaPlayerDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.Linux/MediaPlayerDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.LinuxFrameBuffer/MediaPlayerDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.MacOS/MediaPlayerDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/MediaPlayerDemo/MediaPlayerDemo.Windows/MediaPlayerDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/ParityDemo/">
+    <Project Path="samples/CodeBrixPlatform/ParityDemo/ParityDemo.Core/ParityDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/ParityDemo/ParityDemo.Linux/ParityDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/ParityDemo/ParityDemo.Windows/ParityDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/PlayTestDemo/">
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.Core/PlayTestDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.Linux/PlayTestDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.LinuxFrameBuffer/PlayTestDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.MacOS/PlayTestDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/src/PlayTestDemo.Windows/PlayTestDemo.Windows.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.NoOpenGL.PlayTests/PlayTestDemo.NoOpenGL.PlayTests.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlayTestDemo/tests/PlayTestDemo.PlayTests/PlayTestDemo.PlayTests.csproj" />
+  </Folder>
+  <Folder Name="/Samples/PlotterViewDemo/">
+    <Project Path="samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.Core/PlotterViewDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.Linux/PlotterViewDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.LinuxFrameBuffer/PlotterViewDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.MacOS/PlotterViewDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/PlotterViewDemo/src/PlotterViewDemo.Windows/PlotterViewDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/SkiaSharpViewsDemo/">
+    <Project Path="samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.Core/SkiaSharpViewsDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.Linux/SkiaSharpViewsDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.LinuxFrameBuffer/SkiaSharpViewsDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.MacOS/SkiaSharpViewsDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/SkiaSharpViewsDemo/src/SkiaSharpViewsDemo.Windows/SkiaSharpViewsDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/TerminalViewDemo/">
+    <Project Path="samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.Core/TerminalViewDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.Linux/TerminalViewDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.LinuxFrameBuffer/TerminalViewDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.MacOS/TerminalViewDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TerminalViewDemo/src/TerminalViewDemo.Windows/TerminalViewDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/TriPaneViewDemo/">
+    <Project Path="samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.Core/TriPaneViewDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.Linux/TriPaneViewDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.LinuxFrameBuffer/TriPaneViewDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.MacOS/TriPaneViewDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/TriPaneViewDemo/TriPaneViewDemo.Windows/TriPaneViewDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/VideoPlayerDemo/">
+    <Project Path="samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.Core/VideoPlayerDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.Linux/VideoPlayerDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.LinuxFrameBuffer/VideoPlayerDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.MacOS/VideoPlayerDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/VideoPlayerDemo/VideoPlayerDemo.Windows/VideoPlayerDemo.Windows.csproj" />
+  </Folder>
+  <Folder Name="/Samples/WebGpuDemo/">
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Core/WebGpuDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Linux/WebGpuDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.LinuxFrameBuffer/WebGpuDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.MacOS/WebGpuDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Windows/WebGpuDemo.Windows.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/tests/WebGpuDemo.NoWebGpu.PlayTests/WebGpuDemo.NoWebGpu.PlayTests.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebGpuDemo/tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj" />
+  </Folder>
+  <Folder Name="/Samples/WebViewDemo/">
+    <Project Path="samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.Core/WebViewDemo.Core.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.Linux/WebViewDemo.Linux.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.LinuxFrameBuffer/WebViewDemo.LinuxFrameBuffer.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.MacOS/WebViewDemo.MacOS.csproj" />
+    <Project Path="samples/CodeBrixPlatform/WebViewDemo/WebViewDemo.Windows/WebViewDemo.Windows.csproj" />
   </Folder>
 </Solution>

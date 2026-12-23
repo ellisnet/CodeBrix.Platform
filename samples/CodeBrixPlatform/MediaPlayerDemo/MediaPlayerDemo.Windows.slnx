@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -43,7 +41,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="MediaPlayerDemo.Core/MediaPlayerDemo.Core.csproj" />
+  <Project Path="MediaPlayerDemo.Windows/MediaPlayerDemo.Windows.csproj" />
   <Project Path="MediaPlayerDemo.UI/MediaPlayerDemo.UI.shproj" Id="7d71149e-519b-41e6-b8d0-58e82613a098" />
-  <Project Path="MediaPlayerDemo.Win32Skia/MediaPlayerDemo.Win32Skia.csproj" />
-  <Project Path="MediaPlayerDemo.WinWpfSkia/MediaPlayerDemo.WinWpfSkia.csproj" />
 </Solution>

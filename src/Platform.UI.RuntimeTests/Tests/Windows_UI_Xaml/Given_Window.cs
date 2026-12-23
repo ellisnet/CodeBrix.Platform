@@ -389,7 +389,7 @@ public class Given_Window
 	}
 
 	[TestMethod]
-	[PlatformCondition(ConditionMode.Include, RuntimeTestPlatforms.SkiaWin32 | RuntimeTestPlatforms.SkiaX11)]
+	[PlatformCondition(ConditionMode.Include, RuntimeTestPlatforms.SkiaWindows | RuntimeTestPlatforms.SkiaLinux)]
 	[RunsOnUIThread]
 	public async Task When_FullScreen_After_Activate()
 	{

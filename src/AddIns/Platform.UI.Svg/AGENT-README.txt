@@ -11,7 +11,7 @@ already defines SvgImageSource, its UriSource / RasterizePixelWidth /
 RasterizePixelHeight properties, its Opened / OpenFailed events and the Image
 control's handling of it - but the core has no SVG parser. This package plugs
 one in: an ISvgProvider implementation (SvgProvider) that parses the SVG bytes
-with CodeBrix.SkiaSvg into a Skia picture and hands the Image control a canvas
+with CodeBrix.GraphicsCore.Svg into a Skia picture and hands the Image control a canvas
 element that draws that picture, as vectors, at whatever size the Image is
 arranged to.
 
@@ -24,9 +24,9 @@ registry at compile time (see INSTALLATION).
 
 Target: .NET 10 or later. One Skia runtime assembly serves every Skia head.
 
-Provenance: the SVG add-in of the upstream project, re-based on CodeBrix.SkiaSvg
-(the CodeBrix port of the Svg.Skia library) instead of the upstream's Svg.Skia
-dependency. Namespace CodeBrix.Platform.UI.Svg; do not use the upstream
+Provenance: the SVG add-in of the upstream project, re-based on
+CodeBrix.GraphicsCore.Svg (the CodeBrix port of the Svg.Skia library) instead of
+the upstream's Svg.Skia dependency. Namespace CodeBrix.Platform.UI.Svg; do not use the upstream
 namespace.
 
 INSTALLATION
@@ -45,10 +45,7 @@ Never add it to a head project.
 NuGet dependencies (pulled automatically):
   - CodeBrix.Platform.ApacheLicenseForever            the core framework
                                                       (SvgImageSource lives here)
-  - CodeBrix.SkiaSvg.MitLicenseForever                the SVG parser/renderer
-  - CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever  the Skia canvas the
-                                                      picture is drawn on
-  - CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever
+  - CodeBrix.GraphicsCore.Svg.ApacheLicenseForever    the SVG parser/renderer
 
 HOW IT ACTIVATES: CodeBrix.Platform.UI.Svg.dll carries
 [assembly: ApiExtension(typeof(ISvgProvider), typeof(SvgProvider))]. The XAML
@@ -64,8 +61,8 @@ registered, SVG images stay empty. To use SVG on this platform, install the
 CodeBrix.Platform.Svg.ApacheLicenseForever package." - and every Image stays
 blank. That message is the symptom of a missing or mis-placed reference.
 
-Requirements: a Skia head (Windows Win32 or WPF host, Linux X11 / Wayland /
-frame buffer, macOS). No system package to install.
+Requirements: a Skia head (Linux desktop or frame buffer, Windows, macOS). No
+system package to install.
 
 KEY NAMESPACES / USINGS
 =======================
@@ -116,7 +113,7 @@ Semantics (verified in the core and in this package):
     SOURCE URI FORMS) and handed to SvgProvider.TryLoadSvgDataAsync.
   - Parsing runs on a thread-pool thread. Success raises Opened (and the
     provider's SourceLoaded, which the Image control listens to); a document
-    CodeBrix.SkiaSvg cannot parse raises OpenFailed with
+    CodeBrix.GraphicsCore.Svg cannot parse raises OpenFailed with
     Status = InvalidFormat. A URI that cannot be fetched at all produces no
     picture and the Image stays blank - OpenFailed is NOT raised for a fetch
     failure, only for a parse failure. Treat the Opened / OpenFailed handlers
@@ -370,8 +367,8 @@ PERFORMANCE TIPS
   - Changing RasterizePixelWidth/Height re-renders the bitmap synchronously
     on the thread that sets the property; do not animate those values.
   - Keep SVGs simple: filters, masks and text are the expensive constructs
-    in any Skia-based SVG renderer; see the CodeBrix.SkiaSvg guide for what
-    is and is not supported.
+    in any Skia-based SVG renderer; see the CodeBrix.GraphicsCore.Svg guide
+    for what is and is not supported.
 
 COMMON PITFALLS TO AVOID
 ========================
@@ -400,11 +397,11 @@ WHAT THIS PACKAGE DOES NOT DO
 =============================
   - It is not an SVG API. It exposes no document model, no element access,
     no hit testing and no export; it renders a whole SVG file into an Image.
-    For programmatic SVG work use CodeBrix.SkiaSvg.MitLicenseForever directly
-    (it is already a dependency) - see its guide:
-        https://github.com/ellisnet/CodeBrix.SkiaSvg/blob/main/AGENT-README.txt
-  - It supports the SVG feature subset that CodeBrix.SkiaSvg supports, no
-    more. Unsupported elements, filters and CSS constructs are listed in that
+    For programmatic SVG work use CodeBrix.GraphicsCore.Svg.ApacheLicenseForever
+    directly (it is already a dependency) - see its guide, the AGENT-README.txt
+    inside that package.
+  - It supports the SVG feature subset that CodeBrix.GraphicsCore.Svg supports,
+    no more. Unsupported elements, filters and CSS constructs are listed in that
     package's "COMMON PITFALLS TO AVOID" and "WHAT THIS LIBRARY DOES NOT DO"
     sections rather than restated here.
   - It does not animate SVGs (SMIL / CSS animation); use the Lottie add-in for
@@ -416,7 +413,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - JustBetweenUs sample (all six Skia heads): an EmbeddedImage control that
+  - JustBetweenUs sample (every head): an EmbeddedImage control that
     loads .svg embedded resources through SvgImageSource.SetSourceAsync and
     ms-appx / https .svg URIs through UriSource, used by the page's buttons.
       https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
@@ -433,8 +430,8 @@ QUICK REFERENCE CARD
 Package:    CodeBrix.Platform.Svg.ApacheLicenseForever   (reference in .Core)
 Assemblies: CodeBrix.Platform.UI.Svg.Core.dll + CodeBrix.Platform.UI.Svg.dll
             (invisible: app code uses core types)
-Companion:  CodeBrix.SkiaSvg.MitLicenseForever (dependency; the parser)
-            https://github.com/ellisnet/CodeBrix.SkiaSvg/blob/main/AGENT-README.txt
+Companion:  CodeBrix.GraphicsCore.Svg.ApacheLicenseForever (dependency; the
+            parser; its guide is the AGENT-README.txt inside that package)
 See also:   Lottie animation add-in - src/AddIns/Platform.UI.Lottie/AGENT-README.txt
 
     <Image Width="96" Height="96">

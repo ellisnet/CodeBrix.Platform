@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -43,7 +41,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="src/PlotterViewDemo.Core/PlotterViewDemo.Core.csproj" />
+  <Project Path="src/PlotterViewDemo.Windows/PlotterViewDemo.Windows.csproj" />
   <Project Path="src/PlotterViewDemo.UI/PlotterViewDemo.UI.shproj" Id="c8da87c0-83d3-42a7-8794-a3a99530e7a8" />
-  <Project Path="src/PlotterViewDemo.Win32Skia/PlotterViewDemo.Win32Skia.csproj" />
-  <Project Path="src/PlotterViewDemo.WinWpfSkia/PlotterViewDemo.WinWpfSkia.csproj" />
 </Solution>

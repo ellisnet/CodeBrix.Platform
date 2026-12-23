@@ -15,13 +15,13 @@ using System.Diagnostics.CodeAnalysis;
 
 
 #if !__NETSTD_REFERENCE__
-using CodeBrix.SkiaSvg.ShimSkiaSharp;
-using CodeBrix.SkiaSvg;
-using CodeBrix.SkiaSvg.Model;
+using CodeBrix.GraphicsCore.Svg.ShimSkia;
+using CodeBrix.GraphicsCore.Svg;
+using CodeBrix.GraphicsCore.Svg.Model;
 using CodeBrix.Platform.UI.Xaml.Media;
-using SkiaSharp;
-using SKCanvas = SkiaSharp.SKCanvas;
-using SKMatrix = SkiaSharp.SKMatrix;
+using CodeBrix.GraphicsCore.Skia;
+using SKCanvas = CodeBrix.GraphicsCore.Skia.SKCanvas;
+using SKMatrix = CodeBrix.GraphicsCore.Skia.SKMatrix;
 #else
 #pragma warning disable CS0067
 #endif

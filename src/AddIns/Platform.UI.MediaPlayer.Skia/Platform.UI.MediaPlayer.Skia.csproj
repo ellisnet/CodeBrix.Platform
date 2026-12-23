@@ -33,7 +33,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="CodeBrix.Platform.MediaPlayerCore.LgplLicenseForever" Version="3.0.278.1171" />
-		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 
 		<!-- Platform.UI.Skia packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the
 		     same family version as this build (the whole family ships together). Extensions.Logging is

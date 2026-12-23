@@ -3,7 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.UI.Composition;
 using Windows.Foundation;

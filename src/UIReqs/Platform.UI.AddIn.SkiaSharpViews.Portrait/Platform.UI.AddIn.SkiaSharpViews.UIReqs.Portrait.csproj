@@ -16,4 +16,10 @@
 		<ProjectReference Include="..\..\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
 	</ItemGroup>
 
+	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+		<!-- SkiaSharp's own natives, as a consuming application must add them: the add-in depends on
+		     SkiaSharp only. The framework's Skia natives (CodeBrix.GraphicsCore) come from the harness. -->
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+	</ItemGroup>
+
 </Project>

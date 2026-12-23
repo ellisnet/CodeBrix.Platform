@@ -7,7 +7,7 @@ using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using CodeBrix.Platform.UI.TextLayout;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 

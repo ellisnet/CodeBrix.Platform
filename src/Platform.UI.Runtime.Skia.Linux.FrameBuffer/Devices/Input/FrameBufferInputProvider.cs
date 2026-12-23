@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Runtime.Skia;
 
-namespace CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer
+namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer
 
 unsafe internal class FrameBufferInputProvider : IDisposable
 {

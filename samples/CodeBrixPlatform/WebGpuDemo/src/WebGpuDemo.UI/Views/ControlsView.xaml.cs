@@ -60,7 +60,7 @@ public sealed partial class ControlsView : UserControl
         if (View.FrameDriver != WebGpuFrameDriver.Continuous || count % 15 == 0) ShowFrameCount(count);
     }
 
-    // The head's paint: SkiaSharp only, and only text the frame's thread already prepared.
+    // The head's paint: Skia only, and only text the frame's thread already prepared.
     private void OnOverlay(object sender, WebGpuOverlayEventArgs e) => _hud.Draw(e.Canvas);
 
     private void OnRenderPathChanged(object sender, WebGpuRenderPathChangedEventArgs e)

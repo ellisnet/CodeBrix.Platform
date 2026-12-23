@@ -5,6 +5,47 @@
 #import "CDBRXPickers.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
+static codebrix_picker_completed_fn_ptr picker_completed;
+
+void codebrix_set_picker_callback(codebrix_picker_completed_fn_ptr p)
+{
+    picker_completed = p;
+}
+
+static void complete_picker(int64_t context, NSArray<NSURL*> * _Nullable urls)
+{
+    int32_t count = 0;
+    char **paths = NULL;
+    if (urls.count > 0) {
+        paths = (char **)calloc(urls.count, sizeof(char*));
+        for (NSURL *url in urls) {
+            // copied, since UTF8String only lives as long as its string
+            const char *path = url.path.UTF8String;
+            if (path) {
+                paths[count++] = strdup(path);
+            }
+        }
+    }
+#if DEBUG
+    NSLog(@"complete_picker %lld -> %d path(s) %@", context, count, urls);
+#endif
+    picker_completed(context, paths, count);
+    for (int32_t i = 0; i < count; i++) {
+        free(paths[i]);
+    }
+    free(paths);
+}
+
+// never `runModal`: it would stop the main loop, which SDL runs, until the user is done
+static void show_panel(NSSavePanel *panel, NSWindow * _Nullable window, void (^completed)(NSModalResponse result))
+{
+    if (window) {
+        [panel beginSheetModalForWindow:window completionHandler:completed];
+    } else {
+        [panel beginWithCompletionHandler:completed];
+    }
+}
+
 NSURL* get_best_location(int32_t suggestedStartLocation)
 {
     NSSearchPathDirectory path;
@@ -67,7 +108,7 @@ NSArray<UTType*>* get_allowed(char* filters[], int filterSize)
     return allowed;
 }
 
-char* codebrix_pick_single_folder(const char* _Nullable prompt, const char* _Nullable identifier, int32_t suggestedStartLocation)
+void codebrix_pick_single_folder(NSWindow* _Nullable window, int64_t context, const char* _Nullable prompt, const char* _Nullable identifier, PickerLocationId suggestedStartLocation)
 {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     // based on settings from uno/src/Platform.UWP/Storage/Pickers/FolderPicker.macOS.cs
@@ -82,23 +123,12 @@ char* codebrix_pick_single_folder(const char* _Nullable prompt, const char* _Nul
         panel.prompt = [NSString stringWithUTF8String:prompt];
     }
 
-    if ([panel runModal] == NSModalResponseOK) {
-        NSURL *url = panel.URL;
-        if (url) {
-#if DEBUG
-            NSLog(@"codebrix_pick_single_folder -> %s", url.path.UTF8String);
-#endif
-            // we need to dupe since it's NS_RETURNS_INNER_POINTER and dotnet will (try to) free it
-            return strdup(url.path.UTF8String);
-        }
-    }
-#if DEBUG
-    NSLog(@"codebrix_pick_single_folder -> nil");
-#endif
-    return nil;
+    show_panel(panel, window, ^(NSModalResponse result) {
+        complete_picker(context, result == NSModalResponseOK && panel.URL ? @[panel.URL] : nil);
+    });
 }
 
-char* codebrix_pick_single_file(const char* _Nullable prompt, const char* _Nullable identifier, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
+void codebrix_pick_single_file(NSWindow* _Nullable window, int64_t context, const char* _Nullable prompt, const char* _Nullable identifier, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
 {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     // based on settings from uno/src/Platform.UWP/Storage/Pickers/FileOpenPicker.macOS.cs
@@ -114,23 +144,12 @@ char* codebrix_pick_single_file(const char* _Nullable prompt, const char* _Nulla
         panel.prompt = [NSString stringWithUTF8String:prompt];
     }
 
-    if ([panel runModal] == NSModalResponseOK) {
-        NSURL *url = panel.URL;
-        if (url) {
-#if DEBUG
-            NSLog(@"codebrix_pick_single_open_file -> %s", url.path.UTF8String);
-#endif
-            // we need to dupe since it's NS_RETURNS_INNER_POINTER and dotnet will (try to) free it
-            return strdup(url.path.UTF8String);
-        }
-    }
-#if DEBUG
-    NSLog(@"codebrix_pick_single_open_file -> nil");
-#endif
-    return nil;
+    show_panel(panel, window, ^(NSModalResponse result) {
+        complete_picker(context, result == NSModalResponseOK && panel.URL ? @[panel.URL] : nil);
+    });
 }
 
-char** codebrix_pick_multiple_files(const char* _Nullable prompt, const char* _Nullable identifier, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
+void codebrix_pick_multiple_files(NSWindow* _Nullable window, int64_t context, const char* _Nullable prompt, const char* _Nullable identifier, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
 {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     // based on settings from uno/src/Platform.UWP/Storage/Pickers/FileOpenPicker.macOS.cs
@@ -146,30 +165,12 @@ char** codebrix_pick_multiple_files(const char* _Nullable prompt, const char* _N
         panel.prompt = [NSString stringWithUTF8String:prompt];
     }
 
-    if ([panel runModal] == NSModalResponseOK) {
-        NSArray<NSURL*> *urls = panel.URLs;
-        if (urls) {
-            NSUInteger count = urls.count;
-            char **array = (char **)malloc((count + 1) * sizeof(char*));
-            for (NSUInteger i = 0; i < count; i++) {
-                // we need to dupe since it's NS_RETURNS_INNER_POINTER and dotnet will (try to) free it
-                char *url = strdup([urls objectAtIndex:i].path.UTF8String);
-                array[i] = url;
-#if DEBUG
-                NSLog(@"codebrix_pick_multiple_files -> %lu %s", i, url);
-#endif
-            }
-            array[count] = nil;
-            return array;
-        }
-    }
-#if DEBUG
-    NSLog(@"codebrix_pick_multiple_files -> nil");
-#endif
-    return nil;
+    show_panel(panel, window, ^(NSModalResponse result) {
+        complete_picker(context, result == NSModalResponseOK ? panel.URLs : nil);
+    });
 }
 
-char* codebrix_pick_save_file(const char* _Nullable prompt, const char* _Nullable identifier, const char* _Nullable suggestedFileName, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
+void codebrix_pick_save_file(NSWindow* _Nullable window, int64_t context, const char* _Nullable prompt, const char* _Nullable identifier, const char* _Nullable suggestedFileName, PickerLocationId suggestedStartLocation, char* filters[], int filterSize)
 {
     NSSavePanel *panel = [NSSavePanel savePanel];
     // based on settings from uno/src/Platform.UWP/Storage/Pickers/FileSavePicker.macOS.cs
@@ -185,18 +186,8 @@ char* codebrix_pick_save_file(const char* _Nullable prompt, const char* _Nullabl
     if (suggestedFileName) {
         panel.nameFieldStringValue = [NSString stringWithUTF8String:suggestedFileName];
     }
-    if ([panel runModal] == NSModalResponseOK) {
-        NSURL *url = panel.URL;
-        if (url) {
-#if DEBUG
-            NSLog(@"codebrix_pick_single_save_file -> %s", url.path.UTF8String);
-#endif
-            // we need to dupe since it's NS_RETURNS_INNER_POINTER and dotnet will (try to) free it
-            return strdup(url.path.UTF8String);
-        }
-    }
-#if DEBUG
-    NSLog(@"codebrix_pick_single_save_file -> nil");
-#endif
-    return nil;
+
+    show_panel(panel, window, ^(NSModalResponse result) {
+        complete_picker(context, result == NSModalResponseOK && panel.URL ? @[panel.URL] : nil);
+    });
 }

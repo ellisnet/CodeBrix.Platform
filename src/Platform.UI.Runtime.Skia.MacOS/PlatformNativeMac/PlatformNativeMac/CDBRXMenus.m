@@ -169,6 +169,17 @@ void codebrix_menu_set_callback(codebrix_menu_callback callback)
     menuCallback = callback;
 }
 
+// SDL gives an application that brings no main menu a standard one. AppKit runs
+// the shortcuts of its Window menu (Cmd+W closes, Cmd+M minimizes, Ctrl+Cmd+F is
+// full screen) besides handing the key to the application, which may have its own
+// use for it. Leave the entries and take the shortcuts away. A main menu from the
+// bundle's nib is the application's own and stays as it is.
+void codebrix_menu_release_window_shortcuts(void)
+{
+    if ([NSBundle.mainBundle objectForInfoDictionaryKey:@"NSMainNibFile"]) { return; }
+    for (NSMenuItem *item in NSApp.windowsMenu.itemArray) { item.keyEquivalent = @""; }
+}
+
 void *codebrix_menu_create(NSWindow *window, int64_t context, const char *title)
 {
     if (!systemMenus) {

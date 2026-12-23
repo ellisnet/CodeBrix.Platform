@@ -16,21 +16,22 @@
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	</PropertyGroup>
 
-	<!-- The family's locked SkiaSharp version, read from the ONE place it is declared
-	     (src/Directory.Build.targets, $(SkiaSharpVersion)), so this tool can never drift from it. -->
+	<!-- The family's CodeBrix.GraphicsCore version, read from the ONE place it is declared
+	     (src/Directory.Build.targets, $(CodeBrixGraphicsCoreVersion)), so this tool can never drift from it. -->
 	<PropertyGroup>
 		<_FamilyBuildTargets>$(MSBuildThisFileDirectory)..\..\src\Directory.Build.targets</_FamilyBuildTargets>
-		<FamilySkiaSharpVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_FamilyBuildTargets)')), '&lt;SkiaSharpVersion&gt;([^&lt;]+)&lt;/SkiaSharpVersion&gt;').Groups[1].Value)</FamilySkiaSharpVersion>
+		<FamilyGraphicsCoreVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_FamilyBuildTargets)')), '&lt;CodeBrixGraphicsCoreVersion&gt;([^&lt;]+)&lt;/CodeBrixGraphicsCoreVersion&gt;').Groups[1].Value)</FamilyGraphicsCoreVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp" Version="$(FamilySkiaSharpVersion)" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="$(FamilySkiaSharpVersion)" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" Version="$(FamilyGraphicsCoreVersion)" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" Version="$(FamilyGraphicsCoreVersion)" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever" Version="$(FamilyGraphicsCoreVersion)" />
 	</ItemGroup>
 
-	<Target Name="_CheckFamilySkiaSharpVersion" BeforeTargets="CollectPackageReferences;Restore;_GenerateRestoreProjectSpec">
-		<Error Condition="'$(FamilySkiaSharpVersion)'==''"
-			   Text="Could not read SkiaSharpVersion from $(_FamilyBuildTargets)." />
+	<Target Name="_CheckFamilyGraphicsCoreVersion" BeforeTargets="CollectPackageReferences;Restore;_GenerateRestoreProjectSpec">
+		<Error Condition="'$(FamilyGraphicsCoreVersion)'==''"
+			   Text="Could not read CodeBrixGraphicsCoreVersion from $(_FamilyBuildTargets)." />
 	</Target>
 
 </Project>

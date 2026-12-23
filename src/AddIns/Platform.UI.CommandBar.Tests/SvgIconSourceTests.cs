@@ -238,7 +238,6 @@ public class SvgIconSourceTests
 		icon.Source.Should().NotBeNull();
 	}
 
-	[Collection(DisplayScaleCollection.Name)]
 	public class ScaleAware
 	{
 		[Fact]

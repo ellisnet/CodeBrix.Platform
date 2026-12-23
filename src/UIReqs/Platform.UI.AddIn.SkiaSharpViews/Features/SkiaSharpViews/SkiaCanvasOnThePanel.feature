@@ -88,3 +88,20 @@ Scenario: Two SKXamlCanvases paint independently of one another
 	Then the region of "left" is uniformly "Lime"
 	And the region of "right" is uniformly "Blue"
 	And the region of "right" in frame "lime and blue" is unchanged from frame "red and blue"
+
+Scenario: What an SKXamlCanvas leaves clear shows what is behind it
+	Given the application shows a Grid named "board" with:
+		| Property   | Value |
+		| Width      | 400   |
+		| Height     | 300   |
+		| Background | Lime  |
+	And the layout "board" holds a SkiaCanvas named "sketch" with:
+		| Property | Value |
+		| Width    | 400   |
+		| Height   | 300   |
+	When the handler of "sketch" draws only a 100 by 100 square of "Blue" at 150, 100
+	And "sketch" is invalidated
+	And the frame is captured
+	Then the 60 by 60 block at 170, 120 inside "sketch" is uniformly "Blue"
+	And the corner pixels of "sketch" are "Lime"
+	And the region of "sketch" contains at least 80 percent "Lime"

@@ -22,23 +22,19 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Foldable")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Core")]
 // WPE1-21: SoundEffect reads an ms-appx sound through the package-files contract (IApplicationPackageFilesPlatform)
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AudioPlayer.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL.Core")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL.Core")]
 
-// Lets SKXamlCanvas reach the fast raw-buffer accessor (Windows.Storage.Streams.Buffer's internal
-// Cast/ApplyActionOnRawBufferPtr) for the opt-in UseDirectSkiaCanvasMode() one-copy present path.
+// Lets SKXamlCanvas draw straight into the memory of the WriteableBitmap it presents (Windows.Storage.Streams.Buffer's
+// internal Cast/GetSegment); the public API only copies into it. The one framework internal the SkiaSharp views add-in uses.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.SkiaSharp.Views")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.SkiaSharp.Views.Core")]
 
 // The SkiaSharp.Views add-in's unit-test suite reads back the pixels the control just presented
 // (the same internal Buffer accessor as above) and registers a fake IDisplayInformationExtension so
@@ -53,8 +49,6 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia")]
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
@@ -73,10 +67,11 @@ using System.Runtime.InteropServices;
 
 // The grants the pre-split assembly carried in AssemblyInfo.skia.cs (the heads and Skia-side test hosts), which
 // reach Core internals too; the Core assembly keeps the union of the old lists (decision P4).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost.Skia.Wpf")]
 
 // The host-free Core suite (src/Platform.UI.Core.Tests) registers test doubles for the platform contracts.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core.Tests")]

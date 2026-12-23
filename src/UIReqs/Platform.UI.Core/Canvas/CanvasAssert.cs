@@ -5,7 +5,7 @@ using System.Linq;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Canvas;

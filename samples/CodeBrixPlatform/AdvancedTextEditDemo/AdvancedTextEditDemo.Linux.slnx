@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -44,8 +43,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="src/AdvancedTextEditDemo.Core/AdvancedTextEditDemo.Core.csproj" />
-  <Project Path="src/AdvancedTextEditDemo.LinuxX11/AdvancedTextEditDemo.LinuxX11.csproj" />
+  <Project Path="src/AdvancedTextEditDemo.Linux/AdvancedTextEditDemo.Linux.csproj" />
   <Project Path="src/AdvancedTextEditDemo.LinuxFrameBuffer/AdvancedTextEditDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="src/AdvancedTextEditDemo.LinuxWayland/AdvancedTextEditDemo.LinuxWayland.csproj" />
   <Project Path="src/AdvancedTextEditDemo.UI/AdvancedTextEditDemo.UI.shproj" Id="05957ddc-1858-46b2-a5e4-2022e2189d2e" />
 </Solution>

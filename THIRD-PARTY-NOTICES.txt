@@ -50,8 +50,7 @@ of this repository and is not duplicated here.
 
     The entire CodeBrix.Platform repository is derived from the Uno Platform
     (the release/stable/6.5 line, plus selected portions pulled from the 6.7.x
-    development line, such as the Vulkan rendering support under
-    src/Platform.UI/Vulkan/ and the X11 Vulkan renderer). The great majority
+    development line). The great majority
     of the source under src/ is Uno Platform source, modified for this fork:
 
       - retargeted to .NET 10 only (the mobile, WebAssembly, and UWP heads are
@@ -73,6 +72,10 @@ of this repository and is not duplicated here.
 
 The components in this part are present as source code in this repository
 (copied verbatim or modified). They are grouped by license.
+
+Item numbers are kept when an entry goes, because other documents cite them.
+Numbers that are missing below belonged to material that is no longer in this
+repository.
 
 --------------------------------------------------------------------------------
  Apache License, Version 2.0  (same license as this repository; full text in the
@@ -148,16 +151,17 @@ The components in this part are present as source code in this repository
 
 6.  SkiaSharp — view glue (SkiaSharp.Views.Uno.WinUI)
     Project URL:  https://github.com/mono/SkiaSharp
-    Source:       tag v3.119.4 (commit f568ac94dd768ef9a2f593537cfde2dd0d348ef5)
+    Source:       tag v4.159.0
     Copyright:    Copyright (c) 2015-2016 Xamarin, Inc.
                   Copyright (c) 2017-2018 Microsoft Corporation.
     License:      MIT License
 
-    Ten verbatim .cs files under src/AddIns/CodeBrix.Platform.SkiaSharp.Views/
-    (SKXamlCanvas, SKSwapChainPanel, SKPaintSurfaceEventArgs,
-    SKPaintGLSurfaceEventArgs, Extensions, UWPExtensions, and their
-    .Skia/.Reference flavors), copied byte-for-byte from the SkiaSharp views
-    source. Only this thin view-glue layer is present in this repository.
+    Vendored .cs files under src/AddIns/CodeBrix.Platform.SkiaSharp.Views/
+    (SKXamlCanvas, SKPaintSurfaceEventArgs, Extensions, UWPExtensions) from the
+    SkiaSharp views source, adapted: SKXamlCanvas leaves its drawing surface to
+    this repository's own code (Contracts/, Skia/). Only this thin view-glue
+    layer is present in this repository, and it ships only in the
+    CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever package.
 
 7.  Mono / Novell — System.Xaml
     Project URL:  https://github.com/mono/mono
@@ -185,8 +189,9 @@ The components in this part are present as source code in this repository
         dotnet/runtime (System.Text.StringBuilderCache)
       - src/AddIns/Platform.UI.Lottie/System.Json/ (6 files)  <- dotnet/corefx
         System.Json
-      - assorted compatibility / COM-interop helpers (e.g. _Compat/Nullable.cs,
-        Win32/XamlHost COM interop)
+      - assorted compatibility helpers (e.g. _Compat/Nullable.cs)
+      - src/Platform.UI.Runtime.Skia.Windows/Com/ (4 files)  <- COM interop
+        helpers; each file carries the notice in its header
 
 9.  Microsoft — WinUI (microsoft-ui-xaml)
     Project URL:  https://github.com/microsoft/microsoft-ui-xaml
@@ -206,17 +211,10 @@ The components in this part are present as source code in this repository
     License:      MIT License
 
     src/Platform.UI/Media/PathMarkupParser.cs (Avalonia original with 2018 Uno
-    modifications) and the DRM bindings under the Linux FrameBuffer head
-    (DrmBindings.cs). The overall STRUCTURE of the X11 clipboard implementation
-    (src/Platform.UI.Runtime.Skia.X11/ApplicationModel/DataTransfer/
-    X11ClipboardExtension.cs) also follows Avalonia's X11Clipboard.cs; the actual
-    clipboard logic in that file is ported from xsel (see item 15).
-
-    The Vulkan rendering support under src/Platform.UI/Vulkan/ (instance/device/
-    swapchain interop and hand-rolled Vulkan bindings, adapted via the Uno
-    Platform 6.7.x development line) is based on Avalonia's Avalonia.Vulkan
-    (https://github.com/AvaloniaUI/Avalonia/tree/master/src/Avalonia.Vulkan);
-    the affected files carry the Avalonia MIT attribution in their headers.
+    modifications), and the framebuffer and libinput interop of the Linux
+    FrameBuffer head (src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Native/
+    and Hosting/FrameBufferDevice.cs). The affected files name their origin in
+    their headers.
 
 11. X11 / X.Org / xkbcommon / freedesktop.org bindings
     Project URLs: https://gitlab.freedesktop.org/xorg
@@ -224,26 +222,14 @@ The components in this part are present as source code in this repository
     License:      MIT License / X11 License / HPND-style permissive grants
                   (full X11 text in Part D)
 
-    The Linux Skia heads (src/Platform.UI.Runtime.Skia.X11/,
-    src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/, and
-    src/Platform.UI.Runtime.Skia.Wayland/) contain bindings and
-    helpers derived from the X.Org, xkbcommon, and freedesktop.org projects
-    (Xlib, XInput, xkbcommon, DRM/KMS, evdev; for the Wayland head, hand-bound
-    declarations mirroring the MIT/Expat C APIs of libdecor and
-    libwayland-cursor in src/Platform.UI.Runtime.Skia.Wayland/Native/). Copyright is held by numerous
-    upstream authors, including: The Open Group (1985-1998), Silicon Graphics
-    Inc. (1993), Frederic Lepied (1996-1997, an "X Consortium / permission to
-    use without fee" HPND-style grant), Red Hat, Inc. (2009), Peter Hutterer
-    (2007), Daniel Stone (2009-2012), Dan Nicholson (2008), Intel Corporation
-    (2006, 2012), Ran Benita (2012), and Andrew Newlands (2018). Each retains
-    its original permissive header. (These heads are built only on Linux.)
-
-12. Xamarin — LibDl / dlopen helper
-    Project URL:  https://github.com/mono/mono
-    Copyright:    Copyright (c) Xamarin, Inc.
-    License:      MIT License
-
-    src/Platform.UI.Runtime.Skia.X11/LibDl.cs (native-library loading helper).
+    src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Devices/Input/
+    xkbcommon_bindings.cs is derived from the xkbcommon headers. Copyright is
+    held by The Open Group (1985-1998), Silicon Graphics Computer Systems, Inc.
+    (1993), Dan Nicholson (2008), Daniel Stone (2009-2012), Intel Corporation
+    (2012) and Ran Benita (2012); the file retains their original permissive
+    header. The few Xlib, GLX and window-hint declarations of the Linux head
+    (src/Platform.UI.Runtime.Skia.Linux/Native/ and Graphics/Glx.cs) are
+    hand-bound and mirror the X.Org C API.
 
 13. Sharpnado.MaterialFrame
     Project URL:  https://github.com/roubachof/Sharpnado.MaterialFrame
@@ -269,44 +255,6 @@ The components in this part are present as source code in this repository
     Flutter-derived logic remains within the carried-over Uno Platform source.
 
 --------------------------------------------------------------------------------
- HPND-style permissive grant ("... without fee")  (see the X11 License note in
- Part D; the original notice is preserved verbatim in the source file)
---------------------------------------------------------------------------------
-
-15. xsel  (Conrad Parker)
-    Project URL:  https://github.com/kfish/xsel
-    Source:       xsel.c  (referenced at commit 0ee15bf)
-    Copyright:    Copyright (c) 2001 Conrad Parker <conrad@vergenet.net>
-    License:      HPND-style permissive grant ("Permission to use, copy, modify,
-                  distribute, and sell this software and its documentation for
-                  any purpose is hereby granted without fee ...")
-
-    The X11 clipboard read/paste logic in
-    src/Platform.UI.Runtime.Skia.X11/ApplicationModel/DataTransfer/
-    X11ClipboardExtension.cs is ported from xsel. That file's overall structure
-    also follows Avalonia's X11Clipboard.cs (see item 10). The file header
-    preserves Conrad Parker's original permission notice verbatim, alongside a
-    .NET Foundation MIT header carried from the upstream (Uno / Avalonia)
-    lineage. This grant is the same HPND family as the X.Org headers in item 11
-    (representative text in Part D).
-
---------------------------------------------------------------------------------
- BSD 2-Clause License  (full text in Part D)
---------------------------------------------------------------------------------
-
-16. x_clipboard  (Edward Rosten)
-    Project URL:  https://github.com/edrosten/x_clipboard
-    Source:       paste.cc  (referenced at commit 164edd5)
-    Copyright:    Copyright Edward Rosten 2006--2013
-    License:      BSD 2-Clause License
-
-    The X11 drag-and-drop paste logic in
-    src/Platform.UI.Runtime.Skia.X11/ApplicationModel/DataTransfer/DragDrop/
-    X11DragDropExtension.cs is derived from Edward Rosten's x_clipboard
-    (paste.cc). The original BSD 2-Clause notice is preserved verbatim in the
-    file header.
-
---------------------------------------------------------------------------------
  zlib License  (full text in Part D)
 --------------------------------------------------------------------------------
 
@@ -314,60 +262,18 @@ The components in this part are present as source code in this repository
     Project URL:  https://github.com/libsdl-org/SDL
     Source:       src/video/windows/SDL_windowsclipboard.c  (referenced at
                   commit 9f8157f)
-                  src/video/wayland/SDL_waylanddatamanager.c and siblings
-                  (Wayland data-device model)
     Copyright:    Copyright (c) 1997-2024 Sam Lantinga <slouken@libsdl.org>
     License:      zlib License
 
-    The Win32 clipboard logic in
-    src/Platform.UI.Runtime.Skia.Win32/ApplicationMode/DataTransfer/
-    Win32ClipboardExtension.cs is derived from SDL's Windows clipboard
-    implementation.
+    The clipboard code of the Windows head
+    (src/Platform.UI.Runtime.Skia.Windows/DataTransfer/WindowsClipboard.cs and
+    WindowsDataFormats.cs) descends from an implementation derived from SDL's
+    Windows clipboard code. It is an altered version, rewritten for this
+    framework; it is not the original software.
 
-    The Wayland clipboard logic in
-    src/Platform.UI.Runtime.Skia.Wayland/ApplicationModel/DataTransfer/
-    WaylandClipboardExtension.cs is a fresh implementation over our generated
-    wl_data_device_manager / wl_data_device / wl_data_source / wl_data_offer
-    bindings, following the serial/focus-based data-device model of SDL's
-    Wayland backend (src/video/wayland/SDL_waylanddatamanager.c). Same SDL
-    project and zlib license as the Win32 port above.
-
-    The original zlib notice is preserved verbatim in each derived file's header.
-
-18. NWayland  (Steven Kirk / the AvaloniaUI contributors)
-    Project URL:  https://github.com/AvaloniaUI/NWayland
-    Source:       commit dd37f6d80e6e18ad6c2e868190899b8a808f851d
-    Copyright:    Copyright (c) 2014 Steven Kirk
-    License:      MIT License  (full text in Part D)
-
-    BUILD-TIME ONLY; NOT SHIPPED. A frozen fork of NWayland's protocol bindings
-    GENERATOR lives under tools/WaylandBindingsGenerator/ as a dev-only tool (it
-    is not packed into any NuGet package — the same treatment as Uno.XamlMerge.Task,
-    item 4). Its committed OUTPUT — the C# Wayland protocol proxies in
-    src/Platform.UI.Runtime.Skia.Wayland/Wayland_Bindings/ — plus NWayland's client
-    runtime-support types absorbed into that project's Wayland_Interop/ folder, are
-    covered by this MIT notice; the per-file headers there record the exact upstream
-    source path at the pinned commit. The bindings are generated from the MIT
-    Wayland protocol XML of item 19. No NWayland NuGet package is referenced at
-    build or run time.
-
-19. Wayland protocol definitions  (wayland + wayland-protocols)
-    Project URLs: https://gitlab.freedesktop.org/wayland/wayland
-                  https://gitlab.freedesktop.org/wayland/wayland-protocols
-    Source:       wayland  commit 3e673a438b0a9749e3bdf5cac4befac86333024c
-                  wayland-protocols  commit 02e63e74a807afed95bc25a386173110afef24e3
-    License:      MIT / Expat License  (full text in Part D)
-
-    The MIT-licensed protocol XML (wayland.xml + selected wayland-protocols files)
-    is the spec input the committed Wayland bindings (item 18) are generated from.
-    Pinned copies live under tools/WaylandBindingsGenerator/protocols/ for
-    reproducible regeneration; they are a dev-only input and are not shipped.
-
-    (The libdecor, libwayland-client/-cursor/-egl, libxkbcommon and Mesa EGL/GLES
-    native libraries used by the Wayland runtime host are P/Invoked at run time,
-    never vendored, so per this file's stated scope they are not documented here
-    as in-repo source; the hand-bound declaration files themselves are covered
-    by item 11.)
+--------------------------------------------------------------------------------
+ BSD 2-Clause License  (full text in Part D)
+--------------------------------------------------------------------------------
 
 20. WPE WebKit / libwpe / WPEBackend-fdo binding declarations
     Project URLs: https://wpewebkit.org/
@@ -474,13 +380,11 @@ Asset files (non-source) carried in this repository, by origin:
       indeterminate ProgressRing Lottie animations.
     - src/Platform.UI/Resources/NoiseAsset256x256.png — the AcrylicBrush noise
       texture.
-    - src/AddIns/Platform.UI.MediaPlayer.Skia.X11/Assets/libvlc_init_sample.mp4
-      and the identical copy under .../Platform.UI.MediaPlayer.Skia.Win32/Assets/
+    - src/AddIns/Platform.UI.MediaPlayer.Skia/Assets/libvlc_init_sample.mp4
       — a short clip embedded as an EmbeddedResource and played once (paused) to
       eagerly initialize the libvlc engine at startup. Carried byte-for-byte
-      from the Uno Platform repo (src/AddIns/Uno.UI.MediaPlayer.Skia.{X11,Win32}/
-      Assets/, added upstream 2025-05-15); Apache-2.0, covered by item 1.
-
+      from the primary upstream (item 1; added there 2025-05-15); Apache-2.0,
+      covered by item 1.
   Test-only assets (NOT shipped in any package):
     - src/Platform.UI.RuntimeTests/Assets/Fonts/Roboto-Regular.ttf — the Google
       "Roboto" font, licensed under the Apache License, Version 2.0
@@ -543,10 +447,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
- The X11 License  (covers the X.Org / xkbcommon / freedesktop bindings in
- item 11, and the xsel-derived clipboard logic in item 15; the various upstream
- headers are MIT/X11/HPND-equivalent permissive grants — this representative
- X11 text is provided for reference)
+ The X11 License  (covers the xkbcommon / X.Org bindings in item 11; the
+ upstream headers are MIT/X11/HPND-equivalent permissive grants — this
+ representative X11 text is provided for reference)
 --------------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -567,8 +470,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Some upstream headers (e.g. the Frederic Lepied X.Org input header, and Conrad
-Parker's xsel notice — item 15) use the older HPND/X-Consortium phrasing:
+Some upstream headers use the older HPND/X-Consortium phrasing:
 "Permission to use, copy, modify, distribute, and sell this software and its
 documentation for any purpose is hereby granted without fee, provided that [the]
 copyright notice appear in all copies ...". The original header text is
@@ -605,12 +507,12 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
- BSD 2-Clause License  (x_clipboard / Edward Rosten, item 16; also the license
- of the libwpe and WPEBackend-fdo headers mirrored by item 20, whose copyright
- is held by Igalia, S.L. and other WPE contributors)
+ BSD 2-Clause License  (the license of the libwpe and WPEBackend-fdo headers
+ mirrored by item 20)
 --------------------------------------------------------------------------------
 
-Copyright Edward Rosten 2006--2013.
+Copyright (c) 2018-2025 Igalia, S.L.  (libwpe)
+Copyright (c) 2017-2025 Igalia, S.L.  (WPEBackend-fdo)
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions
@@ -621,17 +523,17 @@ are met:
    notice, this list of conditions and the following disclaimer in the
    documentation and/or other materials provided with the distribution.
 
-THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND OTHER CONTRIBUTORS ``AS IS''
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR OTHER CONTRIBUTORS BE
-LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-POSSIBILITY OF SUCH DAMAGE.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
  zlib License  (SDL / Sam Lantinga, item 17)
@@ -710,10 +612,10 @@ compiled bits; in each case the applicable license permits binary
 redistribution provided the copyright notice and disclaimer are reproduced,
 which is done below.
 
-21. Microsoft Edge WebView2 SDK  (Microsoft.Web.WebView2, version 1.0.4258.31)
+21. Microsoft Edge WebView2 SDK  (Microsoft.Web.WebView2, version 1.0.4402.50)
     Bundled into: the CodeBrix.Platform.WebView.ApacheLicenseForever package,
-    under buildTransitive/webview2/. On the Windows (Win32) and Skia-on-WPF
-    heads these files are copied to the application output to back the XAML
+    under buildTransitive/webview2/. On the Windows
+    head these files are copied to the application output to back the XAML
     WebView2 control with the Microsoft Edge WebView2 runtime; the Linux and
     macOS heads carry but do not use them. The bundled files are the managed
     control assemblies (Microsoft.Web.WebView2.Core.dll, .WinForms.dll and
@@ -762,7 +664,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     (libEGL.dylib, libGLESv2.dylib) provide the OpenGL ES / EGL implementation
     that backs GLCanvasElement; the other heads carry but do not use them.
     The files are VENDORED IN THIS REPOSITORY at
-    src/AddIns/Platform.WinUI.Graphics3DGL/angle_binaries/osx/ so that package
+    src/AddIns/Platform.UI.Graphics3DGL/angle_binaries/osx/ so that package
     builds have no external download dependency. They are the unmodified ANGLE
     builds originally published by the Silk.NET project
     (Silk.NET.OpenGLES.ANGLE.Native, Silk.NET repo commit a9c75a6).
@@ -847,117 +749,6 @@ POSSIBILITY OF SUCH DAMAGE.
     from the AvalonEdit test suite. The definitions in the upstream
     ThirdParty-Highlightings folder are NOT included. Ships in the
     CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever package.
-
-================================================================================
- PART F — THE WEBGPU ENGINE BEHIND THE WEBGPU ADD-IN
-================================================================================
-
-25. CodeBrix.WebGpu (CodeBrix.WebGpu.Skia.MitLicenseForever and
-    CodeBrix.WebGpu.Native.MitLicenseForever) and the engine it ships
-    Project URL:  https://github.com/ellisnet/CodeBrix.WebGpu
-    License:      MIT (the CodeBrix.WebGpu packages); the engine's own licences
-                  follow, verbatim from the CodeBrix.WebGpu packages' notices
-
-    The WebGpu add-in (src/AddIns/Platform.UI.WebGpu/, package
-    CodeBrix.Platform.WebGpu.ApacheLicenseForever) is written for this
-    repository (Apache-2.0) and contains no third-party code. It references
-    CodeBrix.WebGpu.Skia.MitLicenseForever, which brings
-    CodeBrix.WebGpu.Native.MitLicenseForever, as ordinary NuGet package
-    dependencies: nothing from them is copied into this repository or into the
-    add-in's package, and their native WebGPU libraries reach an application
-    through NuGet, each beside its own complete licence file. Because every
-    application that uses the add-in runs that engine, its provenance and the
-    licences of its two upstream projects are recorded here as well. In the
-    words of the CodeBrix.WebGpu packages' own THIRD-PARTY-NOTICES.txt:
-
-      1. THE SHIPPED BINARIES. The CodeBrix.WebGpu.Native package's
-         runtimes/<rid>/native/ folders contain
-         libcodebrix_wgpu.so / libcodebrix_wgpu.dylib / codebrix_wgpu.dll. Each is
-         built from the codebrix-wgpu Rust crate in wgpu-native-tools/codebrix-wgpu/
-         (written for this repository, MIT), which links wgpu-native, which in turn
-         compiles in the wgpu engine crates and their dependencies from crates.io.
-         Beside every binary is LICENSE-WgpuNative.txt - composed from
-         wgpu-native-tools/licenses/ by wgpu-native-tools/licenses/
-         compose-license-wgpunative.sh - with the full licence text of wgpu-native,
-         of webgpu-headers and of EVERY crate compiled into the library, grouped by
-         licence. That file, identical on every runtime identifier, is the complete
-         notice for the binaries; it is not repeated here.
-
-      2. THE VENDORED SOURCE. wgpu-native-tools/wgpu-native/ is an unmodified copy
-         of the wgpu-native release (gfx-rs/wgpu-native, tag v29.0.1.1; "wgpu 29.0.3
-         via wgpu-native v29.0.1.1"), and wgpu-native-tools/wgpu-native/ffi/
-         webgpu-headers/ an unmodified copy of webgpu-native/webgpu-headers at the
-         commit that release pins (673658bc2bd70ec39fc55ebe6bb0173cf6d0a603). The
-         archives and their SHA-256 sums are in wgpu-native-tools/upstream-downloads/.
-         Build-time patches live in wgpu-native-tools/patches/ and are applied to a
-         scratch copy only; the vendored trees are never edited.
-
-    wgpu-native is offered under "MIT OR Apache-2.0"; this repository uses it under
-    the MIT License. webgpu-headers is BSD-3-Clause. Both are compatible with this
-    repository's MIT licence; their texts follow.
-
-    25.1 wgpu-native  (https://github.com/gfx-rs/wgpu-native, release v29.0.1.1)
-         License: MIT (chosen from "MIT OR Apache-2.0") - verbatim:
-
-    MIT License
-
-    Copyright (c) 2021 The gfx-rs developers
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE.
-
-    25.2 webgpu-headers  (https://github.com/webgpu-native/webgpu-headers,
-         commit 673658bc2bd70ec39fc55ebe6bb0173cf6d0a603)
-         License: BSD-3-Clause - verbatim:
-
-    BSD 3-Clause License
-
-    Copyright (c) 2019, "WebGPU native" developers
-    All rights reserved.
-
-    Redistribution and use in source and binary forms, with or without
-    modification, are permitted provided that the following conditions are met:
-
-    1. Redistributions of source code must retain the above copyright notice, this
-       list of conditions and the following disclaimer.
-
-    2. Redistributions in binary form must reproduce the above copyright notice,
-       this list of conditions and the following disclaimer in the documentation
-       and/or other materials provided with the distribution.
-
-    3. Neither the name of the copyright holder nor the names of its
-       contributors may be used to endorse or promote products derived from
-       this software without specific prior written permission.
-
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-    FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-    DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-    OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-    The crates compiled into the native libraries, with their versions,
-    licences and licence texts, are listed in LICENSE-WgpuNative.txt beside
-    each native library in the CodeBrix.WebGpu.Native package.
 
 ================================================================================
 

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <WebGpuDemoHead>Windows</WebGpuDemoHead>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Not the default, the project's name: the code generated for the XAML would create a namespace WebGpuDemo.Windows,
+         and "Windows.UI" in the application's own code would then mean that one. Not the .Core project's either: both
+         projects would then generate a class WebGpuDemo.GlobalStaticResources (warning CS0436). -->
+    <RootNamespace>WebGpuDemo.WindowsHead</RootNamespace>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_SKIA_WINDOWS;__CODEBRIX_SKIA_WINDOWS__</DefineConstants>
+  </PropertyGroup>
+  <Import Project="../../WebGpuDemo.Head.targets" />
+  <ItemGroup>
+    <ProjectReference Include="$(WebGpuDemoPlatformSource)Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
+  </ItemGroup>
+</Project>

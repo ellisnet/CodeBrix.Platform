@@ -1,5 +1,5 @@
-using CodeBrix.WebGpu.Native;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.WebGpu;
 
@@ -31,7 +31,7 @@ public interface IWebGpuRenderer
 	void OnRender(WebGpuFrame frame);
 
 	/// <summary>
-	/// Draw over the frame with SkiaSharp (a HUD, labels, a selection box) in the view's effective-pixel coordinates.
+	/// Draw over the frame with Skia (a HUD, labels, a selection box) in the view's effective-pixel coordinates.
 	/// Runs while the head paints the view, which is not the frame's thread: never touch WebGPU objects
 	/// here, and read only state that is safe to read from another thread.
 	/// </summary>

@@ -1,6 +1,6 @@
 #nullable enable
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;

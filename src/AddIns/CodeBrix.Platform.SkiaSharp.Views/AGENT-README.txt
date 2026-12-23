@@ -6,37 +6,44 @@ CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever NuGet package
 
 OVERVIEW
 ========
-CodeBrix.Platform.SkiaSharp.Views carries the SkiaSharp XAML view types for
-CodeBrix.Platform applications (.NET 10 or later), in the same namespace
+CodeBrix.Platform.SkiaSharp.Views is for ONE situation: an application that
+must use SkiaSharp (its own drawing code, or a library that takes SkiaSharp
+types) inside a CodeBrix.Platform application (.NET 10 or later).
+CodeBrix.Platform itself does not use SkiaSharp. It draws with
+CodeBrix.GraphicsCore, whose SKCanvas, SKPaint, ... are DIFFERENT types from
+SkiaSharp's, and no other CodeBrix.Platform package depends on this one.
+
+If your code does not need SkiaSharp, do not reference this package. Draw
+with CodeBrix.GraphicsCore through the framework's own SKCanvasElement
+(namespace CodeBrix.Platform.UI.Graphics, in the core package): it draws
+straight on the compositor's canvas and is the direct, GPU-capable route.
+
+The package carries the SkiaSharp XAML view types in the same namespace
 (SkiaSharp.Views.Windows) and with the same members as SkiaSharp's own WinUI
 views, so code and control libraries written against those types compile
 unchanged:
 
     SKXamlCanvas               a Canvas that raises PaintSurface with a CPU
-                               SKSurface; the drawing is presented through a
-                               WriteableBitmap. FULLY FUNCTIONAL.
+                               SKSurface. SkiaSharp draws, on the CPU, into
+                               the memory of a WriteableBitmap, and the
+                               framework is handed that memory to present.
     SKPaintSurfaceEventArgs    Surface / Info / RawInfo for that event.
-    SKSwapChainPanel           the GPU swap-chain view. On the CodeBrix.Platform
-                               heads it is a NON-FUNCTIONAL placeholder (its
-                               constructor throws unless you opt out, and it
-                               never paints) — present only so shared code
-                               compiles. For GPU Skia use SkiaGLCanvasElement
-                               from the Graphics3DGL package.
-    SKPaintGLSurfaceEventArgs  the event-args type of SKSwapChainPanel.
     UWPExtensions              Point/Rect/Size/Color <-> SKPoint/SKRect/SKSize/
                                SKColor conversion extension methods.
 
+There is no GPU surface in this package: SkiaSharp's swap-chain and OpenGL
+views are not part of it.
+
 Provenance: vendored from the SkiaSharp repository's views source (MIT;
-portions copyright Microsoft Corporation), compiled against the CodeBrix
-Skia runtime. Keep using the upstream namespace SkiaSharp.Views.Windows —
-that is the point of the package. Do NOT also reference SkiaSharp's own
-SkiaSharp.Views.WinUI (or any other SkiaSharp.Views.* XAML view package):
-the type names would collide.
+portions copyright Microsoft Corporation). Keep using the upstream namespace
+SkiaSharp.Views.Windows — that is the point of the package. Do NOT also
+reference SkiaSharp's own SkiaSharp.Views.WinUI (or any other
+SkiaSharp.Views.* XAML view package): the type names would collide.
 
 VERSIONING RULE (durable): this package is versioned to track the SkiaSharp
-release it vendors, NOT the CodeBrix.Platform family version. Reference it
-without a version attribute, like the other framework packages, and NuGet
-resolves the release that matches the SkiaSharp the family is built against.
+release it vendors, NOT the CodeBrix.Platform family version. The SkiaSharp
+native packages your application adds (see INSTALLATION) must be the same
+release as the SkiaSharp this package brings.
 
 INSTALLATION
 ============
@@ -47,23 +54,34 @@ License:      MIT
 
 Reference it in the .Core (shared UI) project. NuGet dependencies (resolved
 automatically): SkiaSharp and CodeBrix.Platform.ApacheLicenseForever (the
-core framework). The Lottie and Svg add-ins depend on this package
-themselves; reference it directly only when your OWN code uses SKXamlCanvas
-or the conversion helpers.
+core framework).
 
-Requirements: any CodeBrix.Platform head (all are Skia heads). Two net10.0
-assemblies (CodeBrix.Platform.SkiaSharp.Views.Core.dll, the element API, and
-CodeBrix.Platform.SkiaSharp.Views.dll, its Skia surfaces); no extra native
-libraries.
+SKIASHARP'S NATIVE LIBRARIES ARE YOUR APPLICATION'S JOB. This package depends
+on the SkiaSharp package and on none of its native packages, and the
+CodeBrix.Platform head packages bring CodeBrix.GraphicsCore's natives, not
+SkiaSharp's:
+
+    Linux      add SkiaSharp.NativeAssets.Linux to the head project, at the
+               version of SkiaSharp this package depends on
+    Windows    nothing to add: the SkiaSharp package carries these natives
+    macOS      nothing to add: the SkiaSharp package carries these natives
+
+Without them the first SKXamlCanvas that paints throws
+DllNotFoundException / TypeInitializationException for libSkiaSharp. The two
+Skia libraries (libSkiaSharp for this package, GraphicsCore's for the
+framework) are loaded side by side in one process; that is supported.
+
+Requirements: any CodeBrix.Platform head. Two net10.0 assemblies
+(CodeBrix.Platform.SkiaSharp.Views.Core.dll, the element API, and
+CodeBrix.Platform.SkiaSharp.Views.dll, the canvas's Skia surface).
 
 KEY NAMESPACES / USINGS
 =======================
     using SkiaSharp.Views.Windows;        // SKXamlCanvas, SKPaintSurfaceEventArgs,
-                                          // SKSwapChainPanel, SKPaintGLSurfaceEventArgs,
                                           // UWPExtensions
     using SkiaSharp;                      // SKCanvas, SKPaint, SKSurface, SKImageInfo, ...
-    using CodeBrix.Platform.UI.Hosting;   // UseDirectSkiaCanvasMode() (core package,
-                                          // head Program.cs only)
+Do not import CodeBrix.GraphicsCore.Skia in the same file: it has types of the
+same names (SKCanvas, SKPaint, ...) that are not interchangeable with these.
 XAML:
     xmlns:skia="using:SkiaSharp.Views.Windows"
     <skia:SKXamlCanvas x:Name="Canvas" PaintSurface="OnPaintSurface" />
@@ -87,16 +105,18 @@ SKXamlCanvas
     }
 
 How it paints: Invalidate() IS the paint. On the UI thread it synchronously
-(re)creates a BGRA8888 premultiplied pixel buffer of
-(ActualWidth x Dpi) by (ActualHeight x Dpi) physical pixels when the size
-changed, wraps it in an SKSurface, resets the canvas state (RestoreToCount(1)
-and ResetMatrix), raises PaintSurface, flushes, copies the pixels into a
-WriteableBitmap and sets that bitmap as the element's Background (an
-ImageBrush, top-left aligned, Stretch = Fill). Called from another thread,
-Invalidate() marshals itself to the UI thread. The element invalidates
-itself on Loaded, SizeChanged, display-DPI change and Visibility change.
-While Visibility is Collapsed, or the element has no positive size, nothing
-is painted (CanvasSize becomes empty).
+creates, when the size changed, a WriteableBitmap of (ActualWidth x Dpi) by
+(ActualHeight x Dpi) physical pixels, BGRA8888 premultiplied, and an SKSurface
+over that bitmap's own memory; resets the canvas state (RestoreToCount(1) and
+ResetMatrix); raises PaintSurface; flushes; and tells the framework that the
+bitmap changed. The bitmap is the element's Background (an ImageBrush,
+top-left aligned, Stretch = Fill). There is no staging buffer and no copy in
+this package; the framework takes the pixels from the bitmap as memory when it
+composites. Everything is CPU drawing. Called from another thread,
+Invalidate() marshals itself to the UI thread. The element invalidates itself
+on Loaded, SizeChanged, display-DPI change and Visibility change. While
+Visibility is Collapsed nothing is painted; while the element is smaller than
+one whole pixel nothing is painted and CanvasSize becomes empty.
 
 Nothing else repaints it: after any state change call Invalidate(). The
 surface is NOT cleared between paints (the same buffer is reused), so start
@@ -135,54 +155,6 @@ SKPaintSurfaceEventArgs
         public SKImageInfo RawInfo { get; }   // the actual pixel buffer
     }
 
-SKSwapChainPanel — a placeholder on the CodeBrix.Platform heads
----------------------------------------------------------------
-    public partial class SKSwapChainPanel : FrameworkElement
-    {
-        public static bool RaiseOnUnsupported { get; set; }   // default: true
-        public SKSwapChainPanel();          // throws NotSupportedException when RaiseOnUnsupported
-        public event EventHandler<SKPaintGLSurfaceEventArgs> PaintSurface;   // never raised
-        protected virtual void OnPaintSurface(SKPaintGLSurfaceEventArgs e);
-        public new void Invalidate();       // no-op
-        public SKSize CanvasSize { get; }   // throws when RaiseOnUnsupported; else empty
-        public GRContext GRContext { get; } // throws when RaiseOnUnsupported; else null
-        public double ContentsScale { get; }
-        public bool EnableRenderLoop { get; set; }   // setter accepted; has no effect
-        public bool DrawInBackground { get; set; }   // [NotImplemented]: getter and setter
-                                                     // throw NotImplementedException
-    }
-
-On every CodeBrix.Platform head this type exists only so that shared code
-compiles. It is not GPU-backed and it does not paint: with the default
-RaiseOnUnsupported = true its constructor throws NotSupportedException
-("SKSwapChainPanel is not supported for Skia based platforms"); setting
-SKSwapChainPanel.RaiseOnUnsupported = false BEFORE constructing one turns it
-into a silent empty element (CanvasSize empty, GRContext null, PaintSurface
-never raised). Use SkiaGLCanvasElement
-(CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever) for a real GPU-backed
-SKSurface.
-
-SKPaintGLSurfaceEventArgs
--------------------------
-    public class SKPaintGLSurfaceEventArgs : EventArgs
-    {
-        public SKPaintGLSurfaceEventArgs(SKSurface surface, GRBackendRenderTarget renderTarget);
-        public SKPaintGLSurfaceEventArgs(SKSurface surface, GRBackendRenderTarget renderTarget,
-                                         GRSurfaceOrigin origin, SKColorType colorType);
-        public SKPaintGLSurfaceEventArgs(SKSurface surface, GRBackendRenderTarget renderTarget,
-                                         GRSurfaceOrigin origin, SKImageInfo info);
-        public SKPaintGLSurfaceEventArgs(SKSurface surface, GRBackendRenderTarget renderTarget,
-                                         GRSurfaceOrigin origin, SKImageInfo info, SKImageInfo rawInfo);
-        public SKSurface Surface { get; }
-        public GRBackendRenderTarget BackendRenderTarget { get; }
-        public SKColorType ColorType { get; }
-        public GRSurfaceOrigin Origin { get; }
-        public SKImageInfo Info { get; }
-        public SKImageInfo RawInfo { get; }
-    }
-Provided for source compatibility; no type in this package raises it on the
-CodeBrix.Platform heads.
-
 UWPExtensions (conversion helpers)
 ----------------------------------
     namespace SkiaSharp.Views.Windows;
@@ -204,40 +176,17 @@ upstream WriteableBitmap <-> SKBitmap / SKImage / SKPixmap helpers
 (ToWriteableBitmap, ToSKBitmap, ToSKImage, ToSKPixmap) are NOT compiled into
 this package — see WHAT THIS PACKAGE DOES NOT DO.
 
-The direct-present mode (a core host-builder flag)
---------------------------------------------------
-    namespace CodeBrix.Platform.UI.Hosting;   // core package
-
-    public static ICodeBrixPlatformHostBuilder UseDirectSkiaCanvasMode(
-        this ICodeBrixPlatformHostBuilder builder);
-    public static class DirectSkiaCanvasMode { public static bool IsEnabled { get; } }
-
-EXPERIMENTAL. Chained once onto the host builder in a head's Program.cs
-(its position relative to the .Use...() head call does not matter), it makes
-every SKXamlCanvas draw straight into its on-screen WriteableBitmap buffer
-instead of into a staging buffer that is then copied — one fewer full-frame
-copy per paint. It is app-wide and one-way (it cannot be turned off and
-there is no per-canvas override) and changes nothing when omitted. It
-affects SKXamlCanvas only. Enable it to test performance/stability; it may
-change or be removed.
-
 WHEN TO USE WHICH SURFACE
 =========================
+    SKCanvasElement (core package, CodeBrix.Platform.UI.Graphics)
+        The default choice. Subclass + RenderOverride; draws with
+        CodeBrix.GraphicsCore directly into the compositor's frame — no
+        bitmap, no copy, always in DIPs, on the GPU when the head renders on
+        the GPU.
     SKXamlCanvas (this package)
-        Drop-in from XAML, event-based, compatible with SkiaSharp's own view
-        API; CPU Skia into a bitmap (one copy per paint by default). Pick it
-        for ported SkiaSharp code and for control libraries that expect the
-        SkiaSharp view types.
-    SKCanvasElement (CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever)
-        Subclass + RenderOverride(SKCanvas, Size); CPU Skia drawn directly
-        into the compositor's frame — no bitmap, no copy, always in DIPs.
-        Pick it for new custom-drawn controls.
-    SkiaGLCanvasElement (CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever)
-        A GPU-backed SKSurface + GRContext on an offscreen OpenGL context,
-        read back per frame. Pick it when the drawing itself needs the GPU
-        (shaders, heavy filters, very large scenes). It is the working
-        replacement for SKSwapChainPanel / SKGLView.
-    GLCanvasElement (same Graphics3DGL package)
+        Only for code that must use SkiaSharp: ported SkiaSharp drawing code,
+        and libraries that take SkiaSharp types. CPU drawing into a bitmap.
+    GLCanvasElement (CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever)
         Raw OpenGL 3.0+.
 
 COMPLETE EXAMPLES
@@ -312,7 +261,7 @@ MainPage.xaml.cs:
                        PointerMoved="OnSketchPointerMoved"
                        PointerReleased="OnSketchPointerReleased" />
 
-    private readonly SKPath _stroke = new();
+    private readonly SKPathBuilder _stroke = new();
     private readonly SKPaint _ink = new()
     {
         Color = SKColors.Black, StrokeWidth = 3, Style = SKPaintStyle.Stroke,
@@ -324,7 +273,8 @@ MainPage.xaml.cs:
     {
         var canvas = e.Surface.Canvas;        // already scaled by Dpi: DIP coordinates
         canvas.Clear(SKColors.White);
-        canvas.DrawPath(_stroke, _ink);
+        using var path = _stroke.Snapshot();
+        canvas.DrawPath(path, _ink);
     }
 
     private void OnSketchPointerPressed(object sender, PointerRoutedEventArgs e)
@@ -362,18 +312,7 @@ MainPage.xaml.cs:
     }
     // In PaintSurface, e.Info is in pixels, e.RawInfo == e.Info, canvas matrix identity.
 
-4. Opting into the direct-present mode (each head's Program.cs)
----------------------------------------------------------------
-    using CodeBrix.Platform.UI.Hosting;
-
-    var host = CodeBrixPlatformHostBuilder.Create()
-        .App(() => new App())
-        .UseLinuxX11()                 // the head's own .Use...() call
-        .UseDirectSkiaCanvasMode()     // EXPERIMENTAL; app-wide; SKXamlCanvas only
-        .Build();
-    host.Run();
-
-5. Conversions
+4. Conversions
 --------------
     using SkiaSharp.Views.Windows;    // brings the extension methods into scope
 
@@ -390,15 +329,22 @@ MINIMUM VIABLE PROJECT
       <PackageReference Include="CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" />
     </ItemGroup>
 
-Then the MainPage.xaml/.cs from example 1. No head project changes are
-needed (example 4 is optional). See the core package's AGENT-README for the
-head/bootstrap scaffold.
+Every Linux head csproj, at the version of the SkiaSharp package this one
+depends on (see INSTALLATION):
+
+    <ItemGroup>
+      <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    </ItemGroup>
+
+Then the MainPage.xaml/.cs from example 1. See the core package's AGENT-README
+for the head/bootstrap scaffold.
 
 PERFORMANCE TIPS
 ================
-  - Each Invalidate() paints synchronously on the UI thread and then copies
-    the whole buffer into the WriteableBitmap; cost scales with element area
-    times Dpi squared. Keep canvases as small as the design allows.
+  - Each Invalidate() paints synchronously on the UI thread, on the CPU, and
+    the framework then takes a copy of the whole bitmap to composite it; cost
+    scales with element area times Dpi squared. Keep canvases as small as the
+    design allows.
   - The surface and event args are cached between paints; do not dispose
     e.Surface or keep references to it after the handler returns.
   - Cache SKPaint / SKPath / SKFont / SKTextBlob / SKImage in fields; never
@@ -407,19 +353,17 @@ PERFORMANCE TIPS
     DispatcherQueueTimer or at the end of your handler (each call paints
     one frame).
   - Ported code that expects SKGLView performance will not get it here:
-    SKXamlCanvas is CPU Skia. Move GPU-bound drawing to SkiaGLCanvasElement.
-  - Consider the experimental UseDirectSkiaCanvasMode() to drop one
-    full-frame copy per paint (measure; it is app-wide and one-way).
-  - For zero-copy CPU drawing in new code, SKCanvasElement (Graphics2DSK)
-    avoids the bitmap and the copy entirely.
+    SKXamlCanvas is CPU Skia. Move heavy drawing to SKCanvasElement.
 
 COMMON PITFALLS TO AVOID
 ========================
-  - Constructing SKSwapChainPanel: it throws NotSupportedException on every
-    CodeBrix.Platform head. Ported pages that declare
-    <skia:SKSwapChainPanel/> must switch to SkiaGLCanvasElement
-    (Graphics3DGL) or SKXamlCanvas; setting RaiseOnUnsupported = false only
-    silences the exception, it does not make the panel paint.
+  - Declaring SkiaSharp's swap-chain panel in a ported page: this package has
+    no such type. Use SKXamlCanvas, or SKCanvasElement for drawing on the GPU.
+  - Forgetting SkiaSharp.NativeAssets.Linux in a Linux head: the application
+    starts, and the first SKXamlCanvas that paints throws because
+    libSkiaSharp is not there.
+  - Passing a SkiaSharp object to a CodeBrix.Platform API (or the reverse):
+    the framework's Skia types are CodeBrix.GraphicsCore's. Hand over pixels.
   - Forgetting canvas.Clear(): the pixel buffer is reused, so old frames
     remain under the new drawing.
   - Mixing DIPs and pixels: by default e.Info is PHYSICAL pixels while
@@ -438,28 +382,21 @@ COMMON PITFALLS TO AVOID
     package): duplicate SkiaSharp.Views.Windows types, CS0433.
   - Looking for WindowsExtensions: the helper class here is UWPExtensions
     (same methods for Point/Rect/Size/Color; no bitmap helpers).
-  - Using SKPaintGLSurfaceEventArgs in the hope of GPU access: nothing in
-    this package raises it; the GPU path is SkiaGLPaintSurfaceEventArgs
-    from Graphics3DGL.
 
 WHAT THIS PACKAGE DOES NOT DO
 =============================
-  - It does not provide a working SKSwapChainPanel, SKGLView or any GPU
-    surface; SKSwapChainPanel is a throwing/no-op placeholder here.
+  - It does not provide a GPU surface: SkiaSharp draws on the CPU here.
   - It does not include the upstream WriteableBitmap conversion helpers
     (ToWriteableBitmap, ToSKBitmap, ToSKImage, ToSKPixmap). To show Skia
     output in an Image, paint it in an SKXamlCanvas, or read the SKImage's
     pixels into a WriteableBitmap's PixelBuffer yourself.
   - It does not contain SkiaSharp itself (SKCanvas, SKPaint, ...); that is
-    the SkiaSharp package, pulled in as a dependency.
-  - It does not contain SKCanvasElement (Graphics2DSK) or the GL elements
-    (Graphics3DGL), and the Graphics2DSK package does not depend on this
-    one.
-  - It does not offer a render loop, vsync, or background-thread painting
-    (DrawInBackground throws NotImplementedException; EnableRenderLoop is
-    inert).
-  - It does not bundle Lottie or SVG rendering — those are the separate
-    Lottie and Svg add-ins, which depend on this package.
+    the SkiaSharp package, pulled in as a dependency. SkiaSharp's Linux
+    natives are not pulled in (see INSTALLATION).
+  - It does not offer a render loop, vsync, or background-thread painting.
+  - It has nothing to do with the Lottie, Svg, TextLayout, PlotterView,
+    AdvancedTextEdit or TerminalView add-ins: they draw with
+    CodeBrix.GraphicsCore and do not use this package.
 
 HOW THIS PACKAGE IS VERIFIED
 ===========================
@@ -467,34 +404,36 @@ HOW THIS PACKAGE IS VERIFIED
   suite, registered in the Tests folder of all three solutions. It runs with no
   application head: it constructs an SKXamlCanvas, lays it out, invalidates it,
   and reads the presented pixels back out of the WriteableBitmap the control
-  paints through, so the whole paint-and-present path is measured, not just the
+  paints into, so the whole paint-and-present path is measured, not just the
   API shape. It also pins the managed/native SkiaSharp agreement, the tie
   between this add-in's version and the SkiaSharp it vendors, the conversions in
-  UWPExtensions, SKSwapChainPanel's unsupported behaviour, the control at a
-  scaled display, and the opt-in direct present path.
+  UWPExtensions, the control at a scaled display, and SkiaSharp and
+  CodeBrix.GraphicsCore working side by side in one process.
 
-  Run it after any change to the vendored sources or to the SkiaSharp pin:
+  Run it after any change to the vendored sources or to the SkiaSharp version:
 
       dotnet test src/AddIns/CodeBrix.Platform.SkiaSharp.Views.Tests/CodeBrix.Platform.SkiaSharp.Views.Skia.Tests.csproj -c Release
 
   What it cannot cover without a head: Loaded/Unloaded (never raised outside a
   visual tree), a live DPI change from the system, and the on-screen present of
-  the ImageBrush through the compositor. Those stay a head-level check.
+  the ImageBrush through the compositor. The last is covered by the UIReqs pair
+  src/UIReqs/Platform.UI.AddIn.SkiaSharpViews (+ .Portrait), whose scenarios
+  look at the composited frame.
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/EmulateFrameBufferDemo
-      src/EmulateFrameBufferDemo.UI/Views/MainPage.xaml declares
-      <skia:SKXamlCanvas x:Name="Sketch" PaintSurface="OnSketchPaintSurface"
-      PointerPressed=... /> as a free-hand sketch pane; MainPage.xaml.cs
-      shows the PaintSurface handler (drawing.Render(e.Surface, e.Info)),
-      pointer capture and Sketch.Invalidate() after each stroke change —
-      next to a GLCanvasElement pane from the Graphics3DGL package.
+  https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/SkiaSharpViewsDemo
+      The sample for this package: SkiaSharp shapes, text and an image in one
+      SKXamlCanvas, an animation driven by Invalidate(), and a canvas that
+      follows the pointer (IgnorePixelScaling = true). Its Linux head projects
+      show the SkiaSharp.NativeAssets.Linux reference a consumer must add.
 
 QUICK REFERENCE CARD
 ====================
     Package:    CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever  (.Core)
-                version follows the vendored SkiaSharp release (reference unversioned)
+                version follows the vendored SkiaSharp release
+    Natives:    SkiaSharp.NativeAssets.Linux in every Linux head (Windows and
+                macOS natives come with SkiaSharp)
     Namespace:  SkiaSharp.Views.Windows        XAML: xmlns:skia="using:SkiaSharp.Views.Windows"
 
     SKXamlCanvas : Canvas                       <skia:SKXamlCanvas PaintSurface="..."/>
@@ -502,14 +441,7 @@ QUICK REFERENCE CARD
       Invalidate()                              paints NOW on the UI thread (marshals if needed)
       IgnorePixelScaling                        false: pixels (default) / true: DIPs, pre-scaled
       Dpi                                       scale factor;  CanvasSize: last painted size
-      Always canvas.Clear() first; buffer is reused.
-    SKSwapChainPanel : FrameworkElement         PLACEHOLDER: ctor throws NotSupportedException
-      RaiseOnUnsupported (static)               false -> silent, still never paints
-      -> use SkiaGLCanvasElement (Graphics3DGL) for GPU Skia
-    SKPaintGLSurfaceEventArgs                   compile-compat only; never raised here
+      Always canvas.Clear() first; buffer is reused. CPU drawing.
     UWPExtensions                               ToSKPoint/ToPoint, ToSKRect/ToRect,
                                                 ToSKSize/ToSize, ToSKColor/ToColor
-    Host flag (core):  .UseDirectSkiaCanvasMode()   EXPERIMENTAL, app-wide, one-way,
-                                                    SKXamlCanvas only
-    Siblings:   SKCanvasElement     -> CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever
-                SkiaGLCanvasElement -> CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever
+    Not SkiaSharp?  SKCanvasElement (CodeBrix.Platform.UI.Graphics, core package)

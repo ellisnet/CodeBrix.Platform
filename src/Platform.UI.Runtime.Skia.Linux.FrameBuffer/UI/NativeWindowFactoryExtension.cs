@@ -3,8 +3,6 @@
 using System;
 using CodeBrix.Platform.UI.Hosting;
 using CodeBrix.Platform.UI.Xaml.Controls;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
 using Microsoft.UI.Xaml;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI; //Was previously: Uno.UI.Runtime.Skia.Linux.FrameBuffer.UI

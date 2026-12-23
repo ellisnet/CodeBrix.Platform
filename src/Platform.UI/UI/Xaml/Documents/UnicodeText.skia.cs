@@ -5,11 +5,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using HarfBuzzSharp;
+using CodeBrix.GraphicsCore.HarfBuzz;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
-using SkiaSharp;
-using Buffer = HarfBuzzSharp.Buffer;
-using GlyphInfo = HarfBuzzSharp.GlyphInfo;
+using CodeBrix.GraphicsCore.Skia;
+using Buffer = CodeBrix.GraphicsCore.HarfBuzz.Buffer;
+using GlyphInfo = CodeBrix.GraphicsCore.HarfBuzz.GlyphInfo;
 
 namespace Microsoft.UI.Xaml.Documents;
 
@@ -290,10 +290,11 @@ internal readonly partial struct UnicodeText
 					var sameInlineRunsLengthBeforeFontSplitting = sameInlineRuns.Count;
 					var currentFontDetails = inline.FontDetails;
 					var currentFontSplitStart = logicalStart;
-					for (var i = logicalStart; i < logicalStart + length; i += char.IsSurrogate(inline.Text, startInInline + i) ? 2 : 1)
+					for (int i = logicalStart, codepointLength; i < logicalStart + length; i += codepointLength)
 					{
+						(var codepoint, codepointLength) = GetCodepointAt(inline.Text, startInInline + i);
 						FontDetails newFontDetails;
-						if (char.ConvertToUtf32(inline.Text, startInInline + i) is var codepoint && !inline.FontDetails.SKFont.ContainsGlyph(codepoint))
+						if (!inline.FontDetails.SKFont.ContainsGlyph(codepoint))
 						{
 							newFontDetails = FontDetailsCache.GetFallbackFont(codepoint, (float)inline.FontSize, inline.FontWeight, inline.FontStretch, inline.FontStyle) ?? inline.FontDetails;
 						}
@@ -436,7 +437,7 @@ internal readonly partial struct UnicodeText
 		}
 
 		// nothing fits, default to having a single character in the first run
-		return (firstRunIndex + 1, startingIndexInFirstRun + (char.IsSurrogate(logicallyOrderedRuns[firstRunIndex].inline.Text[startingIndexInFirstRun]) ? 2 : 1));
+		return (firstRunIndex + 1, startingIndexInFirstRun + GetCodepointAt(logicallyOrderedRuns[firstRunIndex].inline.Text, startingIndexInFirstRun).length);
 	}
 
 	private static List<List<BidiRun>> ApplyLineBreaking(float lineWidth, List<BidiRun> logicallyOrderedRuns,
@@ -633,6 +634,16 @@ internal readonly partial struct UnicodeText
 		return chunks;
 	}
 
+	/// <summary>The code point at an index, and how many UTF-16 units it takes.</summary>
+	/// <remarks>
+	/// A string may hold half a surrogate pair, and a text box can show one: a program can set such a text, and a user can
+	/// delete half a character. It is laid out as U+FFFD, which is also what the shaper draws for it.
+	/// </remarks>
+	private static (int codepoint, int length) GetCodepointAt(string text, int index)
+		=> System.Text.Rune.TryGetRuneAt(text, index, out var rune)
+			? (rune.Value, rune.Utf16SequenceLength)
+			: (System.Text.Rune.ReplacementChar.Value, 1);
+
 	private static List<BidiRun> SplitTextIntoLogicallyOrderedBidiRuns(ReadonlyInlineCopy inline)
 	{
 		using var _ = ICU.CreateBiDiAndSetPara(inline.Text, 0, inline.Text.Length, (byte)(inline.FlowDirection == EngineFlowDirection.LeftToRight ? UBIDI_LTR : UBIDI_RTL), out var bidi);
@@ -649,10 +660,11 @@ internal readonly partial struct UnicodeText
 
 			var currentFontDetails = inline.FontDetails;
 			var currentFontSplitStart = logicalStart;
-			for (var i = logicalStart; i < logicalStart + length; i += char.IsSurrogate(inline.Text, i) ? 2 : 1)
+			for (int i = logicalStart, codepointLength; i < logicalStart + length; i += codepointLength)
 			{
+				(var codepoint, codepointLength) = GetCodepointAt(inline.Text, i);
 				FontDetails newFontDetails;
-				if (char.ConvertToUtf32(inline.Text, i) is var codepoint && !inline.FontDetails.SKFont.ContainsGlyph(codepoint))
+				if (!inline.FontDetails.SKFont.ContainsGlyph(codepoint))
 				{
 					newFontDetails = FontDetailsCache.GetFallbackFont(codepoint, (float)inline.FontSize, inline.FontWeight, inline.FontStretch, inline.FontStyle) ?? inline.FontDetails;
 				}

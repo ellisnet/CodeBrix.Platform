@@ -3,7 +3,7 @@ using System.Linq;
 using CodeBrix.Platform.MediaPlayerCore;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.MediaPlayer.Skia;
 

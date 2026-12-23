@@ -1,7 +1,7 @@
 ﻿#nullable enable
 
 using System;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Graphics;
 
 namespace Microsoft.UI.Composition

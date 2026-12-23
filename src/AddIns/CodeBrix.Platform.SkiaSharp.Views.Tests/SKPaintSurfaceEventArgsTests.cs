@@ -84,7 +84,7 @@ public class SKPaintSurfaceEventArgsTests
 	public void Surface_Info_and_RawInfo_are_read_only()
 	{
 		//Arrange
-		//The control caches ONE args instance across frames (see SKXamlCanvas.Skia.cs); if any of
+		//The control caches ONE args instance across frames (see SKXamlCanvasSkiaPlatform); if any of
 		//these gained a setter, a handler could quietly rewrite the next frame's description.
 		var type = typeof(SKPaintSurfaceEventArgs);
 

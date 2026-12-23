@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
   </Folder>
@@ -46,9 +45,8 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/WebGpuDemo.Core/WebGpuDemo.Core.csproj" />
+    <Project Path="src/WebGpuDemo.Linux/WebGpuDemo.Linux.csproj" />
     <Project Path="src/WebGpuDemo.UI/WebGpuDemo.UI.shproj" />
-    <Project Path="src/WebGpuDemo.LinuxX11/WebGpuDemo.LinuxX11.csproj" />
-    <Project Path="src/WebGpuDemo.LinuxWayland/WebGpuDemo.LinuxWayland.csproj" />
     <Project Path="src/WebGpuDemo.LinuxFrameBuffer/WebGpuDemo.LinuxFrameBuffer.csproj" />
   </Folder>
   <Folder Name="/tests/">

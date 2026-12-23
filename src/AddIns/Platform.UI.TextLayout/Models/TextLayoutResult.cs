@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using CodeBrix.Platform.UI.TextLayout.Contracts;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout;
 

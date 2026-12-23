@@ -14,7 +14,7 @@ using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI;
@@ -80,6 +80,10 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 	private bool _inSelectInternal;
 
 	private (int start, int length)? _pendingSelection;
+
+	// The first half of a character outside the basic plane (an emoji, for one), until the second half arrives. A key event
+	// carries one UTF-16 unit, so such a character comes as two of them.
+	private char? _pendingHighSurrogate;
 
 	private bool _clearHistoryOnTextChanged = true;
 
@@ -574,6 +578,10 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 
 		// Note: On windows ** only KeyDown ** is handled (not KeyUp)
 
+		// Any other key gives up a first half that still waits.
+		var highSurrogate = _pendingHighSurrogate;
+		_pendingHighSurrogate = null;
+
 		// move to possibly-negative selection length format
 		var (selectionStart, selectionLength) = _selection.selectionEndsAtTheStart ? (_selection.start + _selection.length, -_selection.length) : (_selection.start, _selection.length);
 
@@ -684,6 +692,18 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 				var isEnterKey = args.UnicodeKey is '\r' or '\n' || args.Key == VirtualKey.Enter;
 				if (!_owner.IsReadOnly && !_owner.HasPointerCapture && args.UnicodeKey is { } key && (!isEnterKey || _owner.AcceptsReturn))
 				{
+					// The two halves are one insertion: half a character must not reach the Text (and the layout, TextChanged
+					// and the undo history with it). A half without its partner is dropped.
+					if (char.IsHighSurrogate(key))
+					{
+						_pendingHighSurrogate = key;
+						return;
+					}
+					if (char.IsLowSurrogate(key) && highSurrogate is null)
+					{
+						return;
+					}
+
 					TrySetCurrentlyTyping(true);
 					var start = Math.Min(selectionStart, selectionStart + selectionLength);
 					var end = Math.Max(selectionStart, selectionStart + selectionLength);
@@ -694,8 +714,9 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 						key = '\r';
 					}
 
-					text = text[..start] + key + text[end..];
-					selectionStart = start + 1;
+					var typed = char.IsLowSurrogate(key) ? $"{highSurrogate}{key}" : key.ToString();
+					text = text[..start] + typed + text[end..];
+					selectionStart = start + typed.Length;
 					selectionLength = 0;
 					break;
 				}
@@ -732,6 +753,10 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 
 	internal void SetPendingSelection(int selectionStart, int selectionLength)
 		=> _pendingSelection = (selectionStart, selectionLength);
+
+	// Backspace and Delete take a whole character, not half of one.
+	private static bool IsSurrogatePairAt(string text, int index)
+		=> index >= 0 && index + 1 < text.Length && char.IsSurrogatePair(text[index], text[index + 1]);
 
 	private void KeyDownBack(KeyRoutedEventArgs args, ref string text, bool ctrl, bool shift, ref int selectionStart, ref int selectionLength)
 	{
@@ -770,7 +795,7 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 			}
 
 			var oldText = text;
-			var index = ctrl ? TextBoxView.DisplayBlock.ParsedText.GetWordAt(selectionStart, false).start : selectionStart - 1;
+			var index = ctrl ? TextBoxView.DisplayBlock.ParsedText.GetWordAt(selectionStart, false).start : selectionStart - (IsSurrogatePairAt(text, selectionStart - 2) ? 2 : 1);
 			text = text[..index] + text[selectionStart..];
 			selectionStart = index;
 
@@ -1057,7 +1082,7 @@ internal sealed class TextBoxSkiaPlatform : ITextBoxPlatform
 			}
 			else
 			{
-				index = selectionStart + 1;
+				index = selectionStart + (IsSurrogatePairAt(text, selectionStart) ? 2 : 1);
 			}
 			text = text[..selectionStart] + text[index..];
 			// On WinUI, when ctrl-delete is Undone, the deleted text actually gets selected even though initially, nothing was selected

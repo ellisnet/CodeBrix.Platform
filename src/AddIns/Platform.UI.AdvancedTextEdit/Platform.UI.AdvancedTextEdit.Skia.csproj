@@ -42,11 +42,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- SkiaSharp supplies the geometry and drawing types on the public surface (SKCanvas in
+		<!-- CodeBrix.GraphicsCore supplies the geometry and drawing types on the public surface (SKCanvas in
 		     background renderers and the render pass, SKRect/SKPoint in layout geometry). Its version
-		     comes from the PackageReference Update entries in src/Directory.Build.targets, so it can
+		     comes from the PackageReference Update entry in src/Directory.Build.targets, so it can
 		     never disagree with the family-wide pin. -->
-		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>

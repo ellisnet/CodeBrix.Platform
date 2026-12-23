@@ -6,7 +6,7 @@ using CodeBrix.Platform.UI.TextLayout.Contracts;
 using CodeBrix.Platform.UI.TextLayout.Internal;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Engine;
 

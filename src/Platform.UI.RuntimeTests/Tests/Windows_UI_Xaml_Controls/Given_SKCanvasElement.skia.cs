@@ -4,9 +4,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.Platform.UI.Graphics;
 using CodeBrix.Platform.UI.RuntimeTests.Helpers;
-using CodeBrix.Platform.WinUI.Graphics2DSK;
 using Size = Windows.Foundation.Size;
 namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls; //Was previously: Uno.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls
 
@@ -85,6 +85,19 @@ public class Given_SKCanvasElement
 		});
 		await Task.Delay(3000);
 		Assert.IsFalse(SUT.RenderOverrideCalledNestedly);
+	}
+
+	[TestMethod]
+	public async Task When_A_Subclass_Is_Named_In_Xaml()
+	{
+		var SUT = new SKCanvasElement_In_Xaml();
+
+		await UITestHelper.Load(SUT);
+
+		Assert.AreEqual(40, SUT.NamedCanvas.ActualWidth);
+		Assert.AreEqual(30, SUT.NamedCanvas.ActualHeight);
+		var bitmap = await UITestHelper.ScreenShot(SUT.NamedCanvas);
+		ImageAssert.HasColorInRectangle(bitmap, new Rectangle(0, 0, 40, 30), Microsoft.UI.Colors.Blue);
 	}
 
 	private class BlueFillSKCanvasElement : SKCanvasElement

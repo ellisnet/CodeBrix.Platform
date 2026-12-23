@@ -8,12 +8,12 @@ using Windows.Foundation;
 using Microsoft.UI.Xaml.Controls;
 using System.Threading.Tasks;
 using CodeBrix.Platform.Extensions.Disposables;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using Microsoft.UI.Xaml;
 using Windows.System;
 using System.Diagnostics;
-using SkiaSharp.SceneGraph;
+using CodeBrix.GraphicsCore.Skia.SceneGraph;
 using Microsoft.UI.Xaml.Media;
 using System.Text;
 using System.IO;
@@ -22,10 +22,10 @@ using CodeBrix.Platform.UI.Lottie.Engine;
 using CodeBrix.Platform.UI.Lottie.Internal;
 
 #if HAS_CODEBRIX_WINUI
-using SkiaSharp.Views.Windows;
+using CodeBrix.Platform.UI.Graphics;
 using Windows.UI.Core;
 #else
-using SkiaSharp.Views.UWP;
+using CodeBrix.Platform.UI.Graphics;
 using Microsoft.UI.Xaml.Controls;
 #endif
 
@@ -62,7 +62,7 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 
 		private LottiePlayer Engine => _engine ??= CreateEngine();
 
-		private SkiaSharp.Skottie.Animation? CurrentAnimation => _engine?.Animation;
+		private CodeBrix.GraphicsCore.Skottie.Animation? CurrentAnimation => _engine?.Animation;
 
 		private readonly SerialDisposable _animationDataSubscription = new SerialDisposable();
 
@@ -180,7 +180,7 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 			}
 		}
 
-		private void SetAnimation(SkiaSharp.Skottie.Animation animation)
+		private void SetAnimation(CodeBrix.GraphicsCore.Skottie.Animation animation)
 		{
 			if (!ReferenceEquals(CurrentAnimation, animation))
 			{
@@ -234,19 +234,9 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 			//owned by the surface, which the player drops in SetAnimation).
 		}
 
-		private void OnSoftwareCanvas_PaintSurface(object? sender, SKPaintSurfaceEventArgs e)
-		{
-			Render(e.Surface.Canvas, e.Surface.Canvas.LocalClipBounds.Size, saveRestoreAndCleanCanvas: true);
-		}
-
-		private void OnHardwareCanvas_PaintSurface(object? sender, SKPaintGLSurfaceEventArgs e)
-		{
-			Render(e.Surface.Canvas, e.Surface.Canvas.LocalClipBounds.Size, saveRestoreAndCleanCanvas: true);
-		}
-
 		private void OnRenderOverride(SKCanvas canvas, Size area)
 		{
-			Render(canvas, area.ToSKSize(), saveRestoreAndCleanCanvas: false);
+			Render(canvas, new SKSize((float)area.Width, (float)area.Height), saveRestoreAndCleanCanvas: false);
 		}
 
 		private void Render(SKCanvas canvas, SKSize localSize, bool saveRestoreAndCleanCanvas)

@@ -40,11 +40,11 @@ def main():
         "-c", "Release", "--", "--map", ROOT / "build/nuget/package-dependency-map.json",
         "--repo-root", ROOT, "--emit-properties", props, "--no-fail")
     run("dotnet", "pack", "build/nuget-pack-shim/CodeBrix.Pack.Shim.csproj",
-        f"-p:CbxNuspec={ROOT / 'build/nuget/Platform.WinUI.nuspec'}",
+        f"-p:CbxNuspec={ROOT / 'build/nuget/Platform.UI.nuspec'}",
         f"-p:CbxNuspecBasePath={ROOT / 'build/nuget'}", f"-p:CbxVersion={args.version}",
         "-p:CbxBranch=macos-local", "-p:CbxCommit=uncommitted",
-        f"-p:CbxNuspecPropsFile={props / 'Platform.WinUI.props'}", "--output", output, "-v:minimal")
-    for name in ("Platform.UI.Runtime.Skia", "Platform.UI.Runtime.Skia.Linux.FrameBuffer", "Platform.UI.Runtime.Skia.MacOS"):
+        f"-p:CbxNuspecPropsFile={props / 'Platform.UI.props'}", "--output", output, "-v:minimal")
+    for name in ("Platform.UI.Runtime.Skia", "Platform.UI.Runtime.Skia.MacOS"):
         run("dotnet", "pack", f"src/{name}/{name}.csproj", "-c", "Release",
             f"-p:PackageVersion={args.version}", "--no-restore", "--output", output, "-v:minimal")
     package_file = output / f"CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever.{args.version}.nupkg"

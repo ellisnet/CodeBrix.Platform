@@ -3,7 +3,7 @@
 using System;
 using System.Globalization;
 using CodeBrix.Platform.UI.TextLayout;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Engine;
 

@@ -9,12 +9,16 @@
 		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
 		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
 
-		<!-- The add-in's whole present path (Skia/SKXamlCanvasSkiaPlatform.skia.cs,
-		     Skia/SKSwapChainPanelSkiaPlatform.skia.cs) lives in the add-in's Skia assembly, which in
-		     turn binds the Skia assemblies of the framework; the element API it serves is in the
-		     add-in's Core assembly, which the Skia project references. Binding the Skia project here
-		     is what lets this suite exercise the code that actually ships. -->
+		<!-- The add-in's whole present path (Skia/SKXamlCanvasSkiaPlatform.skia.cs) lives in the
+		     add-in's Skia assembly, which in turn binds the Skia assemblies of the framework; the
+		     element API it serves is in the add-in's Core assembly, which the Skia project
+		     references. Binding the Skia project here is what lets this suite exercise the code that
+		     actually ships. -->
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
+
+		<!-- The framework's own Skia natives (src/Directory.Build.targets): no head brings them to a
+		     test run, and the suite measures both Skia libraries in one process. -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
 
 		<AssemblyName>CodeBrix.Platform.SkiaSharp.Views.Tests</AssemblyName>
 		<RootNamespace>CodeBrix.Platform.SkiaSharp.Views.Tests</RootNamespace>
@@ -23,9 +27,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -33,22 +37,17 @@
 	</ItemGroup>
 
 	<!-- This suite really rasterises - it creates raster surfaces, paints them and reads the bytes
-	     back - so Skia's native binary has to be named per-OS: an application gets it from its head
-	     package, and there is no head in a test run. HarfBuzz and ICU are deliberately absent:
-	     nothing here lays out text. The Linux and macOS packages take their version from
-	     src/Directory.Build.targets ($(SkiaSharpVersion)); Win32 has no Update entry there, so it
-	     names the property directly - the three must stay on one version, which is exactly what
+	     back - so it adds SkiaSharp's Linux natives itself, exactly as a consuming application must:
+	     the add-in depends on SkiaSharp only. The Windows and macOS natives are dependencies of the
+	     SkiaSharp package. The version must be the add-in's own SkiaSharp version, which is what
 	     SkiaSharpVersionAgreementTests measures. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
 	</ItemGroup>
 
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
+	<ItemGroup>
+		<!-- The source tree SkiaSharpIsolationTests reads. -->
+		<AssemblyMetadata Include="CodeBrix.SourceRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))" />
 	</ItemGroup>
 
 	<ItemGroup>

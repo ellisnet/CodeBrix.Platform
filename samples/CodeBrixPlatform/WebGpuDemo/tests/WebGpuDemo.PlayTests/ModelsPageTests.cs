@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WebGpuDemo.PlayTests;
 
-// The Models page: CodeBrix.WebGpu.Graphics drawing glTF models into the view through its sharing contracts.
+// The Models page: CodeBrix.GraphicsCore.Graphics3D drawing glTF models into the view through its sharing contracts.
 public sealed partial class ApplicationTests
 {
     [Fact]

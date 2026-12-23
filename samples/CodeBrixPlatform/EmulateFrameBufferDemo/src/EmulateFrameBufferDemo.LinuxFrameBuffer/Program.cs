@@ -28,7 +28,6 @@ internal class Program
             //.UseLinuxFrameBuffer(fb => fb.Orientation(DisplayOrientations.Portrait, isPreferredOrientation: true)) //wants Portrait: upright on a portrait panel, sideways on a landscape one
             //.UseLinuxFrameBuffer(fb => fb.Orientation(DisplayOrientations.PortraitFlipped, isPreferredOrientation: true)) //wants Portrait: (upside-down)
            
-            .UseDirectSkiaCanvasMode() //Experimental - should be safe to leave enabled
             .Build();
 
         host.Run();

@@ -5,7 +5,7 @@ namespace CodeBrix.Platform.PlayTest.OpenGL;
 
 /// <summary>
 /// Gives the PlayTest head real OpenGL contexts, so an application that uses the Graphics3DGL add-in
-/// (<c>GLCanvasElement</c>, <c>SkiaGLCanvasElement</c>, <c>OffscreenGLContext</c>, <c>SkiaGpuContext</c>) renders
+/// (<c>GLCanvasElement</c>, <c>OffscreenGLContext</c>) renders
 /// its OpenGL content in PlayTests: surfaceless Mesa EGL on Linux, WGL on Windows, ANGLE on Metal on macOS.
 /// Call <see cref="Register"/> once, before <see cref="PlayTestApplication.LaunchAsync"/>.
 /// </summary>

@@ -5,7 +5,7 @@
 		Windows WebView2 runtime delivery.
 
 		The XAML WebView2 control is backed at run time by the Microsoft Edge WebView2 runtime, whose
-		managed assemblies the WPF/Win32 host resolves via Assembly.Load(...). The .NET host resolves
+		managed assemblies the Windows host resolves via Assembly.Load(...). The .NET host resolves
 		those loads against the app's deps.json - NOT by scanning the output folder - so the assemblies
 		must be registered as RUNTIME assemblies (deps.json entries), not merely copied as content. A
 		plain <Content> copy lands the file on disk but leaves it invisible to the loader
@@ -18,10 +18,10 @@
 		bind only at run time. This mirrors what the from-source WebViewDemo produces (its deps.json
 		lists Microsoft.Web.WebView2.*), which is the behavior we must reproduce.
 
-		This add-on package flows to every head (referenced once in .Core), but only the Windows heads
-		need WebView2 - and only they can reference these Windows assemblies. The Skia.Win32 and
-		Skia.Wpf runtime packages advertise CodeBrixWindowsWebViewHost=true from their buildTransitive
-		props; TFM alone cannot tell a Win32 head from a Linux head (both are net10.0). On the Linux and
+		This add-on package flows to every head (referenced once in .Core), but only the Windows head
+		needs WebView2 - and only it can reference these Windows assemblies. The Skia.Windows runtime
+		package advertises CodeBrixWindowsWebViewHost=true from its buildTransitive
+		props; TFM alone cannot tell a Windows head from a Linux head (both are net10.0). On the Linux and
 		macOS heads the flag is unset, so nothing here applies.
 	-->
 	<PropertyGroup Condition="'$(CodeBrixWindowsWebViewHost)' == 'true'">
@@ -29,7 +29,7 @@
 		     dependency introduces at build time (the real 5.0 loads fine at run time). MSB3277 is an
 		     MSBuild/RAR warning, NOT a compiler warning, so $(NoWarn) does not suppress it -
 		     $(MSBuildWarningsAsMessages), which the engine consults when the warning is raised, does.
-		     Scoped to the Windows heads (where our WebView2.Wpf reference exists) via the flag. -->
+		     Scoped to the Windows head (where our WebView2.Wpf reference exists) via the flag. -->
 		<MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
 	</PropertyGroup>
 

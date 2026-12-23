@@ -6,9 +6,9 @@ namespace CodeBrix.Platform.Foundation.Contracts;
 /// The platform's font source for the shared text engine: the application's font configuration (default, symbols and
 /// fallback families, font isolation) and the typefaces it resolves them to, from ONE typeface cache per process.
 /// </summary>
-/// <typeparam name="TTypeface">The platform's typeface type; <c>SkiaSharp.SKTypeface</c> on every current platform
-/// (the engine registers and resolves <c>IFontSourcePlatform&lt;SKTypeface&gt;</c>). This assembly does not reference
-/// SkiaSharp, so the contract takes the type as a parameter instead of naming it.</typeparam>
+/// <typeparam name="TTypeface">The platform's typeface type; <c>CodeBrix.GraphicsCore.Skia.SKTypeface</c> on every desktop
+/// platform (the engine registers and resolves <c>IFontSourcePlatform&lt;SKTypeface&gt;</c>). This assembly does not reference
+/// a Skia library, so the contract takes the type as a parameter instead of naming it.</typeparam>
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>

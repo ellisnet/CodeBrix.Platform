@@ -10,8 +10,8 @@
 	link-compiled here (the Compile items below), internal in both. They name no XAML or WinRT type, so this assembly
 	references no framework XAML assembly at all: only Foundation (the ApiExtensibility registry, the font source
 	contract IFontSourcePlatform, the engine's internal helpers) and Foundation.Logging, reached through
-	InternalsVisibleTo, plus SkiaSharp, HarfBuzz and the ICU packages (plan rule R7: the public surface is
-	SkiaSharp-typed). What differs per platform is only the font source, which the platform registers (on Skia the
+	InternalsVisibleTo, plus CodeBrix.GraphicsCore (Skia and HarfBuzz) and the ICU packages (plan rule R7: the public
+	surface is Skia-typed). What differs per platform is only the font source, which the platform registers (on Skia the
 	framework's FontSourceSkiaPlatform, so a family resolves to the same typeface in a TextBlock and here).
 	-->
 	<PropertyGroup>
@@ -68,13 +68,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- SkiaSharp supplies the public surface's geometry types (SKRect, SKPath, SKCanvas) and the engine's fonts;
-		     HarfBuzz shapes. SkiaSharp.HarfBuzz is referenced family-wide so a consumer cannot pull it in at a version
-		     that disagrees with the pinned SkiaSharp; the versions come from the PackageReference Update entries in
+		<!-- CodeBrix.GraphicsCore supplies the public surface's geometry types (SKRect, SKPath, SKCanvas), the engine's
+		     fonts and HarfBuzz, which shapes. The version comes from the PackageReference Update entry in
 		     src/Directory.Build.targets. -->
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="SkiaSharp.HarfBuzz" />
-		<PackageReference Include="HarfBuzzSharp" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -88,7 +85,7 @@
 		     Referenced unconditionally, not per-OS: a NuGet dependency is chosen at restore time
 		     and has to hold for every platform the consumer builds for. The natives sit under
 		     runtimes/<rid>/native, so a build for one platform never loads the other's. Versions
-		     match Runtime.Skia.Win32 and Runtime.Skia.MacOS, which reference the same packages -
+		     match Runtime.Skia.Windows and Runtime.Skia.MacOS, which reference the same packages -
 		     the family resolves one version of each. -->
 		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
 		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />

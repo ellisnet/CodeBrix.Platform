@@ -9,12 +9,12 @@ namespace CodeBrix.Platform.UI.CommandBar;
 /// <remarks>
 /// <para>
 /// This is the whole of the tinting mechanism. The platform's SVG route parses through
-/// CodeBrix.SkiaSvg, which accepts an author stylesheet alongside the document, so a rule such as
+/// CodeBrix.GraphicsCore.Svg, which accepts an author stylesheet alongside the document, so a rule such as
 /// <c>* { color: #2266DD; }</c> resolves every <c>currentColor</c> in the artwork without the file
-/// being touched. Nothing here draws; nothing here knows about SkiaSharp.
+/// being touched. Nothing here draws; nothing here knows about Skia.
 /// </para>
 /// <para>
-/// The selector is <c>*</c> rather than <c>svg</c>: measured against CodeBrix.SkiaSvg, a type
+/// The selector is <c>*</c> rather than <c>svg</c>: measured against CodeBrix.GraphicsCore.Svg, a type
 /// selector on the root element does not reach the shapes inside it, while the universal selector
 /// does, and it is equally harmless because the <c>color</c> property affects only artwork that
 /// asked for <c>currentColor</c>.

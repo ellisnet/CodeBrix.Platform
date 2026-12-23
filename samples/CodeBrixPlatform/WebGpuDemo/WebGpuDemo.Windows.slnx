@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
   </Folder>
@@ -46,9 +44,8 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/WebGpuDemo.Core/WebGpuDemo.Core.csproj" />
+    <Project Path="src/WebGpuDemo.Windows/WebGpuDemo.Windows.csproj" />
     <Project Path="src/WebGpuDemo.UI/WebGpuDemo.UI.shproj" />
-    <Project Path="src/WebGpuDemo.Win32Skia/WebGpuDemo.Win32Skia.csproj" />
-    <Project Path="src/WebGpuDemo.WinWpfSkia/WebGpuDemo.WinWpfSkia.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj" />

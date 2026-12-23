@@ -1,7 +1,7 @@
 #nullable enable
 
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform;
 using CodeBrix.Platform.Extensions.Disposables;
 using CodeBrix.Platform.Extensions;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;
 
 namespace CodeBrix.Platform.UI.AddIn.MediaPlayer.UIReqs.Support;

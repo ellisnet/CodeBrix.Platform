@@ -8,7 +8,7 @@ namespace CodeBrix.Platform.UI.CommandBar.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="IIconRasterizationPlatform"/>: an <see cref="SvgImageSource"/>, whose
-/// rendering the Svg add-in supplies over CodeBrix.SkiaSvg, sized for rasterisation and given the tint stylesheet
+/// rendering the Svg add-in supplies over CodeBrix.GraphicsCore.Svg, sized for rasterisation and given the tint stylesheet
 /// through <see cref="SvgProvider.SetCss"/> before it loads anything.
 /// </summary>
 internal sealed class IconRasterizationSkiaPlatform : IIconRasterizationPlatform

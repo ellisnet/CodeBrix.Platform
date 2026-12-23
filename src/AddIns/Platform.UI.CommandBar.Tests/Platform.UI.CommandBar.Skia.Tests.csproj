@@ -18,30 +18,24 @@
 		<RootNamespace>CodeBrix.Platform.UI.CommandBar.Tests</RootNamespace>
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
+
+		<!-- The icon half of this add-in rasterises for real - an SVG or a PNG decoded and drawn at IconSize times the
+		     display scale - so Skia's native library has to be present: an application gets it from its head package,
+		     and there is no head in a test run (src/Directory.Build.targets). -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 	</ItemGroup>
 
-	<!-- The icon half of this add-in rasterises for real - an SVG or a PNG decoded and drawn at
-	     IconSize times the display scale - so Skia's native binary has to be present, named per-OS:
-	     an application gets it from its head package, and there is no head in a test run. The Linux
-	     and macOS packages take their version from src/Directory.Build.targets
-	     ($(SkiaSharpVersion)); Win32 has no Update entry there, so it names the property directly. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
 	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-
 		<!-- A ToolButton measures its own label through the shared text engine, which needs ICU.
 		     Unlike Linux, Windows has no system ICU for the engine to load, and there is no head
 		     here to supply it - so it comes from the Unicode package, which drops icuuc77.dll as a
@@ -51,8 +45,6 @@
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
-
 		<!-- macOS is in the same position as Windows: no system ICU to find. The sibling
 		     UnicodeMacOs package supplies both libicuuc and libicudata, because macOS does not
 		     pull the data library in through icuuc's load commands. -->

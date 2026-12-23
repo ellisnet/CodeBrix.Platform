@@ -9,7 +9,7 @@ using Windows.Graphics.Display;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.LinuxDBus;
 using CodeBrix.Platform.UI.Runtime.Skia;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer;
 
@@ -56,7 +56,7 @@ internal static class DeviceOrientationSource
 
 	// The bus connection lives for the application's lifetime; holding it here
 	// keeps it (and its match subscriptions) from being collected.
-	private static Connection? _connection;
+	private static DBusConnection? _connection;
 
 	/// <summary>
 	/// Starts the configured orientation source, if any. <paramref name="apply"/>
@@ -85,13 +85,13 @@ internal static class DeviceOrientationSource
 	{
 		try
 		{
-			var address = Address.System;
+			var address = DBusAddress.System;
 			if (string.IsNullOrEmpty(address))
 			{
 				LogError("No D-Bus system bus address could be determined; no orientation source is active.");
 				return;
 			}
-			var connection = new Connection(address);
+			var connection = new DBusConnection(address);
 			await connection.ConnectAsync();
 			_connection = connection;
 
@@ -110,7 +110,7 @@ internal static class DeviceOrientationSource
 		}
 	}
 
-	private static async Task ListenForDevelopAsync(Connection connection, Action<DisplayOrientations> apply)
+	private static async Task ListenForDevelopAsync(DBusConnection connection, Action<DisplayOrientations> apply)
 	{
 		var rule = new MatchRule
 		{
@@ -121,26 +121,26 @@ internal static class DeviceOrientationSource
 		};
 		_ = await connection.AddMatchAsync(rule,
 			(Message message, object? _) => message.GetBodyReader().ReadString(),
-			(Exception? exception, string value, object? _, object? _) =>
+			(Notification<string> notification) =>
 			{
-				if (exception is not null)
+				if (notification.IsCompletion)
 				{
-					LogError($"Reading a Develop orientation instruction failed: {exception.Message}");
+					LogError($"Reading a Develop orientation instruction failed: {notification.CompletionReason.Message}");
 					return;
 				}
-				if (ParseInstruction(value) is { } orientation)
+				if (ParseInstruction(notification.Value) is { } orientation)
 				{
 					apply(orientation);
 				}
 				else
 				{
-					LogError($"Ignoring unknown orientation instruction '{value}'.");
+					LogError($"Ignoring unknown orientation instruction '{notification.Value}'.");
 				}
 			},
-			null, null, emitOnCapturedContext: false, ObserverFlags.None);
+			emitOnCapturedContext: false, ObserverFlags.EmitOnConnectionFailed);
 	}
 
-	private static async Task ListenForSensorAsync(Connection connection, Action<DisplayOrientations> apply)
+	private static async Task ListenForSensorAsync(DBusConnection connection, Action<DisplayOrientations> apply)
 	{
 		var hasAccelerometer = await GetSensorPropertyAsync(connection, "HasAccelerometer");
 		if (!hasAccelerometer.GetBool())
@@ -170,20 +170,20 @@ internal static class DeviceOrientationSource
 				reader.ReadString(); // the interface name, already matched by Arg0
 				return reader.ReadDictionaryOfStringToVariantValue();
 			},
-			(Exception? exception, System.Collections.Generic.Dictionary<string, VariantValue> changed, object? _, object? _) =>
+			(Notification<System.Collections.Generic.Dictionary<string, VariantValue>> notification) =>
 			{
-				if (exception is not null)
+				if (notification.IsCompletion)
 				{
-					LogError($"Reading a sensor orientation change failed: {exception.Message}");
+					LogError($"Reading a sensor orientation change failed: {notification.CompletionReason.Message}");
 					return;
 				}
-				if (changed.TryGetValue("AccelerometerOrientation", out var value)
+				if (notification.Value.TryGetValue("AccelerometerOrientation", out var value)
 					&& MapSensorOrientation(value.GetString()) is { } orientation)
 				{
 					apply(orientation);
 				}
 			},
-			null, null, emitOnCapturedContext: false, ObserverFlags.None);
+			emitOnCapturedContext: false, ObserverFlags.EmitOnConnectionFailed);
 
 		var initial = await GetSensorPropertyAsync(connection, "AccelerometerOrientation");
 		if (MapSensorOrientation(initial.GetString()) is { } first)
@@ -192,7 +192,7 @@ internal static class DeviceOrientationSource
 		}
 	}
 
-	private static Task<VariantValue> GetSensorPropertyAsync(Connection connection, string property)
+	private static Task<VariantValue> GetSensorPropertyAsync(DBusConnection connection, string property)
 	{
 		return connection.CallMethodAsync(CreateMessage(),
 			(Message message, object? _) => message.GetBodyReader().ReadVariantValue(), null);
@@ -212,7 +212,7 @@ internal static class DeviceOrientationSource
 		}
 	}
 
-	private static MessageBuffer CreateSensorCallMessage(Connection connection, string member)
+	private static MessageBuffer CreateSensorCallMessage(DBusConnection connection, string member)
 	{
 		var writer = connection.GetMessageWriter();
 		writer.WriteMethodCallHeader(

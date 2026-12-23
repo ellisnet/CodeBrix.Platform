@@ -1,16 +1,14 @@
 using global::System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost.Skia.Wpf")]
 
 // Since the Core/Skia split this assembly holds only the Skia implementations; it keeps every grant the
 // single pre-split assembly had (the list below is the one of the shared AssemblyInfo.cs, which now goes to
@@ -27,15 +25,10 @@ using global::System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Foldable")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.X11")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.XamlHost")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.SkiaSharp.Views")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.SkiaSharp.Views.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("SamplesApp")]
 [assembly: InternalsVisibleTo("SamplesApp.Droid")]
 [assembly: InternalsVisibleTo("SamplesApp.macOS")]

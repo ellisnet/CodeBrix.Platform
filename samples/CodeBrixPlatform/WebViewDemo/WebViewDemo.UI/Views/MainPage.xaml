@@ -32,8 +32,9 @@
             <Button Grid.Column="3" Margin="8,0,0,0" Height="40"
                     VerticalAlignment="Center" Content="Forward" Click="ForwardButton_Click" />
             <!-- Pops a modal ContentDialog (same dimming path as WikipediaPublisher's SimpleDialog)
-                 over the WebView2, to verify the WPF-head airspace fix: the WebView must hide while
-                 the dialog is up and return when OK is clicked. -->
+                 over the WebView2, to verify that page content goes over a web view that is a native
+                 child window (Windows, macOS): the dialog must be visible and usable, and the web view
+                 must be back when OK is clicked. -->
             <Button Grid.Column="4" Margin="8,0,0,0" Height="40"
                     VerticalAlignment="Center" Content="URL" Click="UrlButton_Click" />
         </Grid>

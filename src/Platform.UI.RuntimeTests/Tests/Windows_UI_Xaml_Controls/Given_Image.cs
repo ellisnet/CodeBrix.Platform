@@ -22,7 +22,7 @@ using static Private.Infrastructure.TestServices;
 
 using SilverAssertions.Execution;
 #if __SKIA__
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 #endif
 
 namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was previously: Uno.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls

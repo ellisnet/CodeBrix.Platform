@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/Platform/" />
+  <Folder Name="/Platform/Core/">
+    <Project Path="../../../src/Platform.Foundation.Logging/Platform.Foundation.Logging.Core.csproj" />
+    <Project Path="../../../src/Platform.Foundation/Platform.Foundation.Core.csproj" />
+    <Project Path="../../../src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj" />
+    <Project Path="../../../src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Dispatching/Platform.UI.Dispatching.Core.csproj" />
+    <Project Path="../../../src/Platform.UI.Dispatching/Platform.UI.Dispatching.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" />
+    <Project Path="../../../src/CodeBrix.Platform.Extensions.Logging/CodeBrix.Platform.Extensions.Logging.Core.csproj" />
+  </Folder>
+  <Folder Name="/Platform/UWP/">
+    <Project Path="../../../src/Platform.UWP/Platform.Core.csproj" />
+    <Project Path="../../../src/Platform.UWP/Platform.Skia.csproj" />
+  </Folder>
+  <Folder Name="/Platform/UI/">
+    <Project Path="../../../src/Platform.UI/Platform.UI.Core.csproj" />
+    <Project Path="../../../src/Platform.UI/Platform.UI.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
+    <Project Path="../../../src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj" />
+    <Project Path="../../../src/Platform.UI.FluentTheme.v2/Platform.UI.FluentTheme.v2.Core.csproj" />
+  </Folder>
+  <Folder Name="/Platform/Runtime/">
+    <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
+  </Folder>
+  <Folder Name="/Platform/Source Generators/">
+    <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
+    <Project Path="../../../src/SourceGenerators/Platform.UI.SourceGenerators/Platform.UI.SourceGenerators.csproj" />
+    <Project Path="../../../src/SourceGenerators/Platform.UI.SourceGenerators.Internal/Platform.UI.SourceGenerators.Internal.csproj" />
+    <Project Path="../../../src/SourceGenerators/Platform.UI.Tasks/Platform.UI.Tasks.csproj" />
+    <Project Path="../../../src/SourceGenerators/Platform.XamlMerge.Task/Platform.XamlMerge.Task.csproj" />
+  </Folder>
+  <Folder Name="/Platform/AddIns/">
+    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj" />
+    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
+  </Folder>
+  <Folder Name="/Platform/Tools/">
+    <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
+  </Folder>
+  <Project Path="src/SkiaSharpViewsDemo.Core/SkiaSharpViewsDemo.Core.csproj" />
+  <Project Path="src/SkiaSharpViewsDemo.MacOS/SkiaSharpViewsDemo.MacOS.csproj" />
+  <Project Path="src/SkiaSharpViewsDemo.UI/SkiaSharpViewsDemo.UI.shproj" />
+</Solution>

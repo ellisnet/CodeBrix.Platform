@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,8 +41,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="WebViewDemo.Core/WebViewDemo.Core.csproj" />
-  <Project Path="WebViewDemo.LinuxX11/WebViewDemo.LinuxX11.csproj" />
+  <Project Path="WebViewDemo.Linux/WebViewDemo.Linux.csproj" />
   <Project Path="WebViewDemo.LinuxFrameBuffer/WebViewDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="WebViewDemo.LinuxWayland/WebViewDemo.LinuxWayland.csproj" />
   <Project Path="WebViewDemo.UI/WebViewDemo.UI.shproj" Id="a8c24281-eba3-43b7-b3cd-eeb39ec40536" />
 </Solution>

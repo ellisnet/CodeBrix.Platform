@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Composition.Contracts;
 
@@ -35,7 +35,7 @@ internal static class SkiaPlatformBootstrap
 				return;
 			}
 
-			// Resolves the native Skia library on iOS/tvOS (was run by the Compositor's static constructor).
+			// Binds the compositor's direct native calls to the Skia library the drawing API loads.
 			CodeBrixSkiaApi.Initialize();
 
 			var composition = new CompositionSkiaPlatform();

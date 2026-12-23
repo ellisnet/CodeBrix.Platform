@@ -51,9 +51,11 @@ project. NuGet dependencies (pulled in automatically, no versions to manage):
   - CodeBrix.Platform.ApacheLicenseForever        the framework (same family
                                                   version as this package)
   - CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever
-  - SkiaSharp + HarfBuzzSharp (and their Linux native assets)
+  - CodeBrix.GraphicsCore.ApacheLicenseForever    Skia and HarfBuzz, with the
+                                                  platform packages (native
+                                                  libraries) of every system
   - CodeBrix.Platform.Unicode / UnicodeMacOs      ICU data for Windows/macOS
-  - an SDL3 binding package                       the headed preview window only
+  - CodeBrix.Sdl3.ZlibLicenseForever              the headed preview window only
 
 The package also ships build logic (buildTransitive) that makes the test
 project a PlayTest head, records project preferences as assembly metadata, and
@@ -595,15 +597,12 @@ DOM locators or browser download, upload or script-dialog API.
 Downloads started by real input do work: on Linux (WPE WebKit), a PlayTest
 pointer click on a download link in the page raised the WebView's
 DownloadStarting event, the application's download policy ran, and an
-accepted download completed to the policy's target path (verified against a
-loopback HTTP server). This has been verified on Linux only; Windows (Edge
-WebView2) and macOS (WKWebView) downloads have not been tried.
+accepted download completed to the policy's target path.
 
 OPENGL
 ======
 An application that uses the Graphics3DGL add-in (GLCanvasElement,
-SkiaGLCanvasElement, OffscreenGLContext, SkiaGpuContext - also the VideoPlayer
-add-in's GPU path) gets real OpenGL contexts when the test project references
+OffscreenGLContext) gets real OpenGL contexts when the test project references
 CodeBrix.Platform.PlayTest.OpenGL.ApacheLicenseForever and registers it before
 the launch:
 
@@ -624,7 +623,7 @@ Per operating system (the provider package's AGENT-README has the detail):
   Linux     Mesa EGL, surfaceless platform; needs libegl1 and libgl1-mesa-dri
             (apt install libegl1 libgl1-mesa-dri). Mesa renders on the GPU's
             render node when there is one, else on llvmpipe. No display needed.
-  Windows   WGL on opengl32.dll (a hidden window), as the Win32 head does: an
+  Windows   WGL on opengl32.dll (a hidden window), as the Windows head does: an
             interactive desktop session with a GPU OpenGL driver; on Windows on
             ARM, Microsoft's OpenCL and OpenGL Compatibility Pack.
   macOS     ANGLE on Metal, as the macOS head does: a Mac with a Metal device.
@@ -632,8 +631,8 @@ Per operating system (the provider package's AGENT-README has the detail):
 
 Opting out. A launch with PlayTestOptions.OpenGL = PlayTestOpenGL.Unavailable
 has no OpenGL, exactly as if the provider were never registered: GL elements
-report that initialization failed (GLCanvasElement.GetGLInitializationState(),
-SkiaGLCanvasElement.IsGpuInitialized == false) and the application's own
+report that initialization failed (GLCanvasElement.GetGLInitializationState())
+and the application's own
 fallback runs. A registered provider is then left alone. OpenGL is a LAUNCH
 option, for the whole run: GLCanvasElement keeps its context for the life of
 the window. Test an application's no-OpenGL path in a process of its own (a
@@ -1002,7 +1001,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - PlayTestDemo - a dedicated six-head demo application and its PlayTests
+  - PlayTestDemo - a dedicated demo application and its PlayTests
     project: checked controls, scrolling, every picker kind, cancellation and
     failure, method/row orientation, typed locators, editors, menus, tool
     bars, split buttons, hover/positioned clicks and drags, and an API lab

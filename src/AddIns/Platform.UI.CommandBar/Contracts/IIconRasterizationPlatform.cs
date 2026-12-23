@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.CommandBar.Contracts;
 /// Resolved once by <see cref="SvgImageSourceFactory"/> (lazily, on the first SVG icon) through
 /// <see cref="PlatformContract"/>. The Skia implementation is
 /// <c>CodeBrix.Platform.UI.CommandBar.Skia.IconRasterizationSkiaPlatform</c> (assembly CodeBrix.Platform.UI.CommandBar),
-/// which hands the work to the Svg add-in over CodeBrix.SkiaSvg, and is registered by that assembly's
+/// which hands the work to the Svg add-in over CodeBrix.GraphicsCore.Svg, and is registered by that assembly's
 /// <c>SkiaPlatformBootstrap</c>.
 /// </para>
 /// </remarks>

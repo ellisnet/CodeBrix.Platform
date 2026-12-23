@@ -2,7 +2,7 @@
 
 using System.Numerics;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.Composition;
 
 namespace CodeBrix.Platform.UI.Composition.Skia;

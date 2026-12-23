@@ -8,9 +8,9 @@ using Xunit;
 namespace CodeBrix.Platform.UI.Core.Tests;
 
 /// <summary>
-/// The native GPU device provider's kind enum is platform-neutral: it lives in the Core assembly (no SkiaSharp), so a
-/// Core-only consumer - an add-in's Core rules, CodeBrix.Android - can name it, while the provider interface itself
-/// (which carries a GRContext) stays in the Skia assembly. Same split as SkiaGpuBackend.
+/// The native GPU device's kind enum is platform-neutral: it lives in the Core assembly (no Skia library), so a
+/// Core-only consumer - an add-in's Core rules, CodeBrix.Android - can name it, while the heads' GPU device seam
+/// (which carries Graphite types) stays in the Skia assembly. Same split as SkiaGpuBackend.
 /// </summary>
 public class NativeGpuDeviceKindTests
 {
@@ -31,10 +31,10 @@ public class NativeGpuDeviceKindTests
 	}
 
 	[Fact]
-	public void the_provider_interface_is_not_in_the_core_assembly()
+	public void the_head_gpu_device_seam_is_not_in_the_core_assembly()
 	{
 		//Assert
-		//It names SkiaSharp's GRContext, so it must stay in the Skia build (a .skia.cs file).
-		typeof(NativeGpuDeviceKind).Assembly.GetType("CodeBrix.Platform.Graphics.INativeGpuDeviceProvider").Should().BeNull();
+		//It names Graphite types, so it must stay in the Skia build (a .skia.cs file).
+		typeof(NativeGpuDeviceKind).Assembly.GetType("CodeBrix.Platform.Graphics.IHeadGraphiteDevice").Should().BeNull();
 	}
 }

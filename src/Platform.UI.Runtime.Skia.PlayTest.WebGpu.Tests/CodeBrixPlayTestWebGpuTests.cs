@@ -27,7 +27,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
         //Assert
         CodeBrixPlayTestWebGpu.IsRegistered.Should().BeTrue();
         PlayTestWebGpuProviders.IsRegistered.Should().BeTrue();
-        PlayTestWebGpuProviders.Registry.Provider.Should().BeOfType<WebGpuSkiaDeviceProvider>();
+        PlayTestWebGpuProviders.Registry.Provider.Should().BeOfType<WebGpuViewDeviceProvider>();
     }
 
     [Fact]
@@ -37,14 +37,14 @@ public sealed class CodeBrixPlayTestWebGpuTests
         CodeBrixPlayTestWebGpu.Register();
 
         //Assert
-        ((WebGpuSkiaDeviceProvider)PlayTestWebGpuProviders.Registry.Provider!).ProbeCount.Should().Be(0);
+        ((WebGpuViewDeviceProvider)PlayTestWebGpuProviders.Registry.Provider!).ProbeCount.Should().Be(0);
     }
 
     [Fact]
     public void The_provider_names_this_package_and_the_backends_it_tries()
     {
         //Arrange
-        using var provider = new WebGpuSkiaDeviceProvider();
+        using var provider = new WebGpuViewDeviceProvider();
 
         //Assert
         provider.Name.Should().StartWith("CodeBrix.Platform.PlayTest.WebGpu (");
@@ -65,7 +65,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
     {
         //Arrange
         TestGpu.RequireAdapter();
-        using var provider = new WebGpuSkiaDeviceProvider();
+        using var provider = new WebGpuViewDeviceProvider();
 
         //Act
         var first = provider.Probe();
@@ -85,7 +85,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
         //Arrange
         TestGpu.RequireAdapter();
         var registry = new PlayTestWebGpuProviderRegistry();
-        using var provider = new WebGpuSkiaDeviceProvider();
+        using var provider = new WebGpuViewDeviceProvider();
         registry.Register(provider);
         var plan = PlayTestWebGpuSetup.Plan(PlayTestWebGpu.Available, registry);
 
@@ -109,7 +109,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
         //Arrange
         TestGpu.RequireAdapter();
         var registry = new PlayTestWebGpuProviderRegistry();
-        using var provider = new WebGpuSkiaDeviceProvider();
+        using var provider = new WebGpuViewDeviceProvider();
         registry.Register(provider);
         var plan = PlayTestWebGpuSetup.Plan(PlayTestWebGpu.Available, registry);
         var info = PlayTestWebGpuSetup.Probe(plan);
@@ -130,7 +130,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
     {
         //Arrange
         var registry = new PlayTestWebGpuProviderRegistry();
-        using var provider = new WebGpuSkiaDeviceProvider();
+        using var provider = new WebGpuViewDeviceProvider();
         registry.Register(provider);
         var plan = PlayTestWebGpuSetup.Plan(PlayTestWebGpu.Unavailable, registry);
         var info = PlayTestWebGpuSetup.Probe(plan);
@@ -153,7 +153,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
     {
         //Arrange
         var registry = new PlayTestWebGpuProviderRegistry();
-        using var provider = new WebGpuSkiaDeviceProvider(TestGpu.CreateAbsentDevice);
+        using var provider = new WebGpuViewDeviceProvider(TestGpu.CreateAbsentDevice);
         registry.Register(provider);
         var plan = PlayTestWebGpuSetup.Plan(PlayTestWebGpu.Available, registry);
 
@@ -164,7 +164,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
         var thrown = launch.Should().Throw<PlayTestException>().Which;
         thrown.Message.Should().Contain("The WebGPU provider \"" + provider.Name + "\" could not create a device");
         thrown.Message.Should().Contain("No WebGPU device could be created");
-        thrown.Message.Should().Contain("not available in the native library for this platform");
+        thrown.Message.Should().Contain("could be created: ").And.NotContain("could be created:  ", "the engine says why");
         thrown.Message.Should().Contain(OperatingSystem.IsWindows() ? "Direct3D 12 or Vulkan" : OperatingSystem.IsMacOS() ? "Metal device" : "apt install mesa-vulkan-drivers");
         thrown.InnerException.Should().BeOfType<InvalidOperationException>();
     }
@@ -197,7 +197,7 @@ public sealed class CodeBrixPlayTestWebGpuTests
     public void A_disposed_provider_refuses_to_probe()
     {
         //Arrange
-        var provider = new WebGpuSkiaDeviceProvider();
+        var provider = new WebGpuViewDeviceProvider();
         provider.Dispose();
 
         //Act

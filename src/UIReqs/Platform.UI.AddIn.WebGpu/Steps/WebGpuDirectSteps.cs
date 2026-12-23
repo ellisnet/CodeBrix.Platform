@@ -1,47 +1,43 @@
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
-using CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Support;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
+using CodeBrix.Platform.UI.Hosting;
+using CodeBrix.Platform.UI.TestHeads;
 using CodeBrix.Platform.UI.WebGpu;
 using Reqnroll;
 using SilverAssertions;
-using SkiaSharp;
 using UIColors = CodeBrix.Platform.UI.Core.UIReqs.Support.Colors;
 
 namespace CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Steps;
 
 /// <summary>
-/// The direct render path's vocabulary: the application-wide direct GPU rendering latch, a window that offers a head's
-/// Vulkan device (see <see cref="HeadVulkanDevice"/> for why that device is the headless twin of the X11 / Wayland
-/// heads' own), and the view's picture read through its own capture.
+/// The direct render path's vocabulary: the application-wide direct GPU rendering latch, a window that shares the GPU
+/// device it is drawn on (see <see cref="OfferedGraphiteHead"/>), and the view's picture read through its own capture.
 /// </summary>
 [Binding]
 public sealed class WebGpuDirectSteps
 {
-	/// <summary>The prerequisite name of <c>@needs-head-vulkan</c>: a Vulkan device a head could render with.</summary>
-	public const string HeadVulkanPrerequisite = "head-vulkan";
+	/// <summary>The prerequisite name of <c>@needs-head-gpu</c>: a WebGPU device a head could draw its window on.</summary>
+	public const string HeadGpuPrerequisite = "head-gpu";
 
 	private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
-	/// <summary>Registers the window-provider builder once, and finds out whether a head Vulkan device can be made.</summary>
+	// The latch is one-way in applications; scenarios need both states in one process, so they set it by reflection.
+	private static readonly FieldInfo Latch =
+		typeof(DirectGpuRenderingMode).GetField("_isEnabled", BindingFlags.NonPublic | BindingFlags.Static)
+		?? throw new InvalidOperationException("DirectGpuRenderingMode no longer has a private static _isEnabled latch.");
+
+	/// <summary>Registers the window's device builder once, and finds out whether a device can be made here.</summary>
 	[BeforeTestRun(Order = 20)]
-	public static void Register_the_window_provider()
+	public static void Register_the_window_device()
 	{
-		HeadVulkanDevice.EnsureRegistered();
-		HeadVulkanDevice.SetLatch(true);
-		try
+		if (!OfferedGraphiteHead.Prepare(out var reason))
 		{
-			if (!HeadVulkanDevice.TryOffer(out var reason))
-			{
-				Prerequisite.Missing(HeadVulkanPrerequisite, "this machine has no Vulkan device for a head: " + reason);
-			}
-		}
-		finally
-		{
-			HeadVulkanDevice.Withdraw();
-			HeadVulkanDevice.SetLatch(false);
+			Prerequisite.Missing(HeadGpuPrerequisite, "this machine has no WebGPU device for a head: " + reason);
 		}
 	}
 
@@ -49,24 +45,21 @@ public sealed class WebGpuDirectSteps
 	[AfterScenario(Order = 200)]
 	public static void Turn_direct_rendering_off_again()
 	{
-		HeadVulkanDevice.Withdraw();
-		HeadVulkanDevice.SetLatch(false);
+		OfferedGraphiteHead.Withdraw();
+		Latch.SetValue(null, false);
 	}
 
 	/// <summary>Turns the application-wide direct GPU rendering latch on (UseDirectGpuRenderingMode()).</summary>
 	[Given("the application uses direct GPU rendering")]
-	public static void Given_the_application_uses_direct_GPU_rendering() => HeadVulkanDevice.SetLatch(true);
+	public static void Given_the_application_uses_direct_GPU_rendering() => Latch.SetValue(null, true);
 
-	/// <summary>Makes every window offer the head's Vulkan device from now on.</summary>
-	[Given("the window offers the head's Vulkan device")]
-	public static void Given_the_window_offers_the_heads_Vulkan_device()
-	{
-		HeadVulkanDevice.TryOffer(out var reason).Should().BeTrue("a head Vulkan device is required here: {0}", reason);
-	}
+	/// <summary>Makes every window share a GPU device from now on.</summary>
+	[Given("the window shares the head's GPU device")]
+	public static void Given_the_window_shares_the_heads_GPU_device() => OfferedGraphiteHead.Offer();
 
 	/// <summary>
-	/// Asserts, within a budget, that the view's own capture of its picture (the frame image the paint draws, sampled
-	/// on the head's device for a direct path) shows at least a share of a colour.
+	/// Asserts, within a budget, that the view's own capture of its picture (the frame texture, read back from
+	/// the head's device for a direct path) shows at least a share of a colour.
 	/// </summary>
 	/// <param name="name">The Gherkin name of the view.</param>
 	/// <param name="percent">The share, 0-100.</param>

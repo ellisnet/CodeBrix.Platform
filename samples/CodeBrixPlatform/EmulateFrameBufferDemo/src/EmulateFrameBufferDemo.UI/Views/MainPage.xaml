@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:EmulateFrameBufferDemo.ViewModels"
     xmlns:render="using:EmulateFrameBufferDemo.Rendering"
-    xmlns:skia="using:SkiaSharp.Views.Windows"
     FontFamily="{StaticResource OpenSansFont}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
@@ -63,13 +62,12 @@
             <!-- Right: a Skia drawing surface driven by CodeBrix.Imaging.Drawing. -->
             <Border Grid.Column="2" BorderThickness="1" BorderBrush="#40808080" CornerRadius="4">
                 <Grid Background="#FFFFFFFF">
-                    <skia:SKXamlCanvas x:Name="Sketch"
-                                       PaintSurface="OnSketchPaintSurface"
-                                       PointerPressed="OnSketchPointerPressed"
-                                       PointerMoved="OnSketchPointerMoved"
-                                       PointerReleased="OnSketchPointerReleased"
-                                       PointerCanceled="OnSketchPointerCanceled"
-                                       PointerCaptureLost="OnSketchPointerCanceled" />
+                    <render:SketchCanvas x:Name="Sketch"
+                                         PointerPressed="OnSketchPointerPressed"
+                                         PointerMoved="OnSketchPointerMoved"
+                                         PointerReleased="OnSketchPointerReleased"
+                                         PointerCanceled="OnSketchPointerCanceled"
+                                         PointerCaptureLost="OnSketchPointerCanceled" />
                     <TextBlock Text="Draw here" Opacity="0.45" FontSize="12" Margin="6"
                                Foreground="#FF202020"
                                VerticalAlignment="Top" HorizontalAlignment="Left"

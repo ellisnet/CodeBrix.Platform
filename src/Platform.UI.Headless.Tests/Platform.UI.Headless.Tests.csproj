@@ -17,35 +17,29 @@
 		<RootNamespace>CodeBrix.Platform.UI.Headless.Tests</RootNamespace>
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
+
+		<!-- The Skia and HarfBuzz natives come from the head package in an application, and there is no head in a test
+		     run. Constructing a XAML element pulls the framework's Skia flavour in, so they must be present
+		     (src/Directory.Build.targets). -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 	</ItemGroup>
 
-	<!-- Skia's and HarfBuzz's native binaries have to be named per-OS: an application gets them
-	     from its head package, and there is no head in a test run. Constructing a XAML element
-	     pulls the framework's Skia flavour in, so they must be present on every OS this suite is
-	     expected to pass on - Linux, Windows and macOS. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<!-- ICU comes from the system dynamic linker search path on Linux, so it needs no package. -->
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
+	<!-- ICU comes from the system dynamic linker search path on Linux, so it needs no package there. -->
 	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
 		<!-- Unlike Linux, Windows has no system ICU for the text engine to load, so it comes from
 		     the Unicode package: icuuc77.dll as a runtime asset and icudt.dat beside this
 		     (non-head) test Exe. See the note in Platform.UI.TextLayout.Tests for why no
 		     $(IsCodeBrixHead) bootstrap is needed for that. -->
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="$(HarfBuzzSharpVersion)" />
 		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
 	</ItemGroup>
 
@@ -53,8 +47,6 @@
 		<!-- macOS is in the same position as Windows: no system ICU to find. The sibling
 		     UnicodeMacOs package supplies both libicuuc and libicudata, because macOS does not
 		     pull the data library in through icuuc's load commands. -->
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" />
 		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
 	</ItemGroup>
 

@@ -4,11 +4,12 @@
 		<id>CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever</id>
 		<!--
 		The version of this package is deliberately tied to the SkiaSharp version it
-		vendors, NOT the CodeBrix.Platform family version. It is hard-coded here (not
-		set by CI) and bumped only together with $(SkiaSharpVersion). The fourth
+		wraps, NOT the CodeBrix.Platform family version. It is hard-coded here (not
+		set by CI) and bumped only together with the SkiaSharp version in the two
+		project files; the package dependency gate checks that they agree. The fourth
 		version segment is reserved for glue-only fixes between SkiaSharp bumps.
 		-->
-		<version>4.153.1</version>
+		<version>4.159.0</version>
 		<title>CodeBrix.Platform.SkiaSharp.Views</title>
 		<authors>Jeremy Ellis and contributors</authors>
 		<requireLicenseAcceptance>true</requireLicenseAcceptance>
@@ -16,14 +17,16 @@
 		<license type="expression">MIT</license>
 		<icon>icon-codebrix-128.png</icon>
 		<readme>README.md</readme>
-		<description>SkiaSharp views (SKXamlCanvas, SKSwapChainPanel) for CodeBrix.Platform applications.</description>
+		<description>A XAML canvas for drawing with SkiaSharp (SKXamlCanvas) in CodeBrix.Platform applications. The application supplies the SkiaSharp native libraries.</description>
 		<copyright>Copyright (c) 2026 Jeremy Ellis and contributors</copyright>
 		<tags>skiasharp;skia;views;canvas;skxamlcanvas;CodeBrix</tags>
 		<repository type="git" url="https://github.com/ellisnet/CodeBrix.Platform.git" branch="$branch$" commit="$commitid$" />
 
 		<dependencies>
 			<group targetFramework="net10.0">
-				<dependency id="SkiaSharp" version="4.153.1" exclude="Build,Analyzers" />
+				<!-- The one package of the family that uses SkiaSharp, and SkiaSharp is all it uses: the application
+				     references the native packages it needs. -->
+				<dependency id="SkiaSharp" version="4.159.0" exclude="Build,Analyzers" />
 				<dependency id="CodeBrix.Platform.ApacheLicenseForever" version="$codebrixversion$" />
 			</group>
 		</dependencies>
@@ -35,8 +38,7 @@
 		<file src="..\..\THIRD-PARTY-NOTICES.txt" target="/" />
 
 		<!-- Both assemblies ship directly in lib; no codebrix-platform-runtime split. The Core assembly carries the
-		     element API (SKXamlCanvas, SKSwapChainPanel) and the Skia-canvas host seam; the Skia assembly carries the
-		     Skia implementations of the views' platform surfaces. -->
+		     element API (SKXamlCanvas); the Skia assembly carries the implementation of its platform surface. -->
 		<file src="..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\bin\CodeBrix.Platform.SkiaSharp.Views.Core\Release\net10.0\CodeBrix.Platform.SkiaSharp.Views.Core.dll" target="lib\net10.0" />
 		<file src="..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\bin\CodeBrix.Platform.SkiaSharp.Views.Core\Release\net10.0\CodeBrix.Platform.SkiaSharp.Views.Core.pdb" target="lib\net10.0" />
 		<file src="..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\bin\CodeBrix.Platform.SkiaSharp.Views.Core\Release\net10.0\CodeBrix.Platform.SkiaSharp.Views.Core.xml" target="lib\net10.0" />

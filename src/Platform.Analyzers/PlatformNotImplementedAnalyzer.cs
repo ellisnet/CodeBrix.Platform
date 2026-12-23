@@ -23,7 +23,7 @@ namespace CodeBrix.Platform.Analyzers //Was previously: Uno.Analyzers
 
 		internal static DiagnosticDescriptor Rule = new DiagnosticDescriptor(
 #pragma warning disable RS2008 // Enable analyzer release tracking
-			"Uno0001",
+			"CBX0001",
 #pragma warning restore RS2008 // Enable analyzer release tracking
 			Title,
 			MessageFormat,

@@ -1,13 +1,12 @@
 using System;
 using System.Diagnostics;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Imaging.Drawing;
 using CodeBrix.Imaging.Drawing.Models;
 using CodeBrix.Platform.Simple;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using SkiaSharp;
-using SkiaSharp.Views.Windows;
 
 namespace EmulateFrameBufferDemo.Views;
 
@@ -45,7 +44,8 @@ public sealed partial class MainPage : Page
         drawing = CreateSession(DrawingSessionOptions.DefaultCalibrationSize);
         Loaded += OnLoaded;
 
-        this.InitializeComponent(); //Leave this line last
+        this.InitializeComponent(); //Leave this line last (but for what needs the page's elements)
+        Sketch.Drawing = drawing;
     }
 
     void OnLoaded(object sender, RoutedEventArgs e)
@@ -83,6 +83,7 @@ public sealed partial class MainPage : Page
 
         drawing.Dispose();
         drawing = CreateSession(calibration);
+        Sketch.Drawing = drawing;
         Sketch.Invalidate();
     }
 
@@ -154,9 +155,6 @@ public sealed partial class MainPage : Page
     #endregion
 
     #region | Drawing pane |
-
-    void OnSketchPaintSurface(object sender, SKPaintSurfaceEventArgs e) =>
-        drawing.Render(e.Surface, e.Info);
 
     void OnSketchPointerPressed(object sender, PointerRoutedEventArgs e)
     {

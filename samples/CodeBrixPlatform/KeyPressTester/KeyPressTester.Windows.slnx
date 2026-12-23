@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -39,7 +37,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="KeyPressTester.Core/KeyPressTester.Core.csproj" />
+  <Project Path="KeyPressTester.Windows/KeyPressTester.Windows.csproj" />
   <Project Path="KeyPressTester.UI/KeyPressTester.UI.shproj" Id="1561cb9f-1343-4428-bff6-cbd96791019f" />
-  <Project Path="KeyPressTester.Win32Skia/KeyPressTester.Win32Skia.csproj" />
-  <Project Path="KeyPressTester.WinWpfSkia/KeyPressTester.WinWpfSkia.csproj" />
 </Solution>

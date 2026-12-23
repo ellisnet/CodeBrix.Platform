@@ -19,9 +19,8 @@
 
 		<!-- The add-in whose requirements these are. The .Skia flavour, never .Reference (whose
 		     bodies throw) and never .Tests (which is the same assembly built WITHOUT the decoder):
-		     it is the only flavour that decodes and draws an animation, and it brings the decoder,
-		     the SkiaSharp views and the 2D drawing surface along with it. The decoder's version is
-		     pinned centrally with the rest of the Skia stack, so nothing is named here. -->
+		     it is the only flavour that decodes and draws an animation. The decoder is part of the
+		     Skia package the framework itself uses, so nothing is named here. -->
 		<ProjectReference Include="..\..\AddIns\Platform.UI.Lottie\Platform.UI.Lottie.Skia.csproj" />
 	</ItemGroup>
 

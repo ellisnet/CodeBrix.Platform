@@ -22,12 +22,16 @@
 		<RootNamespace>CodeBrix.Platform.UI.Engine.Tests</RootNamespace>
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
+
+		<!-- The text engine's Skia and HarfBuzz natives: those come from the head packages in an application, and there
+		     is no head here (src/Directory.Build.targets). ICU comes with the TextLayout Core's Unicode packages. -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -65,23 +69,6 @@
 		<None Include="..\UIReqs\Platform.UI.AddIn.Lottie\Assets\themed.json" Link="Assets\themed.json" CopyToOutputDirectory="PreserveNewest" />
 		<!-- ... and the AudioPlayer proof resolves it as an embedded://./ resource of this (the "application") assembly. -->
 		<EmbeddedResource Include="..\UIReqs\Platform.UI.AddIn.Lottie\Assets\themed.json" LogicalName="CodeBrix.Platform.UI.Engine.Tests.Assets.themed.json" />
-	</ItemGroup>
-
-	<!-- The text engine's Skia and HarfBuzz natives: those come from the head packages in an application, and there is
-	     no head here (as in the TextLayout suite). ICU comes with the TextLayout Core's Unicode packages. -->
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="$(HarfBuzzSharpVersion)" />
-	</ItemGroup>
-
-	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" />
 	</ItemGroup>
 
 </Project>

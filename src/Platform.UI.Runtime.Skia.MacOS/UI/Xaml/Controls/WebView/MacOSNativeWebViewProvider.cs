@@ -51,7 +51,7 @@ internal class MacOSNativeWebViewProvider : INativeWebViewProvider
 
 	public INativeWebView CreateNativeWebView(ContentPresenter contentPresenter)
 	{
-		var window = contentPresenter.XamlRoot?.HostWindow?.NativeWindow as MacOSWindowNative;
+		var window = contentPresenter.XamlRoot?.HostWindow?.NativeWindow as MacOSNativeWindow;
 		if (contentPresenter.Content is not MacOSNativeWebView content)
 		{
 			content = new MacOSNativeWebView(window!, _owner);

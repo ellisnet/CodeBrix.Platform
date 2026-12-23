@@ -37,11 +37,11 @@ public partial class Frame : ContentControl
 
 		backStack.CollectionChanged += (s, e) =>
 		{
-			CanGoBack = BackStack.Any();
+			CanGoBack = BackStack.Count > 0;
 			BackStackDepth = BackStack.Count;
 		};
 
-		forwardStack.CollectionChanged += (s, e) => CanGoForward = ForwardStack.Any();
+		forwardStack.CollectionChanged += (s, e) => CanGoForward = ForwardStack.Count > 0;
 
 		BackStack = backStack;
 		ForwardStack = forwardStack;

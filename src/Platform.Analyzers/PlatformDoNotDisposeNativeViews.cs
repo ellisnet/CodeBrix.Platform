@@ -24,7 +24,7 @@ namespace CodeBrix.Platform.Analyzers //Was previously: Uno.Analyzers
 
 		internal static DiagnosticDescriptor Rule = new DiagnosticDescriptor(
 #pragma warning disable RS2008 // Enable analyzer release tracking
-			"Uno0002",
+			"CBX0002",
 #pragma warning restore RS2008 // Enable analyzer release tracking
 			Title,
 			MessageFormat,
@@ -32,7 +32,7 @@ namespace CodeBrix.Platform.Analyzers //Was previously: Uno.Analyzers
 			DiagnosticSeverity.Warning,
 			isEnabledByDefault: true,
 			description: Description,
-			helpLinkUri: "https://aka.platform.uno/UNO0002"
+			helpLinkUri: "https://github.com/ellisnet/CodeBrix.Platform/blob/main/AGENT-README.txt"
 		);
 
 		public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);

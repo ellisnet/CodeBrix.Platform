@@ -12,7 +12,7 @@
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<RollForward>Major</RollForward>
 
-		<SyncGeneratorCodeAnalysisVersion>5.9.0</SyncGeneratorCodeAnalysisVersion>
+		<SyncGeneratorCodeAnalysisVersion>5.13.0</SyncGeneratorCodeAnalysisVersion>
 		<NoWarn>$(NoWarn);RS1024</NoWarn> <!-- RS1024: Use SymbolEqualityComparer -->
 	</PropertyGroup>
 
@@ -38,7 +38,7 @@
     have a severe vulnerability. Hopefully in the future, the other packages will not try to pull
     in a vulnerable version - and we get rid of this "manual" package reference.
     -->
-		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
+		<PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

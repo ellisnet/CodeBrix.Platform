@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using CodeBrix.Platform.OpenGL;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 
 namespace EmulateFrameBufferDemo.Rendering;
 

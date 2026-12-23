@@ -1,10 +1,10 @@
 using System;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.WebGpu.Tests;
@@ -90,7 +90,7 @@ public class WebGpuRenderViewTests
 		view.IsPaused = true;
 		view.Stretch = Stretch.Uniform;
 		view.ClearColor = Colors.Red;
-		var options = new CodeBrix.WebGpu.Skia.WebGpuSkiaDeviceOptions { ForceFallbackAdapter = true };
+		var options = new CodeBrix.GraphicsCore.WebGpu.Native.WebGpuDeviceOptions { RenderPath = CodeBrix.GraphicsCore.WebGpu.Native.WebGpuRenderPath.Cpu };
 		view.DeviceOptions = options;
 		view.RequireOwnedDevice = true;
 

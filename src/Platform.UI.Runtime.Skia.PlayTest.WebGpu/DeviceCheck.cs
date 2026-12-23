@@ -1,22 +1,21 @@
 using System;
-using CodeBrix.WebGpu.Native;
-using CodeBrix.WebGpu.Skia;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using CodeBrix.Platform.UI.WebGpu.Internal;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.PlayTest.WebGpu;
 
 // Proves a new device is one the WebGpuRenderView can use on its Readback path: a small off-screen target of the
-// view's own format (BGRA8Unorm) is cleared by one render pass and read back, and the pixel must be the clear colour -
+// view's own kind (BGRA8Unorm) is cleared by one render pass and read back, and the pixel must be the clear colour -
 // "a device exists" then really means "it renders and reads back".
 internal static class DeviceCheck
 {
     private const int Size = 4;
 
-    internal static unsafe void Verify(WebGpuSkiaDevice device)
+    internal static unsafe void Verify(WebGpuViewDevice device)
     {
-        using var target = WebGpuSkiaTarget.CreateHeadless(device, Size, Size, new WebGpuSkiaTargetOptions { Format = TextureFormat.BGRA8Unorm });
-        if (!target.IsAvailable)
-            throw new InvalidOperationException($"A {Size}x{Size} off-screen target could not be created on the device: {target.TierReason}");
+        using var target = WebGpuViewTarget.Create(device, Size, Size, out var reason)
+            ?? throw new InvalidOperationException($"A {Size}x{Size} off-screen target could not be created on the device: {reason}");
 
         var encoder = target.BeginWebGpuPass();
         if (encoder.IsNull)
@@ -36,7 +35,7 @@ internal static class DeviceCheck
         target.EndWebGpuPass();
 
         Span<byte> pixels = stackalloc byte[Size * Size * 4];
-        if (!target.ReadPixels(pixels))
+        if (!target.ReadPixels(pixels, Size * 4))
             throw new InvalidOperationException($"Reading a cleared {Size}x{Size} target back failed: {target.LastError}");
 
         // BGRA: (191, 128, 64, 255) is the clear colour (0.25, 0.5, 0.75, 1) in that byte order.

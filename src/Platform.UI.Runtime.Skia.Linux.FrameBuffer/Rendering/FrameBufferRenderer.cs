@@ -3,10 +3,10 @@ using Windows.Graphics.Display;
 using Windows.Graphics.Interop.Direct2D;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 using Size = Windows.Foundation.Size;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia; //Was previously: Uno.UI.Runtime.Skia
@@ -51,7 +51,6 @@ internal abstract class FrameBufferRenderer
 			throw new Exception($"CompositionTarget is not set on the {nameof(IXamlRootHost)} at the point of rendering.");
 		}
 
-		using var _ = MakeCurrent();
 		var bounds = FrameBufferWindowWrapper.Instance.Size;
 		var orientation = FrameBufferWindowWrapper.Instance.Orientation;
 		var (degrees, transX, transY) = orientation switch
@@ -94,8 +93,6 @@ internal abstract class FrameBufferRenderer
 	}
 
 	public abstract void InvalidateRender();
-
-	protected abstract IDisposable MakeCurrent();
 
 	protected abstract SKSurface UpdateSize(int width, int height);
 }

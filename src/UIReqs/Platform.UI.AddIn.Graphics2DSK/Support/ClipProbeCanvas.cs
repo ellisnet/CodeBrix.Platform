@@ -1,4 +1,4 @@
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Size = Windows.Foundation.Size;
 
 namespace CodeBrix.Platform.UI.AddIn.Graphics2DSK.UIReqs.Support;

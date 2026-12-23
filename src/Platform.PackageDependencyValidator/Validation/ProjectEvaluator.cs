@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.PackageDependencyValidator.Validation;
 /// This is deliberately the same view Visual Studio's Solution NuGet package view manages, which
 /// is what makes the .csproj authoritative: versionless references that get their version from the
 /// <c>PackageReference Update</c> block in src/Directory.Build.targets come back fully resolved
-/// (e.g. SkiaSharp -&gt; 4.153.1), so nothing has to be duplicated or guessed here.
+/// (e.g. the CodeBrix.GraphicsCore family), so nothing has to be duplicated or guessed here.
 ///
 /// Evaluation only — no restore, no build, no network.
 /// </remarks>
@@ -98,8 +98,7 @@ public static class ProjectEvaluator
 	/// </summary>
 	/// <remarks>
 	/// A ProjectReference to a project that ships in a DIFFERENT package is a real package
-	/// dependency, but a PackageReference-based check cannot see it — that is how Svg and Lottie
-	/// came to bind Graphics2DSK without declaring it.
+	/// dependency, but a PackageReference-based check cannot see it.
 	///
 	/// References carrying <c>PrivateAssets=all</c> or <c>ReferenceOutputAssembly=false</c> are
 	/// excluded, which is ordinary NuGet semantics: the first says "deliberately does not flow",

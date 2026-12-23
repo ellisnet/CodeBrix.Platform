@@ -8,7 +8,7 @@ using System.Threading;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.Composition.Skia;
 using CodeBrix.Platform.UI.Xaml.Core;
 using static CodeBrix.Platform.UI.Helpers.SkiaRenderHelper;

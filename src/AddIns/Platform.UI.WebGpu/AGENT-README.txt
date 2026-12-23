@@ -8,28 +8,30 @@ OVERVIEW
 WebGPU rendering inside a CodeBrix.Platform page, delivered as one
 XAML-declarable element: WebGpuRenderView. Put it in a Grid cell, then either
 handle its Render event or give it an IWebGpuRenderer, and record WebGPU
-commands - the raw CodeBrix.WebGpu.Native API - into the frame it hands you.
-Target: .NET 10 or later. Live on every Skia head (Windows Win32-Skia, Windows
-WPF-Skia, Linux X11, Linux Wayland, Linux FrameBuffer, macOS) and under the
-PlayTest head.
+commands - CodeBrix.GraphicsCore's raw WebGPU API - into the frame it hands you.
+Target: .NET 10 or later. Live on every Skia head (Linux desktop and
+FrameBuffer, Windows, macOS) and under the PlayTest head.
 
 The public types, all in one namespace (CodeBrix.Platform.UI.WebGpu):
 
   WebGpuRenderView    A [Bindable] FrameworkElement that owns a WebGPU device,
                       renders frames into a texture the size of the element and
                       shows them. It is also an IWebGpuDeviceSource and an
-                      IWebGpuTextureTarget (the CodeBrix.WebGpu sharing
+                      IWebGpuTextureTarget (CodeBrix.GraphicsCore's sharing
                       contracts), and it hands itself to native modules.
   IWebGpuRenderer     The class-shaped alternative to the view's events.
   WebGpuFrame         One open frame: the command encoder, the texture, its
                       size and format, the frame number and the timing.
   WebGpuFrameDriver   Continuous (default), OnDemand, Manual.
-  WebGpuRenderPath    None, Readback, DirectVulkan, DirectMetal, DirectSurface.
+  WebGpuRenderPath    None, Readback, DirectVulkan, DirectMetal, DirectSurface,
+                      DirectD3D12.
   WebGpuDeviceInfo    What the view's device is: adapter, backend, the features
                       and limits the device was created with, and the ones its
                       adapter offers.
   WebGpuRenderViewHandoff
                       The view as a native module sees it (C-compatible).
+  WebGpuValidationException
+                      What EndFrame throws when WebGPU rejects a frame's commands.
   WebGpuDeviceReadyEventArgs, WebGpuRenderEventArgs, WebGpuOverlayEventArgs,
   WebGpuDeviceLostEventArgs, WebGpuRenderPathChangedEventArgs
                       The event payloads.
@@ -41,10 +43,11 @@ modules move between the two unchanged. Its direct path there is DirectSurface
 (see RENDER PATHS); that package's own AGENT-README has the Android specifics.
 
 The view never wraps WebGPU: pipelines, buffers, shaders and passes are the
-CodeBrix.WebGpu.Native binding, exactly as in C. Read that package's
-AGENT-README (inside its package) for the API itself, its async pattern, its
-errors and its LIMITS. A higher layer (CodeBrix.WebGpu.Graphics) is optional and
-composes with the view through the sharing contracts - see SHARING THE DEVICE.
+binding in CodeBrix.GraphicsCore.WebGpu.Native, exactly as in C. Read
+CodeBrix.GraphicsCore's AGENT-README (inside its package) for the API itself, its
+async pattern, its errors and what is not there. A higher layer
+(CodeBrix.GraphicsCore.Graphics3D) is optional and composes with the view through
+the sharing contracts - see SHARING THE DEVICE.
 
 
 INSTALLATION
@@ -62,44 +65,43 @@ that writes your renderer needs:
 
 Dependencies of this package (flow in automatically, no separate install):
   CodeBrix.Platform.ApacheLicenseForever        the core framework
-  CodeBrix.WebGpu.Skia.MitLicenseForever        the device and the off-screen
-                                                target the view renders into;
-                                                brings
-  CodeBrix.WebGpu.Native.MitLicenseForever      the raw WebGPU binding, the
+  CodeBrix.GraphicsCore.ApacheLicenseForever    the raw WebGPU binding, the
                                                 sharing contracts, the
-                                                native-module hand-off structs
-                                                and the WebGPU engine's native
-                                                library for every runtime
-                                                identifier
-  SkiaSharp                                     the framework's own pin (the
-                                                overlay canvas)
+                                                native-module hand-off structs,
+                                                and Skia (the overlay canvas)
 
-Nothing else: CodeBrix.WebGpu.Graphics is NOT a dependency (add it to your own
-project if you want it). A GPU driver is still needed at run time (Vulkan on
-Linux, Direct3D 12 or Vulkan on Windows, Metal on macOS); a machine without one
-reports it through DeviceLost and the view shows what is behind it.
+The native libraries come with the head package. Nothing else:
+CodeBrix.GraphicsCore.Graphics3D is NOT a dependency (add it to your own project
+if you want it). A GPU driver is needed at run time (Vulkan on Linux, Direct3D 12
+or Vulkan on Windows, Metal on macOS); without a GPU the view's own device runs on
+the platform's software adapter (Mesa's lavapipe on Linux, WARP on Windows), much
+more slowly, and a machine without either reports it through DeviceLost and shows
+what is behind the view.
 
-License: Apache-2.0 (the WebGpu packages are MIT; the engine's notices travel
-with them).
+License: Apache-2.0.
 
 
 KEY NAMESPACES / USINGS
 =======================
     xmlns:webGpu="using:CodeBrix.Platform.UI.WebGpu"         (XAML)
     using CodeBrix.Platform.UI.WebGpu;                        (C#: the view)
-    using CodeBrix.WebGpu.Native;                             (C#: WebGpu, handles, structs)
-    using SkiaSharp;                                          (C#: the overlay)
+    using CodeBrix.GraphicsCore.WebGpu.Native;                (C#: WebGpu, handles, structs)
+    using CodeBrix.GraphicsCore.Skia;                         (C#: the overlay)
 
-Name clashes to expect once CodeBrix.WebGpu.Native is imported:
-  - LogLevel exists in CodeBrix.WebGpu.Native AND Microsoft.Extensions.Logging:
+Name clashes to expect once CodeBrix.GraphicsCore.WebGpu.Native is imported:
+  - WebGpuRenderPath exists in BOTH namespaces: this package's says how frames
+    reach the screen, CodeBrix.GraphicsCore's says which adapter a device uses
+    (GpuAuto, GpuNoFallback, Cpu; it is DeviceOptions.RenderPath). Alias one:
+        using DeviceRenderPath = CodeBrix.GraphicsCore.WebGpu.Native.WebGpuRenderPath;
+  - LogLevel also exists in Microsoft.Extensions.Logging:
         using LogLevel = Microsoft.Extensions.Logging.LogLevel;
-  - Color exists in CodeBrix.WebGpu.Native (the clear-value struct) AND
-    Windows.UI (ClearColor's type). Alias one of them.
+  - Color (the clear-value struct) also exists in Windows.UI (ClearColor's type).
+    Alias one of them.
   - Buffer collides with System.Buffer:
-        using GpuBuffer = CodeBrix.WebGpu.Native.Buffer;
-  - Inside a namespace that starts with CodeBrix.WebGpu, the identifier WebGpu is
-    the NAMESPACE; write CodeBrix.WebGpu.Native.WebGpu.Foo(...) there, or alias
-    the class (using Wgpu = CodeBrix.WebGpu.Native.WebGpu;).
+        using GpuBuffer = CodeBrix.GraphicsCore.WebGpu.Native.Buffer;
+  - Inside a namespace that starts with CodeBrix.Platform.UI, the identifier
+    WebGpu is the NAMESPACE of this package; alias the class
+    (using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;).
 
 
 CORE API REFERENCE
@@ -125,18 +127,20 @@ Dependency properties (XAML-settable):
                                   cleared to it before the renderer draws; a
                                   transparent colour lets what is behind the view
                                   show through.
-  WebGpuSkiaDeviceOptions? DeviceOptions
+  WebGpuDeviceOptions? DeviceOptions
                                   How the view's OWN device is created
-                                  (CodeBrix.WebGpu.Skia: PreferredBackend,
-                                  AllowFallbackBackend, PowerPreference,
-                                  ForceFallbackAdapter). Null (default) = the
-                                  engine's defaults. Consulted at every owned
+                                  (CodeBrix.GraphicsCore: RenderPath - GPU or
+                                  software adapter -, Backends, PowerPreference,
+                                  RequiredFeatures, RequiredLimits, Label, and
+                                  the UncapturedError / DeviceLost callbacks,
+                                  which are called beside the view's own). Null
+                                  (default) = the engine's defaults. Consulted at every owned
                                   device creation. Set while the view owns a
                                   device: that device is replaced at the next
                                   frame (DeviceLost("Device options changed."),
                                   then DeviceReady). Assign a NEW object to apply
-                                  a change. Does not affect an adopted device.
-  bool RequireOwnedDevice         Default false. True: never adopt the head's
+                                  a change. Does not affect a direct path.
+  bool RequireOwnedDevice         Default false. True: never use the head's
                                   device, even with UseDirectGpuRenderingMode()
                                   on - always the view's own device, created from
                                   DeviceOptions, on Readback. Changing it while a
@@ -156,7 +160,7 @@ Read-only state:
                                   layout; capped at 8192 per side).
   WebGpuDeviceInfo? DeviceInfo    What the current device is (null without one):
                                   set before DeviceReady, cleared at DeviceLost;
-                                  the same on an owned and an adopted device.
+                                  the same on an owned device and on the head's.
                                   Any thread.
 
 Events:
@@ -192,9 +196,9 @@ Methods:
                                   and shows it before returning (on every
                                   driver). Throws InvalidOperationException
                                   without an open frame on this thread, and
-                                  WebGpuSkiaValidationException (namespace
-                                  CodeBrix.WebGpu.Skia) when the commands fail
-                                  WebGPU validation - nothing was submitted, the
+                                  WebGpuValidationException (WebGpuMessage: the
+                                  engine's own text) when the commands fail
+                                  WebGPU validation - nothing of them ran, the
                                   previous picture stays, the view stays usable.
   void Invalidate()               OnDemand: one frame soon (calls before it runs
                                   coalesce). No-op under Continuous and Manual.
@@ -204,8 +208,8 @@ Methods:
                                   Native-module hand-offs (see NATIVE MODULES).
 
 IWebGpuDeviceSource members (public): Instance, Adapter, Device, Queue, Backend,
-  HasUncapturedErrorHandler (true: the view's own device reports errors to the
-  view instead of ending the process). Null handles without a device. The view
+  HasUncapturedErrorHandler (true: somebody hears the errors no scope catches -
+  the view for its own device). Null handles without a device. The view
   OWNS every handle; take your own reference (*AddRef) to keep one.
 
 IWebGpuTextureTarget members: Texture, TextureView, Format (public) and Width,
@@ -228,10 +232,8 @@ WebGpuDeviceInfo (sealed; one immutable instance per device)
   Limits AdapterLimits                           the most a device could have
   bool HasFeature(FeatureName | NativeFeature)          enabled on the device
   bool AdapterHasFeature(FeatureName | NativeFeature)   offered by the adapter
-All types are CodeBrix.WebGpu.Native's (Limits.NextInChain is always null).
-Read through AdapterGetInfo, AdapterGetFeatures/Limits and DeviceGetFeatures/
-Limits only (never DeviceGetAdapterInfo, which ends the process). See MODULE
-CONTRACT for "enabled" versus "available".
+All types are CodeBrix.GraphicsCore's (Limits.NextInChain is always null). See
+MODULE CONTRACT for "enabled" versus "available".
 
 IWebGpuRenderer
 ---------------
@@ -272,8 +274,8 @@ THE FRAME PROTOCOL AND THE THREADING CONTRACT
     the thread that runs the frame; DeviceLost for an unloaded view runs on the
     UI thread. RenderPathChanged runs on the thread that changed the path.
   * The PAINT runs when the head paints the window - on the desktop heads that
-    is the user-interface thread RECORDING the window's frame, which the head's
-    render thread replays later - so it is not the frame's thread under Manual,
+    is the user-interface thread RECORDING the window's frame, which the head
+    draws a moment later - so it is not the frame's thread under Manual,
     and what it draws may be shown after the next frame has started. It only
     draws a finished, immutable picture. The OVERLAY runs inside that paint, so:
     never touch WebGPU objects in Overlay/OnOverlay, and read only state that is
@@ -356,11 +358,11 @@ RENDER PATHS
              the head offers a direct path, and Readback everywhere else.
              Readback is ALWAYS the fallback; nothing fails. RenderPath says
              which path is running and RenderPathChanged says when it changes.
-             DirectVulkan: the X11 head on its Vulkan renderer (which the latch
-             selects by itself unless the app chose another X11 renderer) and
-             the Wayland head on its Vulkan renderer (its default).
-             DirectMetal: the macOS head in Metal mode. Every other head (Win32,
-             WPF, frame buffer, PlayTest) runs Readback. See DIRECT PATHS.
+             The path is named after the API the head's device runs on:
+             DirectVulkan (Linux), DirectD3D12 (Windows), DirectMetal (macOS).
+             A head that draws its window in software has no such device and runs
+             Readback: the frame buffer and PlayTest heads always. See DIRECT
+             PATHS.
              DirectSurface: the same element in CodeBrix.Android, presenting
              to a native window surface under the element; never reported by
              the CodeBrix.Platform heads.
@@ -372,104 +374,66 @@ RENDER PATHS
 Your renderer code is the same on every path: the frame protocol does not change.
 
 
-DIRECT PATHS (DirectVulkan, DirectMetal)
-========================================
-  What happens. The view ADOPTS the head's own GPU device (the device the head
-  renders the window with, exposed by the head as INativeGpuDeviceProvider) as
-  its WebGPU device, renders each frame into a GPU texture the size of the
-  element, and the head's own Skia GPU context draws that texture into the
-  window: no processor readback, one GPU draw. Clipping, overlap, opacity and
-  the overlay work exactly as on Readback.
+DIRECT PATHS (DirectVulkan, DirectD3D12, DirectMetal)
+=====================================================
+  What happens. The view renders on the head's OWN WebGPU device - the one the
+  head draws the window with - into GPU textures the size of the element, and the
+  head's Skia renderer (Graphite, on that same device) samples the finished
+  texture when it draws the window: no processor readback and no copy. Clipping,
+  overlap, opacity and the overlay work exactly as on Readback.
 
-  The adopted-device contract (the same one CodeBrix.WebGpu.Graphics documents
-  for Wrap()):
-  * Device, Queue, Adapter, Instance are the ADOPTED device's. The view owns
-    them; the head owns the native device underneath. Never release or destroy
-    them; take your own references if you keep them.
-  * HasUncapturedErrorHandler is FALSE (and the device hand-off's flags lack
-    FlagUncapturedErrorHandler): the engine ends the process on a validation
-    error no error scope catches. The view therefore opens a validation error
-    scope around every frame (BeginFrame..EndFrame, your Render included) and
-    around DeviceReady; what one catches becomes one log line, DeviceLost with
-    the error text, and a fresh device on the next frame - the same outcome as
-    an owned device's uncaptured error. Work you do OUTSIDE those (a device call
-    from a timer, a native module's own thread outside begin_frame/end_frame)
-    is not covered: wrap it in DevicePushErrorScope/DevicePopErrorScope
-    yourself, or do it inside a frame or DeviceReady.
-  * Native modules: the same rule - inside begin_frame/end_frame the view's
-    scope covers them; anything else they submit or create must be scoped.
+  Whose device it is:
+  * Device, Queue, Adapter, Instance are the HEAD's. Never destroy them; take
+    your own references if you keep them.
+  * Errors no error scope catches go to the head, not to the view
+    (HasUncapturedErrorHandler and the device hand-off's flag say whether the
+    head hears them). The view therefore opens a validation error scope around
+    every frame (BeginFrame..EndFrame, your Render included) and around
+    DeviceReady; what one catches becomes one log line, DeviceLost with the error
+    text, and a fresh start on the next frame - the same outcome as an owned
+    device's uncaptured error. Wrap device work you do OUTSIDE those (a timer, a
+    native module's own thread) in DevicePushErrorScope/DevicePopErrorScope.
 
-  Threading on a direct path. Exactly the frame protocol above. In addition the
-  view takes the head's device lock (the provider's BeginFrame scope) for the
-  short moment it submits a frame, because the frame is submitted to the head's
-  own queue; a frame never waits on the GPU (the submission's barrier orders it
-  before the head's sampling on the same queue). Never call into the head's
-  GRContext yourself.
+  Threading on a direct path. Exactly the frame protocol above. A frame is
+  submitted to the head's own queue and never waits on the GPU: work on one queue
+  runs in submission order, and the head submits its window after the frames it
+  shows.
 
-  Frames and formats. Three GPU textures per view, BGRA8Unorm (Vulkan:
-  VK_FORMAT_B8G8R8A8_UNORM, Skia Bgra8888 - the format the heads' own surfaces
-  use, so it wraps without a swizzle, and the same format as Readback, so your
-  pipelines work on every path). A frame never renders into the texture shown
-  newest nor the one the head drew last (the head records the window frame and
-  replays it later, so two would not be enough). The finished texture is
-  transitioned to the shader-read layout in the frame's own submission. A
-  resize makes new textures at the next frame; the last picture is drawn until
-  then. Textures a recorded window frame still shows outlive the view's
-  teardown for exactly as long as Skia needs them.
+  Frames and formats. Three GPU textures per view, BGRA8Unorm, the same format as
+  Readback, so your pipelines work on every path. A frame never renders into the
+  texture shown newest nor the one the head drew last (the head records the window
+  frame and draws it later, so two would not be enough). A resize makes new
+  textures at the next frame; the last picture is drawn until then. Textures a
+  recorded window frame still shows outlive the view's teardown for exactly as
+  long as Skia needs them.
 
-  When it does not run. Each of these is ONE log line and Readback, with the
-  same picture: the latch is off; the head offers no device (Win32, WPF, frame
-  buffer, X11 on OpenGL/software); the head's device cannot be adopted (the
-  reason is in the line); a frame texture cannot be made; the head's Skia
-  context cannot wrap a frame (this one is discovered by the paint, so the view
-  switches at the next frame: DeviceLost, RenderPathChanged from the direct path to Readback,
-  DeviceReady on its own device - your renderer recreates its resources as on
-  any device change). The decision is kept until the view is loaded again.
-  A head window that closes takes its device with it: the view lets go of the
-  adopted objects without touching them (Information line) and continues on
-  Readback if it is still alive.
+  When it does not run. Each of these is ONE log line and Readback, with the same
+  picture: the latch is off; the head shares no device; a frame texture cannot be
+  made; the head's recorder cannot wrap a frame (discovered by the paint, so the
+  view switches at the next frame: DeviceLost, RenderPathChanged to Readback,
+  DeviceReady on its own device). The decision is kept until the view is loaded
+  again - with one exception: when the head LOSES its device, the view runs on
+  Readback only until the head has a new one, and then moves onto that
+  (DeviceLost, DeviceReady again).
 
-  Wayland. Its Vulkan renderer (and with it the device) is created for the
-  window's FIRST frame, which can come after the view's first frame. With the
-  latch on, the view's first device waits for it - up to two seconds after the
-  view is loaded, rendering no frame meanwhile - and then takes the direct path
-  or, if the device never appears, Readback.
-
-  The head's Vulkan device. To be adoptable, a Vulkan device must have been
-  created with the device extensions and features the WebGPU engine requires.
-  With the latch on, the X11 and Wayland heads ASK THE ENGINE, through this
-  package, what it requires of the window's physical device, and create the
-  device with exactly those extensions and the engine's own feature chain. The
-  X11 head creates its device when the window opens, usually before this
-  package's assembly has loaded; the head then loads it by name to ask. When the
-  engine cannot be asked (an application without this package) or cannot answer
-  (it cannot use that GPU), the head falls back to a fixed list of extensions
-  and every feature the GPU supports, and adoption decides. Only what the GPU
-  supports is ever enabled, device creation never fails because of it, and one
-  Information line (category ...Vulkan.Interop.VulkanDevice) says which route
-  was taken, the extensions and the API versions. With the latch off device
-  creation is unchanged. Nothing for the application to do.
-
-  Metal (macOS). The view adopts the window's MTLDevice; WebGPU gets its own
-  command queue on it, and each frame's submission is waited for before the
-  frame is shown (the engine cannot share Skia's queue on Metal). Requires the
-  macOS head in Metal mode (its default when Metal is available).
+  A head may create its device only with the window's first frame, which can come
+  after the view's. With the latch on, the view's first device waits for it - up
+  to two seconds after the view is loaded, rendering no frame meanwhile - and then
+  takes the direct path or, if the device never appears, Readback.
 
   Testing notes. The UIReqs harness and PlayTest run on heads that render in
-  software and offer no GPU device, so they always see Readback. The add-in's
-  own suite and its UIReqs prove the direct path by offering the X11/Wayland
-  heads' Vulkan device code, created without a window, as the window's device,
-  and read the picture through the view's own capture (a software head cannot
-  draw a GPU image). Do not try to prove DirectVulkan pixels through a
-  software-rendered screenshot; a real window proof is a live run on the X11
-  Vulkan renderer.
+  software and share no GPU device, so they see Readback. The add-in's own suite
+  and its UIReqs prove the direct path with a device on the software adapter
+  behind the seam a GPU head registers, and read the picture through the view's
+  own capture (a software head cannot draw a GPU image). A real window proof is a
+  live run.
 
 
 SHARING THE DEVICE
 ==================
 The view is an IWebGpuDeviceSource and an IWebGpuTextureTarget, the two sharing
-contracts of CodeBrix.WebGpu.Native, so a library that accepts them renders
-into the view without either knowing the other. With CodeBrix.WebGpu.Graphics
+contracts of CodeBrix.GraphicsCore, so a library that accepts them renders
+into the view without either knowing the other. With CodeBrix.GraphicsCore.Graphics3D
 (your own package reference):
 
     GraphicsContext graphics;                       // create in DeviceReady
@@ -520,10 +484,9 @@ struct. Set FrameDriver="Manual" and pass the module view.GetViewHandoff():
     encoder.
   * Read *device after a successful begin_frame: it is refilled whenever the
     view creates a new device, and its device member is NULL while the view has
-    none. Its procs member is the function table of the one codebrix_wgpu
-    library; its flags carry FLAG_UNCAPTURED_ERROR_HANDLER when the view's own
-    device reports errors instead of ending the process (never on an adopted
-    device).
+    none. Its procs member is the function table of the one WebGPU library in
+    the process; its flags carry FLAG_UNCAPTURED_ERROR_HANDLER when somebody
+    hears the device's uncaptured errors.
   * Both functions are safe from any thread and never let an exception cross
     the boundary: a failure is logged and reported as NULL (begin) or ignored
     (end).
@@ -537,10 +500,10 @@ and, inside a frame, frame.GetHandoff(). The rules a module follows are in
 MODULE CONTRACT below.
 
 THE LOAD-ORDER RULE. The view calls CodeBrixWebGpuNative.EnsureLoaded() in its
-constructor, so codebrix_wgpu is loaded by .NET before any module library that
+constructor, so the WebGPU library is loaded by .NET before any module library that
 links against it - the module then reuses that one copy. If a module's .NET
 wrapper can be loaded BEFORE any view exists, its own static constructor must
-call CodeBrixWebGpuNative.EnsureLoaded() first (CodeBrix.WebGpu.Native's
+call CodeBrixWebGpuNative.EnsureLoaded() first (CodeBrix.GraphicsCore's
 AGENT-README, NATIVE MODULES, has the linking rules per operating system).
 
 
@@ -585,17 +548,15 @@ MODULE CONTRACT (what a native module, or any renderer, may assume and must do)
     seconds), otherwise the teardown runs at that frame's end_frame.
 
   Transports. Both are served by the ONE device hand-off:
-  * direct linking against codebrix_wgpu - the view calls
+  * direct linking against the WebGPU library - the view calls
     CodeBrixWebGpuNative.EnsureLoaded() in its constructor, so .NET has loaded
     the library before a module links to it (THE LOAD-ORDER RULE above);
   * the function table - device->procs, filled from that same library.
 
   Capabilities.
-  * Export presence is NOT capability evidence: the engine exports functions
-    it does not implement and calling one ends the process (the LIMITS list
-    of CodeBrix.WebGpu.Native's AGENT-README; "ABORTS" notes in
-    codebrix_wgpu_procs.h). The view never calls them. A module keeps to an
-    allow-listed profile of functions known to work on this engine.
+  * Export presence is NOT capability evidence: some functions of the table
+    always fail on this engine. Ask CodeBrixWebGpuNative.GetProcStatus(symbol),
+    and see "WEBGPU: WHAT IS NOT HERE" in CodeBrix.GraphicsCore's AGENT-README.
   * Requirements are checked BEFORE initialising, in DeviceReady, against
     WebGpuDeviceInfo. Features (and limits) cannot be added to a device after
     it was created. Features/NativeFeatures/Limits are what the device HAS
@@ -604,7 +565,7 @@ MODULE CONTRACT (what a native module, or any renderer, may assume and must do)
     list, not the device's) differs from "not available" (in neither): only
     the first could be met by a device created differently.
   * The view's own device is created from DeviceOptions; on a direct path the
-    device is the head's (adopted) and reported the same way. A renderer the
+    device is the head's and reported the same way. A renderer the
     head's device cannot satisfy sets RequireOwnedDevice = true and runs on an
     owned device created from DeviceOptions (Readback).
 
@@ -641,8 +602,8 @@ COMPLETE EXAMPLES
     </Page>
 
     using CodeBrix.Platform.UI.WebGpu;
-    using CodeBrix.WebGpu.Native;
-    using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+    using CodeBrix.GraphicsCore.WebGpu.Native;
+    using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
     private RenderPipeline _pipeline;
 
@@ -757,22 +718,19 @@ PERFORMANCE TIPS
     at the start of the frame's own submit, with no extra synchronisation.
 
 
-LIMITS (inherited from the WebGPU engine)
-=========================================
-  - Some WebGPU functions END THE PROCESS when called because the engine does
-    not implement them - among them every *SetLabel function,
-    ShaderModuleGetCompilationInfo and DeviceGetAdapterInfo (use AdapterGetInfo).
-    The full list is LIMITS in CodeBrix.WebGpu.Native's AGENT-README; read it
-    before using a function for the first time.
+LIMITS
+======
+  - What the WebGPU engine does not have is listed in CodeBrix.GraphicsCore's
+    AGENT-README ("WEBGPU: WHAT IS NOT HERE"): GLSL shaders, pipeline-statistics
+    queries, line and point polygon modes, binding arrays, pipeline caches.
   - Invalid commands inside a frame are caught: EndFrame throws
-    WebGpuSkiaValidationException and submits nothing. Work you submit YOURSELF
-    (your own encoder + QueueSubmit) is not checked, and an invalid submission
-    ends the process. Record into the frame's encoder.
+    WebGpuValidationException and nothing of them runs. Work you submit YOURSELF
+    (your own encoder + QueueSubmit) is not checked by the view: an error there
+    is an uncaptured error of the device. Record into the frame's encoder.
   - One texture format (BGRA8Unorm), one sample per pixel. For multisampling,
     render into your own multisampled texture and resolve into
     frame.TextureView.
-  - Device loss is reported as an error from the device (DeviceLost), not
-    through WebGPU's device-lost callback.
+  - Device loss is reported as DeviceLost at the next frame.
 
 
 COMMON PITFALLS TO AVOID
@@ -781,7 +739,8 @@ COMMON PITFALLS TO AVOID
     paint, not on the frame's thread. Copy what the HUD needs into a field
     during Render.
   - On a direct path, a device call outside a frame or DeviceReady with no
-    error scope of your own: an invalid one ends the process (see DIRECT PATHS).
+    error scope of your own: the view never hears about an error in it (see
+    DIRECT PATHS).
   - Calling EndFrame on another thread than BeginFrame, or calling EndFrame
     after BeginFrame returned null.
   - Keeping frame.Texture / TextureView / Encoder past EndFrame, or keeping the
@@ -790,7 +749,7 @@ COMMON PITFALLS TO AVOID
     away) releases the device; DeviceReady on the next load is where they come
     back.
   - A pipeline whose colour-target format is not PreferredFormat (BGRA8Unorm):
-    EndFrame throws WebGpuSkiaValidationException.
+    EndFrame throws WebGpuValidationException.
   - Expecting Render under the Manual driver. Under Manual the code that called
     BeginFrame renders; Render is the built-in drivers' event.
   - Giving the element no size. In a StackPanel with no Height it is measured
@@ -803,21 +762,22 @@ COMMON PITFALLS TO AVOID
 WHAT THIS PACKAGE DOES NOT DO
 =============================
   - No WebGPU object model: pipelines, shaders, buffers and passes are the raw
-    CodeBrix.WebGpu.Native API (or CodeBrix.WebGpu.Graphics, which you add).
+    CodeBrix.GraphicsCore WebGPU API (or CodeBrix.GraphicsCore.Graphics3D, which
+    you add).
   - No window surface or swap chain of its own: frames reach the screen through
     the head (see RENDER PATHS).
   - No 3D scene, model loading or text rendering on the GPU. The overlay is the
-    place for text, with SkiaSharp.
+    place for text, with Skia.
 
 
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebGpuDemo
-      The reference application for this package (all six heads): a raw WGSL
+      The reference application for this package (every head): a raw WGSL
       triangle through the Render event, glTF models drawn into the view with
-      CodeBrix.WebGpu.Graphics (Wrap(view) + BeginFrame(view)), an
+      CodeBrix.GraphicsCore.Graphics3D (Wrap(view) + BeginFrame(view)), an
       IWebGpuRenderer set from XAML, and a Controls page with the three frame
-      drivers, pausing, TargetFrameRate and a SkiaSharp HUD. Each head's
+      drivers, pausing, TargetFrameRate and a Skia HUD. Each head's
       Program.cs shows the UseDirectGpuRenderingMode() opt-in as a commented
       line. Its tests/WebGpuDemo.PlayTests measure the pages with PlayTest's
       PixelStats; tests/WebGpuDemo.NoWebGpu.PlayTests launches without WebGPU.
@@ -841,7 +801,7 @@ xmlns:webGpu="using:CodeBrix.Platform.UI.WebGpu"
     bool IsPaused                       IWebGpuRenderer? Renderer
     Stretch Stretch                     Fill
     Windows.UI.Color ClearColor         opaque black
-    WebGpuSkiaDeviceOptions? DeviceOptions  null   bool RequireOwnedDevice  false
+    WebGpuDeviceOptions? DeviceOptions  null   bool RequireOwnedDevice  false
     WebGpuDeviceInfo? DeviceInfo (ro)
     WebGpuRenderPath RenderPath (ro)    bool IsDeviceReady (ro)
     TextureFormat PreferredFormat (ro)  double PixelScale (ro)
@@ -865,7 +825,8 @@ sealed class WebGpuFrame : IDisposable
     ElapsedSeconds  DeltaSeconds  IsOpen  GetHandoff()  Dispose() == EndFrame()
 
 enum WebGpuFrameDriver { Continuous, OnDemand, Manual }
-enum WebGpuRenderPath  { None, Readback, DirectVulkan, DirectMetal, DirectSurface }
+enum WebGpuRenderPath  { None, Readback, DirectVulkan, DirectMetal, DirectSurface, DirectD3D12 }
+sealed class WebGpuValidationException : Exception { string WebGpuMessage }   thrown by EndFrame
 
 sealed class WebGpuDeviceInfo
     AdapterName  AdapterVendor  AdapterDescription  AdapterType  VendorId  DeviceId  Backend
@@ -880,7 +841,7 @@ struct WebGpuRenderViewHandoff (40 bytes)
     CodebrixDeviceHandoff* Device;
 
 Frame:   var f = view.BeginFrame(); if (f != null) { record into f.Encoder; view.EndFrame(); }
-Overlay: the head's paint, SkiaSharp only.
+Overlay: the head's paint, Skia only.
 Opt-in:  UseDirectGpuRenderingMode() - direct path where the head offers one, else Readback.
 
 ================================================================================

@@ -4107,7 +4107,7 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 							&& _metadataHelper.FindPropertyByOwnerSymbol(declaringType, member.Member.Name) is null
 							&& !IsAttachedProperty(declaringType, member.Member.Name))
 						{
-							// The by-name SetBinding below finds nothing at run time: tell the author now (Uno0008).
+							// The by-name SetBinding below finds nothing at run time: tell the author now (CBX0008).
 							ReportBindingTargetPropertyNotFound(member, declaringType);
 						}
 

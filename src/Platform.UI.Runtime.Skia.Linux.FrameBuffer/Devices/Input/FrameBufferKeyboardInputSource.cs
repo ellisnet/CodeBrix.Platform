@@ -11,11 +11,11 @@ using Windows.System;
 using Windows.UI.Core;
 using CodeBrix.Platform.UI.Runtime.Skia;
 using CodeBrix.Platform.UI.Runtime.Skia.SoftwareKeyboard;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.Devices.Input;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Devices.Input;
 using static CodeBrix.Platform.UI.Runtime.Skia.Native.LibInput;
 using static CodeBrix.Platform.UI.Runtime.Skia.Native.libinput_key;
 
-namespace CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer
+namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer; //Was previously: Uno.WinUI.Runtime.Skia.Linux.FrameBuffer
 
 internal class FrameBufferKeyboardInputSource : ICodeBrixKeyboardInputSource, ISoftwareKeyInjector
 {

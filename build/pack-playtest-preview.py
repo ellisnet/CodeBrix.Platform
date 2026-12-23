@@ -52,10 +52,10 @@ def main():
         "-c", "Release", "--", "--map", ROOT / "build/nuget/package-dependency-map.json",
         "--repo-root", ROOT, "--emit-properties", props, "--no-fail")
     run("dotnet", "pack", "build/nuget-pack-shim/CodeBrix.Pack.Shim.csproj",
-        f"-p:CbxNuspec={ROOT / 'build/nuget/Platform.WinUI.nuspec'}",
+        f"-p:CbxNuspec={ROOT / 'build/nuget/Platform.UI.nuspec'}",
         f"-p:CbxNuspecBasePath={ROOT / 'build/nuget'}", f"-p:CbxVersion={args.version}",
         "-p:CbxBranch=playtest-local", "-p:CbxCommit=uncommitted",
-        f"-p:CbxNuspecPropsFile={props / 'Platform.WinUI.props'}", "--output", output, "--verbosity", "minimal")
+        f"-p:CbxNuspecPropsFile={props / 'Platform.UI.props'}", "--output", output, "--verbosity", "minimal")
     for project in (
         "src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj",
         "src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj",

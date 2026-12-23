@@ -1,6 +1,6 @@
 #nullable enable
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Tests;
 

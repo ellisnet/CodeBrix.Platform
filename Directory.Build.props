@@ -42,10 +42,8 @@
 		<NetCurrent>net10.0</NetCurrent>
 		<NetPrevious></NetPrevious>
 
-		<NetCurrentWpf>$(NetCurrent)-windows</NetCurrentWpf>
 		<NetCurrentWinAppSDK>$(NetCurrent)-windows10.0.19041.0</NetCurrentWinAppSDK>
 
-		<NetWpfPreviousAndCurrent>$(NetCurrentWpf)</NetWpfPreviousAndCurrent>
 		<NetSkiaPreviousAndCurrent>$(NetCurrent)</NetSkiaPreviousAndCurrent>
 		<NetReferencePreviousAndCurrent>$(NetCurrent)</NetReferencePreviousAndCurrent>
 		<NetWinAppSDKPreviousAndCurrent>$(NetCurrentWinAppSDK)</NetWinAppSDKPreviousAndCurrent>
@@ -69,8 +67,8 @@
 
 	<!--
 	CodeBrix.Platform fork: enable Windows-targeting on non-Windows hosts.
-	Several in-scope csprojs target `-windows` (WPF) or `-windows10.0.19041.0`
-	(WinAppSDK); on Linux/macOS those fail NETSDK1100 without this flag.
+	Several in-scope csprojs target `-windows10.0.19041.0` (WinAppSDK); on
+	Linux/macOS those fail NETSDK1100 without this flag.
 	Scoped via `Condition` so Windows hosts are unaffected.
 	-->
 	<PropertyGroup Condition="'$(OS)' != 'Windows_NT'">

@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.Foundation.Extensibility;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;
 

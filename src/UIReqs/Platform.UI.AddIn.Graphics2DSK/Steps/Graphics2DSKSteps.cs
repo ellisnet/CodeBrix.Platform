@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.UI.AddIn.Graphics2DSK.UIReqs.Support;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
-using CodeBrix.Platform.WinUI.Graphics2DSK;
+using CodeBrix.Platform.UI.Graphics;
 using Reqnroll;
 using SilverAssertions;
 
@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.AddIn.Graphics2DSK.UIReqs.Steps;
 
 /// <summary>
 /// The Graphics2DSK group's vocabulary: the two fixture elements a feature file may show, the
-/// colours they paint, and the three things only this add-in can be asked - to draw again, how
+/// colours they paint, and the three things only this element can be asked - to draw again, how
 /// often it has drawn, and what area it was handed when it did.
 /// <para>
 /// Everything else a scenario here says - showing an element, putting one inside another, where
@@ -94,10 +94,10 @@ public sealed class Graphics2DSKSteps
 			catch (Exception failure) when (failure is TypeLoadException or FileNotFoundException
 				or FileLoadException or MissingMemberException)
 			{
-				// The add-in itself is what these scenarios are about, so a machine that cannot
+				// The element itself is what these scenarios are about, so a machine that cannot
 				// load it has no requirement to state - it has a report to make.
 				Prerequisite.Missing(Graphics2DSKPrerequisite,
-					$"the Graphics2DSK add-in could not be used ({failure.GetType().Name}: {failure.Message})");
+					$"the drawing element could not be used ({failure.GetType().Name}: {failure.Message})");
 			}
 		}
 	}

@@ -1,16 +1,17 @@
 # WebGpuDemo
 
 The demo application for the WebGpu add-in (`WebGpuRenderView`). The same XAML
-runs in six desktop heads and in the PlayTest head. Four pages, one button each:
+runs in four heads (Linux, Linux frame buffer, Windows, macOS) and in the PlayTest
+head. Four pages, one button each:
 
 - **Triangle** - the minimal dependency story: the add-in alone. A WGSL pipeline
   is created in `DeviceReady`, a triangle whose colour walks round the colour
   wheel is recorded into the frame's encoder in `Render` (raw
-  `CodeBrix.WebGpu.Native` calls, a uniform written every frame), and the
+  CodeBrix.GraphicsCore WebGPU calls, a uniform written every frame), and the
   pipeline is released in `DeviceLost`
   (`src/WebGpuDemo.Core/Rendering/AnimatedTriangle.cs`, `WgslPipeline.cs`).
 - **Models** - the optional higher layer, chosen by the APPLICATION: the demo's
-  `.Core` references `CodeBrix.WebGpu.Graphics` (the add-in never does), which
+  `.Core` references `CodeBrix.GraphicsCore.Graphics3D` (the add-in never does), which
   wraps the view's device (`GraphicsContext.Wrap(view)`) and renders into the
   view itself (`GraphicsContext.BeginFrame(view, depth)`) - the view is an
   `IWebGpuDeviceSource` and an `IWebGpuTextureTarget`, so neither package knows
@@ -29,7 +30,7 @@ runs in six desktop heads and in the PlayTest head. Four pages, one button each:
   Manual the "Render one frame" button opens the frame with `BeginFrame()`,
   records it and calls `EndFrame()`), `Invalidate()`, pausing (`IsPaused`), a
   `TargetFrameRate` slider (0 = as fast as possible), the current `RenderPath`,
-  a SkiaSharp HUD drawn by the `Overlay` event: measured frames per second,
+  a Skia HUD drawn by the `Overlay` event: measured frames per second,
   render path and driver (`Rendering/HudOverlay.cs`), and two lines of
   `WebGpuDeviceInfo` from `DeviceReady`: the adapter, and how many features the
   device has enabled out of those the adapter offers, with two of its limits.
@@ -50,31 +51,28 @@ one read-back per frame, drawn through the head's canvas. Each head's
 ```
 
 Uncommented (EXPERIMENTAL, app-wide, one-way), the views take the head's own
-GPU device where the head offers one: **DirectVulkan** on the X11 head's Vulkan
-renderer (the latch selects it when the application chose no X11 renderer) and
-on the Wayland head's Vulkan renderer, **DirectMetal** on macOS; Win32, WPF and
-the frame buffer stay on Readback. The X11 head's `Program.cs` also shows the
-explicit Vulkan renderer choice, commented:
-
-```csharp
-// .UseLinuxX11(x11 => x11.RenderingBackend(X11RenderingBackend.Vulkan))
-```
+GPU device where the head offers one, which it does when the window is drawn by
+its GPU renderer: **DirectVulkan** on Linux, **DirectD3D12** on Windows,
+**DirectMetal** on macOS. A window drawn by the software renderer, and the frame
+buffer head, stay on Readback.
 
 The Controls page's "Render path" line and HUD say which path is running:
 `Readback` by default and under PlayTest (the PlayTest head renders in software
-and offers no window device), `DirectVulkan` in a live X11 run on the Vulkan
+and offers no window device), `DirectVulkan` in a live Linux run on the GPU
 renderer with the latch on.
 
 ## Projects
 
 - `src/WebGpuDemo.Core`: the renderers (`Rendering/`), the host helper, the
   framework, the WebGpu add-in (from source) and the
-  `CodeBrix.WebGpu.Graphics` / `CodeBrix.Graphics3D.Gltf2` package references,
+  `CodeBrix.GraphicsCore.Graphics3D` / `CodeBrix.Graphics3D.Gltf2` package references,
   plus the models under `Assets/models` (copy-to-output).
 - `src/WebGpuDemo.UI`: shared App, MainPage and the four pages, compiled into
   each head.
-- `src/WebGpuDemo.{LinuxX11,LinuxWayland,LinuxFrameBuffer,Win32Skia,WinWpfSkia,MacOS}`:
-  ordinary desktop applications.
+- `src/WebGpuDemo.{Linux,Windows,MacOS}`: ordinary desktop applications. The Linux
+  one runs on X11 and on Wayland.
+- `src/WebGpuDemo.LinuxFrameBuffer`: the same application on a Linux console,
+  without a desktop.
 - `tests/WebGpuDemo.PlayTests`: the running application with real WebGPU
   devices - the fixture calls `CodeBrixPlayTestWebGpu.Register()` (the
   CodeBrix.Platform.PlayTest.WebGpu provider) before the launch.
@@ -92,8 +90,8 @@ Skia runtime wiring shared by the heads and the PlayTests projects.
 From this directory:
 
 ```sh
-# The interactive X11 application.
-dotnet run --project src/WebGpuDemo.LinuxX11 -c Release
+# The interactive Linux application.
+dotnet run --project src/WebGpuDemo.Linux -c Release
 
 # Offscreen tests (headless; a WebGPU adapter is all they need - Vulkan on Linux).
 dotnet test --project tests/WebGpuDemo.PlayTests/WebGpuDemo.PlayTests.csproj -c Release

@@ -6,7 +6,7 @@ using System.Text;
 using CodeBrix.Platform.UI.TerminalView.Rendering;
 using CodeBrix.Platform.UI.TextLayout;
 using CodeBrix.Terminal.Engine;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using TerminalBuffer = CodeBrix.Terminal.Engine.Buffer;   //Required: 'Buffer' alone is ambiguous with System.Buffer
 using TerminalEngine = CodeBrix.Terminal.Engine.Terminal; //Required: the simple name 'Terminal' binds to the
                                                           //  CodeBrix.Terminal NAMESPACE, not the engine type

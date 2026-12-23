@@ -3,7 +3,7 @@ using System.Globalization;
 using Windows.Graphics.Display;
 using Microsoft.UI.Windowing;
 using CodeBrix.Platform.Foundation.Logging;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Skia
 {

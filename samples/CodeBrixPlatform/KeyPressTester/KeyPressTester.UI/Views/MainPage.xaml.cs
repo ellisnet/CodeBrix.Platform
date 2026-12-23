@@ -40,7 +40,7 @@ public sealed partial class MainPage : Page
 
     private static readonly (Listener Listener, string Tag, string Description)[] ListenerInfo =
     [
-        (Listener.Native, "NATIVE", "CoreWindow.KeyDown/KeyUp - raw keys from the host (X11, Wayland, Win32, WPF, macOS, frame buffer)"),
+        (Listener.Native, "NATIVE", "CoreWindow.KeyDown/KeyUp - raw keys from the host (Linux, Windows, macOS, frame buffer)"),
         (Listener.RootPreview, "ROOT-PRV", "Window root PreviewKeyDown/Up (tunnelling, handledEventsToo)"),
         (Listener.GameSurface, "SURFACE", "Game surface KeyDown/KeyUp - only while it has focus (the Doom.Brix / GameEngine path)"),
         (Listener.TextBox, "TEXTBOX", "Text box KeyDown/KeyUp (handledEventsToo)"),

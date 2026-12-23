@@ -24,7 +24,6 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
@@ -35,13 +34,10 @@
     <Project Path="../../../src/SourceGenerators/Platform.XamlMerge.Task/Platform.XamlMerge.Task.csproj" />
   </Folder>
   <Folder Name="/Platform/AddIns/">
-    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj" />
-    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Core.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Skia.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics2DSK/Platform.WinUI.Graphics2DSK.Core.csproj" />
   </Folder>
   <Folder Name="/Platform/Tools/">
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
@@ -50,7 +46,7 @@
     <Project Path="Tests/JustBetweenUs.Encryption.Tests/JustBetweenUs.Encryption.Tests.csproj" />
   </Folder>
   <Project Path="JustBetweenUs.Core/JustBetweenUs.Core.csproj" />
-  <Project Path="JustBetweenUs.Encryption/JustBetweenUs.Encryption.csproj" />
   <Project Path="JustBetweenUs.MacOS/JustBetweenUs.MacOS.csproj" />
+  <Project Path="JustBetweenUs.Encryption/JustBetweenUs.Encryption.csproj" />
   <Project Path="JustBetweenUs.UI/JustBetweenUs.UI.shproj" Id="13903639-2fee-43d3-a920-4fb073e6702b" />
 </Solution>

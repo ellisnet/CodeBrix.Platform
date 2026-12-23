@@ -13,9 +13,7 @@ an application that uses the Graphics3DGL add-in
 in PlayTests exactly as it does on a desktop head:
 
     GLCanvasElement       draws, and its pixels appear in screenshots
-    SkiaGLCanvasElement   IsGpuInitialized is true; GPU Skia pixels appear too
     OffscreenGLContext    TryCreate succeeds
-    SkiaGpuContext        TryCreate succeeds (e.g. the VideoPlayer add-in's GPU path)
 
 It serves applications that use Graphics3DGL; that add-in is its one package
 dependency. Without this package a PlayTest run has no OpenGL at all.
@@ -33,7 +31,7 @@ How each operating system gets its context (nothing to choose, nothing to set):
     Linux     the system Mesa EGL on its surfaceless platform - no X11, no
               Wayland, no window. Mesa uses the GPU's render node when there is
               one and the llvmpipe software rasterizer otherwise. OpenGL ES.
-    Windows   WGL on opengl32.dll, on a hidden window - the Win32 head's path
+    Windows   WGL on opengl32.dll, on a hidden window - the Windows head's path
               (the GPU vendor's OpenGL driver). Desktop OpenGL.
     macOS     ANGLE on Metal, through the libEGL.dylib / libGLESv2.dylib that
               the Graphics3DGL package ships - the macOS head's path. OpenGL ES.
@@ -176,7 +174,7 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   - PlayTestDemo's OpenGL page and its tests (a lit square drawn with raw
-    OpenGL, a circle drawn with GPU Skia, a rotate button), and the
+    OpenGL, a rotate button), and the
     PlayTestDemo.NoOpenGL.PlayTests project that launches without OpenGL:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/PlayTestDemo
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using CodeBrix.Platform.UI.WebGpu.Internal;
 using Microsoft.UI.Xaml.Media;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 using Xunit;
 

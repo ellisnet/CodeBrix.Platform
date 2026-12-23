@@ -32,7 +32,7 @@ public static class CodeBrixPlayTestWebGpu
             if (_registered) return;
             if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
                 throw new PlatformNotSupportedException("CodeBrix.Platform.PlayTest.WebGpu supports Linux, Windows and macOS.");
-            PlayTestWebGpuProviders.Register(new WebGpuSkiaDeviceProvider());
+            PlayTestWebGpuProviders.Register(new WebGpuViewDeviceProvider());
             _registered = true;
         }
     }

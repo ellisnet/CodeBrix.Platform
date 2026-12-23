@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.Helpers;
@@ -13,7 +13,7 @@ using Microsoft.UI.Xaml.Documents.TextFormatting;
 using Windows.Storage;
 using Windows.Storage.Helpers;
 using Windows.UI.Text;
-using SKFontStyleWidth = SkiaSharp.SKFontStyleWidth;
+using SKFontStyleWidth = CodeBrix.GraphicsCore.Skia.SKFontStyleWidth;
 
 namespace CodeBrix.Platform.UI.Skia;
 

@@ -9,7 +9,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis.PooledObjects;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions.Disposables;
 using CodeBrix.Platform.UI.Composition.Composition;
 using CodeBrix.Platform.UI.Composition.Contracts;
@@ -38,6 +38,15 @@ internal class VisualSkiaPlatform : IVisualPlatform
 
 	private static SKPictureRecorder _recorder = new();
 
+	// Counts the calls of DiscardAllRecordings. A visual whose own number is older drops what it recorded. In a class of
+	// its own: creating a visual reads it, and must not run this class's static initializers, which need the native Skia
+	// library. A test process without that library creates, measures and arranges elements.
+	private static class CurrentRecording
+	{
+		internal static int Age;
+	}
+
+	private int _recordingAge = CurrentRecording.Age;
 	private IntPtr _picture;
 	private IntPtr _childrenPicture;
 
@@ -80,6 +89,13 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		Debug.Assert(visual.Platform is VisualSkiaPlatform);
 		return Unsafe.As<VisualSkiaPlatform>(visual.Platform);
 	}
+
+	/// <summary>
+	/// Makes every visual paint again the next time it is rendered, those that are in no window now included. For a head
+	/// that replaced its graphics device: a recorded picture may hold images of the old one. The head asks for the new
+	/// frames itself. UI thread only.
+	/// </summary>
+	internal static void DiscardAllRecordings() => CurrentRecording.Age++;
 
 	/// <inheritdoc />
 	public void DiscardPaintCache()
@@ -194,6 +210,14 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		if (owner is { Opacity: 0 } or { IsVisible: false })
 		{
 			return;
+		}
+
+		if (_recordingAge != CurrentRecording.Age)
+		{
+			_recordingAge = CurrentRecording.Age;
+			DiscardPaintCache();
+			DiscardChildrenCache();
+			owner._flags |= Visual.VisualFlags.PaintDirty;
 		}
 
 		if ((owner._flags & Visual.VisualFlags.ChildrenSKPictureInvalid) == 0)

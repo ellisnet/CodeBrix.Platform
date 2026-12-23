@@ -4,7 +4,6 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using CodeBrix.Platform.Foundation.Extensibility;
 using Windows.Graphics.Display;
-using Xunit;
 
 namespace CodeBrix.Platform.UI.CommandBar.Tests;
 
@@ -151,16 +150,4 @@ public class DisplayInformationProxy : DispatchProxy
 					+ "The framework's extension interface has grown a member; add it here.");
 		}
 	}
-}
-
-/// <summary>
-/// The collection for tests that change the display scale. The scale is process-wide, and so is the
-/// one <c>DisplayInformation</c> instance the framework caches per window, so these tests must not
-/// run beside anything that constructs a control.
-/// </summary>
-[CollectionDefinition(Name)]
-public sealed class DisplayScaleCollection
-{
-	/// <summary>The collection's name.</summary>
-	public const string Name = "Display scale";
 }

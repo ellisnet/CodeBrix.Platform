@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using Reqnroll;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Steps;
 

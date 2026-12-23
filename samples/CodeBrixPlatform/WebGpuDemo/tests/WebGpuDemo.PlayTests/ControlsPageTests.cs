@@ -9,7 +9,7 @@ using Xunit;
 
 namespace WebGpuDemo.PlayTests;
 
-// The Controls page: the frame drivers, pausing and the SkiaSharp HUD the Overlay event draws.
+// The Controls page: the frame drivers, pausing and the Skia HUD the Overlay event draws.
 public sealed partial class ApplicationTests
 {
     private async Task<ControlsView> OpenControlsAsync()

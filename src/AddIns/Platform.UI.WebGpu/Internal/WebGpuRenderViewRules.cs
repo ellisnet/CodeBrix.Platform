@@ -104,6 +104,10 @@ internal static class WebGpuRenderViewRules
 			: (int)Math.Round(value, MidpointRounding.AwayFromZero);
 	}
 
+	// The rules below that take a NativeGpuDeviceKind describe a head that offers a bare native device (Vulkan or
+	// Metal). The desktop heads share the one WebGPU device they draw with instead (ShouldWaitForHeadDevice); the rules
+	// stay for a platform twin that is built on this Core assembly and has only the former.
+
 	/// <summary>
 	/// Whether a head's native GPU device is one the view could adopt for a direct path: only when the application
 	/// opted in (<c>UseDirectGpuRenderingMode()</c>) AND the head resolved a provider of a kind a direct path exists
@@ -168,6 +172,29 @@ internal static class WebGpuRenderViewRules
 		&& providerKind is NativeGpuDeviceKind.Vulkan or NativeGpuDeviceKind.Metal
 		&& millisecondsSinceAttach >= 0.0
 		&& millisecondsSinceAttach < DirectProviderWaitMilliseconds;
+
+	/// <summary>
+	/// Whether the first device should wait (render no frame yet) for a head that shares its GPU device but has not
+	/// created it yet (it does on its first frame), instead of starting on Readback: only within
+	/// <see cref="DirectProviderWaitMilliseconds"/> of the view being loaded.
+	/// </summary>
+	/// <param name="headDeviceAvailable">Whether the head's device exists now.</param>
+	/// <param name="millisecondsSinceAttach">The time since the view was loaded.</param>
+	/// <returns>True to skip this frame and ask again at the next one.</returns>
+	internal static bool ShouldWaitForHeadDevice(bool headDeviceAvailable, double millisecondsSinceAttach) =>
+		!headDeviceAvailable && millisecondsSinceAttach is >= 0.0 and < DirectProviderWaitMilliseconds;
+
+	/// <summary>
+	/// The log line written once when the application asked for direct GPU rendering and the head registered a device
+	/// seam, but has no device to share.
+	/// </summary>
+	/// <param name="reason">The head's reason, or null.</param>
+	/// <returns>The message.</returns>
+	internal static string HeadDeviceUnavailableMessage(string? reason) =>
+		$"The head's GPU device could not be used ({reason ?? "it is not available"}) - Readback is used.";
+
+	/// <summary>The DeviceLost reason when the head's device exists again and the view moves back onto it.</summary>
+	internal const string HeadDeviceBackReason = "The head has a new GPU device.";
 
 	/// <summary>The log line written once when a direct path was eligible but none exists for it in this build.</summary>
 	/// <param name="kind">The provider's kind.</param>

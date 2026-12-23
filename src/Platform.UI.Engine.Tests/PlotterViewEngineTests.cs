@@ -5,7 +5,7 @@ using System.Linq;
 using CodeBrix.Platform.UI.PlotterView.Engine;
 using CodeBrix.Plotter;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;
@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// <summary>
 /// The PlotterView engine (WPE1 C7): PlotHost attaches a CodeBrix.Plotter model to a view, renders it (typefaces from
 /// the platform's font source) onto an SKCanvas, and turns mouse, wheel, key and touch input into controller calls -
-/// the tracker (mouse and touch), zoom and reset - with only the engine Core, CodeBrix.Plotter and SkiaSharp in the process: no WinUI
+/// the tracker (mouse and touch), zoom and reset - with only the engine Core, CodeBrix.Plotter and Skia in the process: no WinUI
 /// assembly loads, and no TextLayout either (the chart's typefaces come straight from the font source).
 /// </summary>
 public class PlotterViewEngineTests

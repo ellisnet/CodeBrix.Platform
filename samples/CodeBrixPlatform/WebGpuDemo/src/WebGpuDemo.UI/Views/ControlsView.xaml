@@ -11,7 +11,7 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <TextBlock Text="Controls: frame drivers, pausing, the frame rate and a SkiaSharp HUD" FontSize="20" />
+    <TextBlock Text="Controls: frame drivers, pausing, the frame rate and a Skia HUD" FontSize="20" />
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
       <TextBlock Text="Frame driver" VerticalAlignment="Center" />

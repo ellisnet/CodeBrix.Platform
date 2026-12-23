@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using CodeBrix.Platform.UI.TerminalView.Engine;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.TerminalView.Tests;

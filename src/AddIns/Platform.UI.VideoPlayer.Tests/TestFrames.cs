@@ -1,5 +1,5 @@
 // Ported from CodeBrix.VideoPlayback.Skia.Tests (commit a3f3051, MIT, same author) on 2026-08-30;
-// adapted to this add-in's internal presenter and the Platform family's SkiaSharp.
+// adapted to this add-in's internal presenter and to CodeBrix.GraphicsCore.
 
 using System;
 using CodeBrix.VideoPlayback.Decoding;
@@ -121,6 +121,48 @@ public static class TestFrames
                 color,
                 null),
             pool);
+    }
+
+    /// <summary>Writes one value over every luma sample of a frame, as a decoder reusing its buffer would.</summary>
+    /// <param name="frame">The frame, whose memory is overwritten in place.</param>
+    /// <param name="luma">The value.</param>
+    public static void Overwrite(VideoFrame frame, byte luma) => Fill(frame.Y, (x, y) => luma);
+
+    /// <summary>Creates a frame with more than eight bits a sample, whose low byte changes with every sample.</summary>
+    /// <param name="pool">The pool the frame's buffer comes from.</param>
+    /// <param name="width">The frame's width in luma samples.</param>
+    /// <param name="height">The frame's height in luma samples.</param>
+    /// <param name="bitDepth">The bits a sample: 10 or 12.</param>
+    /// <param name="color">The colour description to record on the frame.</param>
+    /// <param name="flatChroma">Whether the chroma planes hold one value each instead of a pattern.</param>
+    /// <returns>A frame the caller owns and must dispose.</returns>
+    public static VideoFrame CreateDeepPattern(
+        PinnedFrameBufferPool pool,
+        int width,
+        int height,
+        int bitDepth,
+        VideoColorInfo color,
+        bool flatChroma = false)
+    {
+        VideoFrameBuffer buffer = pool.Rent(new VideoFrameBufferDescriptor(width, height, VideoPixelLayout.I420, bitDepth));
+        int scale = 1 << (bitDepth - 8);
+        FillDeep(buffer.Y, (x, y) => (16 * scale) + (((x * 37) + (y * 53)) % (219 * scale)));
+        FillDeep(buffer.U, (x, y) => flatChroma ? (100 * scale) + 3 : (16 * scale) + (((x * 29) + (y * 17)) % (224 * scale)));
+        FillDeep(buffer.V, (x, y) => flatChroma ? (160 * scale) + 1 : (16 * scale) + (((x * 13) + (y * 41)) % (224 * scale)));
+
+        return VideoFrame.Create(
+            buffer,
+            new VideoFrameInfo(width, height, width, height, VideoPixelLayout.I420, bitDepth, TimeSpan.Zero, 0, 0, true, color, null),
+            pool);
+    }
+
+    private static unsafe void FillDeep(VideoFramePlane plane, Func<int, int, int> sample)
+    {
+        for (int y = 0; y < plane.Height; y++)
+        {
+            ushort* row = (ushort*)((byte*)plane.Data + ((long)y * plane.Stride));
+            for (int x = 0; x < plane.Width; x++) row[x] = (ushort)sample(x, y);
+        }
     }
 
     private static unsafe void Fill(VideoFramePlane plane, Func<int, int, byte> sample)

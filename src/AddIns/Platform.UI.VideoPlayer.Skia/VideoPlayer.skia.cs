@@ -20,11 +20,13 @@ using CodeBrix.VideoPlayback.Captions;
 using CodeBrix.VideoPlayback.Chapters;
 using CodeBrix.VideoPlayback.Containers;
 using CodeBrix.VideoPlayback.Effects;
+using CodeBrix.VideoPlayback.GraphicsCore;
+using CodeBrix.VideoPlayback.GraphicsCore.Composition;
 using CodeBrix.VideoPlayback.Playback;
 using CodeBrix.VideoPlayback.Presentation;
 using CodeBrix.VideoPlayback.Rendering;
 using CodeBrix.VideoPlayback.Sources;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.VideoPlayer.Skia;
 
@@ -624,8 +626,9 @@ public sealed partial class VideoPlayer : Panel
 	/// nothing has been presented yet.
 	/// </summary>
 	/// <remarks>
-	/// Safe to call from any thread: it is taken under the same gate the present path uses. This is
-	/// the screenshot hook, and the way a headless verification proves that pixels actually flowed.
+	/// Call it on the user-interface thread: on the graphics path it waits for the device to read the
+	/// picture back. (On the processor path it is safe from any thread.) This is the screenshot hook,
+	/// and the way a headless verification proves that pixels actually flowed.
 	/// </remarks>
 	public SKImage? CapturePresentedFrame() => _surface.CapturePresentedFrame();
 
@@ -824,11 +827,14 @@ public sealed partial class VideoPlayer : Panel
 
 	// Applies this element's settings to a presenter the driver has just created. Called on the UI
 	// thread, before the presenter composes anything.
-	private void ConfigurePresenter(VideoPresenter presenter)
+	private void ConfigurePresenter(GraphicsCoreVideoPresenter presenter)
 	{
 		presenter.RenderPath = RenderPath;
 		presenter.AllowEffectsOnCpu = AllowEffectsOnCpu;
-		presenter.RenderPathChanged += (_, _) => OnUiThread(PublishRenderPath);
+
+		// Posted, never inline: on the graphics path the presenter composes - and may settle on another path - while the
+		// framework is recording the window, which is no time to write dependency properties.
+		presenter.RenderPathChanged += (_, _) => DispatcherQueue?.TryEnqueue(PublishRenderPath);
 		presenter.Composing += (_, args) => Composing?.Invoke(this, args);
 
 		CopyInto(presenter.Effects, _effects);
@@ -1118,7 +1124,7 @@ public sealed partial class VideoPlayer : Panel
 
 	/// <summary>
 	/// Stops playback and releases everything this player owns: the decode threads, the soundtrack,
-	/// the composition surface and the graphics context. The element cannot play again afterwards.
+	/// the composition surface and the graphics resources. The element cannot play again afterwards.
 	/// </summary>
 	/// <remarks>
 	/// Optional. The element already gives up its graphics resources when it leaves the visual tree
@@ -1148,7 +1154,7 @@ public sealed partial class VideoPlayer : Panel
 		_effects.CollectionChanged -= OnEffectsChanged;
 		_layers.CollectionChanged -= OnLayersChanged;
 
-		// The driver goes first: it is the one holding surfaces on a graphics context, and it needs
+		// The driver goes first: it is the one holding surfaces on the graphics device, and it needs
 		// the presenter still reading a live mailbox while it releases them.
 		_driver.Dispose();
 		_surface.Teardown();

@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace TerminalViewDemo.Views;
 

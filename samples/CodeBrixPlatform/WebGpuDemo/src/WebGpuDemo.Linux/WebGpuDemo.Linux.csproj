@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <WebGpuDemoHead>Linux</WebGpuDemoHead>
+    <TargetFramework>net10.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_SKIA_LINUX;__CODEBRIX_SKIA_LINUX__</DefineConstants>
+  </PropertyGroup>
+  <Import Project="../../WebGpuDemo.Head.targets" />
+  <ItemGroup>
+    <ProjectReference Include="$(WebGpuDemoPlatformSource)Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
+  </ItemGroup>
+</Project>

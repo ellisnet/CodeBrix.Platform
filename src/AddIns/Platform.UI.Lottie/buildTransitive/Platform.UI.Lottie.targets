@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<ItemGroup>
+		<CodeBrixRuntimeEnabledPackage Include="CodeBrix.Platform.Lottie.ApacheLicenseForever" PackageBasePath="$(MSBuildThisFileDirectory)" />
+	</ItemGroup>
+
+	<!--
+	There is no consumer-side validation: the decoder (Skottie) is part of the CodeBrix.GraphicsCore
+	package, which is a declared dependency of this package, so the application has nothing to add.
+	-->
+</Project>

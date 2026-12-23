@@ -2,7 +2,7 @@
 
 using System;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Composition.Skia;
 
@@ -53,7 +53,7 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 		gradientOrigin.Y += bounds.Top;
 		//
 
-		// SkiaSharp does not allow explicit definition of RadiusX and RadiusY.
+		// Skia does not allow explicit definition of RadiusX and RadiusY.
 		// Compute transformation matrix to compensate.
 		ComputeRadiusAndScale(center, radius.X, radius.Y, out float gradientRadius, out SKMatrix matrix);
 
@@ -102,7 +102,7 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 		}
 		else
 		{
-			// With radius equal to 0, SkiaSharp does not draw anything.
+			// With radius equal to 0, Skia does not draw anything.
 			// But we expect last gradient color.
 
 			// If there are no gradient stops available, use transparent.

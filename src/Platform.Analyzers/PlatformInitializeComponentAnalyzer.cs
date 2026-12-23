@@ -18,14 +18,14 @@ public class CodeBrixInitializeComponentAnalyzer : DiagnosticAnalyzer
 
 	internal static DiagnosticDescriptor Rule = new DiagnosticDescriptor(
 #pragma warning disable RS2008 // Enable analyzer release tracking
-		"Uno0006",
+		"CBX0006",
 #pragma warning restore RS2008 // Enable analyzer release tracking
 		Title,
 		MessageFormat,
 		Category,
 		DiagnosticSeverity.Warning,
 		isEnabledByDefault: true,
-		helpLinkUri: "https://aka.platform.uno/UNO0006"
+		helpLinkUri: "https://github.com/ellisnet/CodeBrix.Platform/blob/main/AGENT-README.txt"
 	);
 
 	public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);

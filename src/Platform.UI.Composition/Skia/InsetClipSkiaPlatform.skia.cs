@@ -1,5 +1,5 @@
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 namespace CodeBrix.Platform.UI.Composition.Skia;

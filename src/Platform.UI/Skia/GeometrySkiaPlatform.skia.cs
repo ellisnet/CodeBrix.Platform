@@ -4,7 +4,7 @@ using System;
 using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Media;
 using CodeBrix.Platform.UI.Composition.Skia;
 using CodeBrix.Platform.UI.Contracts;
@@ -142,8 +142,8 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 					path.ArcTo(
 						 (float)arcSegment.Size.Width, (float)arcSegment.Size.Height,
 						 (float)arcSegment.RotationAngle,
-						 arcSegment.IsLargeArc ? SkiaSharp.SKPathArcSize.Large : SkiaSharp.SKPathArcSize.Small,
-						 (arcSegment.SweepDirection == SweepDirection.Clockwise ? SkiaSharp.SKPathDirection.Clockwise : SkiaSharp.SKPathDirection.CounterClockwise),
+						 arcSegment.IsLargeArc ? CodeBrix.GraphicsCore.Skia.SKPathArcSize.Large : CodeBrix.GraphicsCore.Skia.SKPathArcSize.Small,
+						 (arcSegment.SweepDirection == SweepDirection.Clockwise ? CodeBrix.GraphicsCore.Skia.SKPathDirection.Clockwise : CodeBrix.GraphicsCore.Skia.SKPathDirection.CounterClockwise),
 						 (float)arcSegment.Point.X, (float)arcSegment.Point.Y);
 				}
 			}
@@ -166,7 +166,7 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 	{
 		private readonly SKPathBuilder bezierPath = new SKPathBuilder();
 
-		public void MoveTo(Point startPoint) => bezierPath.MoveTo(new SkiaSharp.SKPoint((float)startPoint.X, (float)startPoint.Y));
+		public void MoveTo(Point startPoint) => bezierPath.MoveTo(new CodeBrix.GraphicsCore.Skia.SKPoint((float)startPoint.X, (float)startPoint.Y));
 
 		public void LineTo(Point point) => bezierPath.LineTo((float)point.X, (float)point.Y);
 
@@ -178,7 +178,7 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 
 		public void ArcTo(Rect circle, double startAngle, double sweepAngle)
 			=> bezierPath.ArcTo(
-				new SkiaSharp.SKRect((float)circle.Left, (float)circle.Top, (float)circle.Right, (float)circle.Bottom),
+				new CodeBrix.GraphicsCore.Skia.SKRect((float)circle.Left, (float)circle.Top, (float)circle.Right, (float)circle.Bottom),
 				(float)startAngle,
 				(float)sweepAngle,
 				false

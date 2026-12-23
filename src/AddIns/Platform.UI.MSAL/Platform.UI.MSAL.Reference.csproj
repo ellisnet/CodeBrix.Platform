@@ -44,14 +44,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Identity.Client" Version="4.91.0" />
+		<PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Platform.UWP\Platform.Core.csproj" />
 	</ItemGroup>
 
-	<Import Project="..\..\..\build\nuget\platform.winui.cross-runtime.targets" />
+	<Import Project="..\..\..\build\nuget\platform.ui.cross-runtime.targets" />
 
 	<Target Name="_CodeBrixToolkitOverrideNuget" AfterTargets="AfterBuild" DependsOnTargets="BuiltProjectOutputGroup" Condition="'$(CodeBrixNugetOverrideVersion)'!=''">
 

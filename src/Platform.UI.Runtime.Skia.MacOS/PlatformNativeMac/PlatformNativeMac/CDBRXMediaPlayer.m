@@ -294,7 +294,7 @@ void codebrix_mediaplayer_set_view(UNOMediaPlayer *media, UNOMediaPlayerView *vi
     media.videoLayer.frame = view.frame;
     media.videoLayer.videoGravity = kCAGravityResizeAspect;
     [view.layer addSublayer:media.videoLayer];
-    view.originalSuperView = window.contentViewController.view;
+    view.originalSuperView = codebrix_native_container(window);
 }
 
 static NSMutableSet<UNOMediaPlayer*> *players;

@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 using Windows.Storage;
 using Windows.Storage.Pickers;
 
@@ -46,25 +44,20 @@ internal class MacOSFileOpenPickerExtension : IFileOpenPickerExtension
 
 	public async Task<IReadOnlyList<StorageFile>> PickMultipleFilesAsync(CancellationToken token)
 	{
-		var array = NativeCodeBrix.codebrix_pick_multiple_files(_prompt, _identifier, (int)_suggestedStartLocation, _filters, _filters.Length);
+		var paths = await MacOSPickerPanel.ShowAsync((window, context) =>
+			NativeCodeBrix.codebrix_pick_multiple_files(window, context, _prompt, _identifier, (int)_suggestedStartLocation, _filters, _filters.Length));
 		var files = new List<StorageFile>();
-		var ptr = Marshal.ReadIntPtr(array);
-		while (ptr != IntPtr.Zero)
+		foreach (var path in paths)
 		{
-			var filename = Marshal.PtrToStringUTF8(ptr);
-			if (filename is not null)
-			{
-				files.Add(await StorageFile.GetFileFromPathAsync(filename));
-			}
-			array += IntPtr.Size;
-			ptr = Marshal.ReadIntPtr(array);
+			files.Add(await StorageFile.GetFileFromPathAsync(path));
 		}
 		return files.ToArray();
 	}
 
 	public async Task<StorageFile?> PickSingleFileAsync(CancellationToken token)
 	{
-		var file = NativeCodeBrix.codebrix_pick_single_file(_prompt, _identifier, (int)_suggestedStartLocation, _filters, _filters.Length);
-		return file is null ? null : await StorageFile.GetFileFromPathAsync(file);
+		var paths = await MacOSPickerPanel.ShowAsync((window, context) =>
+			NativeCodeBrix.codebrix_pick_single_file(window, context, _prompt, _identifier, (int)_suggestedStartLocation, _filters, _filters.Length));
+		return paths.Length == 0 ? null : await StorageFile.GetFileFromPathAsync(paths[0]);
 	}
 }

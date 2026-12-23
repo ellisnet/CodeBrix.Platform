@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 
 namespace CodeBrix.Platform.UI.WebGpu;
 
@@ -22,7 +22,7 @@ namespace CodeBrix.Platform.UI.WebGpu;
 /// <remarks>
 /// <para>
 /// Obtained from <see cref="WebGpuRenderView.GetViewHandoff"/>: one block of native memory per view, at the same
-/// address for the view's whole lifetime. The device hand-off is referenced, not embedded, so CodeBrix.WebGpu.Native
+/// address for the view's whole lifetime. The device hand-off is referenced, not embedded, so CodeBrix.GraphicsCore
 /// may grow its struct without moving any member of this one: validate THIS struct's <c>size</c>/<c>version</c>, then
 /// <c>device-&gt;size</c>/<c>device-&gt;version</c>. <c>device</c> points into the same block and never changes.
 /// </para>
@@ -66,7 +66,7 @@ public unsafe struct WebGpuRenderViewHandoff : IEquatable<WebGpuRenderViewHandof
 	public delegate* unmanaged[Cdecl]<void*, void> EndFrame;
 
 	/// <summary>
-	/// The view's device hand-off (CodeBrix.WebGpu.Native's <c>WGPUCodebrixDeviceHandoff</c>): owned by the view, at the
+	/// The view's device hand-off (CodeBrix.GraphicsCore's <c>WGPUCodebrixDeviceHandoff</c>): owned by the view, at the
 	/// same address for the view's lifetime; its <c>Device</c> is null while the view has no device. Check its own
 	/// <c>Size</c> and <c>Version</c> before reading its members.
 	/// </summary>

@@ -22,8 +22,8 @@ namespace CodeBrix.Platform.SkiaSharp.Views.Tests;
 /// </para>
 /// <para>
 /// These tests run at the default display scale (Dpi 1.0); the scaled half of the control is in
-/// <see cref="SKXamlCanvasScaledTests"/>, and the opt-in direct present path is in
-/// <see cref="SKXamlCanvasDirectModeTests"/>.
+/// <see cref="SKXamlCanvasScaledTests"/>, and the rule that it draws into the presented memory itself
+/// is in <see cref="SKXamlCanvasDirectDrawingTests"/>.
 /// </para>
 /// </remarks>
 public class SKXamlCanvasTests
@@ -119,8 +119,8 @@ public class SKXamlCanvasTests
 		canvas.Invalidate();
 
 		//Assert
-		//This is the whole present path end to end: SKSurface over the staging buffer, staging
-		//buffer copied through the framework's raw-buffer accessor into the WriteableBitmap.
+		//This is the whole present path end to end: SKSurface over the WriteableBitmap's memory,
+		//the bitmap in an ImageBrush, the brush as the element's background.
 		var brush = canvas.PresentedBrush();
 		brush.Should().NotBeNull();
 		brush!.Stretch.Should().Be(Stretch.Fill);
@@ -191,7 +191,7 @@ public class SKXamlCanvasTests
 	public void two_paints_at_the_same_size_reuse_one_event_args_instance()
 	{
 		//Arrange
-		//The fork caches the surface and the args while the staging buffer is unchanged, so that
+		//The fork caches the surface and the args while the bitmap is unchanged, so that
 		//painting at game frame rates does not allocate per frame. This fences that cache: if a
 		//future change went back to allocating per paint, the performance work would be undone
 		//silently and this test is what notices.

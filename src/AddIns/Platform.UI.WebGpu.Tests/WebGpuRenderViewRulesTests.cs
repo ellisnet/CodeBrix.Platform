@@ -280,4 +280,24 @@ public class WebGpuRenderViewRulesTests
 		WebGpuRenderViewRules.DeviceOptionsChangedReason.Should().Be("Device options changed.");
 		WebGpuRenderViewRules.RequireOwnedDeviceMessage.Should().Contain("RequireOwnedDevice").And.EndWith("Readback is used.");
 	}
+
+	[Theory]
+	[InlineData(false, 0.0, true)]
+	[InlineData(false, 1999.0, true)]
+	[InlineData(false, 2000.0, false)]
+	[InlineData(false, -1.0, false)]
+	[InlineData(true, 10.0, false)]
+	public void the_first_device_waits_briefly_for_the_heads_own(bool available, double elapsed, bool expected)
+	{
+		//Assert
+		WebGpuRenderViewRules.ShouldWaitForHeadDevice(available, elapsed).Should().Be(expected);
+	}
+
+	[Fact]
+	public void the_message_about_a_head_without_a_device_carries_its_reason()
+	{
+		//Assert
+		WebGpuRenderViewRules.HeadDeviceUnavailableMessage("software renderer selected").Should().Contain("software renderer selected").And.EndWith("Readback is used.");
+		WebGpuRenderViewRules.HeadDeviceUnavailableMessage(null).Should().EndWith("Readback is used.");
+	}
 }

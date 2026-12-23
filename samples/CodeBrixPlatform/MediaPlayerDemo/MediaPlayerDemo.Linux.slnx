@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,8 +41,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="MediaPlayerDemo.Core/MediaPlayerDemo.Core.csproj" />
-  <Project Path="MediaPlayerDemo.LinuxX11/MediaPlayerDemo.LinuxX11.csproj" />
+  <Project Path="MediaPlayerDemo.Linux/MediaPlayerDemo.Linux.csproj" />
   <Project Path="MediaPlayerDemo.LinuxFrameBuffer/MediaPlayerDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="MediaPlayerDemo.LinuxWayland/MediaPlayerDemo.LinuxWayland.csproj" />
   <Project Path="MediaPlayerDemo.UI/MediaPlayerDemo.UI.shproj" Id="7d71149e-519b-41e6-b8d0-58e82613a098" />
 </Solution>

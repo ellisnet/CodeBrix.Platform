@@ -126,8 +126,8 @@ public partial class OverlappedPresenter : AppWindowPresenter
 	/// - so one number is right on every head and at every display scale; each head converts it to
 	/// whatever its own windowing system wants. It is NOT the unit <see cref="AppWindow.Size"/> and
 	/// <see cref="AppWindow.Resize(Windows.Graphics.SizeInt32)"/> use, which are raw pixels.
-	/// The constraint applies to the CLIENT area on the X11 and Wayland heads and to the FRAMED
-	/// window - decorations included - on the Win32, WPF and macOS heads, because that is what each
+	/// The constraint applies to the CLIENT area on the Linux head and to the FRAMED
+	/// window - decorations included - on the Windows and macOS heads, because that is what each
 	/// windowing system constrains.
 	/// </remarks>
 	public int? PreferredMinimumWidth
@@ -152,8 +152,8 @@ public partial class OverlappedPresenter : AppWindowPresenter
 	/// - so one number is right on every head and at every display scale; each head converts it to
 	/// whatever its own windowing system wants. It is NOT the unit <see cref="AppWindow.Size"/> and
 	/// <see cref="AppWindow.Resize(Windows.Graphics.SizeInt32)"/> use, which are raw pixels.
-	/// The constraint applies to the CLIENT area on the X11 and Wayland heads and to the FRAMED
-	/// window - decorations included - on the Win32, WPF and macOS heads, because that is what each
+	/// The constraint applies to the CLIENT area on the Linux head and to the FRAMED
+	/// window - decorations included - on the Windows and macOS heads, because that is what each
 	/// windowing system constrains.
 	/// </remarks>
 	public int? PreferredMinimumHeight
@@ -178,8 +178,8 @@ public partial class OverlappedPresenter : AppWindowPresenter
 	/// - so one number is right on every head and at every display scale; each head converts it to
 	/// whatever its own windowing system wants. It is NOT the unit <see cref="AppWindow.Size"/> and
 	/// <see cref="AppWindow.Resize(Windows.Graphics.SizeInt32)"/> use, which are raw pixels.
-	/// The constraint applies to the CLIENT area on the X11 and Wayland heads and to the FRAMED
-	/// window - decorations included - on the Win32, WPF and macOS heads, because that is what each
+	/// The constraint applies to the CLIENT area on the Linux head and to the FRAMED
+	/// window - decorations included - on the Windows and macOS heads, because that is what each
 	/// windowing system constrains.
 	/// </remarks>
 	public int? PreferredMaximumWidth
@@ -204,8 +204,8 @@ public partial class OverlappedPresenter : AppWindowPresenter
 	/// - so one number is right on every head and at every display scale; each head converts it to
 	/// whatever its own windowing system wants. It is NOT the unit <see cref="AppWindow.Size"/> and
 	/// <see cref="AppWindow.Resize(Windows.Graphics.SizeInt32)"/> use, which are raw pixels.
-	/// The constraint applies to the CLIENT area on the X11 and Wayland heads and to the FRAMED
-	/// window - decorations included - on the Win32, WPF and macOS heads, because that is what each
+	/// The constraint applies to the CLIENT area on the Linux head and to the FRAMED
+	/// window - decorations included - on the Windows and macOS heads, because that is what each
 	/// windowing system constrains.
 	/// </remarks>
 	public int? PreferredMaximumHeight

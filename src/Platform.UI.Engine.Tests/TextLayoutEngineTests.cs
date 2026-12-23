@@ -4,7 +4,7 @@ using System;
 using System.Linq;
 using CodeBrix.Platform.UI.TextLayout;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;
@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// <summary>
 /// The TextLayout engine (WPE1 C4 + C5): since the text-engine home change CodeBrix.Platform.UI.TextLayout.Core carries
 /// its own copy of the shared text engine (the same source the framework compiles for TextBlock), so text is shaped,
-/// bidi-resolved, broken into lines, measured, hit-tested and drawn with only the engine Core, SkiaSharp/HarfBuzz and a
+/// bidi-resolved, broken into lines, measured, hit-tested and drawn with only the engine Core, Skia/HarfBuzz and a
 /// platform font source in the process - and no WinUI assembly loads.
 /// </summary>
 public class TextLayoutEngineTests

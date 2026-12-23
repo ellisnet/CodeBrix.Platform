@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    SkiaSharpViewsDemo exists to show and test ONE add-in: CodeBrix.Platform.SkiaSharp.Views, the bridge for
+    application developers who must use SkiaSharp in a CodeBrix.Platform application. The framework itself draws
+    with CodeBrix.GraphicsCore. An application that does not need SkiaSharp should not copy this sample; it draws
+    with the framework's own SKCanvasElement (namespace CodeBrix.Platform.UI.Graphics) instead.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Match the namespace used by the app code -->
+    <RootNamespace>SkiaSharpViewsDemo</RootNamespace>
+
+    <!-- CodeBrix.Platform needs this define for its internal conditional compilation -->
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI;RESOLVE_SERVICES;SIMPLE_ENUM;SIMPLE_MESSAGING</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The picture the shapes page decodes with SkiaSharp: the repository's own icon. -->
+    <EmbeddedResource Include="..\..\..\..\..\icon-codebrix-128.png" Link="Assets\icon-codebrix-128.png" LogicalName="SkiaSharpViewsDemo.Icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+
+    <!-- Bundled Roboto font. The page's text uses it through the framework, and the SkiaSharp drawing loads the
+         same file itself: neither relies on a font installed on the machine. -->
+    <PackageReference Include="CodeBrix.Platform.Fonts.Roboto.OflLicenseForever" Version="1.0.248.1219" />
+
+    <!-- Fluent symbol font used by the controls' glyphs. A dependency of the CodeBrix.Platform package; a
+         from-source application names it itself. -->
+    <PackageReference Include="CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever" Version="1.0.248.1204" />
+  </ItemGroup>
+
+  <!--
+    CodeBrix.Platform from source. Only the three top-level UI projects are listed; their dependencies flow in
+    transitively. The XAML source-generator and build-task wiring does NOT flow across a ProjectReference; it is in
+    the head projects, which compile the XAML.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI\Platform.UI.Skia.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Toolkit\Platform.UI.Toolkit.Skia.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" />
+
+    <!-- Used by App.xaml.cs InitializeLogging; in no transitive path. -->
+    <ProjectReference Include="..\..\..\..\..\src\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Adapter.Microsoft.Extensions.Logging\Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" />
+
+    <!-- The add-in this sample is about, normally the CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever package.
+         It brings SkiaSharp; SkiaSharp's Linux natives are added by the Linux heads, as in any consuming application. -->
+    <ProjectReference Include="..\..\..\..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
+  </ItemGroup>
+</Project>

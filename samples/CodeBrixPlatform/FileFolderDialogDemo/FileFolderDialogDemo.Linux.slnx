@@ -24,9 +24,8 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
     <Project Path="../../../src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.X11/Platform.UI.Runtime.Skia.X11.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wayland/Platform.UI.Runtime.Skia.Wayland.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -39,8 +38,7 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="FileFolderDialogDemo.Core/FileFolderDialogDemo.Core.csproj" />
-  <Project Path="FileFolderDialogDemo.LinuxX11/FileFolderDialogDemo.LinuxX11.csproj" />
+  <Project Path="FileFolderDialogDemo.Linux/FileFolderDialogDemo.Linux.csproj" />
   <Project Path="FileFolderDialogDemo.LinuxFrameBuffer/FileFolderDialogDemo.LinuxFrameBuffer.csproj" />
-  <Project Path="FileFolderDialogDemo.LinuxWayland/FileFolderDialogDemo.LinuxWayland.csproj" />
   <Project Path="FileFolderDialogDemo.UI/FileFolderDialogDemo.UI.shproj" Id="22697f3c-ede3-479f-b36c-abe52b73cf0d" />
 </Solution>

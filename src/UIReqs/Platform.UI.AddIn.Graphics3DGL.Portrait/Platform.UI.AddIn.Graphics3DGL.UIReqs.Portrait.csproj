@@ -15,7 +15,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
-		<ProjectReference Include="..\..\AddIns\Platform.WinUI.Graphics3DGL\Platform.WinUI.Graphics3DGL.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.Graphics3DGL\Platform.UI.Graphics3DGL.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -2,15 +2,19 @@
 AGENT-README: CodeBrix.Platform
 A Guide for AI Coding Agents - CONSUMING the CodeBrix.Platform.ApacheLicenseForever,
 CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever and
-CodeBrix.Platform.Runtime.Skia.{Win32,Wpf,X11,Wayland,FrameBuffer,
-FrameBuffer.Emulated,MacOS}.ApacheLicenseForever NuGet packages
+CodeBrix.Platform.Runtime.Skia.{Linux,Windows,MacOS,FrameBuffer,
+FrameBuffer.Emulated}.ApacheLicenseForever NuGet packages
 ================================================================================
 
 This file covers the CORE framework package, the shared Skia runtime package and
-the seven platform HEAD packages - everything an application needs to build and
-run with no optional add-ins. Each optional add-in package produced by this
+the platform HEAD packages - everything an application needs to build and run
+with no optional add-ins. Each optional add-in package produced by this
 repository has its own AGENT-README.txt; the catalogue in INSTALLATION routes
 you to it.
+
+An application written for the earlier X11, Wayland, Win32 or WPF head
+packages, or for the framework while it drew with SkiaSharp: read MIGRATING
+FROM THE EARLIER HEADS AND SKIASHARP first.
 
 OVERVIEW
 ========
@@ -25,11 +29,20 @@ In short: one shared UI + business-logic codebase, multiple thin per-platform
 a complete multi-platform CodeBrix.Platform application from scratch.
 
 Key facts:
-  - Target framework: net10.0. The WPF head uses net10.0-windows.
+  - Target framework: net10.0, for every project and every head.
   - UI API surface: WinUI / Microsoft.UI.Xaml (controls, XAML, x:Bind, etc.).
-  - Rendering: Skia (SkiaSharp) on every platform.
-  - Supported desktop targets: Windows (Win32 or WPF host), Linux (X11, native
-    Wayland, or framebuffer), macOS (Apple Silicon and Intel).
+  - Rendering: Skia, from the CodeBrix.GraphicsCore package. On the desktop
+    heads it draws on the GPU (Skia's Graphite renderer on a WebGPU device:
+    Vulkan on Linux, Direct3D 12 on Windows, Metal on macOS) and falls back to
+    the CPU by itself; the frame buffer head draws on the CPU. The same package
+    brings the HarfBuzz that shapes the text.
+  - Windows, input and clipboard: SDL3, from the CodeBrix.Sdl3 package, on
+    every desktop head.
+  - Heads: Linux desktop (X11 and Wayland, one head), Linux frame buffer (no
+    desktop), Windows, macOS.
+  - Runtime identifiers: linux-x64, linux-arm64, linux-riscv64 (glibc-based
+    distributions), win-x64, win-arm64, osx-arm64, osx-x64. There are no native
+    libraries for 32-bit systems or for musl-based Linux.
   - Out of scope for this framework: WebAssembly/browser. Android is served by
     the separate CodeBrix.Android package family (not part of this package);
     iOS is not a target.
@@ -57,31 +70,31 @@ its license; every package in THIS file is Apache-2.0.
 
 INSTALLATION
 ============
-The nine packages this file covers. Reference them WITHOUT a version attribute
+The packages this file covers. Reference them WITHOUT a version attribute
 and let NuGet resolve the latest published version; the whole family is always
 published together at one version.
 
   CodeBrix.Platform.ApacheLicenseForever                          [REQUIRED]
       THE core UI framework: the WinUI / Microsoft.UI.Xaml control set, the
       XAML runtime and source generator, layout, data binding, dispatching,
-      windowing, storage/pickers/clipboard APIs, the Toolkit helpers and the
-      logging glue. Self-contained (it folds in the Foundation, WinRT,
-      Dispatching, Toolkit and logging-adapter assemblies).
+      windowing, storage/pickers/clipboard APIs, SKCanvasElement (custom Skia
+      drawing), the Toolkit helpers and the logging glue. Self-contained (it
+      folds in the Foundation, WinRT, Dispatching, Toolkit and logging-adapter
+      assemblies).
       Goes in: the .Core project (see WHICH PACKAGE GOES WHERE).
 
   CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever             [transitive]
-      The shared Skia runtime beneath every head (SkiaHost base class,
-      FontFamilyHelper). Flows in automatically beneath each head package.
+      The shared Skia runtime beneath every head (SkiaHost base class, the
+      SDL3 window host of the desktop heads, UseRenderer, FontFamilyHelper).
+      Flows in automatically beneath each head package.
       NEVER reference it directly.
 
   Platform HEAD packages - reference EXACTLY ONE, in each head project:
 
-  CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever         Windows (Win32 host)
-  CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever           Windows (WPF host)
-  CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever           Linux desktop (X11 / XWayland)
-  CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever       Linux desktop (native Wayland)
-  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever   Linux framebuffer (no desktop; kiosk/embedded)
+  CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever         Linux desktop (X11 and Wayland)
+  CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever       Windows desktop
   CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever         macOS (Apple Silicon + Intel)
+  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever   Linux framebuffer (no desktop; kiosk/embedded)
 
   CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever
       Used by CodeBrix.Develop when debugging a FrameBuffer app in its
@@ -90,42 +103,58 @@ published together at one version.
       surfaces the same UseLinuxFrameBuffer() bootstrap and builder API.
 
     dotnet add package CodeBrix.Platform.ApacheLicenseForever            # in .Core
-    dotnet add package CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever   # in ONE head
+    dotnet add package CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever   # in ONE head
 
 WHICH ONE DO I REFERENCE: the core package in .Core, exactly one head package
 per head project, nothing else from this list. A head package brings the core
 and the base runtime in transitively, plus buildTransitive targets that set
 CodeBrixRuntimeIdentifier=Skia and the head's compilation constants for you.
 
-License: Apache-2.0 (all nine packages).
+License: Apache-2.0 (every package above).
 
 NuGet dependencies (by id, all automatic): the head packages depend on
 CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever and
-CodeBrix.Platform.ApacheLicenseForever; the Skia runtime depends on the standard
-SkiaSharp packages (SkiaSharp is used AS-IS, not forked). The WPF head flows a
-Microsoft.WindowsDesktop.App.WPF FrameworkReference. Standard
-Microsoft.Extensions.* packages are used as-is.
+CodeBrix.Platform.ApacheLicenseForever. The core package and the Skia runtime
+depend on CodeBrix.GraphicsCore.ApacheLicenseForever (Skia, HarfBuzz and
+WebGPU), which depends on CodeBrix.Sdl3.ZlibLicenseForever (windows). The
+native libraries arrive with the head: each head package depends on the
+CodeBrix.GraphicsCore platform packages of its operating system, and
+CodeBrix.Sdl3 carries its own. Standard Microsoft.Extensions.* packages are
+used as-is.
+
+A project that uses Skia types but has no head - a unit-test project of a
+library, for example - gets no native library that way. Add the platform
+packages to it yourself, one per system the tests run on:
+CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever, .LinuxArm64, .LinuxRiscv64,
+.WindowsX64, .WindowsArm64, .MacOSArm64, .MacOSX64.
 
 Requirements per head:
-  - Win32:       Windows. An OpenGL driver (ICD) is optional; without one the
-                 head renders with software Skia.
-  - WPF:         Windows; the head project must target net10.0-windows and must
-                 NOT set <UseWPF>true</UseWPF> (see THE WPF HEAD IS SPECIAL).
-  - X11:         Linux with a DISPLAY environment variable set (the head only
-                 activates when DISPLAY looks like "[host]:display[.screen]").
-                 Runs on X11 desktops and on Wayland desktops through XWayland.
-  - Wayland:     Linux with a running Wayland compositor (fails fast otherwise).
-                 Client-side decorations on GNOME/Cinnamon use the system's
-                 libdecor (packages "libdecor-0-0" + "libdecor-0-plugin-1-gtk").
-  - FrameBuffer: Linux with no desktop. P/Invokes the distro's libinput and
-                 libxkbcommon for input, and DRM/GBM/EGL for GPU rendering
-                 (falls back to software rendering on the /dev/fb0 device).
-                 The process must be able to open the framebuffer device, the
-                 DRM card (/dev/dri/card*) and the input devices (/dev/input/*)
-                 - on a Debian-family system that typically means membership of
-                 the "video" and "input" groups, or running as the console user.
-  - macOS:       The package contains a native universal (arm64 + x86_64)
-                 dylib; Metal rendering by default.
+  - Linux:       a desktop session, X11 or Wayland, on a glibc-based
+                 distribution (glibc 2.28 or later on x64 and arm64, 2.39 or
+                 later on riscv64), and libfontconfig. Drawing on the GPU needs
+                 a Vulkan loader and driver (Debian: libvulkan1 and
+                 mesa-vulkan-drivers, or the GPU vendor's driver); without one
+                 the head draws on the CPU. The file pickers need a session bus
+                 and a desktop portal (xdg-desktop-portal with a backend for
+                 the desktop). On a Wayland compositor that does not draw title
+                 bars itself (GNOME, for one) the title bar comes from the
+                 system's libdecor (packages "libdecor-0-0" +
+                 "libdecor-0-plugin-1-gtk").
+  - Windows:     a Direct3D 12 GPU for drawing on the GPU (every Windows 11 PC
+                 has one); without one the head draws on the CPU. No Visual C++
+                 redistributable. Main must be synchronous and [STAThread]
+                 (see THE BOOTSTRAP).
+  - macOS:       macOS 12 or later. Metal draws the windows. The package also
+                 contains a small native universal (arm64 + x86_64) dylib.
+  - FrameBuffer: Linux with no desktop, with the same glibc and libfontconfig
+                 requirement. P/Invokes the distro's libinput and libxkbcommon
+                 for input, and draws on the CPU into the framebuffer device
+                 (/dev/fb0). No GPU driver is needed, except by a
+                 GLCanvasElement (Graphics3DGL add-in). The process must be
+                 able to open the framebuffer device and the input devices
+                 (/dev/input/*) - on a Debian-family system that typically
+                 means membership of the "video" and "input" groups, or running
+                 as the console user.
 
 OTHER PACKAGES FROM THIS REPOSITORY (not covered here)
 -----------------------------------------------------
@@ -133,27 +162,25 @@ Optional add-ins for CodeBrix.Platform apps. Each goes in the .Core project
 (see OPTIONAL FEATURE PACKAGES). One line each; read the linked file for the
 API, usage and pitfalls.
 
-  CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever      Apache-2.0
-      Immediate-mode 2D SkiaSharp drawing surface inside XAML.
-      see src/AddIns/Platform.WinUI.Graphics2DSK/AGENT-README.txt
   CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      Apache-2.0
       OpenGL 3D surface (GLCanvasElement) composited into the Skia scene.
-      see src/AddIns/Platform.WinUI.Graphics3DGL/AGENT-README.txt
+      see src/AddIns/Platform.UI.Graphics3DGL/AGENT-README.txt
   CodeBrix.Platform.Lottie.ApacheLicenseForever            Apache-2.0
-      Lottie / Skottie vector animation playback in XAML (SkiaSharp.Skottie
-      comes with it as a package dependency).
+      Lottie / Skottie vector animation playback in XAML.
       see src/AddIns/Platform.UI.Lottie/AGENT-README.txt
   CodeBrix.Platform.Svg.ApacheLicenseForever               Apache-2.0
-      SvgImageSource on Skia targets (CodeBrix.SkiaSvg.MitLicenseForever comes
-      with it as a package dependency).
+      SvgImageSource on Skia targets (CodeBrix.GraphicsCore.Svg.
+      ApacheLicenseForever comes with it as a package dependency).
       see src/AddIns/Platform.UI.Svg/AGENT-README.txt
   CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever      MIT
-      SkiaSharp XAML views (SKXamlCanvas, SKSwapChainPanel); used by the
-      Graphics2DSK / Lottie / Svg add-ins.
+      SKXamlCanvas for applications that draw with SkiaSharp itself. The only
+      package of the family that uses SkiaSharp; nothing else depends on it.
+      Drawing with the framework's own Skia needs no add-in: see CUSTOM SKIA
+      DRAWING below.
       see src/AddIns/CodeBrix.Platform.SkiaSharp.Views/AGENT-README.txt
   CodeBrix.Platform.MediaPlayer.LgplLicenseForever         LGPL-2.1-or-later
-      MediaPlayerElement audio/video playback via LibVLC on the Win32, WPF,
-      X11, Wayland and FrameBuffer heads (macOS has built-in media support).
+      MediaPlayerElement audio/video playback via LibVLC on the Linux, Windows
+      and FrameBuffer heads (macOS has built-in media support).
       The only copyleft (LGPL) package in the family.
       see src/AddIns/Platform.UI.MediaPlayer.Skia/AGENT-README.txt
   CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever  Apache-2.0
@@ -189,7 +216,7 @@ API, usage and pitfalls.
       see src/AddIns/Platform.UI.VideoPlayer.Skia/AGENT-README.txt
   CodeBrix.Platform.WebGpu.ApacheLicenseForever            Apache-2.0
       WebGpuRenderView - WebGPU rendering in a XAML element on all heads:
-      Continuous / OnDemand / Manual frame drivers, a SkiaSharp overlay, and
+      Continuous / OnDemand / Manual frame drivers, a Skia overlay, and
       the device shared with other WebGPU libraries and native modules. The
       same element exists in CodeBrix.Android.
       see src/AddIns/Platform.UI.WebGpu/AGENT-README.txt
@@ -258,22 +285,16 @@ Your UI code is written against the WinUI API surface:
 CodeBrix.Platform-specific entry points:
 
     using CodeBrix.Platform.UI.Hosting;            // CodeBrixPlatformHostBuilder, CodeBrixPlatformHost,
-                                                   // .Use...() methods, Win32HostBuilder, X11HostBuilder,
-                                                   // WaylandHostBuilder, IWindowsSkiaHostBuilder,
-                                                   // X11RenderingBackend, WaylandRenderingBackend,
-                                                   // DirectSkiaCanvasMode, DirectGpuRenderingMode
-    using CodeBrix.Platform.Graphics;              // INativeGpuDeviceProvider, NativeGpuDeviceKind
-                                                   // (GPU add-in authors only)
-    using CodeBrix.Platform.UI.Runtime.Skia;       // FramebufferHostBuilder, FilePickerOptions,
-                                                   // FolderPickerOptions, SoftwareKeyboardOptions,
-                                                   // SoftwareKeyHeight, UserInterfaceScale, SkiaHost
-    using CodeBrix.Platform.UI.Runtime.Skia.Win32; // Win32Host, RenderSurfaceType   (Win32 head only)
-    using CodeBrix.Platform.UI.Runtime.Skia.Wpf;   // WpfHost, RenderSurfaceType,
-                                                   // WpfDispatcherScheduling        (WPF head only)
-    using CodeBrix.Platform.UI.Runtime.Skia.MacOS; // MacSkiaHost, RenderSurfaceType (macOS head only)
+                                                   // .Use...() methods, HostRenderer, LinuxHostBuilder,
+                                                   // LinuxVideoDriver, WindowsHostBuilder,
+                                                   // DirectGpuRenderingMode
+    using CodeBrix.Platform.UI.Graphics;           // SKCanvasElement (custom Skia drawing)
+    using CodeBrix.GraphicsCore.Skia;              // SKCanvas, SKPaint, SKImage, ... (the framework's Skia)
+    using CodeBrix.Platform.UI.Runtime.Skia;       // MacOSHostBuilder, FramebufferHostBuilder,
+                                                   // FilePickerOptions, FolderPickerOptions,
+                                                   // SoftwareKeyboardOptions, SoftwareKeyHeight,
+                                                   // UserInterfaceScale, SkiaHost
     using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer;  // FrameBufferHost (FrameBuffer head only)
-    using CodeBrix.Platform.WinUI.Runtime.Skia.X11;             // X11ApplicationHost
-    using CodeBrix.Platform.WinUI.Runtime.Skia.Wayland;         // WaylandApplicationHost
     // CodeBrix.Platform.UI.FeatureConfiguration            -> framework-wide settings
     // CodeBrix.Platform.UI.Xaml.Media.FontFamilyHelper     -> font preloading
     // CodeBrix.Platform.Extensions.LogExtensionPoint       -> logging bridge
@@ -312,9 +333,9 @@ canonical structure; follow it exactly.
        each head project that imports its .projitems file.
 
   3. ONE .<Platform> HEAD PROJECT PER TARGET  (a net10.0 executable, OutputType=Exe)
-     - One per platform you ship: Win32Skia, WinWpfSkia, LinuxX11, LinuxWayland,
-       LinuxFrameBuffer, MacOS.  (The names matter - see "PROJECT & HEAD NAMING"
-       below. In particular, NEVER name the Win32 head ".Windows".)
+     - One per platform you ship: Linux, Windows, MacOS, LinuxFrameBuffer.
+       (The names matter - see "PROJECT & HEAD NAMING" below. The Windows head
+       needs one extra line in its project file.)
      - Each head is tiny: it imports the .UI shared project, references the
        .Core project, references EXACTLY ONE platform "head" NuGet package, and
        contains a Program.cs with the startup bootstrap.
@@ -326,7 +347,7 @@ Dependency flow (arrows = "references"):
          +-->  imports .UI shared project (.projitems)  -->  App.xaml + Views
          |
          +-->  references exactly ONE platform head package
-                 (e.g. CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever)
+                 (e.g. CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever)
 
 Why this split? The framework, your view models, and your XAML are 100% shared.
 Only the head project and its single head package change per platform. Adding a
@@ -340,19 +361,28 @@ Name projects so they never collide with an SDK namespace, stay distinct from
 each other and from the solution file, and read clearly. The layout below is
 canonical - follow it.
 
-THE RULE THAT MATTERS MOST: never give a head project a name whose segments match
-a top-level SDK namespace your code uses unqualified - above all "Windows" (the
-root of the WinRT "Windows.*" namespaces), and also "System". A head named
-"MyApp.Windows" gives that project its own "MyApp.Windows" namespace, which
-SHADOWS the global "Windows" namespace: an inline reference such as
-"Windows.System.VirtualKey" in shared code then binds to "MyApp.Windows" and
-fails to compile with CS0234 - on that ONE head only, which is baffling to
-diagnose. (A "using Windows.System;" directive still resolves globally, so the
-breakage is inconsistent and easy to miss.) This is why the Skia-on-Win32 head is
-named ".Win32Skia", never ".Windows".
+THE RULE THAT MATTERS MOST: never let a head project's ROOT NAMESPACE contain a
+segment that matches a top-level SDK namespace your code uses unqualified -
+above all "Windows" (the root of the WinRT "Windows.*" namespaces), and also
+"System". The root namespace defaults to the project's name, and the code
+generated for the XAML creates it. A head named "MyApp.Windows" would therefore
+get a "MyApp.Windows" namespace, which SHADOWS the global "Windows" namespace:
+an inline reference such as "Windows.System.VirtualKey" in shared code then
+binds to "MyApp.Windows" and fails to compile with CS0234 - on that ONE head
+only, which is baffling to diagnose. (A "using Windows.System;" directive still
+resolves globally, so the breakage is inconsistent and easy to miss.)
+
+So the Windows head's project file sets a root namespace of its own:
+
+    <RootNamespace>MyApp.WindowsHead</RootNamespace>
+
+Not "MyApp.Windows", for the reason above, and not plain "MyApp" either: that is
+the .Core project's root namespace, both projects generate a class
+GlobalStaticResources in it, and the compiler warns with CS0436 (an error under
+TreatWarningsAsErrors). The other heads need no RootNamespace line.
 
 Also keep every project name distinct from the solution file's base name (a
-"MyApp.Windows.csproj" sitting next to a "MyApp.Windows.slnx" is confusing), and
+"MyApp.Linux.csproj" sitting next to a "MyApp.Linux.slnx" is confusing), and
 use the exact casing shown below.
 
 RECOMMENDED LAYOUT (for an app named "MyApp"):
@@ -365,16 +395,10 @@ RECOMMENDED LAYOUT (for an app named "MyApp"):
                               framework + add-in package references (NOT a head)
        MyApp.UI               shared PROJECT (.shproj/.projitems, NOT an assembly):
                               App.xaml + the Views/XAML  (see note below)
+       MyApp.Linux            Linux desktop head (X11 and Wayland)
        MyApp.LinuxFrameBuffer Linux framebuffer head
-       MyApp.LinuxWayland     Linux native-Wayland head
-       MyApp.LinuxX11         Linux X11 head
        MyApp.MacOS            macOS head
-       MyApp.Win32Skia        Skia-on-Win32 head   (NEVER "MyApp.Windows")
-       MyApp.WinWpfSkia       Skia-on-WPF head
-
-     The "Skia" suffix appears ONLY on the two Windows heads, because Windows is
-     the only OS that also ships a native head (WinUI / WPF) to disambiguate from.
-     The Linux and macOS heads have no native counterpart, so they take no suffix.
+       MyApp.Windows          Windows head (with the RootNamespace line above)
 
      Why .UI is a shared project and not folded into .Core: the CodeBrix.Platform
      XAML source-generator + build-task wiring does NOT flow across a
@@ -397,10 +421,10 @@ OPTIONAL SUGGESTIONS:
   - If a solution has several native heads and you want them grouped, a "Native"
     solution folder for MyApp.WinUI / MyApp.Wpf is one option - but it is not
     required, and keeping them at the solution root is equally fine.
-  - If you ever hit a namespace collision you cannot resolve by renaming, setting
-    <RootNamespace>MyApp</RootNamespace> on the affected head keeps its generated
-    code out of the colliding segment. Use this as a targeted fix for a specific
-    collision, not as a blanket policy across all heads.
+  - If you ever hit another namespace collision you cannot resolve by renaming,
+    give the affected head a <RootNamespace> of its own that differs from the
+    .Core project's (as the Windows head does). Use this as a targeted fix for a
+    specific collision, not as a blanket policy across all heads.
 
 ================================================================================
 
@@ -432,9 +456,9 @@ project - never in a head project. Every add-in package:
   - flows to every head transitively; an add-in that only works on some heads
     is inert on the others (it never breaks a build);
   - brings its own package dependencies in automatically (a sibling CodeBrix
-    library, a SkiaSharp.* package, ...; e.g. SkiaSharp.Skottie comes with
-    Lottie and CodeBrix.SkiaSvg.MitLicenseForever with Svg) - the add-in's
-    AGENT-README says which, and names any companion package YOU must add
+    library, for example CodeBrix.GraphicsCore.Svg.ApacheLicenseForever with
+    Svg) - the add-in's AGENT-README says which, and names any companion
+    package YOU must add alongside it;
     alongside it;
   - ships at the same version as the rest of the family, and needs a core of
     the same generation (several add-ins implement internal framework seams).
@@ -468,12 +492,11 @@ STEP 2 - Create the .UI Shared Project (App.xaml + Views). A Shared Project is a
 the exact file contents to create (App.xaml, App.xaml.cs, Views/MainPage.xaml,
 Views/MainPage.xaml.cs, the .projitems, and the .shproj).
 
-STEP 3 - Create one head project per target. For the Skia-on-Win32 head (name it
-".Win32Skia", never ".Windows" - see "PROJECT & HEAD NAMING"):
+STEP 3 - Create one head project per target. For the Linux desktop head:
 
-    dotnet new console -n MyApp.Win32Skia --framework net10.0
-    cd MyApp.Win32Skia
-    dotnet add package CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever
+    dotnet new console -n MyApp.Linux --framework net10.0
+    cd MyApp.Linux
+    dotnet add package CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
     dotnet add reference ../MyApp.Core/MyApp.Core.csproj
     cd ..
 
@@ -482,14 +505,14 @@ OutputType=Exe, add the HAS_CODEBRIX defines, declare .xaml as <Page> items, and
 import the .UI .projitems. Replace the generated Program.cs with the bootstrap
 (see "THE BOOTSTRAP").
 
-STEP 4 - Repeat STEP 3 for each additional platform, changing only the head
-package and the ".Use...()" call in Program.cs (and, for the WPF head, the TFM -
-see its dedicated section).
+STEP 4 - Repeat STEP 3 for each additional platform, changing only the project
+name, the head package and the ".Use...()" call in Program.cs - and adding the
+RootNamespace line to the Windows head (see "PROJECT & HEAD NAMING").
 
 STEP 5 - Build and run a head:
 
-    dotnet build MyApp.Win32Skia/MyApp.Win32Skia.csproj
-    dotnet run --project MyApp.Win32Skia/MyApp.Win32Skia.csproj
+    dotnet build MyApp.Linux/MyApp.Linux.csproj
+    dotnet run --project MyApp.Linux/MyApp.Linux.csproj
 
 ================================================================================
 
@@ -513,7 +536,6 @@ Holds app logic + ALL framework/add-in package references. Example .csproj:
         <PackageReference Include="CodeBrix.Platform.ApacheLicenseForever" />
 
         <!-- Optional add-ins - include only what you use, e.g.: -->
-        <PackageReference Include="CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever" />
         <PackageReference Include="CodeBrix.Platform.WebView.ApacheLicenseForever" />
         <!-- Optional bundled font: -->
         <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" />
@@ -599,13 +621,12 @@ THE PLATFORM HEAD PROJECTS  (one Exe per target)
 ================================================
 Every head project is nearly identical. The ONLY differences between heads are
 (1) the single head package referenced, (2) the ".Use...()" call in Program.cs,
-and (3) for the WPF head, the target framework. A standard (non-WPF) head:
+and (3) one extra property on the Windows head. A standard head:
 
     <Project Sdk="Microsoft.NET.Sdk">
       <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <OutputType>Exe</OutputType>
-        <RootNamespace>MyApp</RootNamespace>
         <DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI</DefineConstants>
       </PropertyGroup>
 
@@ -622,42 +643,35 @@ and (3) for the WPF head, the target framework. A standard (non-WPF) head:
         <ProjectReference Include="..\MyApp.Core\MyApp.Core.csproj" />
       </ItemGroup>
 
-      <!-- EXACTLY ONE platform head package (this one = Windows/Win32): -->
+      <!-- EXACTLY ONE platform head package (this one = Linux desktop): -->
       <ItemGroup>
-        <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever" />
+        <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever" />
       </ItemGroup>
     </Project>
 
-For the OTHER non-WPF heads, change ONLY the head package line:
+For the OTHER heads, change the head package line:
 
-    Linux (X11):            CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever
-    Linux (native Wayland): CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever
-    Linux (framebuffer):    CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever
-    macOS:                  CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever
+    Windows:              CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever
+    macOS:                CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever
+    Linux (framebuffer):  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever
 
---- THE WPF HEAD IS SPECIAL ---
-
-The WPF head differs in two ways:
-
-  1. Target framework is net10.0-windows (NOT plain net10.0). The Skia.Wpf
-     runtime package flows a Microsoft.WindowsDesktop.App.WPF FrameworkReference,
-     and the SDK requires a Windows target platform for that (otherwise you get
-     NETSDK1136).
-
-  2. Do NOT set <UseWPF>true</UseWPF>. Setting it would make WPF's build targets
-     try to treat your CodeBrix.Platform .xaml <Page> items as WPF XAML. WPF is
-     loaded by the host at RUNTIME; your XAML stays CodeBrix.Platform XAML.
-
-WPF head .csproj (only the PropertyGroup + package line differ from above):
+The WINDOWS head also sets its root namespace. Without the property the default
+(MyApp.Windows) would make "Windows.UI..." in the application's code mean that
+namespace, and the .Core project's own root namespace (MyApp) would duplicate
+generated types:
 
     <PropertyGroup>
-      <TargetFramework>net10.0-windows</TargetFramework>
+      <TargetFramework>net10.0</TargetFramework>
       <OutputType>Exe</OutputType>
-      <RootNamespace>MyApp</RootNamespace>
+      <RootNamespace>MyApp.WindowsHead</RootNamespace>
       <DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI</DefineConstants>
     </PropertyGroup>
     ...
-    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever" />
+    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever" />
+
+It is plain net10.0 like the others: no net10.0-windows, no UseWPF, no
+UseWindowsForms. An application whose console window is not wanted on Windows
+sets OutputType to WinExe in that head.
 
 ================================================================================
 
@@ -667,7 +681,7 @@ Every head has the same shape: create the host builder, supply your App, select
 the platform with a ".Use...()" call, build, and run. The host builder type is
 "CodeBrixPlatformHostBuilder" in namespace "CodeBrix.Platform.UI.Hosting".
 
-Standard head (Linux / macOS / framebuffer / Win32 synchronous form):
+Every head, whatever the platform:
 
     using CodeBrix.Platform.UI.Hosting;
     using System;
@@ -683,77 +697,33 @@ Standard head (Linux / macOS / framebuffer / Win32 synchronous form):
 
             var host = CodeBrixPlatformHostBuilder.Create()
                 .App(() => new App())
-                .UseWindowsWin32()   // <-- platform selector; see table below
+                .UseLinux()   // <-- platform selector; see table below
                 .Build();
 
             host.Run();
         }
     }
 
-The async form (used by the Windows head in the reference app) is equivalent -
-use whichever you prefer:
-
-    [STAThread]
-    public static async Task Main(string[] args)
-    {
-        App.InitializeLogging();
-        var host = CodeBrixPlatformHostBuilder.Create()
-            .App(() => new App())
-            .UseWindowsWin32()
-            .Build();
-        await host.RunAsync();
-    }
+Keep Main synchronous and marked [STAThread], exactly as above. On Windows, web
+views and dragging between applications need a UI thread in a single-threaded COM
+apartment, and on an "async Task Main" the attribute is ignored. The desktop
+heads run the UI on the thread that calls Run(), which must be the process's
+main thread; Run() returns when the last window has closed.
 
 --- PLATFORM SELECTOR TABLE (the ".Use...()" method per head) ---
 
   Platform target        Head package (suffix)                 Bootstrap call
   ---------------------   -----------------------------------   ----------------------
-  Windows (Win32)         ...Runtime.Skia.Win32...              .UseWindowsWin32()
-  Windows (WPF)           ...Runtime.Skia.Wpf...                .UseWindowsWpf()
-  Linux (X11)             ...Runtime.Skia.X11...                .UseLinuxX11()
-  Linux (native Wayland)  ...Runtime.Skia.Wayland...            .UseLinuxWayland()
-  Linux (framebuffer)     ...Runtime.Skia.FrameBuffer...        .UseLinuxFrameBuffer()
+  Linux desktop           ...Runtime.Skia.Linux...              .UseLinux()
+  Windows                 ...Runtime.Skia.Windows...            .UseWindows()
   macOS                   ...Runtime.Skia.MacOS...              .UseMacOS()
+  Linux (framebuffer)     ...Runtime.Skia.FrameBuffer...        .UseLinuxFrameBuffer()
 
   These ".Use...()" methods are all extension methods in the
   "CodeBrix.Platform.UI.Hosting" namespace, surfaced by the corresponding head
   package. A head sees only the one ".Use...()" method that matches its package.
   Every one also has an overload taking a configuration lambda - see
   PER-HEAD CONFIGURATION in the CORE API REFERENCE.
-
---- THE WPF HEAD NEEDS A SOFTWARE-RENDERING LINE ---
-
-The WPF host's default OpenGL renderer draws via raw OpenGL onto WPF's own
-DirectX-composited window, which causes "airspace" conflicts on many systems
-(the window appears but content never composites - a blank window). Force
-software rendering right after Build(). This requires an extra using:
-
-    using CodeBrix.Platform.UI.Hosting;
-    using CodeBrix.Platform.UI.Runtime.Skia.Wpf;   // for WpfHost + RenderSurfaceType
-    using System;
-
-    namespace MyApp;
-
-    internal class Program
-    {
-        [STAThread]
-        public static void Main(string[] args)
-        {
-            App.InitializeLogging();
-
-            var host = CodeBrixPlatformHostBuilder.Create()
-                .App(() => new App())
-                .UseWindowsWpf()
-                .Build();
-
-            if (host is WpfHost wpfHost)
-            {
-                wpfHost.RenderSurfaceType = RenderSurfaceType.Software;
-            }
-
-            host.Run();
-        }
-    }
 
 ================================================================================
 
@@ -781,8 +751,12 @@ HOST BUILDER (namespace CodeBrix.Platform.UI.Hosting)
         // runs after the host is initialized and BEFORE the run loop starts
     ICodeBrixPlatformHostBuilder RestrictToEmbeddedFonts()
         // text uses only the fonts the app ships (see below)
-    ICodeBrixPlatformHostBuilder UseDirectSkiaCanvasMode()      // EXPERIMENTAL
     ICodeBrixPlatformHostBuilder UseDirectGpuRenderingMode()    // EXPERIMENTAL
+
+    // extension method (class HostRendererExtensions, in the Skia runtime
+    // package, so every head has it)
+    ICodeBrixPlatformHostBuilder UseRenderer(HostRenderer renderer)
+        // GPU or software (see CHOOSING THE RENDERER)
 
     public abstract class CodeBrixPlatformHost
     {
@@ -790,20 +764,51 @@ HOST BUILDER (namespace CodeBrix.Platform.UI.Hosting)
         public Task RunAsync();
     }
 
-Build() returns the concrete host for the selected head (Win32Host, WpfHost,
-X11ApplicationHost, WaylandApplicationHost, FrameBufferHost, MacSkiaHost - all
-derive from SkiaHost in CodeBrix.Platform.UI.Runtime.Skia, which derives from
-CodeBrixPlatformHost). Pattern-match on it to set host properties between
-Build() and Run(), as the WPF example above does.
+Build() returns the host for the selected head. The desktop heads' host types
+are internal: everything is configured in the builder chain. The frame buffer
+head's host is public (FrameBufferHost, for its DisplayScale); pattern-match on
+it between Build() and Run() if you need that.
 
 AfterInit is the place for work that needs the platform up but must precede the
-first frame (e.g. reading FrameBufferHost state, wiring diagnostics):
+first frame (e.g. wiring diagnostics):
 
     var host = CodeBrixPlatformHostBuilder.Create()
         .App(() => new App())
         .AfterInit(() => Console.Error.WriteLine("host initialized"))
-        .UseLinuxX11()
+        .UseLinux()
         .Build();
+
+CHOOSING THE RENDERER: the Linux, Windows and macOS heads have two renderers,
+the GPU and the CPU ("software"), and one setting for both choices:
+
+    public enum HostRenderer { Gpu = 0, Software = 1 }
+
+    var host = CodeBrixPlatformHostBuilder.Create()
+        .App(() => new App())
+        .UseLinux()
+        .UseRenderer(HostRenderer.Software)
+        .Build();
+
+  - Without the call the environment variable CODEBRIX_RENDERER decides ("gpu"
+    or "software"); without that too, the GPU is used. A call in code always
+    beats the environment. (On Wayland CODEBRIX_WAYLAND_NO_GPU=1 also means
+    software, when nothing else decided.)
+  - Gpu is "the GPU if there is one". When no GPU can be used at start-up, the
+    head logs ONE Warning naming the step and the reason and draws with the
+    software renderer. A software WebGPU adapter (Mesa's lavapipe, WARP) does
+    not count as a GPU.
+  - When the GPU is lost while the application runs (a driver reset, for
+    example), the head makes a new device once and draws every window
+    again; a second loss within half a minute changes to the software renderer
+    for the rest of the run.
+  - The first frame on the GPU takes a few hundred milliseconds longer than one
+    on the CPU, because the device and its shaders are made then.
+  - Which renderer runs is in the log, as one Information line per window that
+    starts with "Rendering:". The framework's categories start with
+    "CodeBrix.Platform", which the pattern in APP.XAML.CS PATTERNS filters to
+    Warning: raise the level to see it.
+  - The frame buffer and PlayTest heads always draw on the CPU and ignore the
+    setting.
 
 RESTRICTING TEXT TO THE APP'S OWN FONTS: chaining ".RestrictToEmbeddedFonts()"
 onto the host builder sets FeatureConfiguration.Font.RestrictToEmbeddedFonts =
@@ -820,207 +825,83 @@ fonts are cached, so text resolved before a change keeps its fonts. Order
 relative to the .Use...() call does not matter. Put the same line in every
 head's Program.cs:
 
-    // Win32 head
+    // the Linux head; the other heads are the same chain with .UseWindows(),
+    // .UseMacOS() or .UseLinuxFrameBuffer() in place of .UseLinux()
     var host = CodeBrixPlatformHostBuilder.Create()
         .App(() => new App())
         .RestrictToEmbeddedFonts()
-        .UseWindowsWin32()
+        .UseLinux()
         .Build();
 
-    // the X11, Wayland, frame-buffer, WPF and macOS heads: the same chain with
-    // .UseLinuxX11() / .UseLinuxWayland() / .UseLinuxFrameBuffer() /
-    // .UseWindowsWpf() / .UseMacOS() in place of .UseWindowsWin32()
-
-EXPERIMENTAL: chaining ".UseDirectSkiaCanvasMode()" onto the host builder makes
-SKXamlCanvas draw each frame straight into its on-screen bitmap buffer (one fewer
-full-frame copy per paint); it is an app-wide, one-way opt-in that changes nothing
-if omitted. Order relative to the .Use...() call does not matter. Enable it only
-to test performance/stability - it may change or be removed.
-
 EXPERIMENTAL: chaining ".UseDirectGpuRenderingMode()" onto the host builder lets
-add-ins that produce GPU content composite it directly on the head's GPU device
-where the head offers one (Vulkan or Metal renderers), instead of reading frames
-back to the processor; heads without such a renderer ignore it. It is an
-app-wide, one-way opt-in (DirectGpuRenderingMode.IsEnabled reports it) that
-changes nothing if omitted, and order relative to the .Use...() call does not
-matter. On the X11 head, when the app made no renderer choice of its own, it
-also makes the head try its Vulkan renderer first (see LINUX / X11), and the
-X11 and Wayland heads create their Vulkan device with the extra extensions and
-features (where the GPU supports them) that a WebGPU engine needs to adopt it.
-An add-in that cannot use the head's device falls back to its read-back path by
-itself. The WebGpu add-in (WebGpuRenderView) uses it: RenderPath DirectVulkan on
-the X11 Vulkan renderer and on Wayland, DirectMetal on macOS, Readback elsewhere.
-It may change or be removed.
+add-ins that produce GPU content composite it directly on the head's GPU device,
+instead of reading frames back to the processor; a head that draws in software
+ignores it. It is an app-wide, one-way opt-in (DirectGpuRenderingMode.IsEnabled
+reports it) that changes nothing if omitted, and order relative to the
+.Use...() call does not matter. It does not choose the head's renderer. The
+WebGpu add-in (WebGpuRenderView) uses it: with the call, the view draws on the
+head's own device (RenderPath DirectVulkan, DirectD3D12 or DirectMetal, after
+the API that device runs on); without it, or while the head draws in software,
+RenderPath is Readback. It may change or be removed.
 
-The seam such add-ins use (namespace CodeBrix.Platform.Graphics; ApiExtensibility
-is in CodeBrix.Platform.Foundation.Extensibility):
-
-    public enum NativeGpuDeviceKind { Vulkan, Metal }
-    public interface INativeGpuDeviceProvider
-    {
-        NativeGpuDeviceKind Kind { get; }
-        bool IsAvailable { get; }        string? Reason { get; }
-        nint VkInstance, VkPhysicalDevice, VkDevice, VkQueue { get; }
-        uint VkQueueFamilyIndex, VkQueueIndex, VkApiVersion { get; }
-        IReadOnlyList<string> VkInstanceExtensions, VkDeviceExtensions { get; }
-        nint VkGetInstanceProcAddr { get; }
-        nint MetalDevice, MetalCommandQueue { get; }
-        SkiaSharp.GRContext? GRContext { get; }   // the head's own; never dispose
-        IDisposable BeginFrame();  // Vulkan: holds the head's device lock (re-entrant);
-                                   // Metal: no-op scope
-    }
-
-Resolve it per window with ApiExtensibility.CreateInstance<INativeGpuDeviceProvider>
-(xamlRoot, out var provider). It resolves ONLY for a window whose renderer has
-a device of its own - X11 on its Vulkan renderer, Wayland on its Vulkan
-renderer, macOS in Metal mode; everywhere else (OpenGL, OpenGL ES, software,
-Win32, WPF, frame buffer, PlayTest) CreateInstance returns false. The provider
-is live: IsAvailable turns false when the window's renderer is gone (Reason
-says why), and on Wayland, whose renderer is created for the first frame, it
-may be false until then. The device belongs to the head: never destroy,
-release or wait idle on these handles, and submit to the queue only inside a
-BeginFrame() scope.
+For drawing of your own on the head's GPU, see CUSTOM SKIA DRAWING: an
+SKCanvasElement is on the GPU whenever its window is, and hands out the Graphite
+recorder and context of the frame. The head's WebGPU device itself is not
+public; an application that wants to write WebGPU code uses the WebGpu add-in.
 
 PER-HEAD CONFIGURATION
 ----------------------
 Each head's ".Use...()" method has an overload taking a lambda over that head's
 builder. Builder calls are chainable and return the builder.
 
-  WINDOWS / WIN32
+  LINUX DESKTOP (X11 and Wayland)
 
-    ICodeBrixPlatformHostBuilder UseWindowsWin32()
-    ICodeBrixPlatformHostBuilder UseWindowsWin32(Action<Win32HostBuilder> action)
+    ICodeBrixPlatformHostBuilder UseLinux()
+    ICodeBrixPlatformHostBuilder UseLinux(Action<LinuxHostBuilder> configure)
 
-    public class Win32HostBuilder
+    public sealed class LinuxHostBuilder
     {
-        public Win32HostBuilder PreloadMediaPlayer(bool preload);
-            // pre-initializes the LibVLC media player at startup (only useful
-            // with the MediaPlayer add-in; harmless otherwise)
+        public LinuxHostBuilder RenderFrameRate(int renderFrameRate);
+            // the frame rate to aim for while something moves; without the
+            // call it is the refresh rate of the window's display
+        public LinuxHostBuilder VideoDriver(LinuxVideoDriver driver);
     }
-
-    // host (namespace CodeBrix.Platform.UI.Runtime.Skia.Win32)
-    public class Win32Host : SkiaHost
+    public enum LinuxVideoDriver
     {
-        public RenderSurfaceType? RenderSurfaceType { get; set; }  // null = auto-detect
-    }
-    public enum RenderSurfaceType { Software, OpenGL }
-
-    Feature flag: FeatureConfiguration.Rendering.UseOpenGLOnWin32 (bool?) - null
-    (default) uses OpenGL when available, otherwise software.
-
-  WINDOWS / WPF
-
-    ICodeBrixPlatformHostBuilder UseWindowsWpf(Action<IWindowsSkiaHostBuilder> windowsBuilder = null)
-
-    // extension methods on IWindowsSkiaHostBuilder
-    IWindowsSkiaHostBuilder WpfApplication(Func<System.Windows.Application> action)
-        // supply your own WPF Application instance to host inside
-    IWindowsSkiaHostBuilder DispatcherScheduling(WpfDispatcherScheduling scheduling)
-
-    // host (namespace CodeBrix.Platform.UI.Runtime.Skia.Wpf)
-    public class WpfHost : SkiaHost
-    {
-        public RenderSurfaceType? RenderSurfaceType { get; set; }        // null = auto
-        public WpfDispatcherScheduling DispatcherScheduling { get; set; } // default RenderFirst
-        public bool IgnorePixelScaling { get; set; }
-    }
-    public enum RenderSurfaceType { Software, OpenGL }
-    public enum WpfDispatcherScheduling
-    {
-        RenderFirst = 0,  // pump runs at WPF DispatcherPriority.Render, above Input
-        InputFair   = 1,  // for continuously-repainting apps: UI work cannot
-                          // starve keyboard and pointer input
-    }
-
-    DispatcherScheduling is read once when the host initializes (from Run()), so
-    set it either through UseWindowsWpf(wpf => wpf.DispatcherScheduling(...)) or
-    on the WpfHost after Build(). Set RenderSurfaceType = Software (see THE
-    BOOTSTRAP) unless you have verified OpenGL composites on your target.
-
-  LINUX / X11
-
-    ICodeBrixPlatformHostBuilder UseLinuxX11()
-    ICodeBrixPlatformHostBuilder UseLinuxX11(Action<X11HostBuilder> action)
-
-    public partial class X11HostBuilder
-    {
-        public X11HostBuilder RenderingBackend(X11RenderingBackend backend);
-            // takes precedence over FeatureConfiguration.Rendering.UseOpenGLOnX11
-        public X11HostBuilder RenderFrameRate(int renderFrameRate);   // default 60
-        public X11HostBuilder PreloadMediaPlayer(bool preload);
-    }
-    public enum X11RenderingBackend
-    {
-        Default  = 0,  // try OpenGL, fall back to software (Vulkan first when
-                       // UseDirectGpuRenderingMode() is on)
-        Vulkan   = 1,  // Vulkan (VK_KHR_xlib_surface), falling back to OpenGL
-                       // (GLX, else OpenGL ES) and then software
-        OpenGL   = 2,  // OpenGL via GLX, fall back to software
-        OpenGLES = 3,  // OpenGL ES via EGL, fall back to software
-        Software = 4,  // software rendering only
+        Auto    = 0,  // Wayland in a Wayland session, with X11 (through
+                      // XWayland) as the fallback; X11 otherwise
+        X11     = 1,  // X11 only; in a Wayland session through XWayland
+        Wayland = 2,  // Wayland only
     }
 
     Example:
-        .UseLinuxX11(x11 => x11
-            .RenderingBackend(X11RenderingBackend.OpenGLES)
+        .UseLinux(linux => linux
+            .VideoDriver(LinuxVideoDriver.X11)
             .RenderFrameRate(30))
 
-    Feature flags (set before Build()): FeatureConfiguration.Rendering.
-    UseVulkanOnX11 (bool?; true = Vulkan first, false = never Vulkan, null =
-    Vulkan first only under UseDirectGpuRenderingMode() with no other renderer
-    choice), UseOpenGLOnX11 (bool?; null = OpenGL if available) and
-    PreferGLESOverGLOnX11 (bool). The builder's RenderingBackend (other than
-    Default) takes precedence over all three.
+    One executable serves both windowing systems; which one a run uses is
+    decided when it starts. Order: the VideoDriver call; else SDL's environment
+    variable SDL_VIDEO_DRIVER ("x11" or "wayland"), with which a user can force
+    it; else the session (WAYLAND_DISPLAY, or XDG_SESSION_TYPE=wayland). When an
+    automatic choice cannot start on Wayland, the application runs through
+    XWayland and one Warning says so. When no display server answers, the
+    application prints a short message to stderr and exits with code 1.
 
-    UseDirectGpuRenderingMode() and X11: when the latch is on and the app made
-    no X11 renderer choice (no RenderingBackend other than Default,
-    UseVulkanOnX11 and UseOpenGLOnX11 null, PreferGLESOverGLOnX11 false), the
-    head tries Vulkan first and, if Vulkan cannot be created, logs one warning
-    and continues with its normal OpenGL/software chain. With the latch off the
-    selection is unchanged (OpenGL by default).
+    On a bare console, with no sign of a desktop, the head does not start at
+    all: Build() throws "No platform host could be selected". That is where the
+    frame buffer head belongs.
 
-    The host type is X11ApplicationHost (namespace
-    CodeBrix.Platform.WinUI.Runtime.Skia.X11); it implements IDisposable.
-    Pointer, keyboard and touch input (XInput2) are supported.
+  WINDOWS
 
-  LINUX / WAYLAND
+    ICodeBrixPlatformHostBuilder UseWindows()
+    ICodeBrixPlatformHostBuilder UseWindows(Action<WindowsHostBuilder> configure)
 
-    ICodeBrixPlatformHostBuilder UseLinuxWayland()
-    ICodeBrixPlatformHostBuilder UseLinuxWayland(Action<WaylandHostBuilder> action)
+    WindowsHostBuilder has no options yet; UseWindows() is all you need. The
+    renderer is chosen with UseRenderer, as on the other heads.
 
-    public partial class WaylandHostBuilder
-    {
-        public WaylandHostBuilder RenderingBackend(WaylandRenderingBackend backend);
-            // takes precedence over the feature flags AND the environment variables
-        public WaylandHostBuilder RenderFrameRate(int renderFrameRate);   // default 60
-    }
-    public enum WaylandRenderingBackend
-    {
-        Default      = 0,   // Vulkan, falling back to software (same as omitting)
-        Vulkan       = 1,   // same Vulkan-else-software selection, stated explicitly
-        OpenGLES     = 2,   // OpenGL ES via EGL, falling back to software
-        Software     = 3,   // wl_shm software rendering only
-        VulkanForced = 11,  // Vulkan with NO fallback: if the Vulkan renderer cannot
-                            // be created the app prints a clean two-line "requires
-                            // Vulkan rendering" message to stderr and exits with
-                            // code 1 (hardware qualification, perf tests)
-    }
-
-    Example:
-        .UseLinuxWayland(wayland =>
-            wayland.RenderingBackend(WaylandRenderingBackend.Vulkan))
-
-    The two GPU paths (Vulkan and OpenGL ES) are peers: each falls back directly
-    to software, never to the other. The same choices exist as feature flags
-    (set before Build()): FeatureConfiguration.Rendering.UseVulkanOnWayland
-    (bool?), .UseOpenGLOnWayland (bool?) and .ForceVulkanOnWayland (bool).
-    Environment variables are consulted ONLY when neither the builder backend
-    nor the feature flags decided: CODEBRIX_WAYLAND_NO_GPU=1 forces software
-    rendering; CODEBRIX_WAYLAND_USE_EGL=1 selects the OpenGL ES path. If both
-    are set, NO_GPU wins. Code always beats environment.
-
-    The host type is WaylandApplicationHost (namespace
-    CodeBrix.Platform.WinUI.Runtime.Skia.Wayland).
+  Every head honours CODEBRIX_DISPLAY_SCALE_OVERRIDE in the environment (a
+  number such as 1.5): it replaces the display scale the system reports, for
+  testing a layout at another scale.
 
   LINUX / FRAMEBUFFER  (namespace CodeBrix.Platform.UI.Runtime.Skia for the
   builder and option types; CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer
@@ -1031,11 +912,13 @@ builder. Builder calls are chainable and return the builder.
 
     public partial class FramebufferHostBuilder
     {
-        // rendering
+        // no effect, and marked [Obsolete]; see RENDERING below
         public FramebufferHostBuilder UseKMSDRM(string? cardPath = null,
             DRMFourCCColorFormat? gbmSurfaceColorFormat = null,
             DRMConnectorChooserDelegate? connectorChooser = null);
         public FramebufferHostBuilder DisableKMSDRM();
+
+        // size on screen
         public FramebufferHostBuilder ScaleUserInterface(UserInterfaceScale scale);
 
         // mouse cursor
@@ -1112,17 +995,15 @@ builder. Builder calls are chainable and return the builder.
 
     How the pieces behave:
 
-    - RENDERING: DRM/KMS vs /dev/fb0. By default the host tries to create an
-      OpenGL ES context through DRM + GBM (scanning /dev/dri/card[0-9]+ unless
-      UseKMSDRM gives a cardPath) and, if that fails, logs an error and falls
-      back to software rendering onto the framebuffer device (the FRAMEBUFFER
-      environment variable names the device; default /dev/fb0). UseKMSDRM()
-      requires the DRM path (no fallback); DisableKMSDRM() forces software.
-      A launcher can pin the choice with CODEBRIX_FRAMEBUFFER_USE_DRM, which
-      overrides the builder - this is how a remote (SSH) run forces software
-      /dev/fb0 rendering, because DRM master is never available to a process
-      that is not the active console. On GPU-less systems software rendering
-      is the normal mode, not a degraded one.
+    - RENDERING is on the CPU, onto the framebuffer device (the FRAMEBUFFER
+      environment variable names the device; default /dev/fb0). There is no
+      GPU renderer for the frame buffer; UseKMSDRM() and DisableKMSDRM() are
+      still there so that older code compiles, do nothing, and give an
+      obsolete warning. Remove the calls. Because nothing needs the active
+      console's DRM master, the application runs the same way when it is
+      started over SSH. GPU content still works off screen: a GLCanvasElement
+      renders with the board's OpenGL ES driver and its picture is copied into
+      the frame.
 
     - PICKERS AND KEYBOARD are opt-in. Without EnableFileOpenPicker /
       EnableFileSavePicker / EnableFolderPicker the standard
@@ -1265,15 +1146,15 @@ builder. Builder calls are chainable and return the builder.
 
     This host option has no effect on Windows, Linux or PlayTest.
 
-    // host (namespace CodeBrix.Platform.UI.Runtime.Skia.MacOS)
-    public class MacSkiaHost : SkiaHost
-    {
-        public RenderSurfaceType RenderSurfaceType { get; set; }
-    }
-    public enum RenderSurfaceType { Auto, Metal, Software }
+    WHAT macOS SHOWS WITHOUT UseSystemMenuBar(): the standard menus every
+    windowed application gets - an application menu (About, Services, Hide,
+    Quit) and a Window menu. Quit, from the menu, with Command+Q or from the
+    Dock, asks every window to close through AppWindow.Closing, so a handler
+    that cancels keeps the application running. Command+W, Command+M and
+    Control+Command+F are left to the application.
 
-    Feature flag: FeatureConfiguration.Rendering.UseMetalOnMacOS (bool?) - null
-    (default) uses Metal if available, otherwise software.
+    The builder's namespace is CodeBrix.Platform.UI.Runtime.Skia; UseMacOS
+    itself is in CodeBrix.Platform.UI.Hosting like the other .Use...() calls.
 
 FEATURE CONFIGURATION (static class CodeBrix.Platform.UI.FeatureConfiguration)
 -----------------------------------------------------------------------------
@@ -1298,11 +1179,12 @@ nested classes; the ones an app author is most likely to need:
                                         contract asks for font isolation)
     bool IgnoreTextScaleFactor; float? MaximumTextScaleFactor
   Rendering
-    bool? UseOpenGLOnWin32; bool? UseVulkanOnX11; bool? UseOpenGLOnX11; bool PreferGLESOverGLOnX11
-    bool? UseVulkanOnWayland; bool ForceVulkanOnWayland; bool? UseOpenGLOnWayland
-    bool? UseMetalOnMacOS
-    bool EnableVisualSubtreeSkippingOptimization (+ ...CleanFramesThreshold,
-         ...VisualCountThreshold)      skip re-rendering unchanged subtrees
+    bool EnableVisualSubtreeSkippingOptimization (+ Visual...CleanFramesThreshold,
+         Visual...VisualCountThreshold)   skip re-rendering unchanged subtrees
+    (The members named after a renderer or a head - UseOpenGL..., UseVulkan...,
+    ForceVulkan..., PreferGLES..., UseMetal... - do nothing and are marked
+    [Obsolete], except UseOpenGLOnSkiaAndroid, which is not for these heads.
+    The renderer is chosen with UseRenderer.)
   TextBlock
     bool IsMeasureCacheEnabled          default true
   TextBox
@@ -1441,7 +1323,11 @@ implemented on the Skia heads and how the framework expects it to be used.
     deliberate difference from WinUI, whose AppWindow.ResizeClient takes
     PHYSICAL pixels: on every CodeBrix.Platform head ResizeClient, like the
     OverlappedPresenter PreferredMinimum/Maximum sizes, takes EFFECTIVE pixels,
-    so do not multiply by the display scale.
+    so do not multiply by the display scale. AppWindow.Position and Move count
+    from the top left corner of the screen on every head.
+
+    A window is opaque. A translucent Window.Background is blended over white;
+    the desktop never shows through. Only a SolidColorBrush works there.
 
         MainWindow.AppWindow.ResizeClient(new Windows.Graphics.SizeInt32(1200, 760));
 
@@ -1457,8 +1343,14 @@ implemented on the Skia heads and how the framework expects it to be used.
             p.Maximize();
         }
 
-    Several of these are PERMANENT no-ops on the Wayland head (see WHAT THIS
-    PACKAGE DOES NOT DO).
+    IsModal has no effect on the desktop heads. Several of the others are
+    PERMANENT no-ops on Wayland (see WHAT THIS PACKAGE DOES NOT DO).
+
+    window.GetNativeWindow() (an extension method; using
+    CodeBrix.Platform.UI.Xaml) returns the system's window: an X11NativeWindow
+    on X11 and a Win32NativeWindow on Windows (both in
+    CodeBrix.Platform.UI.NativeElementHosting), and an object without public
+    members on Wayland and macOS.
 
   DISPATCHING (Microsoft.UI.Dispatching.DispatcherQueue)
 
@@ -1494,7 +1386,7 @@ implemented on the Skia heads and how the framework expects it to be used.
     does not have (no dependency property, attached property or CLR property
     of that name - e.g. IsEnabled on a StackPanel, which is not a Control)
     has no target and does nothing at run time. The XAML generator reports it
-    as warning Uno0008 ("Property 'X' does not exist on 'T'") - an ERROR under
+    as warning CBX0008 ("Property 'X' does not exist on 'T'") - an ERROR under
     TreatWarningsAsErrors. Bind the property on an element that has it (for
     IsEnabled: wrap the content in a ContentControl, or bind each control).
 
@@ -1625,9 +1517,10 @@ implemented on the Skia heads and how the framework expects it to be used.
         var file = await picker.PickSingleFileAsync();
         if (file is not null) { using var stream = await file.OpenReadAsync(); ... }
 
-    Every head provides the pickers natively (Win32, X11, Wayland and macOS
-    each register their own picker extension); the FrameBuffer head only after
-    EnableFileOpenPicker / EnableFileSavePicker / EnableFolderPicker.
+    Every head provides the pickers: the Linux head through the desktop portal,
+    Windows and macOS with the system's own dialogs; the FrameBuffer head only
+    after EnableFileOpenPicker / EnableFileSavePicker / EnableFolderPicker. The
+    application keeps running and drawing behind an open dialog.
 
   CLIPBOARD (Windows.ApplicationModel.DataTransfer.Clipboard)
 
@@ -1641,8 +1534,37 @@ implemented on the Skia heads and how the framework expects it to be used.
         Clipboard.SetContent(package);
         var text = await Clipboard.GetContent()?.GetTextAsync();
 
-    Rich formats (text, HTML, PNG images, file lists, custom formats) work on
-    the desktop heads; the FrameBuffer head has only the opt-in text clipboard.
+    Rich formats (text, HTML, RTF, PNG images, file lists, custom formats) work
+    on the desktop heads, in both directions with other applications; the
+    FrameBuffer head has only the opt-in text clipboard.
+
+  DRAG AND DROP BETWEEN APPLICATIONS
+
+    An element with AllowDrop="True" gets what another application drops, with
+    the ordinary DragEnter / DragOver / DragLeave / Drop events:
+
+      Linux on X11      every format the other application offers (files, text,
+                        HTML, pictures, custom formats)
+      Linux on Wayland  files and text. The data is there at the drop, not
+                        while it hovers: a handler sees an empty DataView
+                        first, then DragLeave, then DragEnter / DragOver / Drop
+                        with the data. The pointer shows "accepts" over any
+                        window of the application, whether it does or not.
+      Windows           files (also attachments and files inside an archive
+                        window), text, HTML, RTF and pictures
+      macOS             files and text, delivered as on Wayland
+
+    Dragging OUT of the application into another one works on Windows. On the
+    other heads a drag stays inside the application's own windows. The frame
+    buffer head has no other applications to talk to.
+
+  TEXT INPUT
+
+    Dead keys, compose sequences and the text an input method commits arrive in
+    text controls on the desktop heads. Text that is still being composed is
+    NOT drawn in the control: on Windows, macOS and X11 the input method shows
+    it in a window of its own, on Wayland nothing shows it until it is
+    committed.
 
   DEVICE INFORMATION (Windows.System.Profile.AnalyticsInfo)
 
@@ -1658,6 +1580,189 @@ implemented on the Skia heads and how the framework expects it to be used.
         var v = ulong.Parse(AnalyticsInfo.VersionInfo.DeviceFamilyVersion);
         var version = new Version((int)(v >> 48), (int)((v >> 32) & 0xFFFF),
             (int)((v >> 16) & 0xFFFF), (int)(v & 0xFFFF));
+
+CUSTOM SKIA DRAWING: SKCanvasElement
+------------------------------------
+SKCanvasElement is the way to draw with Skia in a page. It is part of the core
+package: no add-in, nothing to add to a head, and the Skia types come with it
+(CodeBrix.GraphicsCore.ApacheLicenseForever). Derive from it, draw the current
+state in RenderOverride, and call Invalidate() when the picture should change.
+
+    // namespace CodeBrix.Platform.UI.Graphics
+    public abstract partial class SKCanvasElement : FrameworkElement
+    {
+        protected SKCanvasElement();
+        public static bool IsSupportedOnCurrentPlatform();
+        public void Invalidate();
+        protected abstract void RenderOverride(SKCanvas canvas, Size area);
+        protected SKGraphiteRecorder? GraphiteRecorder { get; }
+        protected SKGraphiteContext? GraphiteContext { get; }
+    }
+
+The framework hands RenderOverride the canvas of the frame being composed.
+There is no bitmap in between, no copy per frame and no extra texture, and the
+drawing runs on the GPU whenever the window does. For layout, hit-testing
+(pointer events over its whole area), clipping, opacity and transforms it is an
+ordinary element.
+
+  RenderOverride(canvas, area)
+    - The origin (0,0) is the top-left corner of the element, and area is its
+      arranged size. Everything outside (0, 0, area.Width, area.Height) is
+      clipped away.
+    - Units are device-independent pixels, the same as ActualWidth, layout and
+      e.GetCurrentPoint(this).Position. The canvas carries the display scale
+      already, so do NOT multiply by a DPI factor; the output is crisp at any
+      scale. canvas.TotalMatrix.ScaleX is the scale, if you need a line of
+      exactly one physical pixel.
+    - The canvas is NOT cleared: whatever is behind the element shows through
+      until you draw a background with DrawRect. The canvas is the window's own,
+      so a Clear reaches as far as the element's clip and replaces what is
+      behind the element with the clear colour.
+    - The canvas state is saved before the call and restored after it.
+    - It runs on the UI thread and may run at any time the frame is composed
+      again, not only after your Invalidate(). Draw the current state from your
+      fields, never add to an earlier picture, and never block or await in it.
+  Invalidate()
+    Repaints with the next frame; several calls before that make one repaint.
+    Call it on the UI thread. It returns before anything is drawn.
+  IsSupportedOnCurrentPlatform()
+    True on every head once the application has started. The constructor throws
+    PlatformNotSupportedException where it is false.
+  GraphiteRecorder, GraphiteContext
+    For keeping images, and composing pictures, on the GPU the window is drawn
+    with; see below. Most elements need neither.
+
+Complete example. SignalScope.cs, in the .Core project:
+
+    using System;
+    using CodeBrix.GraphicsCore.Skia;
+    using CodeBrix.Platform.UI.Graphics;
+    using Windows.Foundation;
+
+    namespace MyApp.Views;
+
+    public sealed partial class SignalScope : SKCanvasElement
+    {
+        // Reused from frame to frame; never allocate paints in RenderOverride.
+        private readonly SKPaint _background = new() { Color = new SKColor(0x10, 0x14, 0x1C) };
+        private readonly SKPaint _trace = new()
+        {
+            Color = SKColors.LimeGreen, StrokeWidth = 2,
+            Style = SKPaintStyle.Stroke, IsAntialias = true
+        };
+        private readonly SKPaint _dot = new() { Color = SKColors.OrangeRed, IsAntialias = true };
+        private SKPath _path = new();
+        private float[] _samples = Array.Empty<float>();   // values in -1..1
+        private SKPoint _marker = new(-100, -100);
+
+        public SignalScope()
+        {
+            PointerPressed += (s, e) =>
+            {
+                var p = e.GetCurrentPoint(this).Position;   // same units as the drawing
+                _marker = new SKPoint((float)p.X, (float)p.Y);
+                Invalidate();
+            };
+        }
+
+        public void SetSamples(float[] samples)
+        {
+            _samples = samples;
+            Invalidate();
+        }
+
+        protected override void RenderOverride(SKCanvas canvas, Size area)
+        {
+            var w = (float)area.Width;
+            var h = (float)area.Height;
+            canvas.DrawRect(0, 0, w, h, _background);
+
+            if (_samples.Length > 1)
+            {
+                using var builder = new SKPathBuilder();
+                for (var i = 0; i < _samples.Length; i++)
+                {
+                    var x = i * w / (_samples.Length - 1);
+                    var y = h / 2 - _samples[i] * (h / 2 - 4);
+                    if (i == 0) builder.MoveTo(x, y); else builder.LineTo(x, y);
+                }
+
+                _path.Dispose();
+                _path = builder.Detach();
+                canvas.DrawPath(_path, _trace);
+            }
+
+            canvas.DrawCircle(_marker, 6, _dot);
+        }
+    }
+
+In XAML the prefix is YOUR namespace, because the element is your class. Give it
+a bounded size (a star row, or Height/MinHeight); at 0 x 0 nothing is drawn:
+
+    xmlns:local="using:MyApp.Views"
+    <local:SignalScope x:Name="Scope" Height="160" />
+
+For animation, set the new state from a DispatcherQueueTimer
+(DispatcherQueue.CreateTimer()) and call Invalidate() once per tick.
+
+IMAGES ON THE GPU: GraphiteRecorder. An ordinary (raster) SKImage draws
+everywhere; when the window is on the GPU the framework uploads it and keeps it
+there for a while. An element that keeps many images, or one that changes
+often, can keep the GPU copy itself. GraphiteRecorder is the recorder of the
+frame being painted: valid inside RenderOverride only, null anywhere else, and
+null when the window is drawn by the software renderer. The recorder CAN CHANGE:
+after a lost GPU the window has a new one, or none. An image made with one
+recorder cannot be drawn with another, so remember which recorder made it:
+
+    private readonly SKImage _photo;            // the raster image
+    private SKImage _onGpu;                     // its copy on the GPU, or null
+    private SKGraphiteRecorder _madeWith;
+
+    protected override void RenderOverride(SKCanvas canvas, Size area)
+    {
+        var recorder = GraphiteRecorder;
+        if (!ReferenceEquals(recorder, _madeWith))
+        {
+            _onGpu?.Dispose();
+            _onGpu = recorder is null ? null : _photo.ToTextureImage(recorder);
+            _madeWith = recorder;
+        }
+
+        canvas.DrawImage(_onGpu ?? _photo, 0, 0, SKSamplingOptions.Default);
+    }
+
+The framework owns the recorder: never dispose it and never call Snap() on it.
+
+PICTURES OF YOUR OWN ON THE GPU: GraphiteContext. For code that composes a
+picture of its own on the window's GPU and then draws it here: a video
+presenter, for example, that takes an SKGraphiteContext. Such code makes its own
+recorder with CreateRecorder, records, and inserts and submits its recording on
+this context. The rules are the recorder's: read it inside RenderOverride, it is
+null outside and on the software renderer, and it is a different object after a
+lost GPU. Compare it in every RenderOverride; when it changed, let go of the old
+one without calling it and make recorders and images again. The framework owns it
+and draws every window of the application with it: never dispose it, use it only
+on the UI thread, and remember that work submitted on it shares the GPU device
+with the window's frames, so a submission that waits for the GPU (Sync = true, or
+reading pixels back) holds up the user interface for as long as it waits.
+
+FOR LIBRARIES that draw with Skia - a chart, an editor, a widget set: offer a
+subclass of SKCanvasElement and draw on the canvas it is handed. The drawing is
+then on the GPU when the window is. Drawing into a bitmap of your own and
+showing that is always on the CPU and costs a copy per repaint.
+
+Performance and pitfalls:
+  - Keep SKPaint, SKFont, SKImage and shaped text (SKTextBlob) in fields.
+  - Invalidate only when the state changed; for high-rate data once per timer
+    tick, not once per sample. Calling Invalidate() inside RenderOverride is a
+    continuous animation.
+  - The clip protects correctness, not cost: skip what lies outside area.
+  - Render a large static backdrop into an SKImage once and draw that.
+  - Other surfaces: SKXamlCanvas (SkiaSharp.Views package) is for applications
+    that need SkiaSharp itself; GLCanvasElement (Graphics3DGL) is raw OpenGL,
+    WebGpuRenderView (WebGpu) is WebGPU. For an image or a file, use an
+    SKSurface or SKBitmap of your own, or RenderTargetBitmap for a XAML
+    snapshot.
 
 TOOLKIT TYPES FOLDED INTO THE CORE PACKAGE
 ------------------------------------------
@@ -1829,9 +1934,18 @@ Set them via:
 
 The core package's build targets also add these constants to projects that
 reference it; declaring them yourself is the reference-app convention and is
-harmless. The head packages additionally define the head-specific constants
-(HAS_CODEBRIX_SKIA, and per head e.g. HAS_CODEBRIX_SKIA_WIN32, __DESKTOP__) for
-you - do not define those by hand.
+harmless. The head packages additionally define the head-specific constants for
+you - do not define those by hand. Every head defines HAS_CODEBRIX_SKIA (and
+__CODEBRIX_SKIA__), and one of these:
+
+    HAS_CODEBRIX_SKIA_LINUX       __CODEBRIX_SKIA_LINUX__       Linux desktop
+    HAS_CODEBRIX_SKIA_WINDOWS     __CODEBRIX_SKIA_WINDOWS__     Windows
+    HAS_CODEBRIX_SKIA_MACOS       __CODEBRIX_SKIA_MACOS__       macOS
+    HAS_CODEBRIX_SKIA_LINUX_FB    __CODEBRIX_SKIA_LINUX_FB__    frame buffer
+
+The three desktop heads also define __DESKTOP__. Whether a run of the Linux head
+is on X11 or on Wayland is not known when it is compiled, so there is no
+constant for that.
 
 ================================================================================
 
@@ -1958,17 +2072,16 @@ do what WinUI does:
     ExtendsContentIntoTitleBar = true;   // in the Window
     SetTitleBar(AppTitleBar);            // the TitleBar, placed at the top of the content
 
-How far that goes depends on the head. Win32 and the WPF host remove the
-native title bar and the window chrome draws the caption buttons (minimize,
-maximize, close) over the top right; the TitleBar keeps its right end clear of
-them. On Win32 the TitleBar also marks its buttons, headers and interactive
-content as click-through regions of the draggable caption. The macOS, X11,
-Wayland and frame-buffer heads do not extend content into a title bar: there
-ExtendsContentIntoTitleBar changes nothing about the window - the native title
-bar and its window buttons stay (macOS, X11, Wayland), and the TitleBar lays
-out as a normal element at the top of your content, under the native title
-bar. The same code therefore runs everywhere; only Windows gets the combined
-title bar.
+How far that goes depends on the head. The Windows head removes the native title
+bar and draws the caption buttons (minimize, maximize, close) over the top
+right; the TitleBar keeps its right end clear of them, and marks its buttons,
+headers and interactive content as click-through regions of the draggable
+caption. The Linux, macOS and frame-buffer heads do not extend content into a
+title bar: there ExtendsContentIntoTitleBar changes nothing about the window -
+the native title bar and its window buttons stay (Linux, macOS), and the
+TitleBar lays out as a normal element at the top of your content, under the
+native title bar. The same code therefore runs everywhere; only Windows gets
+the combined title bar.
 
 GROUPED LISTS. A ListView or GridView bound to a grouped collection view
 (CollectionViewSource with IsSourceGrouped) shows group headers when it has a
@@ -2069,87 +2182,61 @@ PLATFORM-SPECIFIC NOTES
 =======================
 
 WINDOWS:
-  - Use the Win32 head for the simplest desktop experience. It renders with
-    OpenGL when a driver is present and with software Skia otherwise
-    (Win32Host.RenderSurfaceType / FeatureConfiguration.Rendering.UseOpenGLOnWin32).
-  - The WPF head needs net10.0-windows, no <UseWPF>, and the software-rendering
-    line (see the WPF sections above). Use WpfDispatcherScheduling.InputFair for
-    continuously-repainting content.
+  - One head, plain net10.0, for x64 and arm64. It draws with Direct3D 12, or
+    with the CPU when that is not available.
+  - The project file needs the RootNamespace line (see PROJECT & HEAD NAMING),
+    and Main must be synchronous and [STAThread] (see THE BOOTSTRAP).
+  - Content can be extended into the title bar, with the system's snap layouts;
+    data can be dragged out to other applications.
 
 macOS:
   - The macOS head package contains a small native library (a universal
-    binary; runs on Apple Silicon and Intel Macs). Rendering is Metal by
-    default with a software fallback (MacSkiaHost.RenderSurfaceType).
+    binary; runs on Apple Silicon and Intel Macs) for the system menu bar, the
+    Dock badge, file panels, web views and media. Windows are SDL3's and
+    drawing is Metal's, with the software renderer as the fallback.
   - UseMacOS(mac => mac.UseSystemMenuBar()) opts into the system menu bar;
     UseMacOS() keeps the in-window menu. See MACOS in PER-HEAD CONFIGURATION.
 
-LINUX (X11):
-  - The broad-compatibility desktop Linux head: runs on X11 desktops and on
-    Wayland desktops via XWayland. Activates only when DISPLAY is set.
-  - Renders with OpenGL (GLX) by default, Vulkan or OpenGL ES (EGL) on request,
-    and falls back to software; choose with X11HostBuilder.RenderingBackend
-    (UseDirectGpuRenderingMode() prefers Vulkan when no choice was made).
-  - On some Linux ARM64 systems (e.g. Raspberry Pi), the native SkiaSharp library
-    may fail to auto-load FreeType, throwing an "undefined symbol" error at
-    startup. If you hit this, preload FreeType when launching, e.g.:
-        LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libfreetype.so.6 dotnet run ...
-    This is a SkiaSharp native-asset packaging issue, not a CodeBrix.Platform
-    issue, and is expected to resolve in newer SkiaSharp native packages.
-  - On Raspberry Pi OS (labwc) the window may come up borderless; a labwc
+LINUX (desktop, X11 and Wayland):
+  - One head for both. In a Wayland session it is a native Wayland client; in an
+    X11 session it is an X11 client. See LINUX DESKTOP in PER-HEAD CONFIGURATION
+    for how it chooses and how to force one.
+  - It draws with Vulkan, or with the CPU when no Vulkan driver is found (see
+    CHOOSING THE RENDERER).
+  - Both have: keyboard, mouse, touch and pen input, multiple windows,
+    fractional display scales, a rich clipboard, the desktop's light or dark
+    theme, file pickers through the desktop portal, and the native title bar
+    (ExtendsContentIntoTitleBar keeps it).
+  - Touch reaches the application as touch, not as an emulated mouse.
+  - The WebView and MediaPlayer add-ins draw into the page like any other
+    content. The head does not host native views of other toolkits in a
+    ContentPresenter.
+  - On Raspberry Pi OS (labwc) an X11 window may come up borderless; a labwc
     windowRule with serverDecoration="yes" in ~/.config/labwc/rc.xml fixes it.
-  - Drag & drop: accepting drops from other applications works; initiating a
-    drag is not implemented. IME (composed CJK / dead-key) text input is not
-    implemented.
-
-LINUX (native Wayland):
-  - A pure Wayland client: it speaks the Wayland protocol directly and never
-    uses X11/XWayland. It REQUIRES a Wayland compositor; without one it fails
-    fast at startup with a clean "This application requires a Wayland
-    compositor." message and exit code 1 (use the X11 head for X11/XWayland
-    environments).
-  - Permissively licensed (Apache/MIT) top to bottom - no LGPL/GPL components.
-  - Window decorations: on KDE/wlroots-family compositors the server draws them;
-    on GNOME/Cinnamon they are drawn client-side via the system's libdecor
-    library. For a native-looking title bar on Debian/Ubuntu-family desktops the
-    libdecor GTK plugin should be present (packages "libdecor-0-0" +
-    "libdecor-0-plugin-1-gtk"; preinstalled on most GNOME desktops).
-  - Rendering defaults to Vulkan (VK_KHR_wayland_surface), falling back to
-    wl_shm software rendering when Vulkan is unavailable; see PER-HEAD
-    CONFIGURATION for the backend selector, feature flags and environment
-    variables.
-  - Working, at parity with the X11 head: flyout-based controls (ComboBox
-    dropdowns, MenuFlyout, ToolTip, dialogs), rich clipboard (text, HTML, PNG
-    images, file lists, custom formats - copy AND paste), fractional
-    (non-integer) display scaling, the window's title-bar handling
-    (ExtendsContentIntoTitleBar keeps the native decorations, as on X11), and
-    window activation (xdg-activation;
-    compositor focus policy applies). ACCEPTING drag-and-drop from other
-    applications is implemented but may not work on some compositors - see the
-    "Drag & drop MAY NOT WORK" note under WHAT THIS PACKAGE DOES NOT DO.
-  - Not yet implemented in this head (deferred): touch input, native-view
-    hosting in a ContentPresenter (needs subsurfaces), and IME text input.
-  - The window/taskbar icon comes from a .desktop file whose name matches the
-    app id (the appxmanifest package name, falling back to the entry assembly
+  - WAYLAND, window decorations: on KDE and wlroots-family compositors the
+    server draws them; on GNOME and Cinnamon they come from the system's
+    libdecor (packages "libdecor-0-0" + "libdecor-0-plugin-1-gtk";
+    preinstalled on most GNOME desktops).
+  - WAYLAND, the window and taskbar icon: where the compositor has no protocol
+    for window icons, it comes from a .desktop file whose name matches the app
+    id (the appxmanifest package name, falling back to the entry assembly
     name), placed in ~/.local/share/applications or /usr/share/applications
     with an Icon= entry.
-  - Window self-activation (Window.Activate()) rides xdg-activation-v1 and is
-    subject to compositor focus-stealing policy: without a recent user
-    interaction the compositor may only flag the window as demanding attention
-    rather than focusing it.
-  - For the protocol-inherent gaps that will never change (window positioning,
-    forced resize, always-on-top, and friends) see WHAT THIS PACKAGE DOES NOT DO.
+  - WAYLAND, Window.Activate() is subject to the compositor's focus-stealing
+    policy: without a recent user interaction the compositor may only flag the
+    window as demanding attention rather than focusing it.
+  - WAYLAND, what will never work (window positioning, always-on-top, and
+    friends): see WHAT THIS PACKAGE DOES NOT DO.
 
 LINUX (framebuffer):
   - Use the framebuffer head for embedded/kiosk devices with no X11/desktop
     environment. Same app code; different head package and
     ".UseLinuxFrameBuffer()". The application owns the whole panel: there is
     no window manager, no window chrome, and one surface.
-  - Rendering: DRM/KMS + GBM (OpenGL ES) when the process is the active console
-    and a GPU is present, otherwise software onto the FRAMEBUFFER device
-    (default /dev/fb0). Over SSH or on a GPU-less board, expect (and prefer)
-    software rendering; a launcher pins it with CODEBRIX_FRAMEBUFFER_USE_DRM.
-    The process needs read/write access to the framebuffer device, the DRM
-    card and the input devices - typically the "video" and "input" groups on a
+  - Rendering is on the CPU, onto the FRAMEBUFFER device (default /dev/fb0),
+    at the console and over SSH alike.
+    The process needs read/write access to the framebuffer device and the
+    input devices - typically the "video" and "input" groups on a
     Debian-family system - and a getty must not be fighting for the console.
   - Input: libinput (touch, mouse, keyboard); libxkbcommon keymaps. Touch
     works with no configuration; a touch-only device wants DisableMouseCursor().
@@ -2166,36 +2253,40 @@ THE CANONICAL REFERENCE APPLICATION
 "JustBetweenUs" is THE reference application that demonstrates the entire
 structure described in this document. When in doubt, read it.
 
-    Repository:  https://github.com/ellisnet/JustBetweenUs
+    Repository:  https://github.com/ellisnet/CodeBrix.Platform
     Branch:      main
-    Folder:      CodeBrixPlatform/
+    Folder:      samples/CodeBrixPlatform/JustBetweenUs/
 
-Project map (under CodeBrixPlatform/; the repository's own folder names are
-authoritative, and they follow the PROJECT & HEAD NAMING rules above):
+(The application also has a repository of its own,
+https://github.com/ellisnet/JustBetweenUs. Where its heads differ from the ones
+described here, follow this guide.)
 
-    JustBetweenUs.Core/              The .Core library (framework + add-in package
+Project map (in that folder; the folder names follow the PROJECT & HEAD NAMING
+rules above):
+
+    JustBetweenUs.Core/              The .Core library (framework + add-in
                                      references, view models, services).
     JustBetweenUs.UI/                The .UI shared project (.shproj + .projitems):
                                      App.xaml, App.xaml.cs, Views/MainPage.xaml(.cs).
-    JustBetweenUs.Win32Skia/         Windows (Win32) head   -> .UseWindowsWin32()
-    JustBetweenUs.WinWpfSkia/        Windows (WPF) head     -> .UseWindowsWpf() + software render
-    JustBetweenUs.LinuxX11/          Linux (X11) head       -> .UseLinuxX11()
-    JustBetweenUs.LinuxWayland/      Linux (native Wayland) -> .UseLinuxWayland()
-    JustBetweenUs.LinuxFrameBuffer/  Linux framebuffer      -> .UseLinuxFrameBuffer()
+    JustBetweenUs.Linux/             Linux desktop head     -> .UseLinux()
+    JustBetweenUs.Windows/           Windows head           -> .UseWindows()
     JustBetweenUs.MacOS/             macOS head             -> .UseMacOS()
+    JustBetweenUs.LinuxFrameBuffer/  Linux framebuffer head -> .UseLinuxFrameBuffer()
 
-The native heads live beside that folder (JustBetweenUs.WinUI/, JustBetweenUs.Wpf/,
-Mobile/) and are NOT CodeBrix.Platform heads; ignore them for this framework.
+This copy builds the framework from source, so its project files have
+ProjectReference lines, and feature constants, where yours have only the
+PackageReference lines shown in this guide. For project files exactly as an
+application writes them, read samples/CodeBrixPlatform/KeyPressTester_packages
+in the same repository.
 
 To read a file directly, fetch its raw content, e.g.:
 
-    https://raw.githubusercontent.com/ellisnet/JustBetweenUs/main/CodeBrixPlatform/JustBetweenUs.Win32Skia/Program.cs
+    https://raw.githubusercontent.com/ellisnet/CodeBrix.Platform/main/samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Linux/Program.cs
 
 Study these files to scaffold your own app:
-  - JustBetweenUs.Core/JustBetweenUs.Core.csproj  (which packages go in .Core)
+  - JustBetweenUs.Core/JustBetweenUs.Core.csproj  (which references go in .Core)
   - JustBetweenUs.UI/JustBetweenUs.UI.projitems   (shared-project file layout)
   - JustBetweenUs.UI/App.xaml.cs                  (font + logging + launch pattern)
-  - JustBetweenUs.<Head>/JustBetweenUs.<Head>.csproj  (per-head package + TFM)
   - JustBetweenUs.<Head>/Program.cs               (per-head bootstrap)
 
 ================================================================================
@@ -2359,7 +2450,7 @@ Head-specific configuration examples (Program.cs) are in PER-HEAD CONFIGURATION.
 MINIMUM VIABLE PROJECT
 ======================
 The smallest runnable app: one .Core library, one .UI shared project, one head
-(here Linux X11). Nine files:
+(here Linux). Its files:
 
     MyApp.Core/MyApp.Core.csproj          THE .Core PROJECT, keeping only the
                                           CodeBrix.Platform.ApacheLicenseForever
@@ -2370,11 +2461,11 @@ The smallest runnable app: one .Core library, one .UI shared project, one head
     MyApp.UI/App.xaml.cs                  APP.XAML.CS PATTERNS (drop the font
                                           line if you ship no font package)
     MyApp.UI/Views/MainPage.xaml(.cs)     WRITING XAML AND VIEWS
-    MyApp.LinuxX11/MyApp.LinuxX11.csproj  THE PLATFORM HEAD PROJECTS with
-                                          CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever
-    MyApp.LinuxX11/Program.cs             THE BOOTSTRAP with .UseLinuxX11()
+    MyApp.Linux/MyApp.Linux.csproj        THE PLATFORM HEAD PROJECTS with
+                                          CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
+    MyApp.Linux/Program.cs                THE BOOTSTRAP with .UseLinux()
 
-    dotnet run --project MyApp.LinuxX11/MyApp.LinuxX11.csproj
+    dotnet run --project MyApp.Linux/MyApp.Linux.csproj
 
 The smallest .Core csproj:
 
@@ -2391,33 +2482,30 @@ The smallest .Core csproj:
     </Project>
 
 Adding a second platform = one more head folder with the other head package and
-the other .Use...() call. Nothing else changes.
+the other .Use...() call (and, on Windows, the RootNamespace line). Nothing else
+changes.
 
 ================================================================================
 
 PERFORMANCE TIPS
 ================
-  - PICK THE RENDER BACKEND DELIBERATELY. Defaults per head: Win32 OpenGL
-    (else software); WPF OpenGL - but set Software (airspace); X11 OpenGL/GLX
-    (else software; Vulkan via X11RenderingBackend.Vulkan, OpenGL ES via
-    PreferGLESOverGLOnX11 or X11RenderingBackend.OpenGLES); Wayland Vulkan (else software; OpenGL ES is a
-    peer path); FrameBuffer DRM/GBM OpenGL ES (else software on /dev/fb0);
-    macOS Metal (else software). GPU paths win for large windows and animation;
-    software Skia is perfectly adequate for form-style UIs and is the ONLY
-    option over SSH, in VMs without 3D, and on GPU-less boards. Use
-    WaylandRenderingBackend.VulkanForced when you need proof that the GPU path
-    is really in use.
-  - THROTTLE THE FRAME RATE where it helps: X11HostBuilder.RenderFrameRate and
-    WaylandHostBuilder.RenderFrameRate (default 60). A kiosk dashboard that
-    updates once a second, or a battery-powered device, does not need 60 fps.
-  - WPF HEAD: for continuously-repainting content (games, live plots) set
-    DispatcherScheduling = WpfDispatcherScheduling.InputFair so rendering
-    cannot starve keyboard and pointer input.
-  - SKXamlCanvas-HEAVY APPS (Graphics2DSK): try UseDirectSkiaCanvasMode() -
-    one fewer full-frame copy per paint. Experimental; measure.
+  - KNOW WHICH RENDERER RUNS. The desktop heads draw on the GPU and fall back
+    to the CPU by themselves; the "Rendering:" line in the log says which it is
+    (see CHOOSING THE RENDERER). The GPU wins for large windows and animation;
+    the CPU is perfectly adequate for form-style UIs, starts a little faster,
+    and is the only option in a virtual machine without a GPU and on the frame
+    buffer. Choose it with UseRenderer(HostRenderer.Software) or, for one run,
+    CODEBRIX_RENDERER=software.
+  - THROTTLE THE FRAME RATE where it helps: LinuxHostBuilder.RenderFrameRate
+    (default: the display's refresh rate). A kiosk dashboard that updates once
+    a second, or a battery-powered device, does not need 60 frames per second.
+    An application in which nothing moves draws nothing, on every head.
+  - CUSTOM SKIA DRAWING: use SKCanvasElement, which draws straight into the
+    frame. Drawing into a bitmap and showing that costs a full copy per paint
+    and never uses the GPU.
   - GPU-CONTENT ADD-INS: try UseDirectGpuRenderingMode() - add-ins that support
-    it (the WebGpu add-in's WebGpuRenderView) composite on the head's
-    Vulkan/Metal device instead of reading every frame back to the processor.
+    it (the WebGpu add-in's WebGpuRenderView) composite on the head's own
+    device instead of reading every frame back to the processor.
     Experimental; measure.
   - LET THE FRAMEWORK SKIP CLEAN SUBTREES:
     FeatureConfiguration.Rendering.EnableVisualSubtreeSkippingOptimization (and
@@ -2456,14 +2544,16 @@ COMMON PITFALLS TO AVOID
     library AND in every head. Missing them causes incorrect conditional
     compilation.
 
- 4. DO NOT set <UseWPF>true</UseWPF> on the WPF head. WPF is loaded at runtime;
-    setting UseWPF makes the WPF build targets misinterpret your XAML pages.
+ 4. DO NOT leave the RootNamespace line out of the Windows head, and do not set
+    it to MyApp or MyApp.Windows (CS0436 / CS0234 on that head only - see
+    PROJECT & HEAD NAMING).
 
- 5. DO NOT use plain net10.0 for the WPF head. It must be net10.0-windows
-    (otherwise NETSDK1136 from the WPF FrameworkReference).
+ 5. DO NOT make a head's Main asynchronous, and DO NOT drop [STAThread]: on
+    Windows web views and drag and drop between applications then fail.
 
- 6. DO NOT forget the software-rendering line on the WPF head, or you may get a
-    blank/black window from the OpenGL airspace conflict.
+ 6. DO NOT set <UseWPF>true</UseWPF> or a net10.0-windows target framework on
+    any head. The Windows head is plain net10.0; WPF's build targets would
+    misinterpret your XAML pages.
 
  7. DO NOT forget to declare your .xaml as <Page> items in each head and to
     import the .UI .projitems. The shared XAML is compiled INTO the head; it is
@@ -2474,13 +2564,15 @@ COMMON PITFALLS TO AVOID
  9. DO NOT call CodeBrixPlatformHostBuilder before App.InitializeLogging(). The
     reference app calls InitializeLogging() first in every head's Main.
 
-10. DO NOT expect the Wayland head to run in an X11-only session - it requires a
-    Wayland compositor and fails fast (by design) when none is present. For an
-    app that must run everywhere on desktop Linux, ship the X11 head (alone, or
-    alongside a Wayland head).
+10. DO NOT assume X11 on Linux. The Linux head is a native Wayland client in a
+    Wayland session. Code that needs an X window id, or window positioning,
+    either checks what it got (GetNativeWindow() returns an X11NativeWindow
+    only on X11) or forces X11 with VideoDriver(LinuxVideoDriver.X11).
 
-11. DO NOT name the Win32 head ".Windows" (CS0234 on that head only - see
-    PROJECT & HEAD NAMING).
+11. DO NOT mix two Skia libraries. The framework's Skia is
+    CodeBrix.GraphicsCore.Skia. SkiaSharp has types of the same names that are
+    DIFFERENT types, and only the SkiaSharp.Views package takes them. Nothing
+    in the framework needs a SkiaSharp or HarfBuzz package.
 
 12. DO NOT show a ContentDialog without setting XamlRoot, and DO NOT keep two
     on screen at once - re-showing a dialog that is already showing throws
@@ -2501,9 +2593,9 @@ COMMON PITFALLS TO AVOID
     FrameBuffer.Emulated package directly. The first is transitive; the second
     is the IDE's business.
 
-17. DO NOT rely on window positioning, forced resize or always-on-top on the
-    Wayland head - they are protocol-level no-ops (see below). Design the UI
-    so it does not need them, or accept that they only work on X11/Windows/macOS.
+17. DO NOT rely on window positioning or always-on-top on Wayland - they are
+    protocol-level no-ops (see below). Design the UI so it does not need them,
+    or accept that they only work on X11, Windows and macOS.
 
 18. DO NOT set FeatureConfiguration.Font.DefaultTextFontFamily after the first
     text has been measured; set it in the App constructor. A bundled font must
@@ -2525,23 +2617,39 @@ COMMON PITFALLS TO AVOID
 
 WHAT THIS PACKAGE DOES NOT DO
 =============================
+  - Warnings and errors with a CodeBrix.Platform code, and what they mean:
+      CBX0001   the type or member is not implemented (see below)
+      CBX0002   Dispose is called on a native view; remove the call
+      CBX0003   a native view implements DependencyObject
+      CBX0006   a XAML type never calls InitializeComponent()
+      CBX0007   a control needs a package that is not referenced (named in
+                the message)
+      CBX0008   a binding is set on a property the element does not have
+      CBXB0001  this package and the upstream one it derives from are both
+                referenced; remove the upstream one
+      CBXB0002  a Windows App SDK project references a CodeBrix.Platform
+                project that has no Windows App SDK target framework
+      CBXB0003  a .resw file is skipped: its folder name is not a language
+                the build recognizes
+      CBXX0001  a ProgressRing is shown and the Lottie add-in package is not
+                referenced (written to the log and in place of the ring)
   - No WebAssembly/browser target. No iOS target. Android is not a head of this
     framework: the separate CodeBrix.Android package family hosts a CodeBrix.Platform
     application's XAML and code on Android, and an Android head never references
     the packages in this repository.
-  - The optional capabilities (2D/3D canvases, Lottie, SVG, media/audio
-    playback, web view, editor, terminal, charts, flex layout, settings store)
-    are NOT in these nine packages; they are separate add-in packages (see the
-    catalogue in INSTALLATION).
+  - The optional capabilities (OpenGL and WebGPU content, Lottie, SVG,
+    media/audio playback, web view, editor, terminal, charts, flex layout,
+    settings store) are NOT in the packages this file covers; they are separate
+    add-in packages (see the catalogue in INSTALLATION).
   - Every WinUI/UWP type and member exists so code and XAML compile unchanged,
     but a subset are not backed by an implementation and throw a "not
     implemented" exception that names the member. See
     https://github.com/ellisnet/CodeBrix.Platform/blob/main/NOT-IMPLEMENTED.md
   - These whole TYPES are not implemented anywhere, and the build tells you:
     code (or XAML) that uses one of them, or any of its members, gets warning
-    Uno0001 - an ERROR under TreatWarningsAsErrors. Do not use them (the Uno0001
+    CBX0001 - an ERROR under TreatWarningsAsErrors. Do not use them (the CBX0001
     text names the type; pick an implemented alternative), or, if the call is
-    guarded and deliberate, suppress Uno0001 at that line:
+    guarded and deliberate, suppress CBX0001 at that line:
       Microsoft.UI.Xaml.Controls: ItemsWrapGrid (use ItemsStackPanel or
         WrapPanel; GridView's own default panel needs nothing from you)
       Microsoft.UI.Xaml.Controls.Primitives: GridViewItemPresenter,
@@ -2575,108 +2683,261 @@ WHAT THIS PACKAGE DOES NOT DO
     deliberately: they are the internal presenters of ListPickerFlyout and
     PickerFlyout, and an application never builds or styles one itself. Use a
     Flyout holding a ListView (or a ComboBox) for a picker.
-  - Not implemented on any Skia head: IME (composed CJK / dead-key) text input;
-    initiating drag-and-drop (accepting drops works on X11/Windows/macOS, and on
-    Wayland subject to the compositor); access-key KEY TIPS (access keys
-    themselves work - see ACCESS KEYS under WRITING XAML AND VIEWS - but the
-    floating letter badges are not drawn, and multi-character access keys typed
-    as a sequence are not matched).
-  - Not implemented on the Wayland head (deferred): touch input, native-view
-    hosting in a ContentPresenter (the content is ignored with a one-time
-    warning; the WebView and MediaPlayer add-ins are windowing-agnostic and
-    unaffected).
-  - The FrameBuffer head has no system clipboard (only the opt-in in-process
-    text clipboard), no window management, and no pickers/keyboard unless
-    enabled.
+  - Not implemented on any Skia head: showing text while an input method is
+    still composing it (see TEXT INPUT under THE APP-FACING FRAMEWORK AREAS;
+    committed text works); access-key KEY TIPS (access keys themselves work -
+    see ACCESS KEYS under WRITING XAML AND VIEWS - but the floating letter
+    badges are not drawn, and multi-character access keys typed as a sequence
+    are not matched); modal windows (OverlappedPresenter.IsModal).
+  - Dragging out of the application into another one works on Windows only.
+  - No head draws OpenGL or Vulkan itself: GLCanvasElement (Graphics3DGL
+    add-in) renders off screen and its picture is copied into the frame.
+  - The Linux head hosts no native views in a ContentPresenter (the WebView and
+    MediaPlayer add-ins do not need that and are unaffected).
+  - The desktop heads need a glibc-based Linux, or 64-bit Windows or macOS:
+    there is nothing for musl-based Linux, 32-bit ARM or 32-bit Windows.
+  - The FrameBuffer head has no GPU renderer, no system clipboard (only the
+    opt-in in-process text clipboard), no window management, and no
+    pickers/keyboard unless enabled.
 
 --- PERMANENT WAYLAND DIFFERENCES (protocol-inherent; not bugs, not planned work) ---
 
   The Wayland protocol deliberately withholds some window control from clients.
-  APIs that work on the X11 head but are PERMANENT no-ops on the Wayland head
-  (each logs a one-time Warning naming the API on first use):
+  APIs that work when the Linux head runs on X11 but are PERMANENT no-ops when
+  it runs on Wayland (the calls log a one-time Warning naming the API):
 
   - AppWindow.Move / any window positioning. The compositor owns placement;
     clients cannot set global window coordinates, and cannot read them back
     either - AppWindow.Position always reports (0,0) on Wayland.
-  - AppWindow.Resize and ApplicationView.TryResizeView. A client cannot force
-    its outer window size; the compositor has the last word. (The window's
-    INITIAL size, via ApplicationView.PreferredLaunchViewSize, does work, and
-    so does AppWindow.ResizeClient on a floating window - a Wayland client
-    chooses its own content size there.)
   - OverlappedPresenter.IsAlwaysOnTop. Core Wayland/xdg-shell has no
     always-on-top for regular application windows.
   - OverlappedPresenter.IsMinimizable / IsMaximizable. xdg-shell cannot remove
     those capabilities; compositor/decoration policy decides.
-  - Minimized-state READBACK. A client can request minimize, but Wayland never
-    tells it whether/when the window was unminimized, so
-    OverlappedPresenter.State may report Minimized while the window is visible
-    again. (Maximize/restore state DOES reflect correctly, including external
-    maximize from the titlebar.)
 
-  Related:
-  - Drag & drop MAY NOT WORK on the Wayland head, depending on the compositor.
-    The head's drop-target support (wl_data_device) is implemented and behaves
-    correctly per protocol, but compositors with experimental Wayland sessions
-    can deliver unusable drag events (observed on Cinnamon/Muffin: drags from
-    XWayland sources arrive with garbage enter coordinates, so hit-testing
-    never finds a drop target and the drop silently does nothing). This is a
-    compositor-side bug; drag & drop works normally on the X11 head.
-  - The xdg-toplevel-icon-v1 protocol is pinned in the bindings for a future
-    in-process window-icon path, but common desktops do not support it yet;
-    use the .desktop-file route described under PLATFORM-SPECIFIC NOTES.
+  Different, but not without effect:
+
+  - AppWindow.Resize, ResizeClient and ApplicationView.TryResizeView set the
+    size of the window's content: the size of the decorations around it is not
+    known, so AppWindow.Size and ClientSize are equal. The compositor has the
+    last word; a maximized, tiled or full-screen window keeps its size.
+  - OverlappedPresenter.SetBorderAndTitleBar: decorations are all or nothing.
+  - Minimized-state READBACK. A client can request minimize, but Wayland never
+    tells it that the window is visible again, so OverlappedPresenter.State may
+    report Minimized until the window is activated. (Maximize/restore state
+    DOES reflect correctly, including external maximize from the titlebar.)
+  - OverlappedPresenter.Restore() on a minimized window asks the compositor to
+    ACTIVATE the window, the only way back the protocol has. The compositor
+    decides, as with Window.Activate(): it works when another window of the
+    application has the focus, and may only flag the window otherwise.
+  - Drops from other applications carry files and text only, and the data
+    arrives with the drop (see DRAG AND DROP BETWEEN APPLICATIONS).
+
+================================================================================
+
+MIGRATING FROM THE EARLIER HEADS AND SKIASHARP
+==============================================
+Only for an application written for the earlier packages. The names on the left
+exist nowhere else in this guide: they are the old ones.
+
+1. HEAD PACKAGES. Four head packages are deprecated and replaced by two:
+
+    ...Runtime.Skia.X11...  and  ...Runtime.Skia.Wayland...  ->  ...Runtime.Skia.Linux...
+    ...Runtime.Skia.Win32... and ...Runtime.Skia.Wpf...      ->  ...Runtime.Skia.Windows...
+
+   The macOS, FrameBuffer and FrameBuffer.Emulated packages keep their names.
+   All packages of the family move together: do not mix an old head with a new
+   core.
+
+2. HEAD PROJECTS. Replace the X11 and Wayland head projects by one
+   (MyApp.Linux), and the Win32 and WPF ones by one (MyApp.Windows, with
+   <RootNamespace>MyApp.WindowsHead</RootNamespace>; see PROJECT & HEAD
+   NAMING). Every head is plain net10.0.
+
+3. START-UP CALLS:
+
+    UseLinuxX11(...), UseLinuxWayland(...)     ->  UseLinux(...)
+    UseWindowsWin32(...), UseWindowsWpf(...)   ->  UseWindows()
+    RenderFrameRate on the X11 or Wayland builder
+                                               ->  LinuxHostBuilder.RenderFrameRate
+    RenderingBackend(...) and its two enums; RenderSurfaceType on Win32Host,
+    WpfHost or MacSkiaHost                     ->  UseRenderer(HostRenderer.Gpu or .Software)
+    PreloadMediaPlayer(...)                    ->  delete (the MediaPlayer add-in has
+                                                   SkiaMediaPlayerExtension.PreloadVlc())
+    WpfApplication(...), DispatcherScheduling(...)  ->  delete
+    UseDirectSkiaCanvasMode()                  ->  delete (see 5)
+
+   The host types X11ApplicationHost, WaylandApplicationHost, Win32Host, WpfHost
+   and MacSkiaHost are gone; nothing needs them. An async Main becomes
+   synchronous (see THE BOOTSTRAP). Hosting CodeBrix.Platform content inside a
+   WPF application is no longer possible.
+
+   Still there, without effect, and marked [Obsolete] (delete them): in
+   FeatureConfiguration.Rendering UseVulkanOnX11, UseOpenGLOnX11,
+   PreferGLESOverGLOnX11, UseVulkanOnWayland, ForceVulkanOnWayland,
+   UseOpenGLOnWayland, UseOpenGLOnWin32 and UseMetalOnMacOS; on
+   FramebufferHostBuilder UseKMSDRM() and DisableKMSDRM(). The environment
+   variables CODEBRIX_WAYLAND_USE_EGL and CODEBRIX_FRAMEBUFFER_USE_DRM are no
+   longer read.
+
+4. COMPILATION CONSTANTS. HAS_CODEBRIX_SKIA_X11 and HAS_CODEBRIX_SKIA_WAYLAND
+   become HAS_CODEBRIX_SKIA_LINUX; HAS_CODEBRIX_SKIA_WIN32 and
+   HAS_CODEBRIX_SKIA_WPF become HAS_CODEBRIX_SKIA_WINDOWS. The same holds for
+   the __CODEBRIX_SKIA_...__ twins. Code that told X11 from Wayland with a
+   constant must ask at run time.
+
+5. SKIA. The framework, and every add-in but one, uses the Skia of
+   CodeBrix.GraphicsCore. Type and member names are the same; namespaces and
+   packages differ. Replace whole words, in this order:
+
+    SkiaSharp.Skottie                    ->  CodeBrix.GraphicsCore.Skottie
+    SkiaSharp.HarfBuzz, HarfBuzzSharp    ->  CodeBrix.GraphicsCore.HarfBuzz
+    SkiaSharp                            ->  CodeBrix.GraphicsCore.Skia
+
+   and in the project files:
+
+    SkiaSharp, SkiaSharp.*, HarfBuzzSharp, HarfBuzzSharp.*, and their
+    NativeAssets packages                ->  remove (GraphicsCore comes with the core)
+    CodeBrix.SkiaSvg.MitLicenseForever   ->  CodeBrix.GraphicsCore.Svg.ApacheLicenseForever
+    CodeBrix.Plotter.MitLicenseForever   ->  CodeBrix.Plotter.GraphicsCore.MitLicenseForever
+    CodeBrix.Imaging.Drawing             ->  CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever
+    CodeBrix.WebGpu.*                    ->  CodeBrix.GraphicsCore (namespace
+                                             CodeBrix.GraphicsCore.WebGpu.Native) and
+                                             CodeBrix.GraphicsCore.Graphics3D
+
+   Code that must keep using SkiaSharp itself can: the SkiaSharp.Views package
+   exists for that. It paints on the CPU with SkiaSharp, always straight into
+   the buffer it presents, which is why UseDirectSkiaCanvasMode() is gone; its
+   SKSwapChainPanel is gone too. The application then also references
+   SkiaSharp's native package for Linux. The build no longer checks SkiaSharp
+   or HarfBuzz versions, and CodeBrixAllowSkiaSharpVersionMismatch has no
+   effect: delete it.
+
+   A page that used SKXamlCanvas for its own drawing is better moved to
+   SKCanvasElement. The differences: you override RenderOverride instead of
+   handling PaintSurface; units are device-independent pixels, as with
+   IgnorePixelScaling = true; Invalidate() asks for the next frame instead of
+   painting at once; and the canvas is the window's own, so an opening Clear
+   becomes a DrawRect of the background, or goes.
+
+6. SKCanvasElement is in the core package. Remove the
+   CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever reference (the package is
+   retired) and change the namespace CodeBrix.Platform.WinUI.Graphics2DSK to
+   CodeBrix.Platform.UI.Graphics. New: GraphiteRecorder and GraphiteContext.
+
+7. OPENGL (Graphics3DGL add-in; the package id is unchanged). The namespace
+   CodeBrix.Platform.WinUI.Graphics3DGL is CodeBrix.Platform.UI.Graphics3DGL.
+   Skia on OpenGL is gone: for SkiaGLCanvasElement, SkiaGLPaintSurfaceEventArgs,
+   SkiaGpuContext and OffscreenGLContext.CreateGrContext() use SKCanvasElement,
+   which draws on the GPU by itself; where a library took a GRContext, its
+   GraphicsCore version takes an SKGraphiteContext (GraphiteContext) or an
+   SKGraphiteRecorder (GraphiteRecorder). GLCanvasElement is unchanged.
+
+8. WEBGPU (WebGpu add-in). Every WebGPU and Skia type in its API is
+   CodeBrix.GraphicsCore's. WebGpuRenderView.DeviceOptions is a
+   WebGpuDeviceOptions (was WebGpuSkiaDeviceOptions); validation errors are
+   WebGpuValidationException, in the add-in's namespace (was
+   WebGpuSkiaValidationException); WebGpuRenderPath has a new member,
+   DirectD3D12. CodeBrix.GraphicsCore has an enum WebGpuRenderPath of its own:
+   alias one of them where both namespaces are imported.
+
+9. GPU SEAM FOR ADD-INS. INativeGpuDeviceProvider is gone. Use SKCanvasElement
+   with GraphiteRecorder or GraphiteContext, or the WebGpu add-in.
+
+10. VIDEO (VideoPlayer add-in; the package id is unchanged). IVideoLayer and
+    VideoComposingEventArgs moved from CodeBrix.Platform.UI.VideoPlayer.Skia to
+    CodeBrix.VideoPlayback.GraphicsCore.Composition: code that names one of them
+    adds that "using"; a lambda on Composing only needs a rebuild. SKCanvas and
+    SKImage in the API are CodeBrix.GraphicsCore.Skia's (see 5). The package no
+    longer brings Graphics3DGL along: an application that also uses
+    GLCanvasElement references that add-in itself. With RenderPath = GpuAuto a
+    video the graphics device cannot compose, such as a picture larger than its
+    largest texture, now raises MediaFailed instead of playing on the processor:
+    set RenderPath = Cpu for it.
+
+11. TESTS. A test that decodes PlayTest screenshots with SKBitmap uses
+    CodeBrix.GraphicsCore.Skia for it. A test project without a head references
+    the GraphicsCore platform packages (see INSTALLATION).
+
+12. DIAGNOSTIC CODES. Every code of the analyzers and build tasks keeps its
+    number and now starts with CBX: CBX0001, CBX0002, CBX0003, CBX0006, CBX0007,
+    CBX0008, CBXB0001, CBXB0002, CBXB0003 and CBXX0001 (their meanings are at
+    the top of WHAT THIS PACKAGE DOES NOT DO). NoWarn entries, #pragma warning
+    lines, [SuppressMessage] attributes and .editorconfig entries written with
+    the earlier prefix no longer match and must be rewritten; under
+    TreatWarningsAsErrors a missed one breaks the build. The switch for CBXB0002
+    is the property CodeBrixDisableCBXB0002Validation.
+
+13. BEHAVIOUR that differs from the earlier heads:
+      Linux     PrintScreen is VirtualKey.Snapshot and the menu key is
+                VirtualKey.Application (were Print and Menu). Windows are
+                opaque on X11 too. On Wayland only files and text can be dropped
+                in, and touch now works. The LD_PRELOAD line for FreeType on
+                ARM64 is not needed any more.
+      Windows   Alt, and Alt with another key, arrive as key events. HTML, RTF
+                and files are on the clipboard, and data can be dragged out, for
+                every application.
+      macOS     AppWindow.Position and Move count from the top of the screen
+                (was the bottom). The left modifier keys are LeftShift,
+                LeftControl and LeftMenu. File panels are sheets. Files and text
+                can be dropped on a window with AllowDrop. The standard
+                application and Window menus show without UseSystemMenuBar().
+      Desktop   Applications draw on the GPU without asking for it. Drawing is
+                done by another build of Skia: edges of shapes and text can
+                differ by a few pixels from earlier screenshots.
 
 ================================================================================
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-Reference application (the canonical structure, six heads):
-    https://github.com/ellisnet/JustBetweenUs/tree/main/CodeBrixPlatform
+Reference application (the canonical structure):
+    https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
 
 Samples in this repository (each is a complete .Core + .UI + heads solution;
-all but two consume the framework from source, so their csproj files use
+most consume the framework from source, so their csproj files use
 ProjectReference where yours use PackageReference - copy the structure, not
 the reference lines; the exceptions, EmulateFrameBufferDemo and
 KeyPressTester_packages, consume the packages from nuget.org exactly as an
-application does):
-    https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
-        in-repo copy of the reference app (six heads + Tests)
+application does). Unless a line says otherwise a sample has a Linux, a Windows,
+a macOS and a frame buffer head:
+    https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/KeyPressTester_packages
+        built from the nuget.org packages alone, one .slnx: the model for the
+        project files of an application
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/EmulateFrameBufferDemo
         FrameBuffer head configured with Orientation(..., isPreferredOrientation)
-        and AutoRotationEnabled; runs in the CodeBrix.Develop emulator (three
-        Linux heads; consumes the framework from NuGet packages)
+        and AutoRotationEnabled; runs in the CodeBrix.Develop emulator; draws
+        with an SKCanvasElement subclass (Linux and frame buffer heads;
+        consumes the framework from NuGet packages)
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/FileFolderDialogDemo
-        file/folder pickers on every head (six heads)
+        file/folder pickers on every head
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/ParityDemo
-        X11 vs native-Wayland behavior side by side (two Linux heads)
+        self-tests of popups, window chrome, drops and injected touch, for
+        comparing one windowing system with another (Linux and Windows heads)
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/TriPaneViewDemo
         the Toolkit's TriPaneView driven from a control strip: proportions, minimum
-        lengths, minimize and restore, the grip modes and per-pane scrolling (six heads)
+        lengths, minimize and restore, the grip modes and per-pane scrolling
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/EvaluateUIElementsDemo
         evaluation rig for looking at core UI elements by hand, one numbered
-        scenario per element (six heads)
+        scenario per element
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/KeyPressTester
         key diagnostics: shows which layer notices each key press (native
         source, preview/bubble routing, accelerators, access keys, menus)
-        (six heads)
-    https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/KeyPressTester_packages
-        the same KeyPressTester built from the nuget.org packages alone (six
-        heads, one .slnx)
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/AdvancedTextEditDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/AudioPlayerDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/CommandBarDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/FlexPanelDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/MediaPlayerDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/PlotterViewDemo
+    https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/SkiaSharpViewsDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/TerminalViewDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/VideoPlayerDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebGpuDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebViewDemo
-        one demo per add-in (six heads each); their AGENT-READMEs describe them
+        one demo per add-in; their AGENT-READMEs describe them
 
 Framework tests that double as API examples:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/PlayTestDemo
-        dedicated control/picker demo with six desktop heads and PlayTest regression
-        cases; general-purpose testing UI belongs here rather than in unrelated apps
+        dedicated control/picker demo and PlayTest regression cases;
+        general-purpose testing UI belongs here rather than in unrelated apps
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/Platform.UI.RuntimeTests
         runtime tests for controls, binding, navigation and windowing
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/Platform.UI.Toolkit.Tests
@@ -2688,7 +2949,7 @@ QUICK REFERENCE CARD
 ====================
 
 Architecture:     .Core (library) + .UI (shared project) + one Exe head per platform
-Target:           net10.0  (WPF head: net10.0-windows)
+Target:           net10.0, every project and every head
 Defines (all):    HAS_CODEBRIX;HAS_CODEBRIX_WINUI
 UI API:           WinUI / Microsoft.UI.Xaml.*
 Host builder:     CodeBrixPlatformHostBuilder.Create() (namespace CodeBrix.Platform.UI.Hosting)
@@ -2698,20 +2959,17 @@ THIS FILE'S PACKAGES:
     Core framework (in .Core):  CodeBrix.Platform.ApacheLicenseForever
     Base runtime (transitive):  CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever
     Head packages (exactly one per head) and bootstrap call:
-    Windows/Win32  ->  CodeBrix.Platform.Runtime.Skia.Win32.ApacheLicenseForever       .UseWindowsWin32([Action<Win32HostBuilder>])
-    Windows/WPF    ->  CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever         .UseWindowsWpf([Action<IWindowsSkiaHostBuilder>])  (+ Software render)
-    Linux/X11      ->  CodeBrix.Platform.Runtime.Skia.X11.ApacheLicenseForever         .UseLinuxX11([Action<X11HostBuilder>])
-    Linux/Wayland  ->  CodeBrix.Platform.Runtime.Skia.Wayland.ApacheLicenseForever     .UseLinuxWayland([Action<WaylandHostBuilder>])  (needs a compositor)
-    Linux/FB       ->  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever .UseLinuxFrameBuffer([Action<FramebufferHostBuilder>])
+    Linux desktop  ->  CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever       .UseLinux([Action<LinuxHostBuilder>])
+    Windows        ->  CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever     .UseWindows([Action<WindowsHostBuilder>])  (+ RootNamespace MyApp.WindowsHead)
     macOS          ->  CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever       .UseMacOS([Action<MacOSHostBuilder>])
+    Linux/FB       ->  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever .UseLinuxFrameBuffer([Action<FramebufferHostBuilder>])
     IDE-only       ->  CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever  (never reference)
 
 ADD-INS (all in .Core; each has its own AGENT-README):
-    CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever      src/AddIns/Platform.WinUI.Graphics2DSK/
-    CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      src/AddIns/Platform.WinUI.Graphics3DGL/
-    CodeBrix.Platform.Lottie.ApacheLicenseForever            src/AddIns/Platform.UI.Lottie/          (+ SkiaSharp.Skottie)
-    CodeBrix.Platform.Svg.ApacheLicenseForever               src/AddIns/Platform.UI.Svg/             (+ CodeBrix.SkiaSvg.MitLicenseForever)
-    CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever      src/AddIns/CodeBrix.Platform.SkiaSharp.Views/
+    CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      src/AddIns/Platform.UI.Graphics3DGL/
+    CodeBrix.Platform.Lottie.ApacheLicenseForever            src/AddIns/Platform.UI.Lottie/
+    CodeBrix.Platform.Svg.ApacheLicenseForever               src/AddIns/Platform.UI.Svg/             (+ CodeBrix.GraphicsCore.Svg)
+    CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever      src/AddIns/CodeBrix.Platform.SkiaSharp.Views/  (+ SkiaSharp)
     CodeBrix.Platform.MediaPlayer.LgplLicenseForever         src/AddIns/Platform.UI.MediaPlayer.Skia/
     CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever  src/AddIns/Platform.UI.AdvancedTextEdit/
     CodeBrix.Platform.AppSettings.ApacheLicenseForever       src/AddIns/Platform.AppSettings/
@@ -2722,7 +2980,7 @@ ADD-INS (all in .Core; each has its own AGENT-README):
     CodeBrix.Platform.TerminalView.ApacheLicenseForever      src/AddIns/Platform.UI.TerminalView/
     CodeBrix.Platform.TextLayout.ApacheLicenseForever        src/AddIns/Platform.UI.TextLayout/
     CodeBrix.Platform.VideoPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.VideoPlayer.Skia/  (+ CodeBrix.VideoPlayback)
-    CodeBrix.Platform.WebGpu.ApacheLicenseForever            src/AddIns/Platform.UI.WebGpu/            (+ CodeBrix.WebGpu.Skia)
+    CodeBrix.Platform.WebGpu.ApacheLicenseForever            src/AddIns/Platform.UI.WebGpu/
     CodeBrix.Platform.WebView.ApacheLicenseForever           src/AddIns/Platform.UI.WebView.Skia/
 
 PLAYTEST TEST HEAD (in a .PlayTests test project only; each has its own AGENT-README):
@@ -2740,23 +2998,23 @@ Bootstrap:
     host.Run();   // or: await host.RunAsync();
 
 Per-head knobs:
-    Win32:   Win32HostBuilder.PreloadMediaPlayer(bool); Win32Host.RenderSurfaceType? {Software, OpenGL}
-    WPF:     .WpfApplication(Func<Application>), .DispatcherScheduling(RenderFirst|InputFair);
-             WpfHost.RenderSurfaceType? {Software, OpenGL}, IgnorePixelScaling
-    X11:     .RenderingBackend(Default|Vulkan|OpenGL|OpenGLES|Software), .RenderFrameRate(int), .PreloadMediaPlayer(bool)
-    Wayland: .RenderingBackend(Default|Vulkan|OpenGLES|Software|VulkanForced), .RenderFrameRate(int)
-             env: CODEBRIX_WAYLAND_NO_GPU=1, CODEBRIX_WAYLAND_USE_EGL=1 (code beats env)
-    FB:      .UseKMSDRM(...)/.DisableKMSDRM(), .ScaleUserInterface(Percent100|150|200),
+    Linux:   .RenderFrameRate(int), .VideoDriver(Auto|X11|Wayland); env: SDL_VIDEO_DRIVER
+    Windows: none
+    FB:      .ScaleUserInterface(Percent100|150|200),
              .EnableMouseCursor(radius, color)/.DisableMouseCursor(),
              .Orientation(DisplayOrientations, isPreferredOrientation), .AutoRotationEnabled(...),
              .UseOrientationSensor(), .XkbKeymap(XKBKeymapParams),
              .EnableFileOpenPicker/.EnableFileSavePicker(FilePickerOptions?), .EnableFolderPicker(FolderPickerOptions?),
              .EnableSoftwareKeyboard(SoftwareKeyboardOptions?), .EnableSimpleTextClipboard(),
              .AllowMultipleApplicationInstances(); FrameBufferHost.DisplayScale
-             env: FRAMEBUFFER, CODEBRIX_FRAMEBUFFER_USE_DRM, CODEBRIX_DISPLAY_SCALE_OVERRIDE,
-                  CODEBRIX_FRAMEBUFFER_ORIENTATION_SOURCE
-    macOS:   .UseSystemAppName(string), .UseSystemMenuBar(bool); MacSkiaHost.RenderSurfaceType {Auto, Metal, Software}
-    All:     .AfterInit(Action), .UseDirectSkiaCanvasMode(), .UseDirectGpuRenderingMode() (both experimental)
+             env: FRAMEBUFFER, CODEBRIX_FRAMEBUFFER_ORIENTATION_SOURCE
+    macOS:   .UseSystemAppName(string), .UseSystemMenuBar(bool)
+    Desktop: .UseRenderer(HostRenderer.Gpu|Software); env: CODEBRIX_RENDERER=gpu|software (code beats env)
+    All:     .AfterInit(Action), .RestrictToEmbeddedFonts(), .UseDirectGpuRenderingMode() (experimental);
+             env: CODEBRIX_DISPLAY_SCALE_OVERRIDE
+
+Custom drawing:   class X : SKCanvasElement { protected override void RenderOverride(SKCanvas canvas, Size area) }
+                  (CodeBrix.Platform.UI.Graphics + CodeBrix.GraphicsCore.Skia); Invalidate() to repaint
 
 Framework-wide:   CodeBrix.Platform.UI.FeatureConfiguration.{Font, Rendering, TextBox, ScrollViewer, Popup, ...}
 Fonts:            FeatureConfiguration.Font.DefaultTextFontFamily = "ms-appx:///<Pkg>/Fonts/<file>.ttf";

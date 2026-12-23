@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using CodeBrix.Platform.UI.WebGpu.Internal;
-using CodeBrix.WebGpu.Skia;
 using SilverAssertions;
 using Xunit;
 
@@ -16,10 +16,10 @@ public class WebGpuRenderEngineTests
 	private readonly RecordingEngineHost _host = new();
 	private int _devicesCreated;
 
-	private WebGpuRenderEngine Create(Func<WebGpuSkiaDevice> factory) => new(_host, _ =>
+	private WebGpuRenderEngine Create(WebGpuRenderEngine.CreateDeviceFunc factory) => new(_host, (WebGpuDeviceOptions? options, out string? reason) =>
 	{
 		_devicesCreated++;
-		return factory();
+		return factory(options, out reason);
 	});
 
 	[Fact]
@@ -105,7 +105,7 @@ public class WebGpuRenderEngineTests
 	public void a_device_factory_that_throws_is_reported_as_no_device()
 	{
 		//Arrange
-		var engine = Create(() => throw new InvalidOperationException("boom"));
+		var engine = Create((WebGpuDeviceOptions? _, out string? _) => throw new InvalidOperationException("boom"));
 		engine.Attach(WebGpuDeviceGateDecision.Proceed, null);
 
 		//Act
@@ -149,7 +149,7 @@ public class WebGpuRenderEngineTests
 	{
 		//Arrange
 		var engine = Create(TestGpu.CreateAbsentDevice);
-		CodeBrix.WebGpu.Native.IWebGpuTextureTarget target = engine;
+		IWebGpuTextureTarget target = engine;
 
 		//Act
 		var encoder = target.BeginWebGpuPass();
@@ -159,7 +159,7 @@ public class WebGpuRenderEngineTests
 		target.Texture.IsNull.Should().BeTrue();
 		target.Width.Should().Be(0);
 		target.SampleCount.Should().Be(1);
-		target.Format.Should().Be(CodeBrix.WebGpu.Native.TextureFormat.BGRA8Unorm);
+		target.Format.Should().Be(TextureFormat.BGRA8Unorm);
 		target.IsInWebGpuPass.Should().BeFalse();
 	}
 

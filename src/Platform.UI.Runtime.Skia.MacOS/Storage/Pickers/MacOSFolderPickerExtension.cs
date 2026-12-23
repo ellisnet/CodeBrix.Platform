@@ -40,7 +40,8 @@ internal class MacOSFolderPickerExtension : IFolderPickerExtension
 
 	public async Task<StorageFolder?> PickSingleFolderAsync(CancellationToken token)
 	{
-		var folder = NativeCodeBrix.codebrix_pick_single_folder(_prompt, _identifier, (int)_suggestedStartLocation);
-		return folder is null ? null : await StorageFolder.GetFolderFromPathAsync(folder);
+		var paths = await MacOSPickerPanel.ShowAsync((window, context) =>
+			NativeCodeBrix.codebrix_pick_single_folder(window, context, _prompt, _identifier, (int)_suggestedStartLocation));
+		return paths.Length == 0 ? null : await StorageFolder.GetFolderFromPathAsync(paths[0]);
 	}
 }

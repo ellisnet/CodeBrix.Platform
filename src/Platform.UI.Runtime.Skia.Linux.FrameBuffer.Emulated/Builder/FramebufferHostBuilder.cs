@@ -136,34 +136,25 @@ public partial class FramebufferHostBuilder : IPlatformHostBuilder
 	}
 
 	/// <summary>
-	/// Determines if OpenGLES+EGL initialized with DRM+GBM should be used for hardware-accelerated rendering on the
-	/// Linux Framebuffer target instead of software rendering. If not called, we try to create an OpenGLES context if possible.
-	/// Otherwise, software rendering will be used.
+	/// Does nothing: the frame buffer head renders on the CPU. Kept so that an application written for an earlier
+	/// version still compiles; remove the call.
 	/// </summary>
-	/// <param name="cardPath">The path to the DRM device file. If null, the first device found of the form /dev/dri/cardX will be used.</param>
-	/// <param name="connectorChooser">A delegate that picks which of the available connectors to use. If not supplied, the first one found will be used.</param>
-	/// <param name="gbmSurfaceColorFormat">
-	/// The FourCC color format used for the GBM surface created for rendering
-	/// (this is passed to gbm_surface_create). For more details on the FourCC
-	/// format and valid values, see https://github.com/torvalds/linux/blob/master/include/uapi/drm/drm_fourcc.h
-	/// </param>
+	/// <param name="cardPath">Ignored.</param>
+	/// <param name="gbmSurfaceColorFormat">Ignored.</param>
+	/// <param name="connectorChooser">Ignored; never called.</param>
+	/// <returns>This builder.</returns>
+	[Obsolete("The frame buffer head renders on the CPU, so this call does nothing. Remove it.")]
 	public FramebufferHostBuilder UseKMSDRM(string? cardPath = null, DRMFourCCColorFormat? gbmSurfaceColorFormat = null, DRMConnectorChooserDelegate? connectorChooser = null)
-	{
-		UseDRM = true;
-		DRMCardPath = cardPath;
-		GBMSurfaceColorFormat = gbmSurfaceColorFormat ?? DRMFourCCColorFormat.Argb8888;
-		DRMConnectorChooser = connectorChooser;
-		return this;
-	}
+		=> this;
 
 	/// <summary>
-	/// Disables the usage of KMS/DRM for hardware acceleration and forces software rendering. 
+	/// Does nothing: the frame buffer head always renders on the CPU. Kept so that an application written for an
+	/// earlier version still compiles; remove the call.
 	/// </summary>
+	/// <returns>This builder.</returns>
+	[Obsolete("The frame buffer head renders on the CPU, so this call does nothing. Remove it.")]
 	public FramebufferHostBuilder DisableKMSDRM()
-	{
-		UseDRM = false;
-		return this;
-	}
+		=> this;
 
 	/// <summary>
 	/// Sets the RMLVO parameters to be passed to libxkbcommon's xkb_rule_names for keyboard keymap creation. If unset,
@@ -198,23 +189,13 @@ public partial class FramebufferHostBuilder : IPlatformHostBuilder
 	// separately and resolved to the startup orientation once the panel is known.
 	internal bool AutoRotationDisabled { get; private set; }
 
-	internal bool? UseDRM { get; private set; }
+	/// <summary>A FourCC colour format, for the ignored argument of <c>UseKMSDRM</c>.</summary>
+	public readonly record struct DRMFourCCColorFormat(char C1, char C2, char C3, char C4);
 
-	internal string? DRMCardPath { get; private set; }
-
-	internal DRMFourCCColorFormat GBMSurfaceColorFormat { get; private set; } = DRMFourCCColorFormat.Argb8888;
-
-	internal DRMConnectorChooserDelegate? DRMConnectorChooser { get; private set; }
-
-	public readonly record struct DRMFourCCColorFormat(char C1, char C2, char C3, char C4)
-	{
-		internal uint ToInt() => (uint)C1 | (uint)C2 << 8 | (uint)C3 << 16 | (uint)C4 << 24;
-
-		internal static DRMFourCCColorFormat Argb8888 { get; } = new('A', 'R', '2', '4');
-	}
-
+	/// <summary>A display connector, for the ignored argument of <c>UseKMSDRM</c>.</summary>
 	public readonly record struct DRMConnector(uint connectorType, uint connectorTypeId, uint connectorId, string connectorStringRepresentation);
 
+	/// <summary>Picks a display connector; <c>UseKMSDRM</c> never calls it.</summary>
 	/// <returns>The index of the chosen connector or -1.</returns>
 	public delegate int DRMConnectorChooserDelegate(IReadOnlyList<DRMConnector> connector);
 

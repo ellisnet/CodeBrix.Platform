@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Graphics;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.MediaPlayer.Skia;
 

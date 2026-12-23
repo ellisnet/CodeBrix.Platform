@@ -7,8 +7,8 @@ CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever NuGet package
 OVERVIEW
 ========
 A full code/text editor control (AdvancedTextEdit : Control) for every
-CodeBrix.Platform head - Windows (Win32 and Skia-on-WPF), Linux (X11, Wayland,
-FrameBuffer) and macOS. It has the editing model of a professional code editor:
+CodeBrix.Platform head - Linux (desktop and FrameBuffer), Windows and macOS. It
+has the editing model of a professional code editor:
 
   - a rope-backed document (TextDocument) with text anchors, line objects and
     grouped undo/redo;
@@ -34,9 +34,10 @@ ICSharpCode.AvalonEdit[.Document|.Editing|.Rendering|.Highlighting|...] map
 types were renamed: TextEditor -> AdvancedTextEdit, TextEditorOptions ->
 AdvancedTextEditOptions, AvalonEditCommands -> AdvancedTextEditCommands. WPF
 command routing became the editor's own EditorCommand/KeyBinding system, the
-completion "windows" became in-app popups, and rendering targets SkiaSharp
-(IBackgroundRenderer draws on an SKCanvas). Do NOT use upstream namespaces or
-write upstream signatures from memory - they differ in the places listed below.
+completion "windows" became in-app popups, and rendering targets the Skia API
+of CodeBrix.GraphicsCore (IBackgroundRenderer draws on an SKCanvas). Do NOT
+use upstream namespaces or write upstream signatures from memory - they differ
+in the places listed below.
 
 INSTALLATION
 ============
@@ -51,12 +52,13 @@ CodeBrix.Platform.ApacheLicenseForever - so every head picks it up.
 NuGet dependencies (flow in automatically):
   CodeBrix.Platform.ApacheLicenseForever            the core UI framework
   CodeBrix.Platform.TextLayout.ApacheLicenseForever  the shared text engine
-  SkiaSharp                                          drawing types on the surface
+  CodeBrix.GraphicsCore.ApacheLicenseForever         drawing types on the surface
+                                                     (namespace CodeBrix.GraphicsCore.Skia)
 
 License: Apache-2.0 (the package). The ported AvalonEdit sources are MIT; the
 notice ships in the package's THIRD-PARTY-NOTICES.txt.
 Requirements: none beyond the framework - pure managed code, no native
-libraries; works on all six heads including the FrameBuffer head.
+libraries; works on every head including the FrameBuffer head.
 
 KEY NAMESPACES / USINGS
 =======================
@@ -1135,8 +1137,8 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/AdvancedTextEditDemo
-      The full editor demo for all six heads (.LinuxX11, .LinuxWayland,
-      .LinuxFrameBuffer, .MacOS, .Win32Skia, .WinWpfSkia): open/save through
+      The full editor demo, with a Linux, Windows, macOS and frame buffer
+      head: open/save through
       the file pickers, cut/copy/paste/undo/redo, word wrap / line numbers /
       show-end-of-line toggles, a highlighting ComboBox over
       HighlightingManager.Instance.HighlightingDefinitions, a custom XSHD

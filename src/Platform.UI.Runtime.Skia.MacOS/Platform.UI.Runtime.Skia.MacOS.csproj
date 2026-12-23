@@ -9,6 +9,8 @@
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<!-- The native library is called through pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<DefineConstants>CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA</DefineConstants>
 	</PropertyGroup>
 
@@ -35,12 +37,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" GeneratePathProperty="true" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" />
-		<PackageReference Include="HarfBuzzSharp" />
-		<PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
-    <PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
+		<!-- The natives of both Mac processors. The windows' native library comes with CodeBrix.Sdl3, which
+		     CodeBrix.GraphicsCore depends on. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.MacOSArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.MacOSX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
 	</ItemGroup>
 
 	<PropertyGroup>
@@ -61,12 +63,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<_NativeMacSource Include="$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac/*.m;$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac/*.h;$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac/*.sh;$(MSBuildThisFileDirectory)PlatformNativeMac/*.sh;$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac.xcodeproj/project.pbxproj;$(MSBuildProjectFullPath)" />
+		<_NativeMacSource Include="$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac/*.m;$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac/*.h;$(MSBuildThisFileDirectory)PlatformNativeMac/*.sh;$(MSBuildThisFileDirectory)PlatformNativeMac/PlatformNativeMac.xcodeproj/project.pbxproj;$(MSBuildProjectFullPath)" />
 	</ItemGroup>
 	<Target Name="BuildCodeBrixNativeMac" BeforeTargets="CoreCompile" Condition="'$(BuildNativeMac)' == 'true'"
-			Inputs="@(_NativeMacSource);$(PkgSkiaSharp_NativeAssets_macos)/runtimes/osx/native/libSkiaSharp.dylib"
+			Inputs="@(_NativeMacSource)"
 			Outputs="$(MSBuildThisFileDirectory)PlatformNativeMac/build/$(Configuration)/libCodeBrixNativeMac.dylib">
-		<Exec Condition="'$(NativeMacBuildTool)' == 'Clang'" Command="bash &quot;$(MSBuildThisFileDirectory)PlatformNativeMac/build-clang.sh&quot; &quot;$(Configuration)&quot; &quot;$(PkgSkiaSharp_NativeAssets_macos)/runtimes/osx/native/libSkiaSharp.dylib&quot;" />
+		<Exec Condition="'$(NativeMacBuildTool)' == 'Clang'" Command="bash &quot;$(MSBuildThisFileDirectory)PlatformNativeMac/build-clang.sh&quot; &quot;$(Configuration)&quot;" />
 		<Exec Condition="'$(NativeMacBuildTool)' == 'Xcode'" Command="bash &quot;$(MSBuildThisFileDirectory)PlatformNativeMac/build.sh&quot; $(_XcodeBuildArgs)" WorkingDirectory="$(MSBuildThisFileDirectory)PlatformNativeMac/" />
 		<Error Condition="'$(NativeMacBuildTool)' != 'Clang' and '$(NativeMacBuildTool)' != 'Xcode'" Text="NativeMacBuildTool must be Clang or Xcode." />
 	</Target>
@@ -87,7 +89,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.Foundation\Platform.Foundation.Core.csproj" TreatAsPackageReference="false" PrivateAssets="all" />
-		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Linux.FrameBuffer\Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Skia.csproj" />
 		<ProjectReference Include="..\Platform.UWP\Platform.Skia.csproj" TreatAsPackageReference="false" PrivateAssets="all" />
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia\Platform.UI.Runtime.Skia.csproj" />
@@ -96,11 +97,11 @@
 	<ItemGroup>
 		<!-- Pack the buildTransitive props/targets renamed to <PackageId>.props/.targets so
 		     NuGet auto-imports them for consumers (and to satisfy NU5129). -->
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.MacOS.props">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.MacOS.props">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever.props</PackagePath>
 		</Content>
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.MacOS.targets">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.MacOS.targets">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever.targets</PackagePath>
 		</Content>

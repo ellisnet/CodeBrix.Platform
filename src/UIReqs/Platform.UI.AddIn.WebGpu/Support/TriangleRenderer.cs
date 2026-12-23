@@ -1,15 +1,15 @@
 using System;
 using System.Text;
 using CodeBrix.Platform.UI.WebGpu;
-using CodeBrix.WebGpu.Native;
-using SkiaSharp;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Support;
 
 /// <summary>
 /// The scenarios' renderer: a real WebGPU pipeline that draws one opaque green triangle over the view's clear colour,
-/// and - when asked - an overlay that paints a white square into the view's top-left corner with SkiaSharp. Green and
+/// and - when asked - an overlay that paints a white square into the view's top-left corner with Skia. Green and
 /// white are colours no clear colour of these scenarios uses, so "the region shows green" can only mean the triangle
 /// reached the screen, and "the region shows white" only the overlay.
 /// </summary>

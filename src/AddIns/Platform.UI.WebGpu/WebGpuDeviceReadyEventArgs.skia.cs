@@ -1,5 +1,5 @@
 using System;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 
 namespace CodeBrix.Platform.UI.WebGpu;
 

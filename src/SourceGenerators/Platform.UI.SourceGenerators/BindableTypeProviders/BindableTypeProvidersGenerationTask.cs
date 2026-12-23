@@ -147,8 +147,8 @@ namespace CodeBrix.Platform.UI.SourceGenerators.BindableTypeProviders //Was prev
 				writer.AppendLineIndented("#pragma warning disable 618  // Ignore obsolete members warnings");
 				writer.AppendLineIndented("#pragma warning disable 1591 // Ignore missing XML comment warnings");
 				writer.AppendLineIndented("#pragma warning disable XAOBS001 // Ignore obsolete Android members");
-				writer.AppendLineIndented("#pragma warning disable Uno0001 // Ignore not implemented members");
-				writer.AppendLineIndented("#pragma warning disable Uno0007 // An assembly required for a component is missing");
+				writer.AppendLineIndented("#pragma warning disable CBX0001 // Ignore not implemented members");
+				writer.AppendLineIndented("#pragma warning disable CBX0007 // An assembly required for a component is missing");
 				AnalyzerSuppressionsGenerator.Generate(writer, AnalyzerSuppressions);
 
 				using (writer.BlockInvariant("namespace {0}", _defaultNamespace))

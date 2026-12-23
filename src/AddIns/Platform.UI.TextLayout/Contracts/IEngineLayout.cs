@@ -1,14 +1,14 @@
 #nullable enable
 
 using System.Collections.Generic;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.TextLayout.Contracts;
 
 /// <summary>
 /// One completed layout of the text engine, as <see cref="ITextLayoutPlatform.CreateLayout"/> returns it: the
 /// measurements, caret and hit-testing geometry, outlines and drawing that <see cref="TextLayoutResult"/> exposes.
-/// Every index is a text index into <see cref="LayoutText"/>. The geometry is SkiaSharp's (WPE1 C4).
+/// Every index is a text index into <see cref="LayoutText"/>. The geometry is Skia's (WPE1 C4).
 /// </summary>
 /// <remarks>
 /// Implementers: this assembly (<c>Engine.EngineLayout</c>, which wraps a layout of its copy of the shared text engine).

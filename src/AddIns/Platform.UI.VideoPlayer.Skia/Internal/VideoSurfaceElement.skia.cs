@@ -5,9 +5,30 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Graphics;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+
+/// <summary>
+/// Where the picture comes from on the graphics path: composed on demand, inside the paint that shows it. Implemented by
+/// <see cref="VideoRenderDriver"/>.
+/// </summary>
+internal interface IVideoLiveSource
+{
+	/// <summary>
+	/// Composes the newest frame on the head's device and draws it, on black, or draws nothing when there is none. Called
+	/// only inside the head's paint.
+	/// </summary>
+	/// <param name="canvas">The canvas to draw on, clipped to the element.</param>
+	/// <param name="area">The element's size.</param>
+	/// <param name="stretch">How to fit the picture into it.</param>
+	/// <returns>True when a picture was drawn.</returns>
+	bool PaintLive(SKCanvas canvas, Size area, Stretch stretch);
+
+	/// <summary>An independent processor copy of the picture on screen (the caller owns it), or null. UI thread.</summary>
+	/// <returns>The copy, or null.</returns>
+	SKImage? CaptureLiveFrame();
+}
 
 /// <summary>
 /// The element the <see cref="VideoPlayer"/> puts its picture on. It paints the most recently
@@ -17,12 +38,12 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The paint callback runs on whatever thread the running head renders on, which on several heads
-/// is NOT the user-interface thread (the X11 head, for instance, renders from a timer callback on
-/// the thread pool). Nothing here may therefore touch the playback presenter, whose surface belongs
-/// to one thread: the driver hands this element a finished, immutable picture and this element only
-/// blits it, under the same gate that swaps it. That is also why both render paths - graphics and
-/// processor - go through one readback: it is what makes the picture safe to hand across threads.
+/// The paint callback runs on the user-interface thread, while the framework RECORDS the window's
+/// frame into a picture; the head draws that picture later, possibly more than once and possibly on
+/// another thread. So what is drawn here must be an immutable image that outlives this element's
+/// interest in it. On the processor path the driver hands over such a picture
+/// (<see cref="PresentFrame"/>); on the graphics path the element asks the driver to draw one inside the
+/// paint (<see cref="PresentLive"/>), because that is where the head's Graphite context may be used.
 /// </para>
 /// <para>
 /// <b>Resize behaviour.</b> A resize drag raises <c>SizeChanged</c> continuously. While it does,
@@ -43,6 +64,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 
 	private SKCanvasVisualBase? _canvasVisual;
 	private SKImage? _frame;
+	private IVideoLiveSource? _live;
 	private Stretch _stretch = Stretch.Uniform;
 	private bool _isResizing;
 
@@ -103,11 +125,34 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 		{
 			previous = _frame;
 			_frame = frame;
+			_live = null;
 		}
 		previous?.Dispose();
 
 		// A resize re-blits the picture it already has at the new size; pushing live frames while
 		// the drag runs only piles work onto the render thread.
+		if (!_isResizing)
+		{
+			_canvasVisual?.Invalidate();
+		}
+	}
+
+	/// <summary>
+	/// The graphics path: from now on every paint asks <paramref name="source"/> for the picture, starting with the
+	/// one requested here. Called on the UI thread by the render driver for every new frame.
+	/// </summary>
+	/// <param name="source">Composes the frame inside the paint. Not owned here.</param>
+	internal void PresentLive(IVideoLiveSource source)
+	{
+		SKImage? previous;
+		lock (_frameGate)
+		{
+			previous = _frame;
+			_frame = null;
+			_live = source;
+		}
+		previous?.Dispose();
+
 		if (!_isResizing)
 		{
 			_canvasVisual?.Invalidate();
@@ -125,6 +170,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 		{
 			previous = _frame;
 			_frame = null;
+			_live = null;
 		}
 		previous?.Dispose();
 		_canvasVisual?.Invalidate();
@@ -138,13 +184,19 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// dispose, or null when nothing has been presented yet.
 	/// </summary>
 	/// <remarks>
-	/// Taken under the same gate the present path uses, so it is safe from any thread and can never
-	/// read a frame that is being replaced. This is the screenshot hook.
+	/// Taken under the same gate the present path uses, so it can never read a frame that is being
+	/// replaced. On the graphics path it waits for the device to read the picture back, and must be
+	/// called on the user-interface thread. This is the screenshot hook.
 	/// </remarks>
 	internal SKImage? CapturePresentedFrame()
 	{
 		lock (_frameGate)
 		{
+			if (_live is { } live)
+			{
+				return live.CaptureLiveFrame();
+			}
+
 			if (_frame is not { } frame)
 			{
 				return null;
@@ -187,13 +239,26 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 		_canvasVisual?.Invalidate();
 	}
 
-	private void PaintFrame(SKCanvas canvas, Size area)
+	/// <summary>Paints the current picture (the visual's render callback).</summary>
+	/// <param name="canvas">The canvas to draw on.</param>
+	/// <param name="area">The element's size.</param>
+	internal void PaintFrame(SKCanvas canvas, Size area)
 	{
 		lock (_frameGate)
 		{
 			// Keep the reference alive while drawing: disposal only happens in PresentFrame and
 			// ClearFrame under this same gate, so drawing inside the lock is the simple, safe
-			// option (the draw is a fast blit of an already-rasterized image).
+			// option (the draw is a fast blit of a finished image). A recorded picture that shows a live
+			// source's picture holds a reference of its own.
+			if (_live is { } live)
+			{
+				canvas.Save();
+				canvas.ClipRect(new SKRect(0, 0, (float)area.Width, (float)area.Height));
+				live.PaintLive(canvas, area, _stretch);
+				canvas.Restore();
+				return;
+			}
+
 			if (_frame is { } frame)
 			{
 				var dest = ComputeDestinationRect(frame.Width, frame.Height, area, _stretch);

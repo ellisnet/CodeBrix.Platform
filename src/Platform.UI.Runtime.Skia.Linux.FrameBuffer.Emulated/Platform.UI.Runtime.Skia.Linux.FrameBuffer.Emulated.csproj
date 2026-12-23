@@ -35,11 +35,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="HarfBuzzSharp" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<!-- The head brings the natives of every Linux architecture it runs on, so an application needs no native package
+		     of its own. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxRiscv64.ApacheLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -59,11 +60,11 @@
 	<ItemGroup>
 		<!-- Pack the buildTransitive props/targets renamed to <PackageId>.props/.targets so
 		     NuGet auto-imports them for consumers (and to satisfy NU5129). -->
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.Emulated.props">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.props">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever.props</PackagePath>
 		</Content>
-		<Content Include="buildTransitive\Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.Emulated.targets">
+		<Content Include="buildTransitive\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.targets">
 			<Pack>true</Pack>
 			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever.targets</PackagePath>
 		</Content>

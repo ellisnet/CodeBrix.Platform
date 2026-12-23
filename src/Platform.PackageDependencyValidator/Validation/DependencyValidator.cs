@@ -6,10 +6,11 @@ namespace CodeBrix.Platform.PackageDependencyValidator.Validation;
 /// Compares what a .nuspec DECLARES against what the project(s) it packs actually REFERENCE.
 /// </summary>
 /// <remarks>
-/// Declaration-vs-declaration only: no assemblies are read, no package feed is contacted, and no
-/// opinion is formed about whether a version is the newest available. Choosing versions is the
-/// maintainer's job, done in Visual Studio; this gate only guarantees that nothing downstream
-/// silently states a DIFFERENT version than the one that was chosen.
+/// No package feed is contacted, and no opinion is formed about whether a version is the newest
+/// available. Choosing versions is the maintainer's job, done in Visual Studio; this gate only
+/// guarantees that nothing downstream silently states a DIFFERENT version than the one that was
+/// chosen, that no package uses a name the package map restricts, and that a package declares
+/// what its own assemblies reference.
 /// </remarks>
 public sealed class DependencyValidator
 {
@@ -125,74 +126,99 @@ public sealed class DependencyValidator
 	}
 
 	/// <summary>
-	/// Verifies the family-wide SkiaSharp / HarfBuzzSharp lock: every packed project across every
-	/// package must resolve the SAME version of each locked package id.
+	/// Verifies that <paramref name="packageId"/> uses none of the names the package map restricts.
 	/// </summary>
-	/// <param name="observed">
-	/// Locked package id -&gt; (version -&gt; the projects that resolved that version).
-	/// </param>
-	public IReadOnlyList<Finding> ValidateLock(
-		IReadOnlyDictionary<string, Dictionary<string, List<string>>> observed)
+	/// <param name="packageId">The package being checked.</param>
+	/// <param name="names">Dependency ids, PackageReference ids or assembly names.</param>
+	/// <param name="where">What the names are, for the message.</param>
+	public IReadOnlyList<Finding> ValidateRestrictions(string packageId, IEnumerable<string> names, string where)
 	{
 		var findings = new List<Finding>();
 
-		foreach (var lockedId in _map.LockedPackages)
+		foreach (var name in names.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
 		{
-			if (!observed.TryGetValue(lockedId, out var versions) || versions.Count < 2)
+			var restriction = _map.RestrictedPackages.FirstOrDefault(r => r.Matches(name));
+
+			if (restriction is null
+				|| restriction.AllowedIn.Contains(packageId, StringComparer.OrdinalIgnoreCase))
 			{
 				continue;
 			}
 
-			var detail = string.Join(
-				"; ",
-				versions.Select(v => $"{v.Key} <- {string.Join(", ", v.Value)}"));
+			var exception = restriction.AllowedIn.Count == 0
+				? "no package of the family may"
+				: $"only {string.Join(", ", restriction.AllowedIn)} may";
 
 			findings.Add(new Finding(
 				FindingSeverity.Error,
-				"(family lock)",
-				lockedId,
-				$"LOCK VIOLATION on '{lockedId}': the family is hard-locked to a single version, but "
-				+ $"projects resolve more than one — {detail}."));
+				packageId,
+				name,
+				$"RESTRICTED '{name}' ({where}): {exception} use it (restrictedPackages in the package map)."));
 		}
 
 		return findings;
 	}
 
 	/// <summary>
-	/// Verifies the consumer-side half of the lock: the required-version literals shipped in
-	/// buildTransitive (which produce UNOB0002 / UNOB0003 in consuming applications) must equal the
-	/// version the packed projects actually resolve. Without this, the lock could go stale and
-	/// start rejecting the very version CodeBrix.Platform ships against.
+	/// Verifies that a produced package declares the packages its own assemblies need: for every assembly name listed
+	/// in the map's assemblyPackages, a package that ships an assembly referencing it must declare the package itself.
+	/// Arriving through another package is not enough.
 	/// </summary>
-	public IReadOnlyList<Finding> ValidateLockDeclaration(
-		IReadOnlyDictionary<string, string> declaredLockVersions,
-		IReadOnlyDictionary<string, Dictionary<string, List<string>>> observed)
+	public IReadOnlyList<Finding> ValidateAssemblyReferences(
+		string packageId,
+		IReadOnlyDictionary<string, string> declared,
+		IReadOnlyDictionary<string, SortedSet<string>> assemblyReferences)
 	{
 		var findings = new List<Finding>();
 
-		foreach (var (packageId, declaredVersion) in declaredLockVersions)
+		foreach (var (assemblyName, requiredPackage) in _map.AssemblyPackages)
 		{
-			if (!observed.TryGetValue(packageId, out var versions) || versions.Count != 1)
+			var users = assemblyReferences
+				.Where(a => a.Value.Contains(assemblyName))
+				.Select(a => a.Key)
+				.ToList();
+
+			if (users.Count == 0 || declared.ContainsKey(requiredPackage))
 			{
 				continue;
 			}
 
-			var resolvedVersion = versions.Keys.First();
-
-			if (!string.Equals(declaredVersion, resolvedVersion, StringComparison.OrdinalIgnoreCase))
-			{
-				findings.Add(new Finding(
-					FindingSeverity.Error,
-					"(consumer lock)",
-					packageId,
-					$"LOCK DECLARATION STALE for '{packageId}': the buildTransitive lock tells consuming "
-					+ $"applications to use {declaredVersion}, but the packed projects are built against "
-					+ $"{resolvedVersion}. Update the required-version literal so the lock matches what "
-					+ "CodeBrix.Platform actually ships against."));
-			}
+			findings.Add(new Finding(
+				FindingSeverity.Error,
+				packageId,
+				requiredPackage,
+				$"MISSING DEPENDENCY '{requiredPackage}': {string.Join(", ", users)} in this package reference(s) "
+				+ $"the assembly '{assemblyName}', but the package does not declare it."));
 		}
 
 		return findings;
+	}
+
+	/// <summary>
+	/// Verifies that a package named after the version of a package it wraps really carries that version. A further
+	/// version segment is allowed: it is for fixes to the package itself between two versions of what it wraps.
+	/// </summary>
+	public IReadOnlyList<Finding> ValidateVersionFollows(
+		MappedPackage package,
+		string packageVersion,
+		IReadOnlyDictionary<string, string> referenced)
+	{
+		if (package.VersionFollows is not { Length: > 0 } followed)
+		{
+			return [];
+		}
+
+		var expected = referenced.GetValueOrDefault(followed, "");
+
+		return expected.Length > 0
+			&& (packageVersion == expected || packageVersion.StartsWith(expected + ".", StringComparison.Ordinal))
+			? []
+			: [new Finding(
+				FindingSeverity.Error,
+				package.PackageId,
+				followed,
+				$"VERSION MISMATCH: this package carries the version of the '{followed}' it wraps, which its project(s) "
+				+ $"reference at {Describe(expected)}, but its own version is {Describe(packageVersion)}.")];
 	}
 
 	private static string Describe(string version)

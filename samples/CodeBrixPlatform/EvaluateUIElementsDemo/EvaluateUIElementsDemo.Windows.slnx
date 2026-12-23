@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -36,17 +34,13 @@
     <Project Path="../../../src/SourceGenerators/Platform.XamlMerge.Task/Platform.XamlMerge.Task.csproj" />
   </Folder>
   <Folder Name="/Platform/AddIns/">
-    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj" />
-    <Project Path="../../../src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj" />
     <Project Path="../../../src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj" />
-    <Project Path="../../../src/AddIns/Platform.WinUI.Graphics2DSK/Platform.WinUI.Graphics2DSK.Core.csproj" />
   </Folder>
   <Folder Name="/Platform/Tools/">
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="EvaluateUIElementsDemo.Core/EvaluateUIElementsDemo.Core.csproj" />
+  <Project Path="EvaluateUIElementsDemo.Windows/EvaluateUIElementsDemo.Windows.csproj" />
   <Project Path="EvaluateUIElementsDemo.UI/EvaluateUIElementsDemo.UI.shproj" Id="2b98d27e-d07f-4c6c-a3d3-e05b260d10fd" />
-  <Project Path="EvaluateUIElementsDemo.Win32Skia/EvaluateUIElementsDemo.Win32Skia.csproj" />
-  <Project Path="EvaluateUIElementsDemo.WinWpfSkia/EvaluateUIElementsDemo.WinWpfSkia.csproj" />
 </Solution>

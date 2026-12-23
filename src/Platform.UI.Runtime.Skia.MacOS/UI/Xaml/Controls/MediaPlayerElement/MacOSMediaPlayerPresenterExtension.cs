@@ -59,7 +59,7 @@ internal class MacOSMediaPlayerPresenterExtension : IMediaPlayerPresenterExtensi
 			_playerExtension = extension;
 			// set native drawing destination
 			// FIXME: on a fullscreen view `SetOwner` is called later ?!? which means we can't get the `nativeWindow` and move the view :(
-			var nativeWindow = (_presenter.XamlRoot?.HostWindow?.NativeWindow as MacOSWindowNative);
+			var nativeWindow = (_presenter.XamlRoot?.HostWindow?.NativeWindow as MacOSNativeWindow);
 			if (nativeWindow is not null)
 			{
 				NativeCodeBrix.codebrix_mediaplayer_set_view(_playerExtension._nativePlayer, _nativeView, nativeWindow.Handle);
@@ -88,10 +88,10 @@ internal class MacOSMediaPlayerPresenterExtension : IMediaPlayerPresenterExtensi
 		fullscreen.Remove(_presenter);
 	}
 
-	// called when `Esc` is used to get out of fullscreen mode
+	// called when the window leaves full screen without the player asking for it: the `Esc` key, or the system's own means
 	internal static void OnEscapingFullScreen()
 	{
-		foreach (var presenter in fullscreen)
+		foreach (var presenter in fullscreen.ToArray())
 		{
 			presenter.IsFullWindow = false;
 			if (presenter.GetLayoutOwner() is MediaPlayerElement mpe)

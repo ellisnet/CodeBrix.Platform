@@ -1,14 +1,13 @@
 using global::System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Win32")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.X11")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Wayland")]
 
 // Since the Core/Skia split this assembly holds only the Skia implementations; it keeps every grant the
 // single pre-split assembly had (the list below is the one of the shared AssemblyInfo.cs, which now goes to
@@ -17,6 +16,7 @@ using global::System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Wasm")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Headless.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Toolkit")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition")]
@@ -29,8 +29,7 @@ using global::System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("SamplesApp.macOS")]
 [assembly: InternalsVisibleTo("SamplesApp.Wasm")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.WinUI.Graphics3DGL")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp")]
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia")]
 

@@ -1,8 +1,8 @@
 using System;
 using System.Text;
-using CodeBrix.WebGpu.Native;
-using GpuBuffer = CodeBrix.WebGpu.Native.Buffer;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using GpuBuffer = CodeBrix.GraphicsCore.WebGpu.Native.Buffer;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace WebGpuDemo.Rendering;
 

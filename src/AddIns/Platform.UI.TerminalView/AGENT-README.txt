@@ -11,8 +11,8 @@ CodeBrix.Platform applications. Its one application-facing type,
 TerminalControl (a XAML Control), renders a CodeBrix.Terminal engine - the
 CodeBrix fork of XtermSharp, VT100 / VT220 / xterm-compatible - as a fixed
 monospace cell grid on a Skia surface, and turns keyboard input into VT byte
-sequences. It runs on every head the framework has: Windows (Win32 and
-Skia-on-WPF), Linux (X11, Wayland, FrameBuffer) and macOS.
+sequences. It runs on every head the framework has: Linux (desktop and
+FrameBuffer), Windows and macOS.
 
 The control is TRANSPORT-AGNOSTIC. It is the screen-and-keyboard half of a
 terminal, the way a pty master would see it: feed it the bytes or text that
@@ -79,7 +79,7 @@ NuGet dependencies (all flow in automatically):
                                                         PTY helpers on
                                                         Unix / macOS)
   - CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever  the default font
-  - SkiaSharp                                           declared directly by
+  - CodeBrix.GraphicsCore.ApacheLicenseForever          declared directly by
                                                         this package (and also
                                                         carried by the
                                                         framework)
@@ -103,7 +103,7 @@ XAML - either form works (the demo uses the second):
 Code:
 
     using CodeBrix.Platform.UI.TerminalView;   // TerminalControl
-    using SkiaSharp;                           // SKColor for the color properties
+    using CodeBrix.GraphicsCore.Skia;          // SKColor for the color properties
     using CodeBrix.Terminal.Engine;            // only for Pty / UnixWindowSize
                                                // when hosting a local shell
 
@@ -544,7 +544,7 @@ project's csproj (alongside the framework reference it already has):
         };
     }
 
-No head project changes are needed; the package works on all six heads.
+No head project changes are needed; the package works on every head.
 
 
 PERFORMANCE TIPS
@@ -652,7 +652,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - TerminalViewDemo - six heads; replays an ANSI / SGR showcase (the
+  - TerminalViewDemo - every head; replays an ANSI / SGR showcase (the
     attribute set, the 16 named colors, a 256-color cube sweep, wide CJK
     and emoji, an OSC title), switches between a default and a light color
     scheme, and runs a local echo loop through InputEmitted / Feed - no
@@ -675,7 +675,8 @@ QUICK REFERENCE CARD
                 (+ TextLayout + CodeBrix.Terminal + Fonts.RobotoMono, automatic)
     XAML:       xmlns:term="using:CodeBrix.Platform.UI.TerminalView"
                 <term:TerminalControl x:Name="Terminal" />
-    Code:       using CodeBrix.Platform.UI.TerminalView;  using SkiaSharp;
+    Code:       using CodeBrix.Platform.UI.TerminalView;
+                using CodeBrix.GraphicsCore.Skia;
 
     TerminalControl : Control
       events    InputEmitted   Action<string>     VT input -> host (UI thread)

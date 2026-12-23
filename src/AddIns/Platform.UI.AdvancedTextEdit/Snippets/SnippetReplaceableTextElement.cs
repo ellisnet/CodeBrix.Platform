@@ -3,7 +3,7 @@
 using System;
 using System.Linq;
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

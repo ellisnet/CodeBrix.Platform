@@ -192,7 +192,7 @@ public class RegeneratedSurfaceTests
 
 	/// <summary>
 	/// WPE1-13 (h): the 34 types whose type-level NotImplemented marker used to name the flavours explicitly carry the
-	/// generator's BARE marker (WPE1-12's NotImplementedTypeMarkers.cs preservation files are gone), so the Uno0001
+	/// generator's BARE marker (WPE1-12's NotImplementedTypeMarkers.cs preservation files are gone), so the CBX0001
 	/// analyzer warns a consuming app that uses one of them. Their generated internal constructors, public
 	/// constructor stubs and HostName.ToString stub are the generator's own again.
 	/// </summary>

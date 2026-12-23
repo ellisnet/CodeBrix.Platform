@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.UI.Skia;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI.Text;
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using CodeBrix.WebGpu.Native;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using SilverAssertions;
 using Xunit;
 
@@ -19,7 +19,7 @@ namespace CodeBrix.Platform.UI.WebGpu.Tests;
 /// } WGPUCodebrixRenderViewHandoff;                             // 40
 /// </code>
 /// A native module is compiled against those numbers; a change here breaks every module, so it is fenced. The device
-/// hand-off is referenced by pointer, so its growth in CodeBrix.WebGpu.Native can never move a member of this struct.
+/// hand-off is referenced by pointer, so its growth in CodeBrix.GraphicsCore.WebGpu.Native can never move a member of this struct.
 /// </summary>
 public unsafe class WebGpuRenderViewHandoffTests
 {

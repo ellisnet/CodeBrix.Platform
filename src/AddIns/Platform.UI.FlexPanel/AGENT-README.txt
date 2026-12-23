@@ -18,9 +18,8 @@ engine (MIT; see THIRD-PARTY-NOTICES.txt in the package), so layout semantics
 match MAUI/CSS for the same tree of sizes. The public types are this package's
 own (namespace CodeBrix.Platform.UI.FlexPanel; enum names carry a Flex prefix:
 FlexDirection, FlexJustify, ...) - do not use Microsoft.Maui.* namespaces or
-type names. Pure managed layout: no native dependency, live on all six heads
-(Windows Win32-Skia, Windows WPF-Skia, Linux X11, Linux Wayland, Linux
-FrameBuffer, macOS).
+type names. Pure managed layout: no native dependency, live on every head
+(Linux desktop and FrameBuffer, Windows, macOS).
 
 CONSUMPTION PATTERN: follows the Lottie/AudioPlayer pattern - application code
 references the add-in's own public types directly:
@@ -392,7 +391,7 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/FlexPanelDemo
-      The reference application for this package (all six heads): an
+      The reference application for this package (every head): an
       interactive playground - every panel property (Direction,
       JustifyContent, AlignItems, AlignContent, Wrap, Padding) switchable
       live, with children carrying FlexPanel.Order, Grow, AlignSelf and

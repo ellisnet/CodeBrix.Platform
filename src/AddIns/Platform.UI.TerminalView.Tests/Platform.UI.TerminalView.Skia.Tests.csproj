@@ -19,6 +19,10 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 
+		<!-- The Skia and HarfBuzz natives come from the head packages in an application, and there is no head here
+		     (src/Directory.Build.targets). -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
+
 		<!-- ICU handling copied from the TextLayout add-in's suite (see the long explanation in
 		     src/AddIns/Platform.UI.TextLayout.Tests): on Linux ICU comes from the dynamic linker
 		     search path; on Windows and macOS it ships in a package and its data file has to be
@@ -30,29 +34,20 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.2" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 	</ItemGroup>
 
-	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) and !$([MSBuild]::IsOSPlatform('OSX'))">
-		<!-- Headless Skia and HarfBuzz need their Linux natives brought in explicitly: the head
-		     projects normally supply these, and there is no head here. ICU comes from the system
-		     dynamic linker search path on Linux, so it needs no package. -->
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
-	</ItemGroup>
-
 	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-		<!-- The same natives in their Windows flavour, plus ICU. Unlike Linux, Windows has no system
-		     ICU that the engine can dlopen, so it is shipped by the Unicode package: icuuc77.dll as
-		     a runtime asset, and icudt.dat embedded into this assembly (see $(IsCodeBrixHead)). -->
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="$(HarfBuzzSharpVersion)" />
+		<!-- ICU. Unlike Linux, where it comes from the system dynamic linker search path and needs no
+		     package, Windows has no system ICU that the engine can dlopen, so it is shipped by the
+		     Unicode package: icuuc77.dll as a runtime asset, and icudt.dat embedded into this
+		     assembly (see $(IsCodeBrixHead)). -->
 		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
 	</ItemGroup>
 
@@ -61,8 +56,6 @@
 		     has to be embedded here. It needs libicudata.dylib as well as libicuuc.dylib, because
 		     macOS does not pull the data library in through icuuc's load commands - the sibling
 		     UnicodeMacOs package supplies both. -->
-		<PackageReference Include="SkiaSharp.NativeAssets.macos" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" />
 		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
 	</ItemGroup>
 

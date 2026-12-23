@@ -113,7 +113,7 @@ namespace Microsoft.UI.Xaml.Controls
 
 			if (_lottieProvider == null)
 			{
-				this.Log().Error($"UNOX0001: The {nameof(ProgressRing)} control needs an additional package to be enabled. https://aka.platform.uno/UNOX0001");
+				this.Log().Error($"CBXX0001: The {nameof(ProgressRing)} control needs the CodeBrix.Platform.Lottie.ApacheLicenseForever package.");
 			}
 
 			RegisterPropertyChangedCallback(ForegroundProperty, OnForegroundPropertyChanged);
@@ -306,7 +306,7 @@ namespace Microsoft.UI.Xaml.Controls
 
 				var txt = new TextBlock
 				{
-					Text = "⚠️ UNOX0001: https://aka.platform.uno/UNOX0001 ⚠️",
+					Text = "⚠️ CBXX0001: the Lottie add-in package is missing ⚠️",
 					Foreground = SolidColorBrushHelper.Red,
 					FontSize = 8
 				};

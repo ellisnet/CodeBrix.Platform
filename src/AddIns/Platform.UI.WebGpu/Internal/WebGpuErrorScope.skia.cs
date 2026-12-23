@@ -1,16 +1,16 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using CodeBrix.WebGpu.Native;
-using Wgpu = CodeBrix.WebGpu.Native.WebGpu;
+using CodeBrix.GraphicsCore.WebGpu.Native;
+using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
 namespace CodeBrix.Platform.UI.WebGpu.Internal;
 
 /// <summary>
-/// Validation error scopes on a device that has no uncaptured-error handler of ours - an ADOPTED device, where the
-/// WebGPU engine ends the process on the first validation error no scope catches. The direct render paths open one
-/// around every piece of work the view runs on such a device (a frame, the DeviceReady callbacks) and turn what it
-/// caught into a log line and DeviceLost instead.
+/// Validation error scopes. The targets open one around everything that can be refused (a texture, a staging buffer, a
+/// frame's commands). The direct render path, whose device is the head's - and so are the errors no scope catches -
+/// also opens one around every piece of work the view runs on it (a frame, the DeviceReady callbacks) and turns what
+/// it caught into a log line and DeviceLost.
 /// </summary>
 /// <remarks>
 /// Allocation-free when nothing was caught: the callback writes into a stack struct and a message string is only

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace Microsoft.UI.Xaml.Documents;
 
@@ -190,7 +190,7 @@ internal readonly partial struct UnicodeText
 
 			var translation = SKMatrix.CreateTranslation(origin.X, origin.Y);
 			using var positioned = new SKPath();
-			// The 'in' overload is required: the by-value Transform overloads are obsolete in current SkiaSharp.
+			// The 'in' overload is required: the by-value Transform overloads are obsolete in current Skia.
 			glyphPath.Transform(in translation, positioned);
 			builder.AddPath(positioned, SKPathAddMode.Append);
 		}

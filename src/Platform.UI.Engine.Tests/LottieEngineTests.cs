@@ -9,7 +9,7 @@ using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Lottie.Contracts;
 using CodeBrix.Platform.UI.Lottie.Engine;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Xunit;
 
 namespace CodeBrix.Platform.UI.Engine.Tests;
@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// <summary>
 /// The Lottie engine (WPE1 C9; D-M7, our own player over Skottie): LottieColorTheme rewrites an animation's colour
 /// bindings, LottiePlayer decodes it, plays segments on an ITickSource, and renders frames onto an SKCanvas - with only
-/// the engine Core, SkiaSharp and Skottie in the process: no WinUI assembly loads.
+/// the engine Core, Skia and Skottie in the process: no WinUI assembly loads.
 /// </summary>
 public class LottieEngineTests
 {

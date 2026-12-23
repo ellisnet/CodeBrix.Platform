@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
-	CodeBrix.Platform.SkiaSharp.Views: since the Core/Skia split, only the Skia implementations of the add-in's
-	per-element contracts (the *.skia.cs files in Skia/): the SKXamlCanvas surface - the pixel buffer the canvas paints
-	into and presents through a WriteableBitmap in an ImageBrush, which the framework's Skia renderer composites - and
-	SKSwapChainPanel's "not supported on Skia" behaviour. The element API and the Skia-canvas host seam are in
-	CodeBrix.Platform.SkiaSharp.Views.Core (CodeBrix.Platform.SkiaSharp.Views.Core.csproj), which the package carries
-	beside this assembly (build/nuget/CodeBrix.Platform.SkiaSharp.Views.nuspec).
+	CodeBrix.Platform.SkiaSharp.Views: since the Core/Skia split, only the Skia implementation of the add-in's
+	per-element contract (the *.skia.cs files in Skia/): the SKXamlCanvas surface, which paints with SkiaSharp on the CPU
+	straight into the memory of the WriteableBitmap the canvas presents. The framework composites that memory with its
+	own Skia library, CodeBrix.GraphicsCore, whose types are not SkiaSharp's: only pixels cross over, never a canvas.
+	The element API is in CodeBrix.Platform.SkiaSharp.Views.Core (CodeBrix.Platform.SkiaSharp.Views.Core.csproj), which
+	the package carries beside this assembly (build/nuget/CodeBrix.Platform.SkiaSharp.Views.nuspec).
+
+	SkiaSharp's natives are the application's business: this project and its package depend on SkiaSharp only.
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
@@ -41,14 +43,15 @@
 		The version of this library is deliberately tied to the SkiaSharp version it
 		vendors, NOT the CodeBrix.Platform family version.
 		Family-wide version-bump tooling must skip this project. Bump only together
-		with $(SkiaSharpVersion) in src/Directory.Build.targets, after re-diffing the
-		vendored sources against the matching SkiaSharp tag. The fourth version
+		with the SkiaSharp PackageReference below, the same two literals in the .Core
+		project and the nuspec, after re-diffing the vendored sources against the
+		matching SkiaSharp tag. The fourth version
 		segment is reserved for glue-only fixes between SkiaSharp bumps.
 		-->
-		<Version>4.153.1</Version>
-		<PackageVersion>4.153.1</PackageVersion>
+		<Version>4.159.0</Version>
+		<PackageVersion>4.159.0</PackageVersion>
 
-		<Description>SkiaSharp views (SKXamlCanvas, SKSwapChainPanel) for CodeBrix.Platform applications. Vendored from SkiaSharp (MIT) and compiled against CodeBrix.Platform.</Description>
+		<Description>SkiaSharp views (SKXamlCanvas) for CodeBrix.Platform applications. Vendored from SkiaSharp (MIT) and compiled against CodeBrix.Platform.</Description>
 		<Copyright>Copyright (c) 2026 Jeremy Ellis and contributors. Portions copyright Microsoft Corporation (SkiaSharp, MIT licensed).</Copyright>
 		<NeutralLanguage>en</NeutralLanguage>
 
@@ -69,7 +72,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="SkiaSharp" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>

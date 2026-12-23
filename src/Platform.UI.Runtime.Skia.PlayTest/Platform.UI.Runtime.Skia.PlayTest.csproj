@@ -63,16 +63,21 @@
 		     every OS without a desktop head supplying ICU. -->
 		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
 		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
-		<PackageReference Include="SkiaSharp" />
-		<PackageReference Include="SkiaSharp.HarfBuzz" />
-		<PackageReference Include="HarfBuzzSharp" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<!-- PlayTests run on Linux, Windows and macOS with no other head to bring the natives, so this head carries the
+		     platform package of every architecture. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.LinuxRiscv64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.WindowsX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.WindowsArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.MacOSArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.MacOSX64.ApacheLicenseForever" />
 		<!-- SDL3 bindings + natives for the headed preview only (the preview runs in a separate
 		     process; the offscreen application process never initializes SDL). CodeBrix.Sdl3 is the
 		     family's own SDL3 package: managed bindings plus the SDL3 native library for every RID the
 		     preview can run on. It has no NuGet dependencies of its own. -->
-		<PackageReference Include="CodeBrix.Sdl3.ZlibLicenseForever" Version="1.0.341.256" />
+		<PackageReference Include="CodeBrix.Sdl3.ZlibLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -4,7 +4,7 @@ using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace Microsoft.UI.Composition;
 

@@ -2,11 +2,11 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.Foundation.Logging;
-using SKFontStyleWidth = SkiaSharp.SKFontStyleWidth;
+using SKFontStyleWidth = CodeBrix.GraphicsCore.Skia.SKFontStyleWidth;
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 

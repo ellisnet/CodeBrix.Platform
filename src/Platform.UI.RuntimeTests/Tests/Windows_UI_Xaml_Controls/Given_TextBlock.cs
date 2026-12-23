@@ -28,7 +28,7 @@ using CodeBrix.Platform.UI.Toolkit.DevTools.Input;
 
 #if __SKIA__
 using Microsoft.UI.Xaml.Data;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
 #endif
 
@@ -160,7 +160,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		// Different platforms will resolve SKFontManager.Default.MatchCharacter to different fonts
-		[PlatformCondition(ConditionMode.Include, RuntimeTestPlatforms.SkiaWin32)]
+		[PlatformCondition(ConditionMode.Include, RuntimeTestPlatforms.SkiaWindows)]
 		public async Task Check_FontFallback_Shaping()
 		{
 			var SUT = new TextBlock

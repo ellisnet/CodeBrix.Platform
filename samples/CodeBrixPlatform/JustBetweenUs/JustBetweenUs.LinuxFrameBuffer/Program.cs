@@ -36,7 +36,6 @@ internal class Program
                 .ScaleUserInterface(UserInterfaceScale.Percent150) // great for TMAX high resolution tablet
                 //.ScaleUserInterface(UserInterfaceScale.Percent200) // not really recommended for any screen
             )
-            .UseDirectSkiaCanvasMode()
             .Build();
 
         host.Run();

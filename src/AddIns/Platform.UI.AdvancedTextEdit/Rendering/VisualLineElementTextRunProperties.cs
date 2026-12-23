@@ -4,7 +4,7 @@ using System;
 using System.Globalization;
 using CodeBrix.Platform.UI.TextLayout;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.UI.Text;
 
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

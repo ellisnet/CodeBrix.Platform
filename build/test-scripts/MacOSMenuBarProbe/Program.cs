@@ -41,7 +41,6 @@ internal static class Program
 		else if (Mode == "name-menu") { builder.UseMacOS(mac => mac.UseSystemAppName(SystemName).UseSystemMenuBar()); }
 		else if (Mode == "name-menu-reversed") { builder.UseMacOS(mac => mac.UseSystemMenuBar().UseSystemAppName(SystemName)); }
 		else { builder.UseMacOS(mac => mac.UseSystemMenuBar()); }
-		if (Mode != "composition") { builder.UseDirectSkiaCanvasMode(); }
 		builder.Build().Run();
 	}
 }
@@ -171,6 +170,10 @@ internal sealed class ProbeApp : Application
 		Native.Perform(menu, "Run"); Native.Close(menu);
 		await Settle();
 		Check(clicks == 1 && executes == 1 && command.LastParameter as string == "parameter", "native action invokes Click and Command once with parameter");
+		// SDL reads the key event before AppKit offers it to the menu, so the page could run the command a second time.
+		Native.PressControlKey("r", 15);
+		await Settle();
+		Check(executes == 2, $"menu shortcut runs its command once (it ran {executes - 1} times)");
 		menu = Native.Submenu(Native.Find(Native.MainMenu, "First"));
 		Native.Open(menu);
 		Check(Native.Find(Native.Submenu(Native.Find(menu, "Dynamic")), "Generation 2") != 0, "dynamic submenu refreshes on reopening");
@@ -293,6 +296,9 @@ internal static class Native
 {
 	[DllImport("MenuTrackingProbe", EntryPoint = "codebrix_probe_press_menu")]
 	internal static extern int PressMenu(nint parent, [MarshalAs(UnmanagedType.LPUTF8Str)] string title);
+	/// <summary>Posts Control and a key, down and up, to the application, as the window server does.</summary>
+	[DllImport("MenuTrackingProbe", EntryPoint = "codebrix_probe_press_control_key")]
+	internal static extern void PressControlKey([MarshalAs(UnmanagedType.LPUTF8Str)] string characters, ushort keyCode);
 	[DllImport("/usr/lib/libobjc.A.dylib")] private static extern nint objc_getClass(string name);
 	[DllImport("/usr/lib/libobjc.A.dylib")] private static extern nint sel_registerName(string name);
 	[DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")] private static extern nint Send0(nint target, nint selector);

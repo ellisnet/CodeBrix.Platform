@@ -18,7 +18,7 @@ side of that contract:
   - LottieVisualSourceProvider the registration that lets the core's
                                ProgressRing spin (it draws a Lottie ring).
 
-Frames are decoded by SkiaSharp.Skottie (SkiaSharp.Skottie.Animation) and drawn
+Frames are decoded by Skottie (CodeBrix.GraphicsCore.Skottie.Animation) and drawn
 on a Skia canvas element that the source adds as the player's child, so the
 animation is real vector output at any size. One Skia runtime assembly serves
 every Skia head; there is nothing to call at startup - referencing the package
@@ -50,11 +50,11 @@ holds the framework and extension packages). Every head inherits it through
 the .Core project reference; never add it to a head project.
 
 NuGet dependencies (pulled automatically):
-  - CodeBrix.Platform.ApacheLicenseForever            the core framework
-  - CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever
-  - CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever  the SKCanvasElement the
-                                                      animation is drawn on
-  - SkiaSharp.Skottie                                 the Lottie decoder
+  - CodeBrix.Platform.ApacheLicenseForever            the core framework (with the
+                                                      SKCanvasElement the
+                                                      animation is drawn on)
+  - CodeBrix.GraphicsCore.ApacheLicenseForever        Skia, with Skottie, the
+                                                      Lottie decoder
 
 HOW IT ACTIVATES: CodeBrix.Platform.UI.Lottie.Core.dll carries an
 [assembly: ApiExtension(...)] registration for ILottieVisualSourceProvider.
@@ -64,15 +64,8 @@ and emits the ApiExtensibility.Register(...) call into the generated App code,
 so the mere reference wires the core's ProgressRing to this package. The
 LottieVisualSource types themselves are ordinary classes you use directly.
 
-BUILD-TIME CHECK: the package's MSBuild targets run in each head project and
-fail the build if the SkiaSharp.Skottie assembly is not among the head's
-references. The package's own dependency normally satisfies this; if the error
-appears (for example after a package-reference cleanup), add SkiaSharp.Skottie
-to .Core explicitly, or set the MSBuild property
-CodeBrixDisableLottieSkiaVersionCheck=true to skip the check.
-
-Requirements: a Skia head (Windows Win32 or WPF host, Linux X11 / Wayland /
-frame buffer, macOS). No system package to install.
+Requirements: a Skia head (Linux desktop or frame buffer, Windows, macOS). No
+system package to install.
 
 KEY NAMESPACES / USINGS
 =======================
@@ -575,7 +568,7 @@ WHAT THIS PACKAGE DOES NOT DO
 
 WORKING EXAMPLES ON GITHUB
 ==========================
-  - JustBetweenUs sample (all six Skia heads): an AnimatedVisualPlayer with a
+  - JustBetweenUs sample (every head): an AnimatedVisualPlayer with a
     LottieVisualSource loaded from an embedded resource, inside a Button, and
     the .Core csproj that embeds the JSON.
       https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
@@ -595,7 +588,7 @@ QUICK REFERENCE CARD
 Package:    CodeBrix.Platform.Lottie.ApacheLicenseForever   (reference in .Core)
 Assemblies: CodeBrix.Platform.UI.Lottie.Core.dll + CodeBrix.Platform.UI.Lottie.dll
 XAML:       xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
-Companion:  CodeBrix.SkiaSvg / CodeBrix.Platform.Svg for static SVG images
+Companion:  CodeBrix.Platform.Svg for static SVG images
             (see src/AddIns/Platform.UI.Svg/AGENT-README.txt in this repo)
 
     <AnimatedVisualPlayer AutoPlay="True" Stretch="Uniform" Width="120" Height="120">

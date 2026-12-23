@@ -1,8 +1,7 @@
 # CodeBrix.Platform.PlayTest.OpenGL
 
 Real OpenGL for [CodeBrix.Platform PlayTests](https://github.com/ellisnet/CodeBrix.Platform/tree/main/src/Platform.UI.Runtime.Skia.PlayTest):
-an application that uses the Graphics3DGL add-in (`GLCanvasElement`, `SkiaGLCanvasElement`,
-`OffscreenGLContext`, `SkiaGpuContext`) renders its OpenGL content in a PlayTest run exactly as it does
+an application that uses the Graphics3DGL add-in (`GLCanvasElement`, `OffscreenGLContext`) renders its OpenGL content in a PlayTest run exactly as it does
 on a desktop head, and the pixels appear in screenshots.
 
 ```csharp

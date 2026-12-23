@@ -3,7 +3,7 @@
 using System;
 
 #if WINAPPSDK || WINDOWS_UWP
-namespace CodeBrix.Platform.WinUI.Graphics3DGL; //Was previously: Uno.WinUI.Graphics3DGL
+namespace CodeBrix.Platform.UI.Graphics3DGL; //Was previously: Uno.WinUI.Graphics3DGL
 #else
 namespace CodeBrix.Platform.Graphics; //Was previously: Uno.Graphics
 #endif

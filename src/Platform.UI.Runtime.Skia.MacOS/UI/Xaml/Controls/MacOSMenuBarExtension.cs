@@ -3,7 +3,9 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using CodeBrix.Platform.Foundation.Extensibility;
+using CodeBrix.Platform.UI.Dispatching;
 using CodeBrix.Platform.UI.Hosting;
+using CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 using CodeBrix.Platform.UI.Xaml.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,6 +20,8 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 {
 	private static readonly Dictionary<long, MacOSMenuBarExtension> Instances = new();
 	private static readonly Dictionary<MenuBar, MacOSMenuBarExtension> Candidates = new();
+	private static readonly MacOSMenuShortcuts Shortcuts = new();
+	private static string? _systemAppName;
 	private static bool _selecting;
 	private static long _nextInstance;
 	private readonly Dictionary<FrameworkElement, long> _ids = new();
@@ -29,26 +33,35 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 	private long _nextId;
 	private long _id;
 	private nint _native;
-	private MacOSWindowHost? _host;
+	private SdlWindow? _host;
+	private Window? _xamlWindow;
 	private bool _refreshQueued;
 	private bool _refreshing;
 	private bool _blockedByDialog;
 
-	internal static unsafe void Register()
+	internal static unsafe void Register(string? systemAppName)
 	{
+		_systemAppName = systemAppName;
 		NativeMenus.codebrix_menu_set_callback(&OnNativeEvent);
 		ApiExtensibility.Register<MenuBar>(typeof(INativeMenuBarExtension), owner => new MacOSMenuBarExtension(owner));
 	}
 
+	/// <summary>Whether a key press SDL reports is the shortcut of a menu entry that AppKit has invoked already.</summary>
+	/// <param name="key">The key.</param>
+	/// <param name="modifiers">The modifiers.</param>
+	/// <returns>True when the framework must not see the press.</returns>
+	internal static bool TryTakeShortcut(VirtualKey key, VirtualKeyModifiers modifiers) => Shortcuts.TryTake(key, modifiers, Environment.TickCount64);
+
 	public void Load()
 	{
-		if (_host is not null || bar.XamlRoot is not { } root || XamlRootMap.GetHostForRoot(root) is not MacOSWindowHost host)
+		if (_host is not null || bar.XamlRoot is not { } root || XamlRootMap.GetHostForRoot(root) is not SdlWindow { Window: { } window } host)
 		{
 			return;
 		}
 		_host = host;
 		Candidates.Add(bar, this);
-		host.Window.Closed += OnWindowClosed;
+		_xamlWindow = window;
+		window.Closed += OnWindowClosed;
 		bar.LayoutUpdated += OnLayoutUpdated;
 		Select(host);
 	}
@@ -62,7 +75,7 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 	private bool HasOpenDialog() => bar.XamlRoot is { } root
 		&& VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Any(popup => popup.Child is ContentDialog);
 
-	private static void Select(MacOSWindowHost host)
+	private static void Select(SdlWindow host)
 	{
 		if (_selecting) { return; }
 		_selecting = true;
@@ -78,7 +91,7 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 				}
 				return null;
 			}
-			var selected = Find(host.RootElement);
+			var selected = Find(((IXamlRootHost)host).RootElement);
 			foreach (var candidate in Candidates.Values.Where(menu => menu._host == host).ToArray())
 			{
 				if (candidate != selected) { candidate.Deactivate(); }
@@ -93,8 +106,8 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 		if (_native != 0 || _host is not { } host) { return; }
 		_id = ++_nextInstance;
 		Instances.Add(_id, this);
-		_native = NativeMenus.codebrix_menu_create(host.NativeHandle, _id,
-			MacSkiaHost.Current.SystemAppName ?? Windows.ApplicationModel.Package.Current.DisplayName);
+		_native = NativeMenus.codebrix_menu_create(MacOSNativeWindow.HandleOf(host), _id,
+			_systemAppName ?? Windows.ApplicationModel.Package.Current.DisplayName);
 		bar.SetNativePresentation(true);
 		Refresh();
 	}
@@ -105,7 +118,8 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 	{
 		var host = _host;
 		if (host is null) { return; }
-		host.Window.Closed -= OnWindowClosed;
+		_xamlWindow!.Closed -= OnWindowClosed;
+		_xamlWindow = null;
 		bar.LayoutUpdated -= OnLayoutUpdated;
 		Candidates.Remove(bar);
 		Deactivate();
@@ -284,7 +298,7 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 			var enabled = parentEnabled && (element is not Control control || control.IsEnabled);
 			var command = element as MenuFlyoutItem;
 			enabled &= command?.Command?.CanExecute(command.CommandParameter) ?? true;
-			var accelerator = command?.KeyboardAccelerators.FirstOrDefault(a => a.IsEnabled && a.ScopeOwner is null);
+			var accelerator = command is null ? null : EnabledAccelerator(command);
 			entries.Add(new MenuEntry(
 				Id(element),
 				(element switch { MenuBarItem top => top.Title, MenuFlyoutSubItem sub => sub.Text, MenuFlyoutItem item => item.Text, _ => "" }) ?? "",
@@ -353,16 +367,24 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 		RequestRefresh();
 	}
 
+	private static KeyboardAccelerator? EnabledAccelerator(MenuFlyoutItem item)
+		=> item.KeyboardAccelerators.FirstOrDefault(a => a.IsEnabled && a.ScopeOwner is null);
+
 	private void Invoke(long itemId, bool keyboard)
 	{
 		if (!_elements.TryGetValue(itemId, out var element) || element is not MenuFlyoutItem item) { return; }
+		if (keyboard && EnabledAccelerator(item) is { } shortcut)
+		{
+			// SDL has the key event too. It must not run the command a second time.
+			Shortcuts.Add(shortcut.Key, shortcut.Modifiers, Environment.TickCount64);
+		}
 		// AppKit is still unwinding menu tracking. Run dialogs and asynchronous
 		// application commands on the normal dispatcher after that has finished.
 		bar.DispatcherQueue.TryEnqueue(() =>
 		{
 			if (_native == 0 || !bar.IsLoaded || HasOpenDialog() || !IsAvailable(bar, true) || !IsAvailable(item, true)
 				|| !(item.Command?.CanExecute(item.CommandParameter) ?? true)) { return; }
-			if (keyboard && item.KeyboardAccelerators.FirstOrDefault(a => a.IsEnabled && a.ScopeOwner is null) is { } accelerator)
+			if (keyboard && EnabledAccelerator(item) is { } accelerator)
 			{
 				KeyboardAcceleratorUtility.RaiseKeyboardAcceleratorInvoked(accelerator, item);
 			}
@@ -376,6 +398,8 @@ internal sealed partial class MacOSMenuBarExtension(MenuBar bar) : INativeMenuBa
 	{
 		try
 		{
+			// AppKit calls from inside SDL's event pump, outside the host's main loop.
+			using var synchronizationContext = NativeDispatcher.Main.SynchronizationContext.Apply();
 			if (!Instances.TryGetValue(instance, out var menu)) { return; }
 			switch (kind)
 			{
@@ -403,4 +427,6 @@ internal static partial class NativeMenus
 	internal static partial void codebrix_menu_set_visible(nint menu, int visible);
 	[LibraryImport(Library)]
 	internal static partial void codebrix_menu_destroy(nint menu);
+	[LibraryImport(Library)]
+	internal static partial void codebrix_menu_release_window_shortcuts();
 }

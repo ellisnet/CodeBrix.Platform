@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+
+    <!-- Runtime identity. The frame buffer head package's buildTransitive props set it for a package consumer. -->
+    <CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
+    <IsCodeBrixHead Condition="'$(OutputType)'=='Exe' OR '$(OutputType)'=='WinExe'">true</IsCodeBrixHead>
+
+    <!-- CodeBrix.Platform feature defines, which the packages supply through their buildTransitive targets. This head
+         is outside the src tree and references the platform from source, so it sets them itself. -->
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_LINUX_FB;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_LINUX_FB__</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Tell MSBuild to treat .xaml files as XAML pages -->
+  <ItemGroup>
+    <Page Include="**\*.xaml" Exclude="bin\**\*.xaml;obj\**\*.xaml" />
+    <None Remove="**\*.xaml" />
+  </ItemGroup>
+
+  <!-- Shared UI files (linked from SkiaSharpViewsDemo.UI) -->
+  <Import Project="..\SkiaSharpViewsDemo.UI\SkiaSharpViewsDemo.UI.projitems" Label="Shared" />
+  <ItemGroup>
+    <ProjectReference Include="..\SkiaSharpViewsDemo.Core\SkiaSharpViewsDemo.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    SkiaSharp's native library for Linux. THE APPLICATION ADDS THIS: the SkiaSharp views package depends on SkiaSharp
+    only, and the CodeBrix.Platform heads bring CodeBrix.GraphicsCore's natives, not SkiaSharp's. The version must be
+    the SkiaSharp version the views package depends on. (Windows and macOS heads add nothing: the SkiaSharp package
+    itself depends on its natives for those two.)
+  -->
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+  </ItemGroup>
+
+  <!-- The frame buffer runtime, or its emulated twin with -p:CodeBrixFrameBufferEmulated=true. -->
+  <Import Project="..\..\..\FrameBufferRuntime.targets" />
+
+  <!--
+    XAML source generator and build tasks. The CodeBrix.Platform package brings them to a head through its
+    buildTransitive targets; they do not flow across a ProjectReference.
+  -->
+  <PropertyGroup>
+    <CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\src\SourceGenerators\Platform.UI.SourceGenerators\Platform.UI.SourceGenerators.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <UndefineProperties>TargetFramework</UndefineProperties>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="..\..\..\..\..\src\SourceGenerators\Platform.UI.SourceGenerators\Content\Platform.UI.SourceGenerators.props" />
+  <Import Project="..\..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\Content\Platform.UI.Tasks.targets" Condition="'$(SkipCodeBrixResourceGeneration)' == '' " />
+
+</Project>

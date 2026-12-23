@@ -7,7 +7,7 @@ using Windows.UI.Input;
 using Windows.Graphics.Display;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.Transport;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 using static Windows.UI.Input.PointerUpdateKind;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia; //Was previously: Uno.UI.Runtime.Skia

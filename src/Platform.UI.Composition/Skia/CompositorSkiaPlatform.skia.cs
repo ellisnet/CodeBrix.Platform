@@ -4,7 +4,7 @@
 using System;
 using System.Diagnostics;
 using Microsoft.UI.Composition;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Composition.Skia;
 

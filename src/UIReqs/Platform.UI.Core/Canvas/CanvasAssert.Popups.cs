@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using SilverAssertions;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 

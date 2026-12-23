@@ -33,8 +33,8 @@ There is no native setup at all: unlike the WebView and MediaPlayer add-ins
 there is no per-OS engine and nothing to apt install. Playback is fully managed
 via the CodeBrix.Audio.MitLicenseForever package (whose bundled
 codebrix_miniaudio backend covers Windows, Linux and macOS, x64 + arm64), so the
-add-in is live on all six heads - Windows Win32-Skia, Windows WPF-Skia, Linux
-X11, Linux Wayland, Linux FrameBuffer and macOS.
+add-in is live on every head - Linux (desktop and FrameBuffer), Windows and
+macOS.
 
 CONSUMPTION PATTERN: unlike the "invisible" WebView/MediaPlayer add-ins, this
 one follows the Lottie pattern - application code references the add-in's own
@@ -929,7 +929,7 @@ WHAT THIS PACKAGE DOES NOT DO
 WORKING EXAMPLES ON GITHUB
 ==========================
   https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/AudioPlayerDemo
-      The reference application for this package (all six heads). Its main page
+      The reference application for this package (every head). Its main page
       declares two AudioPlayer elements and a MidiPlayer, drives all five audio
       formats (WAV, MP3, Ogg Vorbis, FLAC, and Opus through the registered
       CodeBrix.Audio.Opus.BsdLicenseForever package), compressed sound effects,

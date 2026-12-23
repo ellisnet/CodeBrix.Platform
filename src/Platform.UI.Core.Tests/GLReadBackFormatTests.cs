@@ -1,7 +1,7 @@
 #nullable enable
 
 using System;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using SilverAssertions;
 using Xunit;
 

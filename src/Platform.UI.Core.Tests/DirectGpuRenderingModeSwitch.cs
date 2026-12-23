@@ -15,8 +15,7 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// <c>UseDirectGpuRenderingMode()</c> once at host build and then runs in that mode for its whole lifetime,
 /// so the shipped type has an internal <c>Enable()</c> and no way back. That is correct for an application
 /// and impossible for a test suite, which has to see both states in one process - so the private latch
-/// field is reset here by reflection, the same discipline the SkiaSharp views suite uses for
-/// DirectSkiaCanvasMode.
+/// field is reset here by reflection.
 /// </para>
 /// <para>
 /// Nothing about the shipped latch changes: it is still one-way, its <c>Enable()</c> is still internal, and

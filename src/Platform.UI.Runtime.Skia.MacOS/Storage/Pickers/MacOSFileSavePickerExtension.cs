@@ -60,7 +60,8 @@ internal class MacOSFileSavePickerExtension : IFileSavePickerExtension
 
 	public async Task<StorageFile?> PickSaveFileAsync(CancellationToken token)
 	{
-		var file = NativeCodeBrix.codebrix_pick_save_file(_prompt, _identifier, _suggestedFileName, (int)_suggestedStartLocation, _filters, _filters.Length);
-		return file is null ? null : await StorageFile.GetFileFromPathAsync(file);
+		var paths = await MacOSPickerPanel.ShowAsync((window, context) =>
+			NativeCodeBrix.codebrix_pick_save_file(window, context, _prompt, _identifier, _suggestedFileName, (int)_suggestedStartLocation, _filters, _filters.Length));
+		return paths.Length == 0 ? null : await StorageFile.GetFileFromPathAsync(paths[0]);
 	}
 }

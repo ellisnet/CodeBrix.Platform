@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+	<ItemGroup>
+		<CodeBrixRuntimeEnabledPackage Include="CodeBrix.Platform.Svg.ApacheLicenseForever" PackageBasePath="$(MSBuildThisFileDirectory)" />
+	</ItemGroup>
+
+	<!--
+	CodeBrix.Platform fork: the upstream consumer-side validation target was removed.
+	The SVG-rendering requirement is satisfied by the
+	CodeBrix.GraphicsCore.Svg.ApacheLicenseForever package, which is a declared
+	dependency of this package and needs no validation here.
+	(Upstream demanded a consumer reference to Svg.Skia, which this fork's
+	implementation no longer uses.)
+	-->
+</Project>

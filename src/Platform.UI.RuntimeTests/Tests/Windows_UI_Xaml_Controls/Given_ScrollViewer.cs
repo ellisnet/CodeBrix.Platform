@@ -1514,7 +1514,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Navigation/ScrollViewer.feature
 		[TestMethod]
 		[RunsOnUIThread]
-		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaX11)] // Flaky on Skia X11 #9080
+		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaLinux)] // Flaky on Skia X11 #9080
 #if false
 		[Ignore("Scrolling is handled by native code and InputInjector is not yet able to inject native pointers.")]
 #elif !HAS_INPUT_INJECTOR

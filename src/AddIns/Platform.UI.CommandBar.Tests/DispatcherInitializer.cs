@@ -24,6 +24,10 @@ namespace CodeBrix.Platform.UI.CommandBar.Tests;
 /// property set in a test is seen by the control's changed handler before the setter returns,
 /// rather than on some later dispatcher turn that never comes.
 /// </para>
+/// <para>
+/// It says nothing about where AWAITED work continues: that needs a synchronization context, which
+/// the parallelization settings in AssemblyInfo.cs give every test.
+/// </para>
 /// </remarks>
 internal static class DispatcherInitializer
 {

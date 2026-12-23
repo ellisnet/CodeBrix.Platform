@@ -10,8 +10,8 @@ namespace SkiaSharp.Views.Windows.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Platform (Skia): <c>SkiaSharp.Views.Windows.Skia.SKXamlCanvasSkiaPlatform</c> in CodeBrix.Platform.SkiaSharp.Views
-/// paints into a pixel buffer through a cached SKSurface and presents it through a WriteableBitmap shown by an
-/// ImageBrush background, which the framework's Skia renderer composites.
+/// paints with SkiaSharp, on the CPU, straight into the memory of a WriteableBitmap shown by an ImageBrush background.
+/// The framework composites that memory with its own Skia library (CodeBrix.GraphicsCore); no Skia object crosses over.
 /// </para>
 /// </remarks>
 internal interface ISKXamlCanvasPlatform

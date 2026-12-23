@@ -4,16 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HarfBuzzSharp;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.HarfBuzz;
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.UI;
 using CodeBrix.Platform.UI.Dispatching;
-using Buffer = HarfBuzzSharp.Buffer;
+using Buffer = CodeBrix.GraphicsCore.HarfBuzz.Buffer;
 using GlyphInfo = Microsoft.UI.Xaml.Documents.TextFormatting.GlyphInfo;
 
-using SegmentInfo = (int LeadingSpaces, int TrailingSpaces, int LineBreakLength, SkiaSharp.SKTypeface? Typeface, Microsoft.UI.Xaml.Documents.TextFormatting.FontDetails? FallbackFont, int NextStartingIndex);
+using SegmentInfo = (int LeadingSpaces, int TrailingSpaces, int LineBreakLength, CodeBrix.GraphicsCore.Skia.SKTypeface? Typeface, Microsoft.UI.Xaml.Documents.TextFormatting.FontDetails? FallbackFont, int NextStartingIndex);
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 
@@ -204,7 +204,7 @@ internal static class RunTextEngineExtensions
 		// TODO: Implement fallback font for international char segments
 
 		List<Segment> segments = new();
-		using HarfBuzzSharp.Buffer buffer = new();
+		using CodeBrix.GraphicsCore.HarfBuzz.Buffer buffer = new();
 		var fontInfo = run.GetFontInfo();
 		var defaultTypeface = fontInfo.SKFont.Typeface;
 		var defaultFont = fontInfo.Font;
@@ -387,7 +387,7 @@ internal static class RunTextEngineExtensions
 	private static readonly Func<Font, ushort> _getSpaceGlyph =
 		((Func<Font, ushort>?)(font =>
 		{
-			using var buffer = new HarfBuzzSharp.Buffer();
+			using var buffer = new CodeBrix.GraphicsCore.HarfBuzz.Buffer();
 			buffer.AddUtf8(" ");
 			buffer.GuessSegmentProperties();
 			font.Shape(buffer);

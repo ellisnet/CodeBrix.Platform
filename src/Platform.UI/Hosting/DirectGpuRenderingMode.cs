@@ -4,9 +4,8 @@ namespace CodeBrix.Platform.UI.Hosting;
 
 /// <summary>
 /// App-wide switch for the opt-in direct GPU rendering mode - EXPERIMENTAL. When enabled, it lets add-ins
-/// that produce GPU content composite it directly on the head's GPU device where the head offers one
-/// (Vulkan or Metal renderers), instead of reading frames back to the processor; heads without such a
-/// renderer ignore it.
+/// that produce GPU content composite it directly on the head's GPU device where the head offers one,
+/// instead of reading frames back to the processor; heads that draw in software ignore it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,11 +16,9 @@ namespace CodeBrix.Platform.UI.Hosting;
 /// nothing changes: every add-in keeps its read-back path and every head keeps its default renderer.
 /// </para>
 /// <para>
-/// When it is on and the application made no explicit renderer choice for the X11 head, the X11 head
-/// tries its Vulkan renderer first and falls back to its normal OpenGL/software chain if Vulkan cannot be
-/// created. The Wayland head already renders with Vulkan by default; the macOS head renders with Metal by
-/// default. An add-in that cannot use the head's device (no GPU renderer, or anything on the direct path
-/// fails) falls back to its read-back path on its own.
+/// It does not choose the head's renderer: the Linux, Windows and macOS heads draw on the GPU by default
+/// whether it is on or not. An add-in that cannot use the head's device (the head draws in software, or
+/// anything on the direct path fails) falls back to its read-back path on its own.
 /// </para>
 /// <para>
 /// The switch is process-wide by design; there is intentionally no per-element override, so an app is

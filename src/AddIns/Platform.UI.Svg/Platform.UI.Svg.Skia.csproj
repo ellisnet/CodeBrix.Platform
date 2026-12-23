@@ -4,7 +4,7 @@
 	[assembly: ApiExtension] that registers SvgProvider as the framework's ISvgProvider - the XAML source generator of
 	an application finds it in this referenced assembly and emits the registration) and the package id. SvgProvider and
 	the drawing are in CodeBrix.Platform.UI.Svg.Core (Platform.UI.Svg.Core.csproj), which the package carries beside
-	this assembly (build/nuget/Platform.WinUI.Svg.nuspec).
+	this assembly (build/nuget/Platform.UI.Svg.nuspec).
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
@@ -19,13 +19,12 @@
 		<RootNamespace>CodeBrix.Platform.UI.Svg</RootNamespace>
 
 		<!-- PackageId is NOT the assembly name: this project never packs itself (its package is
-		     built from build/nuget/Platform.WinUI.Svg.nuspec by build/CodeBrix.Platform.Build.csproj),
+		     built from build/nuget/Platform.UI.Svg.nuspec by build/CodeBrix.Platform.Build.csproj),
 		     so the only thing PackageId governs is how another project in this repository that takes
 		     a ProjectReference to it resolves its package dependency. That has to be the PUBLISHED
 		     id, the one the nuspec and build/nuget/package-dependency-map.json both name - otherwise
 		     a referencing package (the CommandBar add-in, whose SVG icons make the Svg add-in a hard
-		     dependency) would ship a dependency on an id that has never been published. Same
-		     arrangement as Platform.WinUI.Graphics3DGL.csproj, for the VideoPlayer add-in. -->
+		     dependency) would ship a dependency on an id that has never been published. -->
 		<PackageId>CodeBrix.Platform.Svg.ApacheLicenseForever</PackageId>
 
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
@@ -42,15 +41,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="CodeBrix.SkiaSvg.MitLicenseForever" Version="1.0.340.514" />
+		<PackageReference Include="CodeBrix.GraphicsCore.Svg.ApacheLicenseForever" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="Platform.UI.Svg.Core.csproj" />
 		<ProjectReference Include="..\..\Platform.Foundation\Platform.Foundation.Core.csproj" />
 		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Skia.csproj" />
-		<ProjectReference Include="..\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
-		<ProjectReference Include="..\Platform.WinUI.Graphics2DSK\Platform.WinUI.Graphics2DSK.Core.csproj" />
 	</ItemGroup>
 
 	<Target Name="_CodeBrixUISvgOverrideNuget" AfterTargets="AfterBuild" DependsOnTargets="BuiltProjectOutputGroup" Condition="'$(CodeBrixNugetOverrideVersion)'!=''">

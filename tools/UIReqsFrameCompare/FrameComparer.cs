@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 namespace UIReqsFrameCompare
 {

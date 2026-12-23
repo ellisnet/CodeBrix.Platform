@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Schema;
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 
 using CodeBrix.Platform.UI.AdvancedTextEdit.Utils;
 using CodeBrix.Platform.UI.TextLayout;

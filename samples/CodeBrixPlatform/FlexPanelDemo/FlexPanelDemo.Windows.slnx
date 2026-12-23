@@ -24,9 +24,7 @@
   </Folder>
   <Folder Name="/Platform/Runtime/">
     <Project Path="../../../src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32/Platform.UI.Runtime.Skia.Win32.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Win32.Support/Platform.UI.Runtime.Skia.Win32.Support.csproj" />
-    <Project Path="../../../src/Platform.UI.Runtime.Skia.Wpf/Platform.UI.Runtime.Skia.Wpf.csproj" />
+    <Project Path="../../../src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
   </Folder>
   <Folder Name="/Platform/Source Generators/">
     <Project Path="../../../src/SourceGenerators/System.Xaml/Platform.Xaml.csproj" />
@@ -42,7 +40,6 @@
     <Project Path="../../../src/Platform.Analyzers/Platform.Analyzers.csproj" />
   </Folder>
   <Project Path="FlexPanelDemo.Core/FlexPanelDemo.Core.csproj" />
+  <Project Path="FlexPanelDemo.Windows/FlexPanelDemo.Windows.csproj" />
   <Project Path="FlexPanelDemo.UI/FlexPanelDemo.UI.shproj" Id="8c7ba0df-f60d-4231-8802-d3dbd2f2aa06" />
-  <Project Path="FlexPanelDemo.Win32Skia/FlexPanelDemo.Win32Skia.csproj" />
-  <Project Path="FlexPanelDemo.WinWpfSkia/FlexPanelDemo.WinWpfSkia.csproj" />
 </Solution>

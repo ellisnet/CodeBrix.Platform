@@ -12,7 +12,7 @@ using Windows.UI.ViewManagement;
 using CodeBrix.Platform.UI.Hosting;
 using CodeBrix.Platform.UI.Xaml.Controls.Extensions;
 using CodeBrix.Platform.UI.Xaml.Core;
-using CodeBrix.Platform.WinUI.Runtime.Skia.Linux.FrameBuffer.UI;
+using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.UI;
 
 namespace CodeBrix.Platform.UI.Runtime.Skia.SoftwareKeyboard;
 

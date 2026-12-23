@@ -49,7 +49,7 @@
 	machine and stay in the same version-locked set — e.g. the .MacOS package,
 	whose native dylib can only be built on Apple Silicon. Building it there with
 	-p:BuildVersion=<the Windows run's version> keeps its sibling dependencies
-	(aggregate / base runtime / FrameBuffer) pinned to that already-published
+	(aggregate / base runtime) pinned to that already-published
 	version, so publishing ONLY the rebuilt .MacOS package still restores cleanly.
 	(The Condition below makes the date-stamp a fallback; an explicitly supplied
 	BuildVersion wins.)
@@ -91,11 +91,10 @@
 	token in their <version>; SkiaSharp.Views uses a literal pinned version.
 	-->
 	<ItemGroup>
-		<_Nuspec Include="$(_NuspecDir)\Platform.WinUI.nuspec" />
-		<_Nuspec Include="$(_NuspecDir)\Platform.WinUI.Graphics2DSK.nuspec" />
-		<_Nuspec Include="$(_NuspecDir)\Platform.WinUI.Graphics3DGL.nuspec" />
-		<_Nuspec Include="$(_NuspecDir)\Platform.WinUI.Lottie.nuspec" />
-		<_Nuspec Include="$(_NuspecDir)\Platform.WinUI.Svg.nuspec" />
+		<_Nuspec Include="$(_NuspecDir)\Platform.UI.nuspec" />
+		<_Nuspec Include="$(_NuspecDir)\Platform.UI.Graphics3DGL.nuspec" />
+		<_Nuspec Include="$(_NuspecDir)\Platform.UI.Lottie.nuspec" />
+		<_Nuspec Include="$(_NuspecDir)\Platform.UI.Svg.nuspec" />
 		<_Nuspec Include="$(_NuspecDir)\CodeBrix.Platform.SkiaSharp.Views.nuspec" />
 	</ItemGroup>
 
@@ -113,16 +112,15 @@
 		     package dependency is Graphics3DGL at the family version; the head is a compile-time reference. -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.PlayTest.OpenGL\Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
 		<!-- The PlayTest WebGPU provider (CodeBrix.Platform.PlayTest.WebGpu.ApacheLicenseForever) ships with the
-		     PlayTest head the same way: real WebGPU devices for PlayTests of WebGpu add-in applications. Its one
-		     package dependency is the WebGpu add-in at the family version; the head is a compile-time reference. -->
+		     PlayTest head the same way: real WebGPU devices for PlayTests of WebGpu add-in applications. It
+		     depends on the WebGpu add-in at the family version and on CodeBrix.GraphicsCore; the head is a
+		     compile-time reference. -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.PlayTest.WebGpu\Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Win32\Platform.UI.Runtime.Skia.Win32.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Wpf\Platform.UI.Runtime.Skia.Wpf.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Windows\Platform.UI.Runtime.Skia.Windows.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux\Platform.UI.Runtime.Skia.Linux.csproj" />
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer\Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.X11\Platform.UI.Runtime.Skia.X11.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Wayland\Platform.UI.Runtime.Skia.Wayland.csproj" />
 
 		<!-- The WebView AddIn (CodeBrix.Platform.WebView.ApacheLicenseForever) ships with every
 		     family release. -->
@@ -132,7 +130,7 @@
 		     family release: the XAML-declarable AudioPlayer and MidiPlayer elements and the
 		     fire-and-forget SoundEffect class, backed by the CodeBrix.Audio.MitLicenseForever nuget
 		     (fully managed WAV/MP3/Ogg Vorbis/FLAC plus SoundFont, SFZ and Decent Sampler
-		     synthesis, with a bundled miniaudio device backend), live on all six heads including
+		     synthesis, with a bundled miniaudio device backend), live on every head including
 		     macOS. The Opus codec and the ModestSynth oscillator/effect add-on stay OUT of the
 		     dependency graph: both are packages the consuming application references and
 		     registers. -->
@@ -141,38 +139,30 @@
 		<!-- The VideoPlayer AddIn (CodeBrix.Platform.VideoPlayer.ApacheLicenseForever) ships with every
 		     family release: the XAML-declarable VideoPlayer element, backed by the
 		     CodeBrix.VideoPlayback.MitLicenseForever nuget (managed WebM/Matroska and .cbv reading,
-		     demultiplexing, A/V sync, and the drawing-free rendering vocabulary), live on all six
-		     heads including macOS. The composing presenter and its colour shader are the add-in's
-		     OWN code (Internal/VideoPresenter.cs), compiled against the family's SkiaSharp pin: the
-		     engine's companion CodeBrix.VideoPlayback.Skia package pins its own SkiaSharp, and this
-		     family ships one SkiaSharp for everything, so that package must never become a
-		     dependency here. It ALSO ProjectReferences the
-		     Graphics3DGL AddIn - the first add-in to add-in reference in this repository - which is
-		     what gives it the off-screen GPU Skia context (SkiaGpuContext) with no wiring in the
-		     consuming application; that reference packs as a dependency on
-		     CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever at the family version, which is why
-		     Graphics3DGL's PackageId had to become its PUBLISHED id (see its csproj). AV1 decoding
+		     demultiplexing, A/V sync, and the drawing-free rendering vocabulary), live on every
+		     head including macOS. The composing presenter and its colour shader come from the
+		     engine's CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever nuget, which composes on
+		     the head's own GPU device; its SkiaSharp sibling, CodeBrix.VideoPlayback.Skia, must
+		     never become a dependency here.
+		     AV1 decoding
 		     (Dav1d, BSD-2) and Opus (BSD-3) are deliberately NOT dependencies - the application
 		     references and registers those itself. -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
 
 		<!-- The WebGpu AddIn (CodeBrix.Platform.WebGpu.ApacheLicenseForever) ships with every family release:
 		     the XAML-declarable WebGpuRenderView element - a frame protocol (BeginFrame/EndFrame on any one
-		     thread) with Continuous, OnDemand and Manual drivers, IWebGpuRenderer, a SkiaSharp overlay, and a
-		     native-module hand-off - on every Skia head through its Readback render path, backed by the
-		     CodeBrix.WebGpu.Skia.MitLicenseForever nuget (which brings CodeBrix.WebGpu.Native and the wgpu
-		     engine's natives for every runtime identifier). Its package dependencies are exactly
-		     CodeBrix.Platform, CodeBrix.WebGpu.Skia and SkiaSharp at the family pin; the add-in's Core assembly
-		     rides INSIDE the package (../AddIn.CorePackaging.targets). CodeBrix.WebGpu.Graphics stays OUT of the
-		     dependency graph: that higher layer is the application's choice and composes with the view through
+		     thread) with Continuous, OnDemand and Manual drivers, IWebGpuRenderer, a Skia overlay, and a
+		     native-module hand-off - on every Skia head through its Readback render path, and on the head's own
+		     device where it has one, backed by the WebGPU of CodeBrix.GraphicsCore (whose natives come with the
+		     head). Its package dependencies are exactly CodeBrix.Platform and CodeBrix.GraphicsCore; the add-in's
+		     Core assembly rides INSIDE the package (../AddIn.CorePackaging.targets). CodeBrix.GraphicsCore.Graphics3D
+		     stays OUT of the dependency graph: that higher layer is the application's choice and composes with the view through
 		     the WebGpu sharing contracts. -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.WebGpu\Platform.UI.WebGpu.Skia.csproj" />
 
 		<!-- The MediaPlayer AddIn (CodeBrix.Platform.MediaPlayer.LgplLicenseForever) ships with every
-		     family release: one windowing-agnostic vmem package for the Win32, WPF, X11, Wayland, and
-		     FrameBuffer heads (macOS uses its built-in AVFoundation support). (The legacy
-		     Platform.UI.MediaPlayer.Skia.X11 / .Win32 AddIns are deliberately NOT listed - they use
-		     native child-window embedding, are superseded by this AddIn, and must never be published.) -->
+		     family release: one windowing-agnostic vmem package for the Linux, Windows and
+		     FrameBuffer heads (macOS uses its built-in AVFoundation support). -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.MediaPlayer.Skia\Platform.UI.MediaPlayer.Skia.csproj" />
 
 		<!-- The TextLayout AddIn (CodeBrix.Platform.TextLayout.ApacheLicenseForever) ships with every
@@ -218,7 +208,7 @@
 		     application's own fonts via the text engine's FontDetailsCache (never system fonts),
 		     which since the text-engine home change it reaches in the TextLayout AddIn (a package
 		     dependency); the plotting engine comes in as a versioned package dependency and
-		     shapes its own text through SkiaSharp.HarfBuzz. -->
+		     shapes its own text through the HarfBuzz of CodeBrix.GraphicsCore. -->
 		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.PlotterView\Platform.UI.PlotterView.Skia.csproj" />
 
 		<!-- The AppSettings AddIn (CodeBrix.Platform.AppSettings.ApacheLicenseForever) ships with
@@ -288,9 +278,11 @@
 		<!--
 		THE GATE. Verifies every produced nuspec-driven package against the project(s) it packs:
 		a package may never declare a dependency version different from the PackageReference
-		version chosen in the .csproj, may not omit a dependency a packed project references, and
-		must agree with the SkiaSharp / HarfBuzzSharp hard lock. A failure here fails the pack, so
-		a mismatched package set can never reach nuget.org.
+		version chosen in the .csproj, and may not omit a dependency a packed project references.
+		It then looks into EVERY produced package: none but CodeBrix.Platform.SkiaSharp.Views may use
+		SkiaSharp, none may use HarfBuzzSharp or CodeBrix.WebGpu, and one whose assemblies use
+		CodeBrix.GraphicsCore must declare it. A failure here fails the pack, so a mismatched package
+		set can never reach nuget.org.
 
 		This does NOT check whether any version is the newest available - choosing versions is the
 		maintainer's job, done in Visual Studio. The gate never contacts a package feed.

@@ -9,6 +9,8 @@
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<!-- The SDL3 host (Sdl/) calls SDL through pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -34,6 +36,13 @@
 
 	<Import Project="../targetframework-override.props" />
 	
+	<ItemGroup>
+		<!-- The core package and CodeBrix.GraphicsCore bring them anyway; named because the SDL3 host and its renderers
+		     use both directly. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Sdl3.ZlibLicenseForever" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.Foundation\Platform.Foundation.Core.csproj" TreatAsPackageReference="false" PrivateAssets="all" />
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Skia.csproj" />

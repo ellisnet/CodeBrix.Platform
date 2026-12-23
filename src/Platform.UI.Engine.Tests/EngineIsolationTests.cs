@@ -30,7 +30,7 @@ public class EngineIsolationTests
 			"CodeBrix.Platform.UI",
 			"CodeBrix.Platform.UI.TextLayout",
 			"CodeBrix.Platform.UI.Runtime.Skia",
-			"SkiaSharp",
+			"CodeBrix.GraphicsCore",
 			"System.Private.CoreLib",
 		};
 

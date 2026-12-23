@@ -62,10 +62,6 @@
 		<ProjectReference Include="..\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\AddIns\Platform.WinUI.Graphics2DSK\Platform.WinUI.Graphics2DSK.Core.csproj" />
-	</ItemGroup>
-
 	<PropertyGroup>
 		<CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>
 	</PropertyGroup>

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Editing;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Utils;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using Windows.Foundation;
 
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;

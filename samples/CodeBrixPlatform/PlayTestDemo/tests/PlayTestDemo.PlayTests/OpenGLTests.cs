@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
-using CodeBrix.Platform.WinUI.Graphics3DGL;
+using CodeBrix.Platform.UI.Graphics3DGL;
 using PlayTestDemo.Views;
 using SilverAssertions;
 using Windows.UI;
@@ -9,20 +9,17 @@ using Xunit;
 
 namespace PlayTestDemo.PlayTests;
 
-// OpenGL content has no visual tree to assert on: these tests measure the canvases' pixels, captured in the
+// OpenGL content has no visual tree to assert on: these tests measure the canvas's pixels, captured in the
 // running test, with PixelStats - the structure of the picture, never a comparison with a saved image.
 public sealed partial class ApplicationTests
 {
-    // The lit square's canvas is cleared to 0.1 grey; the circle's canvas to white.
+    // The lit square's canvas is cleared to 0.1 grey.
     private static readonly Color GLBackground = Color.FromArgb(255, 26, 26, 26);
-    private static readonly Color SkiaBackground = Color.FromArgb(255, 255, 255, 255);
-    private static readonly Color CircleBlue = Color.FromArgb(255, 0, 0x50, 0xC8);
 
     private async Task<OpenGLView> OpenOpenGLAsync()
     {
         await Button("Try OpenGL").ClickAsync();
         await Expect(Page.GetByTestId("GLStatus")).ToHaveTextAsync("OpenGL: initialized");
-        await Expect(Page.GetByTestId("SkiaGLStatus")).ToHaveTextAsync("GPU Skia: initialized");
         return await Page.EvaluateAsync(() => (OpenGLView)fixture.View.Content);
     }
 
@@ -88,29 +85,5 @@ public sealed partial class ApplicationTests
         var centre = after.Centroid(GLBackground);
         centre.Value.X.Should().BeApproximately(180, 3);
         centre.Value.Y.Should().BeApproximately(180, 3);
-    }
-
-    [Fact]
-    public async Task GPU_Skia_canvas_draws_the_circle()
-    {
-        var view = await OpenOpenGLAsync();
-        (await Page.EvaluateAsync(() => view.Circle.IsGpuInitialized)).Should().Be(true);
-
-        var canvas = await CanvasAsync("SkiaGLCanvas");
-        canvas.IsBlank.Should().BeFalse(canvas.ToString());
-        canvas.DistinctColorCount.Should().BeGreaterThan(2, "a blue circle, anti-aliased, on white");
-        // A circle of radius 90 on a 360-pixel square: pi/16 of it.
-        canvas.Coverage(CircleBlue).Should().BeInRange(0.18, 0.21);
-        var bounds = canvas.Bounds(SkiaBackground);
-        bounds.Value.X.Should().BeCloseTo(90, 2u);
-        bounds.Value.Y.Should().BeCloseTo(90, 2u);
-        bounds.Value.Width.Should().BeCloseTo(180, 2u);
-        bounds.Value.Height.Should().BeCloseTo(180, 2u);
-        var centre = canvas.Centroid(SkiaBackground);
-        centre.Value.X.Should().BeApproximately(180, 2);
-        centre.Value.Y.Should().BeApproximately(180, 2);
-        canvas.MirrorSymmetry(PixelAxis.Vertical).Should().BeGreaterThan(0.99);
-        canvas.MirrorSymmetry(PixelAxis.Horizontal).Should().BeGreaterThan(0.99);
-        canvas.LuminanceVariance().Should().BeGreaterThan(0);
     }
 }

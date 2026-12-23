@@ -76,7 +76,7 @@ void codebrix_mediaplayer_set_volume(UNOMediaPlayer *media, float volume);
 void codebrix_mediaplayer_pause(UNOMediaPlayer *media);
 void codebrix_mediaplayer_play(UNOMediaPlayer *media);
 void codebrix_mediaplayer_stop(UNOMediaPlayer *media);
-void codebrix_mediaplayer_toggle_muted(UNOMediaPlayer *media);
+void codebrix_mediaplayer_toggle_mute(UNOMediaPlayer *media);
 void codebrix_mediaplayer_step_by(UNOMediaPlayer *media, int32_t frames);
 
 @interface UNOMediaPlayerView : NSView<UNONativeElement>

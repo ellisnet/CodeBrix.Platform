@@ -10,7 +10,7 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <TextBlock Text="Models: CodeBrix.WebGpu.Graphics drawing glTF models straight into the view" FontSize="20" />
+    <TextBlock Text="Models: CodeBrix.GraphicsCore.Graphics3D drawing glTF models straight into the view" FontSize="20" />
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
       <TextBlock x:Name="Status" Text="Waiting for a device" VerticalAlignment="Center" AutomationProperties.AutomationId="ModelsStatus" />
       <TextBlock Text="Turn the camera" VerticalAlignment="Center" Margin="24,0,0,0" />

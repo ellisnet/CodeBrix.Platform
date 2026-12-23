@@ -85,7 +85,7 @@ public class ResourcesGenerationTask_v0 : Task
 		if (language == null)
 		{
 			// TODO: Add support for resources without a language qualifier
-			TraceWarning("UNOB0003", $"Ignoring resource {resource.ItemSpec}, could not determine the language");
+			TraceWarning("CBXB0003", $"Ignoring resource {resource.ItemSpec}, could not determine the language");
 			yield break;
 		}
 
