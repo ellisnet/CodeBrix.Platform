@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.GraphicsCore.WebGpu.Native;
 
@@ -55,4 +56,24 @@ internal interface IHeadGraphiteDevice : IWebGpuDeviceSource
 	/// images draw on it too.
 	/// </summary>
 	SKGraphiteRecorder? Recorder { get; }
+
+	/// <summary>
+	/// Raised before the head gives up or destroys a GPU device, with the Graphite context of that device: after a loss,
+	/// when the head changes to the software renderer, and when the application ends. A window that closes is not one of
+	/// these; the device is the process's.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// For a consumer that uses the device from a thread of its own. Destroying a device frees the memory such a thread may
+	/// be writing into, so the consumer stops that work, and has it stopped when it returns. One that uses the device in
+	/// paint callbacks only needs none of this.
+	/// </para>
+	/// <para>
+	/// Raised on the head's main thread, between two frames. The device and the context still exist during the call, except
+	/// that work on a lost device has no effect. A handler lets go of what it made with that context and returns; it does
+	/// not draw, and waits for nothing but its own threads. After a loss the windows may be on a new device already: compare
+	/// the context with the one in use. The device the window has afterwards is asked for as ever, at the next paint.
+	/// </para>
+	/// </remarks>
+	event Action<SKGraphiteContext>? DeviceGoingAway;
 }

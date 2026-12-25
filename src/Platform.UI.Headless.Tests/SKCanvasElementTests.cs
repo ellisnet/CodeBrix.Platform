@@ -368,5 +368,11 @@ public class SKCanvasElementTests
 		public BackendType Backend => BackendType.Undefined;
 
 		public bool HasUncapturedErrorHandler => false;
+
+		public event Action<SKGraphiteContext>? DeviceGoingAway
+		{
+			add { }
+			remove { }
+		}
 	}
 }

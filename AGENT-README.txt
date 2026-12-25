@@ -211,7 +211,8 @@ API, usage and pitfalls.
       see src/AddIns/Platform.UI.TextLayout/AGENT-README.txt
   CodeBrix.Platform.VideoPlayer.ApacheLicenseForever       Apache-2.0
       VideoPlayer - AV1 video from WebM/Matroska and .cbv files, on all heads,
-      on the GPU where the head can give one. AV1 and Opus decoding arrive as
+      on the GPU where the head can give one, off the UI thread unless told
+      otherwise (ComposeOffThread). AV1 and Opus decoding arrive as
       separate packages the application registers.
       see src/AddIns/Platform.UI.VideoPlayer.Skia/AGENT-README.txt
   CodeBrix.Platform.WebGpu.ApacheLicenseForever            Apache-2.0
@@ -1003,7 +1004,19 @@ builder. Builder calls are chainable and return the builder.
       console's DRM master, the application runs the same way when it is
       started over SSH. GPU content still works off screen: a GLCanvasElement
       renders with the board's OpenGL ES driver and its picture is copied into
-      the frame.
+      the frame. The application draws into the part of the device's memory that
+      the device reports as visible (its x and y offset), and never moves it.
+
+    - NO USABLE DEVICE. A frame buffer that is missing, may not be opened or
+      has a pixel format the head cannot draw ends the process before the
+      application object is created: one message in the log and on standard
+      error (the device, the system's reason, what to check) and exit code 1.
+      host.Run() does not return then.
+
+    - THE CONSOLE'S CARET is hidden while the application runs, and shown again
+      when it ends: when Main returns, on Application.Exit(),
+      Environment.Exit(), SIGTERM and SIGINT, and after an unhandled exception.
+      SIGKILL leaves it hidden; "setterm --cursor on" at that console shows it.
 
     - PICKERS AND KEYBOARD are opt-in. Without EnableFileOpenPicker /
       EnableFileSavePicker / EnableFolderPicker the standard
@@ -2238,6 +2251,8 @@ LINUX (framebuffer):
     The process needs read/write access to the framebuffer device and the
     input devices - typically the "video" and "input" groups on a
     Debian-family system - and a getty must not be fighting for the console.
+    Without a usable framebuffer device the process ends at once, with a
+    message on standard error and exit code 1.
   - Input: libinput (touch, mouse, keyboard); libxkbcommon keymaps. Touch
     works with no configuration; a touch-only device wants DisableMouseCursor().
   - Pickers, on-screen keyboard and clipboard are opt-in builder calls (see
@@ -2849,10 +2864,10 @@ exist nowhere else in this guide: they are the old ones.
     adds that "using"; a lambda on Composing only needs a rebuild. SKCanvas and
     SKImage in the API are CodeBrix.GraphicsCore.Skia's (see 5). The package no
     longer brings Graphics3DGL along: an application that also uses
-    GLCanvasElement references that add-in itself. With RenderPath = GpuAuto a
-    video the graphics device cannot compose, such as a picture larger than its
-    largest texture, now raises MediaFailed instead of playing on the processor:
-    set RenderPath = Cpu for it.
+    GLCanvasElement references that add-in itself. New: ComposeOffThread. On the
+    graphics path the picture is composed on a thread of the player's own by
+    default; false composes it on the UI thread, inside the window's paint. An
+    application needs to change nothing for it.
 
 11. TESTS. A test that decodes PlayTest screenshots with SKBitmap uses
     CodeBrix.GraphicsCore.Skia for it. A test project without a head references

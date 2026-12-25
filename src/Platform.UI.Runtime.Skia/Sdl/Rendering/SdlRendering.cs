@@ -1,3 +1,4 @@
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Composition.Skia;
 using CodeBrix.Platform.UI.Hosting;
@@ -39,6 +40,9 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 		Environment.GetEnvironmentVariable(RendererSelection.WaylandNoGpuVariable),
 		host.VideoDriver == "wayland");
 
+	/// <summary>See <see cref="Graphics.IHeadGraphiteDevice.DeviceGoingAway"/>. It is about the device, whichever window asks.</summary>
+	internal event Action<SKGraphiteContext>? DeviceGoingAway;
+
 	/// <summary>Settles which renderer is tried first. Called once, when SDL's video driver is known.</summary>
 	internal void Start()
 	{
@@ -71,7 +75,7 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 			return new SoftwareWindowRenderer();
 		}
 
-		_gpu = SdlGpuDevice.TryCreate(window, host.Wake, out var firstSurface, out var failedStep, out var failure);
+		_gpu = SdlGpuDevice.TryCreate(window, host.Wake, AnnounceDeviceGoingAway, out var firstSurface, out var failedStep, out var failure);
 		if (_gpu is not null)
 		{
 			return new GraphiteWindowRenderer(_gpu, firstSurface!);
@@ -80,6 +84,24 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 		_isGpuGivenUp = true;
 		this.LogWarn()?.Warn($"GPU rendering is not available ({failedStep}: {failure}); using the software renderer.");
 		return new SoftwareWindowRenderer();
+	}
+
+	/// <summary>Tells the add-ins that a device is about to go. Called by the device itself.</summary>
+	/// <param name="context">The device's Graphite context.</param>
+	internal void AnnounceDeviceGoingAway(SKGraphiteContext context)
+	{
+		foreach (var listener in DeviceGoingAway?.GetInvocationList() ?? [])
+		{
+			try
+			{
+				((Action<SKGraphiteContext>)listener)(context);
+			}
+			catch (Exception e)
+			{
+				// The device goes all the same, and the others have to know.
+				this.LogError()?.Error("An add-in failed to let go of the GPU device.", e);
+			}
+		}
 	}
 
 	/// <summary>Records that a window's frame went to the GPU.</summary>

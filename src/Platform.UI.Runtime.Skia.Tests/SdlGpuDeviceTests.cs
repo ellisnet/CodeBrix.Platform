@@ -137,6 +137,51 @@ public sealed class SdlGpuDeviceTests : IDisposable
 		gpu.IsUsable.Should().BeFalse();
 	}
 
+	[Fact]
+	public void the_device_says_so_once_before_it_goes_while_it_can_still_be_used()
+	{
+		//Arrange
+		var said = 0;
+		var couldBeUsed = false;
+		SKGraphiteContext? named = null;
+		SdlGpuDevice? gpu = null;
+		gpu = SdlGpuDevice.TryCreateWithoutWindow(static () => { }, out var reason, context =>
+		{
+			said++;
+			named = context;
+			using var image = Plain(SKColors.Red);
+			couldBeUsed = gpu!.IsUsable && Draw(gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default)) == SKColors.Red;
+		});
+		gpu.Should().NotBeNull(reason);
+		var expected = gpu!.Graphite;
+
+		//Act
+		gpu.Dispose();
+		gpu.Dispose();
+
+		//Assert
+		said.Should().Be(1);
+		couldBeUsed.Should().BeTrue();
+		ReferenceEquals(named, expected).Should().BeTrue();
+	}
+
+	[Fact]
+	public void an_add_in_that_fails_does_not_keep_the_others_from_hearing_that_the_device_goes()
+	{
+		//Arrange
+		using var rendering = new SdlRendering(null!);
+		var heard = 0;
+		rendering.DeviceGoingAway += _ => heard++;
+		rendering.DeviceGoingAway += static _ => throw new InvalidOperationException("on purpose");
+		rendering.DeviceGoingAway += _ => heard++;
+
+		//Act
+		rendering.AnnounceDeviceGoingAway(_gpu.Graphite);
+
+		//Assert
+		heard.Should().Be(2);
+	}
+
 	private static SdlGpuDevice Create()
 		=> SdlGpuDevice.TryCreateWithoutWindow(static () => { }, out var reason) ?? throw new InvalidOperationException(reason);
 

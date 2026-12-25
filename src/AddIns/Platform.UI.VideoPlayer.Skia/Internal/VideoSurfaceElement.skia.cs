@@ -159,6 +159,18 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 		}
 	}
 
+	/// <summary>Whether paints ask a live source for the picture now.</summary>
+	internal bool IsLive
+	{
+		get
+		{
+			lock (_frameGate)
+			{
+				return _live is not null;
+			}
+		}
+	}
+
 	/// <summary>
 	/// Drops the current frame (when the source changes, say), so a stale picture is not left on
 	/// screen.

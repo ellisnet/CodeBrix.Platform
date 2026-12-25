@@ -639,8 +639,8 @@ namespace Microsoft.UI.Xaml.Controls
 			{
 				if (children[i] is IFrameworkElement child && string.Equals(child.Name, name, StringComparison.Ordinal))
 				{
-					//A deferred part is realized by its parent's own FindName
-					return child is ElementStub ? root.FindName(name) ?? child : child;
+					//A deferred part is realized by its parent's own FindName (the placeholder itself is never the answer)
+					return child is ElementStub ? root.FindName(name) : child;
 				}
 			}
 
@@ -658,12 +658,11 @@ namespace Microsoft.UI.Xaml.Controls
 		private static System.Collections.Generic.List<DependencyObject> GetTemplateChildren(IFrameworkElement element)
 		{
 			var children = new System.Collections.Generic.List<DependencyObject>();
-			var parent = element as DependencyObject;
-			var count = VisualTreeHelper.GetChildrenCount(parent);
 
-			for (var i = 0; i < count; i++)
+			//VisualTreeHelper's GetChildrenCount and GetChild leave out the placeholder of a deferred part (ElementStub);
+			//GetChildren lists it, and the walk must see it to find the part
+			foreach (var child in VisualTreeHelper.GetChildren(element as DependencyObject))
 			{
-				var child = VisualTreeHelper.GetChild(parent, i);
 				var isPresentedContent =
 					(element is ContentPresenter presenter && ReferenceEquals(presenter.Content, child))
 					|| (element is ContentControl contentControl && ReferenceEquals(contentControl.Content, child));
@@ -675,7 +674,7 @@ namespace Microsoft.UI.Xaml.Controls
 			}
 
 			//A popup's child is part of the template that holds the popup (FindName searches it too)
-			if (count == 0 && element is Controls.Primitives.Popup { Child: { } popupChild })
+			if (children.Count == 0 && element is Controls.Primitives.Popup { Child: { } popupChild })
 			{
 				children.Add(popupChild);
 			}

@@ -63,3 +63,24 @@ Scenario: A disabled ComboBox does not open
 	Then the ComboBox "picker" is closed
 	And no popup is open
 	And the region of "picker" in frame "after" is unchanged from frame "before"
+
+Scenario: An editable ComboBox has a text box that takes the keyboard
+	Given the application shows a ComboBox named "picker" with:
+		| Property   | Value              |
+		| Width      | 260                |
+		| IsEditable | True               |
+		| ItemLabels | Alpha, Beta, Gamma |
+	When the keyboard focus is given to "picker"
+	Then "EditableText" has keyboard focus
+	When the text "Beta" is typed
+	Then the Text of "EditableText" is "Beta"
+
+Scenario: Tapping the arrow of an editable ComboBox opens its drop-down
+	Given the application shows a ComboBox named "picker" with:
+		| Property   | Value              |
+		| Width      | 260                |
+		| IsEditable | True               |
+		| ItemLabels | Alpha, Beta, Gamma |
+	When "DropDownOverlay" is tapped
+	Then the ComboBox "picker" is open
+	And the ComboBox "picker" holds 3 items

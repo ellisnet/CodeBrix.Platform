@@ -53,6 +53,13 @@ internal sealed class HeadGraphiteDevice(SdlWindow window) : IHeadGraphiteDevice
 	/// <inheritdoc />
 	public bool HasUncapturedErrorHandler => Current is not null;
 
+	/// <inheritdoc />
+	public event Action<SKGraphiteContext>? DeviceGoingAway
+	{
+		add => window.Host.Rendering.DeviceGoingAway += value;
+		remove => window.Host.Rendering.DeviceGoingAway -= value;
+	}
+
 	private SdlGpuDevice? Current => window.Renderer is GraphiteWindowRenderer { Gpu: { IsUsable: true } gpu } ? gpu : null;
 
 	/// <summary>The object for the window of a root. A window drawn in software has none.</summary>

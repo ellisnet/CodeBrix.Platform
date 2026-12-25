@@ -31,13 +31,22 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 /// previous picture is disposed by the surface element under its own gate, and its buffer is freed or reused only once
 /// Skia - including a recorded window frame replayed later - has let go of it.</item>
 /// <item><b>On the graphics device</b> - the head's own, handed out by <see cref="IHeadGraphiteDevice"/> - the tick only
-/// asks for a paint, and the frame is composed INSIDE that paint (<see cref="PaintLive"/>), on the Graphite context the
-/// window itself is drawn with. The presenter submits each composition through a recorder of its own, so the finished
-/// picture is on the device before the head submits the window frame that shows it. The picture never leaves the device,
-/// and no frame is composed that no paint asked for.</item>
+/// asks for a paint (<see cref="PaintLive"/>), and the paint draws the picture. The picture never leaves the device. Who
+/// composes it is the application's choice (<see cref="ComposeOffThread"/>):
+/// <list type="bullet">
+/// <item><b>Off the UI thread</b>, the default: the presenter composes on a thread of its own and asks for the tick when a
+/// picture is finished; the paint hands its recorded work to the head's context, which submits it with the window frame.
+/// With a layer or a <see cref="VideoPlayer.Composing"/> handler, and for a picture that is not ready when a window is
+/// painted for the first time in a while, the frame is composed inside the paint.</item>
+/// <item><b>On the window's recorder</b>: the frame is composed inside the paint, with the very recorder the window itself is
+/// drawn with. Nothing is submitted here: the head submits the recorder once per window frame. Composing in the tick
+/// instead would pile uploads into that recorder whenever the window is not being drawn (minimised, covered).</item>
+/// </list></item>
 /// <item>The head's device is looked up on the first frame after the element is loaded and has a live XamlRoot, and
 /// asked again on every frame whether it is there: a device that is lost sends the player to the processor (under
-/// GpuAuto), and one that comes back brings it back. One informational log line says which is in use and why.</item>
+/// GpuAuto), and one that comes back brings it back. One informational log line says which is in use and why. The head
+/// says so before it gives a device up (<see cref="IHeadGraphiteDevice.DeviceGoingAway"/>), and the presenter has let go of
+/// it, its own thread included, when that call returns.</item>
 /// <item>Teardown happens when the element leaves the visual tree, NOT at disposal: continued dispatcher posting after
 /// the last window closed can keep a head's message loop from draining, and the device goes with the window. A volatile
 /// detached flag turns an already-queued tick into a no-op, and re-entering the tree re-arms driving.</item>
@@ -64,6 +73,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 	private IHeadGraphiteDevice? _head;
 	private bool _headResolved;
 	private bool? _loggedGpu;
+	private bool _composeOffThread = true;
 
 	// The processor readback targets. Reference-counted, not two alternating bitmaps: the heads may
 	// replay a recorded window frame (with an older picture in it) after later frames, a resize or a
@@ -131,6 +141,31 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 			}
 
 			return _presenter;
+		}
+	}
+
+	/// <summary>
+	/// Whether the presenter composes on a thread of its own (true, the default) or on the recorder the window is drawn
+	/// with. Set on the UI thread at any time; the next paint does as it says. Without a graphics device it means nothing.
+	/// </summary>
+	public bool ComposeOffThread
+	{
+		get => _composeOffThread;
+		set
+		{
+			if (_composeOffThread == value)
+			{
+				return;
+			}
+
+			_composeOffThread = value;
+
+			// A paused video on the graphics device has no next paint coming. Where there is no such picture there is
+			// nothing to change.
+			if (_surface.IsLive)
+			{
+				RequestTick();
+			}
 		}
 	}
 
@@ -243,14 +278,24 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 			}
 
 			var before = presenter.ActiveRenderPath;
-			if (presenter.ResolveRenderPath() == VideoRenderBackend.Gpu)
+			var settled = presenter.ResolveRenderPath();
+
+			// On the head's device the presenter always draws live - also a video the device could not compose, which
+			// GpuAuto moved to the processor: its picture still has to become a texture of the window's device.
+			if (presenter.GraphicsContext is not null)
 			{
-				if (before != VideoRenderBackend.Gpu)
+				if (before != settled)
 				{
 					_renderPathSettled();
 				}
 
-				_surface.PresentLive(this);
+				// A paint that came late has shown this picture already. Painting the window again for nothing would cost the
+				// next picture its turn.
+				if (!_surface.IsLive || presenter.HasNewerFrame || Volatile.Read(ref _recomposeRequested) != 0 || before != settled)
+				{
+					_surface.PresentLive(this);
+				}
+
 				return;
 			}
 
@@ -328,30 +373,17 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 				return false;
 			}
 
-			// Draw takes the newest frame itself, so nothing else may do it here in the ordinary case: a frame that arrived
-			// in between would be composed too, and one paint would cost two. Only a picture that has to be built again,
-			// or the very first one, whose size is not known yet, is composed beforehand.
-			if (Volatile.Read(ref _recomposeRequested) != 0 || !presenter.HasComposedFrame)
+			ComposeNewest(presenter);
+			if (!presenter.HasComposedFrame)
 			{
-				ComposeNewest(presenter);
-				if (!presenter.HasComposedFrame)
-				{
-					return false;
-				}
+				return false;
 			}
 
-			// The surface element works out the letterboxing, so the presenter fills the rectangle it is given. Draw, not
-			// CurrentImage: it puts the composed surface itself into the window, where an image would be a copy of it.
-			// Once more when the frame Draw took has another size than the one before it.
-			int width, height;
-			do
-			{
-				(width, height) = (presenter.ComposedWidth, presenter.ComposedHeight);
-				canvas.Clear(SKColors.Black);
-				presenter.Draw(canvas, VideoSurfaceElement.ComputeDestinationRect(width, height, area, stretch), VideoStretch.Fill);
-			}
-			while (presenter.ComposedWidth != width || presenter.ComposedHeight != height);
-
+			// The surface element works out the letterboxing, so the presenter fills the rectangle it is given. It puts the
+			// composed surface itself into the window; CurrentImage would be a copy of it.
+			var destination = VideoSurfaceElement.ComputeDestinationRect(presenter.ComposedWidth, presenter.ComposedHeight, area, stretch);
+			canvas.Clear(SKColors.Black);
+			presenter.DrawComposedFrame(canvas, destination, VideoStretch.Fill);
 			return true;
 		}
 		catch (Exception e)
@@ -385,9 +417,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 		_surface.PresentFrame(picture);
 	}
 
-	// UI thread. Gives the presenter the Graphite context the head draws the window with - or takes it away when there is
-	// none (any more). A resolved head is live, so this is asked before every frame: the context is a different object
-	// after the head replaced a lost device, and everything made with the old one goes.
+	// UI thread. Asked before every frame: a resolved head is live, and the application may have changed its mind.
 	private void FollowHead(GraphicsCoreVideoPresenter presenter)
 	{
 		if (!_headResolved)
@@ -400,18 +430,77 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 
 			_head = ApiExtensibility.CreateInstance<IHeadGraphiteDevice>(xamlRoot, out var resolved) ? resolved : null;
 			_headResolved = true;
+			if (_head is not null)
+			{
+				_head.DeviceGoingAway += OnDeviceGoingAway;
+			}
 		}
 
-		var context = _head is { IsAvailable: true, GraphiteContext: { IsDeviceLost: false } live } ? live : null;
-		if (!ReferenceEquals(presenter.GraphicsContext, context))
+		if (UseDeviceOf(_head, presenter, _composeOffThread))
 		{
-			presenter.UseGpu(context);
-
-			// The picture on screen is the other device's (or the processor's): built again from the frame still held.
+			// The picture on screen belongs to what was used before: built again from the frame still held.
 			Interlocked.Exchange(ref _recomposeRequested, 1);
 		}
 
-		LogGpu(context is not null);
+		LogGpu(presenter.GraphicsContext is not null);
+	}
+
+	/// <summary>
+	/// Gives the presenter what the head draws the window with, for the way of composing that is wanted - or takes it away
+	/// when there is nothing (any more). On the UI thread, before every frame: context and recorder are different objects
+	/// after the head replaced a lost device, and everything made with the old ones goes.
+	/// </summary>
+	/// <param name="head">The head's device, or null when the window has none.</param>
+	/// <param name="presenter">The presenter.</param>
+	/// <param name="composeOffThread">True for a thread of the presenter's own, false for the window's recorder.</param>
+	/// <returns>Whether the presenter composes with something else than before.</returns>
+	internal static bool UseDeviceOf(IHeadGraphiteDevice? head, GraphicsCoreVideoPresenter presenter, bool composeOffThread)
+	{
+		var context = head is { IsAvailable: true, GraphiteContext: { IsDeviceLost: false } live } ? live : null;
+		var recorder = context is null || composeOffThread ? null : head!.Recorder;
+		var changed = !ReferenceEquals(presenter.GraphicsContext, context) || !ReferenceEquals(presenter.GraphicsRecorder, recorder);
+		if (changed)
+		{
+			if (recorder is null)
+			{
+				presenter.UseGpu(context);
+			}
+			else
+			{
+				presenter.UseGpu(context, recorder);
+			}
+		}
+
+		presenter.ComposeOffThread = composeOffThread;
+		return changed;
+	}
+
+	/// <summary>
+	/// Takes a device that is about to go away from the presenter, if it uses that one. The presenter may be composing on
+	/// a thread of its own, and a device that is destroyed under that thread ends the process; this returns once the
+	/// thread is done with it. The frame is kept, so the picture can be built again.
+	/// </summary>
+	/// <param name="context">The device's Graphite context.</param>
+	/// <param name="presenter">The presenter.</param>
+	/// <returns>Whether the presenter used that device.</returns>
+	internal static bool LetGoOf(SKGraphiteContext context, GraphicsCoreVideoPresenter presenter)
+	{
+		if (!ReferenceEquals(presenter.GraphicsContext, context))
+		{
+			return false;
+		}
+
+		presenter.UseGpu(null);
+		return true;
+	}
+
+	// The head's main thread, which is this element's. The next frame finds out what the window is drawn with then.
+	private void OnDeviceGoingAway(SKGraphiteContext context)
+	{
+		if (_presenter is { } presenter && LetGoOf(context, presenter))
+		{
+			Interlocked.Exchange(ref _recomposeRequested, 1);
+		}
 	}
 
 	private void LogGpu(bool available)
@@ -458,7 +547,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 		ReleaseRenderResources();
 	}
 
-	// UI thread. The presenter's composition surface and textures go; the context they were made on is the head's.
+	// UI thread. The presenter's composition surface and textures go; the context and the recorder are the head's.
 	private void ReleaseRenderResources()
 	{
 		_surface.ClearFrame();
@@ -469,6 +558,11 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 		{
 			presenter.Invalidated -= OnPresenterInvalidated;
 			presenter.Dispose();
+		}
+
+		if (_head is not null)
+		{
+			_head.DeviceGoingAway -= OnDeviceGoingAway;
 		}
 
 		_head = null;

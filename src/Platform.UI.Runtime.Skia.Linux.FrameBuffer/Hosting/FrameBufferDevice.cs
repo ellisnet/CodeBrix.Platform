@@ -17,10 +17,24 @@ using Windows.Foundation;
 namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Skia
 {
 	/// <summary>
+	/// The system's <c>ioctl</c>, by which the device's driver is asked and told things.
+	/// </summary>
+	/// <param name="fd">The open device.</param>
+	/// <param name="code">What is asked for.</param>
+	/// <param name="arg">What the call reads or fills.</param>
+	/// <returns>-1 for an error, which is then the last P/Invoke error.</returns>
+	unsafe delegate int FrameBufferIoctl(int fd, FbIoCtl code, void* arg);
+
+	/// <summary>
 	/// Linux FrameBuffer device support
 	/// </summary>
-	unsafe class FrameBufferDevice
+	unsafe class FrameBufferDevice : IDisposable
 	{
+		private const string DefaultDevice = "/dev/fb0";
+
+		private readonly string _fileName;
+		private readonly FrameBufferIoctl _ioctl;
+
 		private int _fd;
 		private fb_fix_screeninfo _fixedInfo;
 		private fb_var_screeninfo _screenInfo;
@@ -103,22 +117,40 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 			=> new((int)_screenInfo.width, (int)_screenInfo.height);
 
 		/// <summary>
-		/// Builds a FrameBufferDevice instance.
+		/// Opens the FrameBuffer device and makes it ready to be drawn on.
 		/// </summary>
 		/// <param name="fileName">The name of the FrameBuffer device, otherwise uses the FRAMEBUFFER environment variable</param>
-		public FrameBufferDevice(string? fileName = null)
+		/// <param name="ioctl">How to talk to the device's driver; the system's own <c>ioctl</c> unless a test stands in for it</param>
+		/// <returns>The device.</returns>
+		/// <exception cref="FrameBufferDeviceException">The device is missing or cannot be used.</exception>
+		public static FrameBufferDevice Open(string? fileName = null, FrameBufferIoctl? ioctl = null)
+		{
+			var device = new FrameBufferDevice(fileName, ioctl ?? Libc.ioctl);
+			try
+			{
+				device.Init();
+				return device;
+			}
+			catch
+			{
+				device.Dispose();
+				throw;
+			}
+		}
+
+		private FrameBufferDevice(string? fileName, FrameBufferIoctl ioctl)
 		{
 			fileName ??=
 				Environment.GetEnvironmentVariable("FRAMEBUFFER")
-				?? "/dev/fb0";
+				?? DefaultDevice;
+
+			_fileName = fileName;
+			_ioctl = ioctl;
 
 			_fd = Libc.open(fileName, Libc.O_RDWR, 0);
 			if (_fd <= 0)
 			{
-				var errno = Marshal.GetLastWin32Error();
-				var errnoStringPtr = Libc.strerror(errno);
-				var errorString = Marshal.PtrToStringAnsi(errnoStringPtr);
-				throw new InvalidOperationException($"Failed to open FrameBuffer device {fileName} ({errno}): {errorString}");
+				throw SystemError("it could not be opened");
 			}
 			else
 			{
@@ -126,51 +158,58 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 			}
 		}
 
-		public void Init()
+		private void Init()
 		{
 			fixed (void* pScreenInfo = &_screenInfo)
 			{
-				if (Libc.ioctl(_fd, FbIoCtl.FBIOGET_VSCREENINFO, pScreenInfo) == -1)
+				if (_ioctl(_fd, FbIoCtl.FBIOGET_VSCREENINFO, pScreenInfo) == -1)
 				{
-					throw new InvalidOperationException($"Failed to invoke FBIOGET_VSCREENINFO ({Marshal.GetLastWin32Error()}");
+					throw SystemError("it does not tell its screen information (FBIOGET_VSCREENINFO)");
 				}
 
 				Set32BitsPixelFormat();
 
-				if (Libc.ioctl(_fd, FbIoCtl.FBIOPUT_VSCREENINFO, pScreenInfo) == -1)
+				if (_ioctl(_fd, FbIoCtl.FBIOPUT_VSCREENINFO, pScreenInfo) == -1)
 				{
 					_screenInfo.transp = new fb_bitfield();
 				}
 
 #pragma warning disable CA1806 // Do not ignore method results
-				Libc.ioctl(_fd, FbIoCtl.FBIOPUT_VSCREENINFO, pScreenInfo);
+				_ioctl(_fd, FbIoCtl.FBIOPUT_VSCREENINFO, pScreenInfo);
 #pragma warning restore CA1806 // Do not ignore method results
 
-				if (Libc.ioctl(_fd, FbIoCtl.FBIOGET_VSCREENINFO, pScreenInfo) == -1)
+				if (_ioctl(_fd, FbIoCtl.FBIOGET_VSCREENINFO, pScreenInfo) == -1)
 				{
-					throw new InvalidOperationException($"Failed to invoke FBIOGET_VSCREENINFO ({Marshal.GetLastWin32Error()}");
+					throw SystemError("it does not tell its screen information (FBIOGET_VSCREENINFO)");
 				}
+			}
 
-				if (_screenInfo.bits_per_pixel != 32)
-				{
-					if (_screenInfo.bits_per_pixel != 16)
-					{
-						throw new InvalidOperationException($"Failed to set 32 bits display mode (Found {_screenInfo.bits_per_pixel})");
-					}
-				}
+			try
+			{
+				// A format that cannot be drawn must end the start, not every single frame.
+				_ = PixelFormat;
+			}
+			catch (NotSupportedException e)
+			{
+				throw new FrameBufferDeviceException(_fileName, e.Message);
 			}
 
 			ScreenSize = new Size((int)_screenInfo.xres, (int)_screenInfo.yres);
 
 			fixed (void* pFixedInfo = &_fixedInfo)
 			{
-				if (Libc.ioctl(_fd, FbIoCtl.FBIOGET_FSCREENINFO, pFixedInfo) == -1)
+				if (_ioctl(_fd, FbIoCtl.FBIOGET_FSCREENINFO, pFixedInfo) == -1)
 				{
-					throw new InvalidOperationException($"Failed to invoke FBIOGET_FSCREENINFO ({Marshal.GetLastWin32Error()})");
+					throw SystemError("it does not tell its memory layout (FBIOGET_FSCREENINFO)");
 				}
 			}
 
-			_mappedLength = new IntPtr(_fixedInfo.line_length * _screenInfo.yres);
+			_mappedLength = new IntPtr(GetMappedLength(_fixedInfo, _screenInfo));
+			if (!IsVisiblePartInMemory(_screenInfo))
+			{
+				throw new FrameBufferDeviceException(_fileName, $"its visible part ({_screenInfo.xres}x{_screenInfo.yres} at {_screenInfo.xoffset},{_screenInfo.yoffset}) does not fit in its lines of {_fixedInfo.line_length} bytes");
+			}
+
 			_mappedAddress = Libc.mmap(
 				IntPtr.Zero,
 				_mappedLength,
@@ -181,7 +220,8 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 
 			if (_mappedAddress == new IntPtr(-1))
 			{
-				throw new InvalidOperationException($"Failed to map {_mappedLength} bytes ({Marshal.GetLastWin32Error()})");
+				_mappedAddress = IntPtr.Zero;
+				throw SystemError($"{_mappedLength} bytes of its memory could not be mapped");
 			}
 
 			LogFramebufferInformation();
@@ -200,17 +240,75 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 			_screenInfo.transp.offset = 24;
 		}
 
-		public IntPtr BufferAddress
-		{
-			get
-			{
-				if (_fd <= 0)
-				{
-					throw new ObjectDisposedException("FrameBufferDevice");
-				}
+		/// <summary>
+		/// How much of the device's memory to map: all of it that the visible part can be in, and never less than the visible
+		/// part needs where it is now.
+		/// </summary>
+		/// <param name="fixedInfo">The device's memory layout</param>
+		/// <param name="screenInfo">The device's screen information</param>
+		/// <returns>The number of bytes, from the start of the memory.</returns>
+		internal static long GetMappedLength(in fb_fix_screeninfo fixedInfo, in fb_var_screeninfo screenInfo)
+			=> Math.Max(
+				GetVisibleEnd(fixedInfo, screenInfo),
+				Math.Min((long)screenInfo.yres_virtual * fixedInfo.line_length, fixedInfo.smem_len));
 
-				return _mappedAddress;
+		// The end of the last line of the visible part, in bytes from the start of the memory.
+		private static long GetVisibleEnd(in fb_fix_screeninfo fixedInfo, in fb_var_screeninfo screenInfo)
+			=> ((long)screenInfo.yoffset + screenInfo.yres) * fixedInfo.line_length;
+
+		// The first pixel of the visible part, in bytes from the start of the memory.
+		private static long GetVisibleStart(in fb_fix_screeninfo fixedInfo, in fb_var_screeninfo screenInfo)
+			=> (long)screenInfo.yoffset * fixedInfo.line_length + (long)screenInfo.xoffset * screenInfo.bits_per_pixel / 8;
+
+		/// <summary>
+		/// Copies a picture of the screen's size into the visible part of the device's memory.
+		/// </summary>
+		/// <param name="surface">The picture</param>
+		public void Show(SKSurface surface)
+		{
+			if (_fd <= 0)
+			{
+				throw new ObjectDisposedException("FrameBufferDevice");
 			}
+
+			UpdateVisiblePart();
+			surface.ReadPixels(
+				new SKImageInfo((int)ScreenSize.Width, (int)ScreenSize.Height, PixelFormat, SKAlphaType.Premul),
+				new IntPtr(_mappedAddress + GetVisibleStart(_fixedInfo, _screenInfo)),
+				RowBytes,
+				0,
+				0);
+		}
+
+		// The visible part can move while the application runs: a console that scrolls moves it, on a driver that can. The
+		// head only follows. It stays where it was when the device gives no answer, or one outside of the mapped memory.
+		private void UpdateVisiblePart()
+		{
+			var current = _screenInfo;
+			if (_ioctl(_fd, FbIoCtl.FBIOGET_VSCREENINFO, &current) == -1)
+			{
+				return;
+			}
+
+			var moved = _screenInfo;
+			moved.xoffset = current.xoffset;
+			moved.yoffset = current.yoffset;
+			if (IsVisiblePartInMemory(moved))
+			{
+				_screenInfo = moved;
+			}
+		}
+
+		private bool IsVisiblePartInMemory(in fb_var_screeninfo screenInfo)
+			=> GetVisibleEnd(_fixedInfo, screenInfo) <= _mappedLength
+				&& ((long)screenInfo.xoffset + screenInfo.xres) * screenInfo.bits_per_pixel / 8 <= _fixedInfo.line_length;
+
+		// The exception for a system call that has just failed.
+		private FrameBufferDeviceException SystemError(string what)
+		{
+			var errno = Marshal.GetLastWin32Error();
+			var reason = Marshal.PtrToStringAnsi(Libc.strerror(errno));
+			return new FrameBufferDeviceException(_fileName, $"{what}: {reason}", errno);
 		}
 
 		private void Dispose(bool disposing)
@@ -234,6 +332,9 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 			_fd = 0;
 		}
 
+		/// <summary>
+		/// Waits for the screen's refresh. Returns at once on a device that cannot wait, or may not at the moment.
+		/// </summary>
 		public void VSync()
 		{
 			if (_fd <= 0)
@@ -241,8 +342,10 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 				throw new ObjectDisposedException("FrameBufferDevice");
 			}
 
+			// The call reads the number of the screen to wait for.
+			var screen = 0u;
 #pragma warning disable CA1806 // Do not ignore method results
-			Libc.ioctl(_fd, FbIoCtl.FBIO_WAITFORVSYNC, null);
+			_ioctl(_fd, FbIoCtl.FBIO_WAITFORVSYNC, &screen);
 #pragma warning restore CA1806 // Do not ignore method results
 		}
 

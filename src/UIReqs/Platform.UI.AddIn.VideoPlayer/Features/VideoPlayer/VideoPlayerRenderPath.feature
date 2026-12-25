@@ -14,6 +14,10 @@ Feature: VideoPlayer render path and failures
 	device, so those offer the window a device on the software adapter, behind the very seam a head
 	registers, and read the picture back through the player's own capture.
 
+	On a graphics device the picture is composed off the user-interface thread unless the application
+	asks for it to be composed on the recorder the window is drawn with (ComposeOffThread). Unlike the
+	path, that may be changed at any time, and nobody watching may notice.
+
 	Deliberately out of scope: hover, display scale, the effect chain (a grade on the processor
 	path needs an opt-in these requirements do not turn on).
 
@@ -50,6 +54,90 @@ Scenario: On a head that draws on a graphics device the picture is composed on t
 	And the presented picture of "player" is "#FF0000" within 8000 milliseconds
 
 @needs-head-gpu
+Scenario: A player composes its picture off the user-interface thread unless it is told otherwise
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value         |
+		| RenderPath | GpuNoFallback |
+		| IsLooping  | true          |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	When the video "player" is played
+	Then the picture of "player" is composed off the UI thread within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	And the presented picture of "player" is "#FF0000" within 8000 milliseconds
+
+@needs-head-gpu
+Scenario: A player can compose its picture on the recorder its window is drawn with
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property         | Value         |
+		| RenderPath       | GpuNoFallback |
+		| ComposeOffThread | false         |
+		| IsLooping        | true          |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	When the video "player" is played
+	Then the picture of "player" is composed on the window's recorder within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	And the presented picture of "player" is "#FF0000" within 8000 milliseconds
+
+@needs-head-gpu
+Scenario: Where the picture is composed can be changed while a clip plays, there and back
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value         |
+		| RenderPath | GpuNoFallback |
+		| IsLooping  | true          |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	And the video "player" is played
+	When the ComposeOffThread of "player" is changed to "false"
+	Then the picture of "player" is composed on the window's recorder within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	And the presented picture of "player" is "#FF0000" within 8000 milliseconds
+	When the ComposeOffThread of "player" is changed to "true"
+	Then the picture of "player" is composed off the UI thread within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	And the presented picture of "player" is "#FF0000" within 8000 milliseconds
+	And the video "player" is playing
+	And the ActiveRenderPath of "player" is "Gpu"
+
+@needs-head-gpu
+Scenario: A clip that is not playing keeps its picture when the place it is composed in changes
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value         |
+		| RenderPath | GpuNoFallback |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	And the video "player" is sought to 1.5 seconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	When the ComposeOffThread of "player" is changed to "false"
+	Then the picture of "player" is composed on the window's recorder within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+	When the ComposeOffThread of "player" is changed to "true"
+	Then the picture of "player" is composed off the UI thread within 8000 milliseconds
+	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
+
+Scenario: Where the picture is composed makes no difference on the processor path
+	Given the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value |
+		| RenderPath | Cpu   |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
+	And the frame is captured as "before-the-change"
+	When the ComposeOffThread of "player" is changed to "false"
+	And the frame is captured as "after-the-change"
+	Then the ActiveRenderPath of "player" is "Cpu"
+	And the region of "player" in frame "after-the-change" is unchanged from frame "before-the-change"
+
+@needs-head-gpu
 Scenario: A player whose head loses its graphics device goes on, on the processor
 	Given the window shares the head's graphics device
 	And the application shows a Grid named "cell" 640 by 480
@@ -61,6 +149,41 @@ Scenario: A player whose head loses its graphics device goes on, on the processo
 	Then the ActiveRenderPath of "player" is "Gpu"
 	When the head loses its graphics device under "player"
 	Then the ActiveRenderPath of "player" becomes "Cpu" within 8000 milliseconds
+	And the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
+
+@needs-head-gpu
+Scenario: A player that is playing goes on when its head destroys the graphics device
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value   |
+		| RenderPath | GpuAuto |
+		| IsLooping  | true    |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	Then the ActiveRenderPath of "player" is "Gpu"
+	When the video "player" is played
+	And the head destroys its graphics device under "player"
+	Then the ActiveRenderPath of "player" becomes "Cpu" within 8000 milliseconds
+	And the region of "player" shows at least 99 percent "#0000FF" within 8000 milliseconds
+	And the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
+
+@needs-head-gpu
+Scenario: A player on its window's recorder goes on when its head destroys the graphics device
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property         | Value   |
+		| RenderPath       | GpuAuto |
+		| ComposeOffThread | false   |
+		| IsLooping        | true    |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	Then the picture of "player" is composed on the window's recorder within 8000 milliseconds
+	When the video "player" is played
+	And the head destroys its graphics device under "player"
+	Then the ActiveRenderPath of "player" becomes "Cpu" within 8000 milliseconds
+	And the region of "player" shows at least 99 percent "#0000FF" within 8000 milliseconds
 	And the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
 
 Scenario: A player that demands the graphics path is refused on a head that draws in software

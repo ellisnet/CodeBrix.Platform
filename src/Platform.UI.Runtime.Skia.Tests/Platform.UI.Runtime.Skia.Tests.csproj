@@ -17,7 +17,8 @@
 		<!-- Host-free by design: everything under test is pure arithmetic or a pure decision, so no
 		     window and no X server is needed. That is what makes the window-sizing rule cheap to fence.
 		     The one exception, SdlGpuDeviceTests, draws on WebGPU's software adapter; it needs no
-		     graphics card (on Linux: Mesa's lavapipe). -->
+		     graphics card (on Linux: Mesa's lavapipe). The frame buffer tests draw into an ordinary
+		     file and never open a frame buffer device. -->
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -38,6 +39,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia\Platform.UI.Runtime.Skia.csproj" />
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Linux\Platform.UI.Runtime.Skia.Linux.csproj" />
+		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Linux.FrameBuffer\Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
 		<ProjectReference Include="..\Platform.UI.Runtime.Skia.Windows\Platform.UI.Runtime.Skia.Windows.csproj" />
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Skia.csproj" />

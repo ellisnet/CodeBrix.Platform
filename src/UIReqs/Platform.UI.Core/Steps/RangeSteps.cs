@@ -52,6 +52,9 @@ public sealed class RangeSteps
 	/// <summary>The template part a RatingControl's stars are laid out in.</summary>
 	public const string RatingStarsPart = "RatingBackgroundStackPanel";
 
+	/// <summary>The template part a NumberBox's header is shown in.</summary>
+	public const string NumberBoxHeaderPart = "HeaderContentPresenter";
+
 	/// <summary>How far out an "is {float}" claim about a range control's number may be.</summary>
 	public const double ExactTolerance = 0.001;
 
@@ -460,6 +463,29 @@ public sealed class RangeSteps
 
 		TestTargetFixture.Session.Tap(Math.Clamp(x, stars.X, stars.Right - 1), stars.Center.Y);
 		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
+	// ---------------------------------------------------------- NumberBox
+
+	/// <summary>
+	/// Asserts the text a NumberBox shows as its header. The header is a template part the
+	/// control only brings into the tree when it has one to show, so what is read here is the
+	/// text block below the NumberBox and not the Header the scenario set.
+	/// </summary>
+	/// <param name="name">The Gherkin name of the NumberBox.</param>
+	/// <param name="text">The text the header must show.</param>
+	/// <returns>A task that completes when the assertion has been made.</returns>
+	[Then("the header of the NumberBox {string} carries the text {string}")]
+	public async Task Then_the_header_of_the_NumberBox_carries_the_text(string name, string text)
+	{
+		string? shown = null;
+		await TestTargetFixture.RunOnUIThreadAsync(() =>
+		{
+			var header = VisualTreeSearch.FindDescendantNamed(ElementRegistry.Resolve(name), NumberBoxHeaderPart);
+			shown = header is null ? null : VisualTreeSearch.FindDescendant<TextBlock>(header)?.Text;
+		}).ConfigureAwait(false);
+
+		shown.Should().Be(text, "the header of the NumberBox \"{0}\" was asserted", name);
 	}
 
 	// ---------------------------------------------------------------- inner

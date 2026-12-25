@@ -63,6 +63,8 @@ public static class ItemsElements
 		ElementFactory.RegisterProperty("ItemColors", (element, value) => SetItemColors(element, value));
 		ElementFactory.RegisterProperty("SelectionMode", (element, value) => SetSelectionMode(element, value));
 		ElementFactory.RegisterProperty("SelectedIndex", (element, value) => SetSelectedIndex(element, value));
+		ElementFactory.RegisterProperty<ComboBox>("IsEditable", (combo, value) =>
+			combo.IsEditable = bool.Parse(value));
 	}
 
 	/// <summary>Attaches the recorder to a selection-changing control, on the UI thread.</summary>

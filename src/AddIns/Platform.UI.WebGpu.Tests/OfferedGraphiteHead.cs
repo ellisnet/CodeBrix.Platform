@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Graphics;
 using Microsoft.UI.Xaml;
@@ -19,6 +20,9 @@ namespace CodeBrix.Platform.UI.TestHeads;
 internal static class OfferedGraphiteHead
 {
 	private static readonly object Gate = new();
+
+	// Never disposed: window frames recorded in a scenario may still hold pictures of them.
+	private static readonly List<TestGraphiteHead> _destroyed = [];
 
 	private static bool _registered;
 	private static TestGraphiteHead? _head;
@@ -47,10 +51,18 @@ internal static class OfferedGraphiteHead
 	}
 
 	/// <summary>Offers the device to every window that asks from now on.</summary>
-	internal static void Offer() => _offered = _head;
+	internal static void Offer() => _offered = _head ??= TestGraphiteHead.TryCreate(out _);
 
 	/// <summary>Makes the offered device unavailable, as a head reports one it has lost.</summary>
 	internal static void Lose() => _head!.Available = false;
+
+	/// <summary>Destroys the offered device, as a head does with one it gives up. The next scenario gets a new one.</summary>
+	internal static void Destroy()
+	{
+		_head!.DestroyDevice();
+		_destroyed.Add(_head);
+		_head = null;
+	}
 
 	/// <summary>Stops offering it; the next scenario finds it whole again.</summary>
 	internal static void Withdraw()

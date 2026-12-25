@@ -86,6 +86,7 @@ public static class TestFrames
     /// <param name="blueChroma">The value every first-chroma sample takes.</param>
     /// <param name="redChroma">The value every second-chroma sample takes.</param>
     /// <param name="color">The colour description to record on the frame.</param>
+    /// <param name="frameNumber">The frame's number.</param>
     /// <returns>A frame the caller owns and must dispose.</returns>
     public static VideoFrame CreateFlat(
         PinnedFrameBufferPool pool,
@@ -94,7 +95,8 @@ public static class TestFrames
         byte luma,
         byte blueChroma,
         byte redChroma,
-        VideoColorInfo color)
+        VideoColorInfo color,
+        long frameNumber = 0)
     {
         VideoFrameBufferDescriptor descriptor =
             new VideoFrameBufferDescriptor(width, height, VideoPixelLayout.I420, 8);
@@ -116,7 +118,7 @@ public static class TestFrames
                 8,
                 TimeSpan.Zero,
                 0,
-                0,
+                frameNumber,
                 true,
                 color,
                 null),

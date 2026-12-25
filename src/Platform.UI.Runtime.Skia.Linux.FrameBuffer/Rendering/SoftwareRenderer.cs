@@ -13,10 +13,9 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 		private FrameBufferDevice _fbDev;
 		private readonly AutoResetEvent _renderInvalidationEvent = new(false);
 
-		public SoftwareRenderer(IXamlRootHost host, MouseIndicatorOptions mouseIndicatorOptions) : base(host, mouseIndicatorOptions)
+		public SoftwareRenderer(IXamlRootHost host, FrameBufferDevice device, MouseIndicatorOptions mouseIndicatorOptions) : base(host, mouseIndicatorOptions)
 		{
-			_fbDev = new FrameBufferDevice();
-			_fbDev.Init();
+			_fbDev = device;
 			FrameBufferWindowWrapper.Instance.SetSize(new Size(_fbDev.ScreenSize.Width, _fbDev.ScreenSize.Height));
 
 			new Thread(_ =>
@@ -28,12 +27,10 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 						_renderInvalidationEvent.WaitOne();
 						Render();
 						_fbDev.VSync();
-						_surface?.ReadPixels(
-							new SKImageInfo((int)_fbDev.ScreenSize.Width, (int)_fbDev.ScreenSize.Height, _fbDev.PixelFormat, SKAlphaType.Premul),
-							_fbDev.BufferAddress,
-							_fbDev.RowBytes,
-							0,
-							0);
+						if (_surface is not null)
+						{
+							_fbDev.Show(_surface);
+						}
 					}
 					catch (Exception ex)
 					{

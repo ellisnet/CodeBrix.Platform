@@ -198,21 +198,25 @@ VideoPlayer — the render path
   VideoRenderPath RenderPath       GpuAuto (default) | GpuNoFallback | Cpu
       What this player wants, and what to do when the graphics device cannot be
       had. GpuAuto takes the graphics device wherever the head draws its window
-      with one and quietly falls back to the processor where it does not and
-      when the device is lost — no exception, no user-facing error.
+      with one and quietly falls back to the processor where it does not, when
+      the device is lost, and for a single video the device cannot compose (a
+      picture larger than its largest texture, for example) — no exception, no
+      user-facing error. The next video is offered to the device again.
       GpuNoFallback fails with a message instead of degrading, for an application
       whose picture is meaningless without its effect chain. Cpu forces the
       processor path even where a graphics device exists.
 
-      A LIMIT OF GpuAuto: it falls back for a missing device, not for a single
-      video. When the device is there but cannot compose this video - a picture
-      larger than the device's largest texture, for example - MediaFailed is
-      raised and no picture is shown; the video is not moved to the processor.
-      Set RenderPath to Cpu for such a video and open it again (Source = "",
-      then RenderPath, then Source).
-
       MUST BE SET BEFORE A SOURCE IS OPENED. Changing it while a source is open
       throws InvalidOperationException; close the source (Source = "") first.
+
+  bool ComposeOffThread            default true
+      Who composes the picture on the graphics path. True: a thread of the
+      player's own. False: the UI thread, inside the window's paint, as part of
+      the window's own recording. See WHERE THE PICTURE IS COMPOSED for when to
+      pick which.
+      Set it whenever you like, also while a video plays or is paused: it takes
+      effect at the next paint, no frame is lost, and a paused video keeps its
+      picture. No effect where the processor path runs.
 
   bool AllowEffectsOnCpu           default false
       True to apply the effect chain on the processor path too, at the cost of a
@@ -306,7 +310,7 @@ graphics device — the frame-buffer head, for instance — and it is a tested,
 benchmarked configuration in its own right.
 
 The graphics device is the head's own, the one it draws the window with; the
-picture is composed inside the window's paint and never leaves the device. A
+picture is drawn inside the window's paint and never leaves the device. A
 head that draws in software (the frame-buffer head, the PlayTest head, a
 windowed head on its software renderer) has none, and the processor path runs.
 One informational log line says which is in use and why. The element looks for
@@ -323,6 +327,50 @@ sample. It is never uploaded as a 16-bit texture.
 
 The graphics resources go when the element LEAVES THE VISUAL TREE, not when it
 is disposed, and are made again when it comes back.
+
+WHERE THE PICTURE IS COMPOSED (ComposeOffThread)
+================================================
+Only on the graphics path. The picture is the same either way, and so are the
+fallback to the processor, GpuNoFallback's failures and ActiveRenderPath.
+
+  true (default)  A thread of the player's own copies the planes to the device and
+                  records the shader. The window's paint only draws the finished
+                  picture, so a video costs the UI thread little, whatever its
+                  size.
+  false           The UI thread does that work inside the window's paint, with the
+                  recorder the window itself is drawn with. No second thread, and
+                  no recording or submission of the player's own.
+
+WHICH ONE. Leave it true: it takes the most work off the UI thread, which is the
+thread that has everything else to do. That is why it is the default. Set it to
+false when the UI thread has time to spare and you would rather have the device
+done with each frame a little earlier, or have no further thread; and for a player
+that has a layer or a Composing handler most of the time (see below).
+
+MEASURED on Linux X11 with Vulkan and a Radeon HD 7800, video of 30 pictures a
+second in a window; other machines give other figures. Milliseconds of work a
+second on the UI thread, everything it does for the window, with the picture
+composed there (on a recorder of the player's own) and composed off it:
+
+                      on the UI thread    off it
+    1080p  8-bit            195            148
+    1080p 10-bit            225            151
+    2160p  8-bit            305            163
+    2160p 10-bit            359            155
+
+Using the window's recorder, as false does, was measured separately: it saved the
+UI thread 0.2 to 0.3 ms a frame against the left column, and nothing in the last
+of the four. The price of composing off the thread: the device was done with a
+frame about half a millisecond later, and in three of the four videos a few more
+pictures were replaced before they were shown.
+
+WHEN THE SETTING HAS NO EFFECT. Where the processor path runs: a head that draws
+in software, RenderPath = Cpu, a video the device could not compose.
+
+LAYERS AND Composing run on the UI thread, so while a player has one the whole
+picture is composed there, with either value. True then takes nothing off the UI
+thread; false still saves the player a recording and a submission a frame. Remove
+the last layer and handler, and true composes off the thread again.
 
 COMPLETE EXAMPLES
 =================
@@ -443,6 +491,8 @@ MINIMUM VIABLE PROJECT
 
 PERFORMANCE TIPS
 ================
+  - Leave ComposeOffThread true. A layer or a Composing handler moves the
+    composing back to the UI thread; XAML above the player does not.
   - Let the graphics path have the effect chain. A LUT there is one texture
     sample per pixel; the same chain under AllowEffectsOnCpu is a table lookup
     per pixel on the processor, every frame.
@@ -481,8 +531,6 @@ COMMON PITFALLS TO AVOID
     exposes belongs to the element.
   - Assuming ActiveRenderPath == Gpu because RenderPath == GpuAuto. GpuAuto is
     permission, not a promise. Read ActiveRenderPath.
-  - Assuming GpuAuto plays every video somewhere. A video the graphics device
-    cannot compose raises MediaFailed (see RenderPath); handle it.
   - Naming IVideoLayer or VideoComposingEventArgs without
     "using CodeBrix.VideoPlayback.GraphicsCore.Composition;": they are the
     presenter package's types, not this namespace's (CS0246).

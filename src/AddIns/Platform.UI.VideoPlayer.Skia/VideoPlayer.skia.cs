@@ -153,7 +153,45 @@ public sealed partial class VideoPlayer : Panel
 	/// valid only for the duration of the call, and its coordinates are the video's, not the
 	/// element's.
 	/// </remarks>
-	public event EventHandler<VideoComposingEventArgs>? Composing;
+	public event EventHandler<VideoComposingEventArgs>? Composing
+	{
+		add
+		{
+			_composing += value;
+			HookComposing();
+		}
+		remove
+		{
+			_composing -= value;
+			HookComposing();
+		}
+	}
+
+	private EventHandler<VideoComposingEventArgs>? _composing;
+	private GraphicsCoreVideoPresenter? _hookedPresenter;
+
+	// The presenter composes off this thread only while nobody listens, so it is not told of a handler that does nothing.
+	private void HookComposing()
+	{
+		var wanted = _composing is null ? null : _driver.Presenter;
+		if (ReferenceEquals(wanted, _hookedPresenter))
+		{
+			return;
+		}
+
+		if (_hookedPresenter is not null)
+		{
+			_hookedPresenter.Composing -= OnPresenterComposing;
+		}
+
+		_hookedPresenter = wanted;
+		if (wanted is not null)
+		{
+			wanted.Composing += OnPresenterComposing;
+		}
+	}
+
+	private void OnPresenterComposing(object? sender, VideoComposingEventArgs args) => _composing?.Invoke(this, args);
 
 	#endregion
 
@@ -367,6 +405,32 @@ public sealed partial class VideoPlayer : Panel
 	{
 		get => (VideoRenderPath)GetValue(RenderPathProperty);
 		set => SetValue(RenderPathProperty, value);
+	}
+
+	/// <summary>Identifies the <see cref="ComposeOffThread"/> dependency property.</summary>
+	public static readonly DependencyProperty ComposeOffThreadProperty = DependencyProperty.Register(
+		nameof(ComposeOffThread), typeof(bool), typeof(VideoPlayer),
+		new PropertyMetadata(true, (o, e) => ((VideoPlayer)o)._driver.ComposeOffThread = (bool)e.NewValue));
+
+	/// <summary>
+	/// Who composes the picture on the graphics path. True (the default): a thread of the player's own, which takes the
+	/// most work off the UI thread. False: the UI thread, inside the window's paint and as part of the window's own
+	/// recording.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Set it whenever you like, also while a video plays or is paused. It takes effect at the next paint; no frame is
+	/// lost, and a paused video keeps its picture.
+	/// </para>
+	/// <para>
+	/// It has no effect where the processor path runs. While there is a layer in <see cref="Layers"/> or a
+	/// <see cref="Composing"/> handler the picture is composed on the UI thread either way, because those run there.
+	/// </para>
+	/// </remarks>
+	public bool ComposeOffThread
+	{
+		get => (bool)GetValue(ComposeOffThreadProperty);
+		set => SetValue(ComposeOffThreadProperty, value);
 	}
 
 	/// <summary>Identifies the <see cref="AllowEffectsOnCpu"/> dependency property.</summary>
@@ -825,6 +889,9 @@ public sealed partial class VideoPlayer : Panel
 
 	#region | Render path and composition wiring |
 
+	/// <summary>What composes this player's picture. For the add-in's own tests.</summary>
+	internal VideoRenderDriver RenderDriver => _driver;
+
 	// Applies this element's settings to a presenter the driver has just created. Called on the UI
 	// thread, before the presenter composes anything.
 	private void ConfigurePresenter(GraphicsCoreVideoPresenter presenter)
@@ -835,7 +902,11 @@ public sealed partial class VideoPlayer : Panel
 		// Posted, never inline: on the graphics path the presenter composes - and may settle on another path - while the
 		// framework is recording the window, which is no time to write dependency properties.
 		presenter.RenderPathChanged += (_, _) => DispatcherQueue?.TryEnqueue(PublishRenderPath);
-		presenter.Composing += (_, args) => Composing?.Invoke(this, args);
+		if (_composing is not null)
+		{
+			_hookedPresenter = presenter;
+			presenter.Composing += OnPresenterComposing;
+		}
 
 		CopyInto(presenter.Effects, _effects);
 		CopyInto(presenter.Layers, _layers);

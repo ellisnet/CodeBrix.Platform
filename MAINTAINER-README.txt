@@ -972,6 +972,22 @@ Packing only runs in the Release configuration. Two kinds of package:
     referenced beside CodeBrix.VideoPlayback.MitLicenseForever at the same version.
     A fault in the presenter or its shader is fixed there, not here. It must NEVER
     depend on CodeBrix.VideoPlayback.Skia, the same presenter on SkiaSharp.
+    The presenter has two ways to compose on the head's device, and the add-in
+    offers both (VideoPlayer.ComposeOffThread): on a thread of the presenter's
+    own (true: UseGpu(context) with the presenter's ComposeOffThread), or on the
+    head's recorder inside the paint (false: UseGpu(context, recorder)). True is the
+    default because it takes the most work off the UI thread, and it is safe here
+    because the head announces the end of a device (DeviceGoingAway, see GPU
+    DEVICE SEAMS); the presenter's own default is false because it cannot know that.
+    VideoRenderDriver.UseDeviceOf is the one place that chooses, asked before every
+    frame, so a change while a video plays is an ordinary frame. What the UI thread
+    composes it composes inside the paint, never in the tick: work for a window
+    nobody draws would pile up in the head's recorder. On DeviceGoingAway the
+    presenter gets UseGpu(null) in both ways. HeadVideoPresentationTests runs its
+    tests in both ways.
+    Measured on Linux X11, Vulkan, a Radeon HD 7800, 30 pictures a second: UI
+    thread 195 (1080p 8-bit) to 359 (2160p 10-bit) ms a second composing there on
+    the presenter's own recorder, 148 to 155 off it.
     WebGpu (CodeBrix.Platform.WebGpu.ApacheLicenseForever) depends on exactly
     CodeBrix.Platform and CodeBrix.GraphicsCore (whose WebGPU binding and Skia it
     uses); its Core assembly rides inside the package. It must NEVER depend on
@@ -1493,6 +1509,12 @@ For add-ins that produce GPU content; none of the seams names an add-in.
     thread inside a paint; the head snaps, inserts and submits the recorder once
     per frame, so a consumer never calls Snap() on it. The head owns everything
     it hands out.
+    DeviceGoingAway is raised on the main thread before the head gives up or
+    destroys a device, by the device itself (SdlGpuDevice), so no path can forget
+    it: Dispose, and the losegpu hook, the only code that destroys one. It is for
+    a consumer with a thread of its own on the device, as the VideoPlayer add-in
+    has by default; destroying a device under such a thread ends the process. New
+    code that destroys a device announces it first.
   - THE PUBLIC PART is two protected properties of SKCanvasElement:
     GraphiteRecorder and GraphiteContext, null outside RenderOverride and on the
     software renderer. The context exists for libraries that compose pictures of
@@ -1619,6 +1641,18 @@ NOTES
     EGL. It reads FRAMEBUFFER, XKB_DEFAULT_LAYOUT,
     CODEBRIX_DISPLAY_SCALE_OVERRIDE, CODEBRIX_FRAMEBUFFER_ORIENTATION_SOURCE and
     CODEBRIX_FRAMEBUFFER_TOUCH_ROTATION.
+  - The FrameBuffer head opens its device first (FrameBufferHost.Initialize),
+    before the caret, the input devices and the application: a device it cannot
+    use is a FrameBufferDeviceException, which prints one message and ends the
+    process with Environment.Exit(1), as the Emulated head does without its
+    launch contract. FrameBufferDevice asks for xoffset/yoffset again for every
+    frame, because a scrolling console moves them on a driver that can pan.
+    ConsoleCaret shows the caret again; it needs its own SIGTERM/SIGINT
+    registration, because the runtime raises no ProcessExit for a signal.
+    Fences, with a file and a fake ioctl in place of the device:
+    FrameBufferDeviceTests, FrameBufferHostTests and ConsoleCaretTests in
+    src/Platform.UI.Runtime.Skia.Tests. Never run the head itself on a desktop
+    machine to test it: it draws over the screen.
   - templates/TemplateApp.zip is the scaffold CodeBrix.Develop's "New
     CodeBrix.Platform Application" uses; keep it in step with the reference
     structure documented in AGENT-README.txt.

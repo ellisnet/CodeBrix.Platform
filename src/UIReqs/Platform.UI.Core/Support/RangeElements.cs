@@ -37,6 +37,7 @@ public static class RangeElements
 		ElementFactory.RegisterKind("ProgressRing", () => new ProgressRing());
 		ElementFactory.RegisterKind("ScrollBar", () => Watch(new ScrollBar()));
 		ElementFactory.RegisterKind("RatingControl", BuildRatingControl);
+		ElementFactory.RegisterKind("NumberBox", () => new NumberBox());
 
 		ElementFactory.RegisterProperty("Value", (element, value) => SetValue(element, GherkinValue.ToDouble(value)));
 		ElementFactory.RegisterProperty("Minimum", (element, value) => SetMinimum(element, GherkinValue.ToDouble(value)));
@@ -66,6 +67,7 @@ public static class RangeElements
 			Rating(element, "IsClearEnabled").IsClearEnabled = ReadBoolean(value));
 		ElementFactory.RegisterProperty("InitialSetValue", (element, value) =>
 			Rating(element, "InitialSetValue").InitialSetValue = (int) Math.Round(GherkinValue.ToDouble(value)));
+		ElementFactory.RegisterProperty<NumberBox>("Header", (box, value) => box.Header = value);
 	}
 
 	/// <summary>The Value an element carries, whatever kind of range control it is.</summary>
@@ -79,6 +81,7 @@ public static class RangeElements
 		{
 			RangeBase range => range.Value,
 			RatingControl rating => rating.Value,
+			NumberBox box => box.Value,
 			ProgressRing ring => ring.Value,
 			_ => throw Unsupported(element, "Value"),
 		};
@@ -123,6 +126,9 @@ public static class RangeElements
 				break;
 			case RatingControl rating:
 				rating.Value = value;
+				break;
+			case NumberBox box:
+				box.Value = value;
 				break;
 			case ProgressRing ring:
 				ring.Value = value;

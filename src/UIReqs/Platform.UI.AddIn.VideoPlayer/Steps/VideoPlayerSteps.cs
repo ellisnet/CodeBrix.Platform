@@ -570,6 +570,19 @@ public sealed class VideoPlayerSteps
 			"the refusal must say what the rule is and what to do about it");
 	}
 
+	/// <summary>Changes where a player composes its picture, which is allowed whatever the player is doing.</summary>
+	/// <param name="name">The Gherkin name of the player.</param>
+	/// <param name="value">true or false.</param>
+	/// <returns>A task that completes once the change has been made and the UI thread is idle.</returns>
+	[When("the ComposeOffThread of {string} is changed to {string}")]
+	public async Task When_the_ComposeOffThread_of_is_changed_to(string name, string value)
+	{
+		var player = PlayerOf(name);
+		var wanted = ReadBoolean(value);
+		await TestTargetFixture.RunOnUIThreadAsync(() => player.ComposeOffThread = wanted).ConfigureAwait(false);
+		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
 	/// <summary>Asserts that a player's own failure message says something.</summary>
 	/// <param name="name">The Gherkin name of the player.</param>
 	[Then("the failure of {string} explains what went wrong")]
@@ -651,6 +664,8 @@ public sealed class VideoPlayerSteps
 			(player, value) => player.Stretch = GherkinValue.ToEnum<Stretch>(value));
 		ElementFactory.RegisterProperty<VideoPlayerElement>("RenderPath",
 			(player, value) => player.RenderPath = GherkinValue.ToEnum<VideoRenderPath>(value));
+		ElementFactory.RegisterProperty<VideoPlayerElement>("ComposeOffThread",
+			(player, value) => player.ComposeOffThread = ReadBoolean(value));
 		ElementFactory.RegisterProperty<VideoPlayerElement>("IsLooping",
 			(player, value) => player.IsLooping = ReadBoolean(value));
 		ElementFactory.RegisterProperty<VideoPlayerElement>("AutoPlay",

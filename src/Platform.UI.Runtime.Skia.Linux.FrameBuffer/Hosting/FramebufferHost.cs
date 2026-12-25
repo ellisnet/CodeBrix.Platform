@@ -22,9 +22,12 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 		private static bool _isDispatcherThread = false;
 
 		private readonly EventLoop _eventLoop;
-		private readonly CoreApplicationExtension? _coreApplicationExtension;
+		private readonly CoreApplicationExtension _coreApplicationExtension;
+		private readonly Func<FrameBufferDevice> _openDevice;
+		private readonly Action<int> _endProcess;
 
 		private Func<Application> _appBuilder;
+		private FrameBufferDevice? _device;
 		private FrameBufferRenderer? _renderer;
 		private Thread? _consoleInterceptionThread;
 		private ManualResetEvent _terminationGate = new(false);
@@ -42,10 +45,21 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 		{
 		}
 
-		internal FrameBufferHost(Func<WUX.Application> appBuilder, FramebufferHostBuilder builder)
+		/// <summary>
+		/// Creates a host for a CodeBrix Skia FrameBuffer application.
+		/// </summary>
+		/// <param name="appBuilder">App builder.</param>
+		/// <param name="builder">What the host-builder chain asked for.</param>
+		/// <param name="openDevice">Opens the frame buffer; the device FRAMEBUFFER names unless a test stands in for it.</param>
+		/// <param name="endProcess">Ends the process with an exit code and does not return; <see cref="Environment.Exit"/>
+		/// unless a test stands in for it.</param>
+		internal FrameBufferHost(Func<WUX.Application> appBuilder, FramebufferHostBuilder builder,
+			Func<FrameBufferDevice>? openDevice = null, Action<int>? endProcess = null)
 		{
 			_appBuilder = appBuilder;
 			_hostBuilder = builder;
+			_openDevice = openDevice ?? (() => FrameBufferDevice.Open());
+			_endProcess = endProcess ?? Environment.Exit;
 			// Null unless the application called ScaleUserInterface, so this
 			// leaves DisplayScale alone for everyone who did not.
 			DisplayScale = builder.DisplayScale;
@@ -60,9 +74,33 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 		/// <remarks>This value can be overriden by the CODEBRIX_DISPLAY_SCALE_OVERRIDE environment variable</remarks>
 		public float? DisplayScale { get; set; }
 
+		/// <summary>The caret of the console the application was started on.</summary>
+		internal ConsoleCaret Caret { get; } = new();
+
+		/// <summary>What <see cref="Application.Exit()"/> ends the run with.</summary>
+		internal CoreApplicationExtension CoreApplicationExtension => _coreApplicationExtension;
+
 		protected override void Initialize()
 		{
 			AcquireSingleInstanceLock();
+
+			// Before anything is spun up, so that an application that gets no
+			// frame buffer ends here, with one clear message and an exit code
+			// that says so. Run() cannot just return: a Main that returns a
+			// code of its own would then look like a run that went well.
+			try
+			{
+				_device = _openDevice();
+			}
+			catch (FrameBufferDeviceException e)
+			{
+				Console.Error.WriteLine(e.Message);
+				this.LogError()?.Error(e.Message);
+				_endProcess(1);
+				return;
+			}
+
+			Caret.Hide(Console.Out);
 
 			StartConsoleInterception();
 
@@ -124,14 +162,13 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 				this.Log().Debug($"Application is exiting");
 			}
 
+			Caret.Show();
+
 			return Task.CompletedTask;
 		}
 
 		private void StartConsoleInterception()
 		{
-			// ANSI escape sequence to hide the blinking caret
-			Console.WriteLine("\u001b[?25l");
-
 			// Only use the keyboard interception if the input is not redirected, to support
 			// starting the app without a pty.
 			if (!Console.IsInputRedirected && Console.KeyAvailable)
@@ -139,7 +176,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 				_consoleInterceptionThread = new(() =>
 				{
 					// Loop until Application.Current.Exit() is invoked
-					while (!_coreApplicationExtension!.ExitRequested)
+					while (!_coreApplicationExtension.ExitRequested)
 					{
 						// Read the console keys without showing them on screen.
 						// The keyboard input is handled by libinput.
@@ -172,7 +209,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 			var keyboardSource = new FrameBufferKeyboardInputSource(this, _hostBuilder.KeymapParams);
 
 			ApiExtensibility.Register(typeof(INativeWindowFactoryExtension), o => new NativeWindowFactoryExtension(this));
-			ApiExtensibility.Register(typeof(CodeBrix.Platform.ApplicationModel.Core.ICoreApplicationExtension), o => _coreApplicationExtension!);
+			ApiExtensibility.Register(typeof(CodeBrix.Platform.ApplicationModel.Core.ICoreApplicationExtension), o => _coreApplicationExtension);
 			ApiExtensibility.Register<IXamlRootHost>(typeof(Windows.UI.Core.ICodeBrixCorePointerInputSource), o => { FrameBufferPointerInputSource.Instance.SetHost(o); return FrameBufferPointerInputSource.Instance; });
 			ApiExtensibility.Register<IXamlRootHost>(typeof(Windows.UI.Core.ICodeBrixKeyboardInputSource), o => keyboardSource);
 			ApiExtensibility.Register(typeof(Windows.UI.ViewManagement.IApplicationViewExtension), o => new ApplicationViewExtension(o));
@@ -243,7 +280,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer //Was previously: 
 
 			var mouseIndicatorOptions = new FrameBufferRenderer.MouseIndicatorOptions(_hostBuilder.ShowMouseCursor, _hostBuilder.MouseCursorRadius, _hostBuilder.MouseCursorColor);
 
-			_renderer = new SoftwareRenderer(this, mouseIndicatorOptions);
+			_renderer = new SoftwareRenderer(this, _device!, mouseIndicatorOptions);
 
 			// Runtime orientation instructions (the sensor via iio-sensor-proxy,
 			// or CodeBrix.Develop's testing signal — see DeviceOrientationSource)

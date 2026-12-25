@@ -30,14 +30,16 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	private readonly long _id = Interlocked.Increment(ref _nextId);
 	private readonly ConcurrentQueue<string> _errors = new();
 	private readonly Action _onLost;
+	private readonly Action<SKGraphiteContext>? _onGoingAway;
 	private volatile string? _lostReason;
 	private volatile bool _wasDestroyed;
 	private volatile bool _isDisposed;
 	private int _errorCount;
 
-	private SdlGpuDevice(Action onLost, Instance instance)
+	private SdlGpuDevice(Action onLost, Action<SKGraphiteContext>? onGoingAway, Instance instance)
 	{
 		_onLost = onLost;
+		_onGoingAway = onGoingAway;
 		Instance = instance;
 		_devices[_id] = this;
 	}
@@ -84,14 +86,15 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	/// <summary>Makes the device for a window, and the window's surface.</summary>
 	/// <param name="window">The first window that needs the device. The adapter must be able to show it.</param>
 	/// <param name="onLost">Called when the device is lost, on any thread.</param>
+	/// <param name="onGoingAway">Called before the device is given up or destroyed, on the thread that does it.</param>
 	/// <param name="surface">The window's surface, ready to use.</param>
 	/// <param name="step">What failed, or null.</param>
 	/// <param name="reason">Why it failed, or null.</param>
 	/// <returns>The device, or null.</returns>
-	internal static SdlGpuDevice? TryCreate(SdlWindow window, Action onLost, out SdlGpuSurface? surface, out string? step, out string? reason)
+	internal static SdlGpuDevice? TryCreate(SdlWindow window, Action onLost, Action<SKGraphiteContext> onGoingAway, out SdlGpuSurface? surface, out string? step, out string? reason)
 	{
 		surface = null;
-		if (TryStart(onLost, out step, out reason) is not { } gpu)
+		if (TryStart(onLost, onGoingAway, out step, out reason) is not { } gpu)
 		{
 			return null;
 		}
@@ -122,10 +125,11 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	/// <summary>Makes a device no window is shown with, on the software adapter. For tests.</summary>
 	/// <param name="onLost">Called when the device is lost.</param>
 	/// <param name="reason">Why there is none, or null.</param>
+	/// <param name="onGoingAway">Called before the device is given up or destroyed.</param>
 	/// <returns>The device, or null.</returns>
-	internal static SdlGpuDevice? TryCreateWithoutWindow(Action onLost, out string? reason)
+	internal static SdlGpuDevice? TryCreateWithoutWindow(Action onLost, out string? reason, Action<SKGraphiteContext>? onGoingAway = null)
 	{
-		if (TryStart(onLost, out _, out reason) is not { } gpu)
+		if (TryStart(onLost, onGoingAway, out _, out reason) is not { } gpu)
 		{
 			return null;
 		}
@@ -215,6 +219,8 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	/// <param name="asLoss">Whether it is reported as a device that broke, not as one destroyed on purpose.</param>
 	internal void Break(bool asLoss)
 	{
+		// A real loss leaves the device's memory alone; this does not.
+		_onGoingAway?.Invoke(Graphite);
 		if (asLoss)
 		{
 			SetLost(DeviceLostReason.Unknown, "simulated by the debug hook");
@@ -230,6 +236,12 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		if (_isDisposed)
 		{
 			return;
+		}
+
+		// First of all: a thread of an add-in may be at work on the device.
+		if (Graphite is { } graphite)
+		{
+			_onGoingAway?.Invoke(graphite);
 		}
 
 		_isDisposed = true;
@@ -263,7 +275,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		_devices.TryRemove(_id, out _);
 	}
 
-	private static SdlGpuDevice? TryStart(Action onLost, out string? step, out string? reason)
+	private static SdlGpuDevice? TryStart(Action onLost, Action<SKGraphiteContext>? onGoingAway, out string? step, out string? reason)
 	{
 		step = "native library";
 		try
@@ -289,7 +301,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 
 		step = null;
 		reason = null;
-		return new SdlGpuDevice(onLost, instance);
+		return new SdlGpuDevice(onLost, onGoingAway, instance);
 	}
 
 	/// <summary>

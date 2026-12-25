@@ -53,6 +53,8 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 
 	public SKGraphiteRecorder? Recorder => IsAvailable && !HideRecorder ? _parts!.Recorder : null;
 
+	public event Action<SKGraphiteContext>? DeviceGoingAway;
+
 	/// <summary>Creates the head, or says why this machine cannot.</summary>
 	/// <param name="reason">Why there is none, or null.</param>
 	/// <param name="sixteenBitTextures">Whether its device is asked for 16-bit unorm textures, as a head's should be:
@@ -68,8 +70,28 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 	/// </summary>
 	internal void ReplaceDevice()
 	{
+		AnnounceGoingAway();
 		_parts?.Dispose();
 		_parts = Parts.TryCreate(sixteenBitTextures: true, hardware: false, out var reason) ?? throw new InvalidOperationException("No second device: " + reason);
+	}
+
+	/// <summary>
+	/// Destroys the device the way a head does, saying so first. The head has none from then on, and what is left of the
+	/// old one stays: a recorded window frame may still hold a picture of it.
+	/// </summary>
+	internal void DestroyDevice()
+	{
+		AnnounceGoingAway();
+		Available = false;
+		global::CodeBrix.GraphicsCore.WebGpu.Native.WebGpu.DeviceDestroy(_parts!.Device.Device);
+	}
+
+	private void AnnounceGoingAway()
+	{
+		if (_parts is { } parts)
+		{
+			DeviceGoingAway?.Invoke(parts.Context);
+		}
 	}
 
 	/// <summary>
@@ -134,6 +156,7 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 
 	public void Dispose()
 	{
+		AnnounceGoingAway();
 		_parts?.Dispose();
 		_parts = null;
 	}
