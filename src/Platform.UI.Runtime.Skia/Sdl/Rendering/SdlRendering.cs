@@ -86,7 +86,7 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 		return new SoftwareWindowRenderer();
 	}
 
-	/// <summary>Tells the add-ins that a device is about to go. Called by the device itself.</summary>
+	/// <summary>Tells the add-ins and the elements that a device is about to go. Called by the device itself.</summary>
 	/// <param name="context">The device's Graphite context.</param>
 	internal void AnnounceDeviceGoingAway(SKGraphiteContext context)
 	{
@@ -99,7 +99,7 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 			catch (Exception e)
 			{
 				// The device goes all the same, and the others have to know.
-				this.LogError()?.Error("An add-in failed to let go of the GPU device.", e);
+				this.LogError()?.Error("An add-in or an element failed to let go of the GPU device.", e);
 			}
 		}
 	}

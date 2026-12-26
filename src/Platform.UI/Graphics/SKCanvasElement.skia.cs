@@ -25,6 +25,11 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	private XamlRoot? _graphiteDeviceRoot;
 	private bool _isRendering;
 
+	// Whether the element is loaded and its class overrides OnGraphiteContextGoingAway, and the device it listens to then.
+	// The device's event keeps the element alive, so it is let go when the element is unloaded.
+	private bool _wantsDeviceNotice;
+	private IHeadGraphiteDevice? _announcingDevice;
+
 	/// <summary>
 	/// Creates the element.
 	/// </summary>
@@ -87,7 +92,8 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// to the software renderer. Nothing made with the previous context can be used any more. Code that keeps the
 	/// context, or anything made with it, from one frame to the next must compare it with this property in every
 	/// <see cref="RenderOverride"/>; when it is a different one, it must let go of the old one without calling it and
-	/// make its recorders and images again.
+	/// make its recorders and images again. Code that uses the context on a thread of its own has to stop BEFORE the device
+	/// goes: override <see cref="OnGraphiteContextGoingAway"/>.
 	/// </para>
 	/// <para>
 	/// The framework owns the context and draws every window of the application with it: never dispose it, and use it
@@ -114,8 +120,67 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// </remarks>
 	protected abstract void RenderOverride(SKCanvas canvas, Size area);
 
+	/// <summary>
+	/// Called before the graphics device the window is drawn with goes away, with the Graphite context of that device: after
+	/// the device was lost, when the window changes to the software renderer because of that, and when the application ends.
+	/// Override it to stop what uses the context outside <see cref="RenderOverride"/>, on a thread of its own above all.
+	/// The base implementation does nothing.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// When the call returns, the framework disposes the context and gives up the device. A thread that still works with
+	/// either then can end the process, so an override stops that work and WAITS until it has stopped. Code that uses the
+	/// context, and what it made with it, inside <see cref="RenderOverride"/> only needs no override: it finds the
+	/// different <see cref="GraphiteContext"/> at the next paint.
+	/// </para>
+	/// <para>
+	/// It is called on the user interface thread, between two frames. During the call the context can still be used, and
+	/// what was made with it can be disposed; work submitted to a device that is lost has no effect. An override does not
+	/// draw, does not wait for the user interface thread or for anything but its own threads, and does not dispose the
+	/// context. It may call <see cref="Invalidate"/>. <see cref="GraphiteContext"/> and <see cref="GraphiteRecorder"/> are
+	/// <see langword="null"/> during the call, as everywhere outside <see cref="RenderOverride"/>, and no later paint sees
+	/// the objects of the device that went.
+	/// </para>
+	/// <para>
+	/// After a loss the element may have been painted with the NEW device already, so compare
+	/// <paramref name="context"/> with the context in use and let go only when they are the same. The same context can be
+	/// announced more than once.
+	/// </para>
+	/// <para>
+	/// Only a loaded element is called. One that leaves its window hears nothing after <see cref="FrameworkElement.Unloaded"/>
+	/// and lets go there. An element whose window is drawn by the software renderer or on a frame buffer has no device to lose
+	/// and is not called. An exception from an override is logged; the device goes all the same.
+	/// </para>
+	/// </remarks>
+	/// <param name="context">The context that is going away.</param>
+	protected virtual void OnGraphiteContextGoingAway(SKGraphiteContext context)
+	{
+	}
+
 	private protected override ContainerVisual CreateElementVisual() =>
 		_canvasVisual = SKCanvasHost.CreateVisual(this, Render);
+
+	private protected override void OnLoaded()
+	{
+		base.OnLoaded();
+
+		// Only a class that overrides the member asks for the device here: the question makes a window that was not drawn
+		// yet choose its renderer, and nobody else needs the answer before the first paint.
+		Action<SKGraphiteContext> notice = OnGraphiteContextGoingAway;
+		_wantsDeviceNotice = notice.Method.DeclaringType != typeof(SKCanvasElement);
+		if (_wantsDeviceNotice)
+		{
+			ResolveGraphiteDevice();
+		}
+	}
+
+	private protected override void OnUnloaded()
+	{
+		_wantsDeviceNotice = false;
+		ListenTo(null);
+
+		base.OnUnloaded();
+	}
 
 	internal override bool IsViewHit() => true;
 
@@ -147,6 +212,39 @@ public abstract partial class SKCanvasElement : FrameworkElement
 			_graphiteDeviceRoot = xamlRoot;
 		}
 
+		if (_wantsDeviceNotice)
+		{
+			ListenTo(_graphiteDevice);
+		}
+
 		return _graphiteDevice;
+	}
+
+	private void ListenTo(IHeadGraphiteDevice? device)
+	{
+		if (ReferenceEquals(_announcingDevice, device))
+		{
+			return;
+		}
+
+		if (_announcingDevice is not null)
+		{
+			_announcingDevice.DeviceGoingAway -= OnDeviceGoingAway;
+		}
+
+		_announcingDevice = device;
+		if (device is not null)
+		{
+			device.DeviceGoingAway += OnDeviceGoingAway;
+		}
+	}
+
+	private void OnDeviceGoingAway(SKGraphiteContext context)
+	{
+		// The head goes through the listeners it had when it began: another one may have unloaded this element meanwhile.
+		if (_announcingDevice is not null)
+		{
+			OnGraphiteContextGoingAway(context);
+		}
 	}
 }

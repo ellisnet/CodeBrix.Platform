@@ -1610,6 +1610,7 @@ state in RenderOverride, and call Invalidate() when the picture should change.
         protected abstract void RenderOverride(SKCanvas canvas, Size area);
         protected SKGraphiteRecorder? GraphiteRecorder { get; }
         protected SKGraphiteContext? GraphiteContext { get; }
+        protected virtual void OnGraphiteContextGoingAway(SKGraphiteContext context);
     }
 
 The framework hands RenderOverride the canvas of the frame being composed.
@@ -1644,6 +1645,10 @@ ordinary element.
   GraphiteRecorder, GraphiteContext
     For keeping images, and composing pictures, on the GPU the window is drawn
     with; see below. Most elements need neither.
+  OnGraphiteContextGoingAway(context)
+    Called before the GPU device goes away. Only an element that uses the context
+    outside RenderOverride, on a thread of its own for example, overrides it; see
+    below.
 
 Complete example. SignalScope.cs, in the .Core project:
 
@@ -1758,6 +1763,62 @@ and draws every window of the application with it: never dispose it, use it only
 on the UI thread, and remember that work submitted on it shares the GPU device
 with the window's frames, so a submission that waits for the GPU (Sync = true, or
 reading pixels back) holds up the user interface for as long as it waits.
+
+BEFORE THE GPU GOES: OnGraphiteContextGoingAway. Comparing in RenderOverride is
+enough for code that uses the context only there. It is too late for code that
+goes on using it, or its device, on a thread of its own: by the next paint the
+old context has been disposed, and a thread still at work on it can end the
+process. Such an element overrides OnGraphiteContextGoingAway, stops that work
+and returns when it HAS stopped. This one shows video with a presenter that
+composes on its own thread (GraphicsCoreVideoPresenter, from the package
+CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever):
+
+    public sealed partial class VideoCanvas : SKCanvasElement
+    {
+        private readonly GraphicsCoreVideoPresenter _presenter =
+            new() { ComposeOffThread = true };
+
+        public VideoCanvas()
+        {
+            _presenter.Invalidated += (s, e) => DispatcherQueue.TryEnqueue(Invalidate);
+            Unloaded += (s, e) => _presenter.UseGpu(null);
+        }
+
+        public GraphicsCoreVideoPresenter Presenter => _presenter;
+
+        protected override void RenderOverride(SKCanvas canvas, Size area)
+        {
+            if (!ReferenceEquals(_presenter.GraphicsContext, GraphiteContext))
+            {
+                _presenter.UseGpu(GraphiteContext);     // null: the processor
+            }
+
+            _presenter.Draw(canvas, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+        }
+
+        protected override void OnGraphiteContextGoingAway(SKGraphiteContext context)
+        {
+            if (ReferenceEquals(_presenter.GraphicsContext, context))
+            {
+                _presenter.UseGpu(null);                // waits for its thread
+            }
+        }
+    }
+
+  - It is called on the UI thread, between two frames: after the GPU was lost,
+    also when the window goes on with the software renderer, and when the
+    application ends. After a loss the framework paints the window again by
+    itself.
+  - The context can still be used during the call, and what was made with it can
+    be disposed. Do not draw, do not dispose the context, and wait for nothing
+    but your own threads, which must not be waiting for the UI thread.
+    GraphiteContext and GraphiteRecorder are null in it.
+  - Compare the context, as above: after a loss the element may have been painted
+    with the new one already.
+  - Only a loaded element is called. After Unloaded nothing comes any more, so
+    let go there too.
+  - An element whose window is drawn by the software renderer, or that runs on a
+    frame buffer head, has no device to lose and is not called.
 
 FOR LIBRARIES that draw with Skia - a chart, an editor, a widget set: offer a
 subclass of SKCanvasElement and draw on the canvas it is handed. The drawing is
@@ -2837,7 +2898,8 @@ exist nowhere else in this guide: they are the old ones.
 6. SKCanvasElement is in the core package. Remove the
    CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever reference (the package is
    retired) and change the namespace CodeBrix.Platform.WinUI.Graphics2DSK to
-   CodeBrix.Platform.UI.Graphics. New: GraphiteRecorder and GraphiteContext.
+   CodeBrix.Platform.UI.Graphics. New: GraphiteRecorder, GraphiteContext and
+   OnGraphiteContextGoingAway.
 
 7. OPENGL (Graphics3DGL add-in; the package id is unchanged). The namespace
    CodeBrix.Platform.WinUI.Graphics3DGL is CodeBrix.Platform.UI.Graphics3DGL.

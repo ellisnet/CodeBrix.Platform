@@ -28,7 +28,6 @@ internal sealed class GpuImages(long budgetBytes = GpuImageBudget.DefaultBytes) 
 	{
 		try
 		{
-			GpuImageSource.KeepAlive(image);
 			_budget.Add(image.UniqueId, image.Width, image.Height, isMipmapped);
 			if (_cache.FindOrCreate(recorder, image, isMipmapped) is { } uploaded)
 			{

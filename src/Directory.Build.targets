@@ -76,7 +76,7 @@
 		<MicrosoftTestingPlatformVersion>2.5.3</MicrosoftTestingPlatformVersion>
 		<!-- One version for the whole CodeBrix.GraphicsCore family: the managed package and its platform packages carry
 		     the same date-stamped version and are only valid together. -->
-		<CodeBrixGraphicsCoreVersion>1.0.355.1098</CodeBrixGraphicsCoreVersion>
+		<CodeBrixGraphicsCoreVersion>1.0.358.139</CodeBrixGraphicsCoreVersion>
 		<CodeBrixSdl3Version>1.0.354.110</CodeBrixSdl3Version>
 	</PropertyGroup>
 

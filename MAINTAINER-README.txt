@@ -310,7 +310,7 @@ does, because it must name its platform packages itself for them to become
 dependencies of its own package. The bridge is the exception to everything
 here: its project files carry SkiaSharp's version as a literal.
 
-AFTER A CodeBrix.GraphicsCore BUMP check two things the compiler cannot:
+AFTER A CodeBrix.GraphicsCore BUMP check what the compiler cannot:
   - THE COMPOSITOR'S DIRECT NATIVE CALLS.
     src/Platform.UI.Composition/Composition/Platform/PlatformSkiaApi.skia.cs
     (CodeBrixSkiaApi) calls a few Skia C functions on raw handles, once per
@@ -324,25 +324,7 @@ AFTER A CodeBrix.GraphicsCore BUMP check two things the compiler cannot:
     own declarations, and run Platform.UI.Headless.Tests, whose
     CompositorNativeSkiaTests call two of them and prove that the compositor
     resolves the very library the drawing API loaded (never a second copy).
-  - THE IMAGE GUARD, below, if it is still there.
 Then run the framework suites and the Core UIReqs pair.
-
-THE GUARD FOR GPU IMAGES (to be removed). CodeBrix.GraphicsCore up to the
-version pinned here has a fault: SKGraphiteContext.InvokeFindOrCreate shows an
-image provider each raster image in an SKImage that does not own it, and leaves
-that object registered. When the native image is freed and its address goes to a
-new one, the library takes the stale object for the new image and gives its only
-reference away; the process ends with a segmentation fault some frames later. The
-shared host's image provider therefore keeps every source image alive as long as
-its managed object: Sdl/Rendering/GpuImageSource.cs, called in one line of
-Sdl/Rendering/GpuImages.cs. The price is that pixel memory is freed by the
-garbage collector, somewhat later. The fault is fixed in the CodeBrix.GraphicsCore
-repository. When a release with the fix is published: set
-CodeBrixGraphicsCoreVersion to it, delete GpuImageSource.cs and the call, reword
-the comment in SdlGpuDeviceTests.cs that mentions them, do the checks above, and
-run Platform.UI.Runtime.Skia.Tests
-(short_lived_images_never_take_each_others_place is the fence). Never remove the
-guard under an older GraphicsCore. Then delete this paragraph.
 
 ROSLYN STAYS AT 5.9.0 IN WHAT SHIPS. Platform.UI.SourceGenerators,
 Platform.UI.SourceGenerators.Internal and Platform.Analyzers reference
@@ -1424,8 +1406,7 @@ surface per system. Facts worth keeping:
     images of the dead device. The old device is disposed last.
   - Uploaded raster images are kept in GraphicsCore's image cache, which is
     bounded by count; GpuImageBudget adds a bound in bytes, and GpuUpkeep gives
-    memory back when the application is idle, hidden or short of memory. (For
-    GpuImageSource see THE GUARD FOR GPU IMAGES under BUILDING.)
+    memory back when the application is idle, hidden or short of memory.
   - The largest texture is the GPU's own limit, not WebGPU's default.
 
 TEXT INPUT. A key press and the text that follows it are one framework key event
@@ -1515,9 +1496,12 @@ For add-ins that produce GPU content; none of the seams names an add-in.
     a consumer with a thread of its own on the device, as the VideoPlayer add-in
     has by default; destroying a device under such a thread ends the process. New
     code that destroys a device announces it first.
-  - THE PUBLIC PART is two protected properties of SKCanvasElement:
+  - THE PUBLIC PART is three protected members of SKCanvasElement:
     GraphiteRecorder and GraphiteContext, null outside RenderOverride and on the
-    software renderer. The context exists for libraries that compose pictures of
+    software renderer, and OnGraphiteContextGoingAway, which passes
+    DeviceGoingAway on to a loaded element whose class overrides it (for code
+    that uses the context on a thread of its own). The context exists for
+    libraries that compose pictures of
     their own (CodeBrix.VideoPlayback.GraphicsCore takes one). Their XML
     documentation is the contract; the root AGENT-README repeats it. There is no
     public way to the WebGPU device itself.

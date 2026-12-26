@@ -69,9 +69,9 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	}
 
 	/// <summary>
-	/// The framework replays recorded pictures, whose images the application disposed long ago. Without
-	/// <see cref="GpuImageSource"/> the process ends here with a segmentation fault, or an image shows another one's
-	/// content, as soon as a native image gets the address of an earlier one.
+	/// The framework replays recorded pictures, whose images the application disposed long ago, and a native image often
+	/// gets the address of an earlier one. CodeBrix.GraphicsCore 1.0.355.1098 took the one for the other: the process
+	/// ended here with a segmentation fault, or an image showed another one's content.
 	/// </summary>
 	[Fact]
 	public void short_lived_images_never_take_each_others_place()
