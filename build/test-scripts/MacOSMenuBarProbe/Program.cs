@@ -108,7 +108,9 @@ internal sealed class ProbeApp : Application
 		if (Program.Mode.StartsWith("name"))
 		{
 			Check(Native.BundleName == Program.SystemName, "AppKit's bundle name receives the Unicode override");
-			Check(Native.RunningApplicationName == Program.SystemName, "macOS running-application identity receives the override");
+			// Commented out: the head no longer sets the running application's name (the Dock's), as only non-public macOS
+			// API can (App Review guideline 2.5.1). See the note in the macOS head's CDBRXApplication.m.
+			//Check(Native.RunningApplicationName == Program.SystemName, "macOS running-application identity receives the override");
 		}
 		if (Program.Mode is "default" or "name")
 		{
@@ -310,7 +312,8 @@ internal static class Native
 	internal static nint HelpMenu => Send(Send(objc_getClass("NSApplication"), "sharedApplication"), "helpMenu");
 	internal static nint Class(string name) => objc_getClass(name);
 	internal static string ProcessName => String(Send(Send(Class("NSProcessInfo"), "processInfo"), "processName"));
-	internal static string RunningApplicationName => String(Send(Send(Class("NSRunningApplication"), "currentApplication"), "localizedName"));
+	// Only the commented-out check in ProbeApp.Run used this. The API itself is public.
+	//internal static string RunningApplicationName => String(Send(Send(Class("NSRunningApplication"), "currentApplication"), "localizedName"));
 	internal static string BundleName => String(Send(Send(Class("NSBundle"), "mainBundle"), "objectForInfoDictionaryKey:", NSString("CFBundleName")));
 	private static nint NSString(string value)
 	{

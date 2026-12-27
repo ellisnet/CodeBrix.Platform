@@ -10,8 +10,11 @@ public class MacOSHostBuilder : IPlatformHostBuilder
 	private bool _useSystemMenuBar;
 	private string? _systemAppName;
 
-	/// <summary>Sets the macOS application display name at startup, independently
-	/// of menu-bar projection. Does not rename the executable or assembly.</summary>
+	/// <summary>Sets the name in the macOS application menu and Cocoa's process name at
+	/// startup, independently of menu-bar projection. Does not rename the executable or
+	/// assembly, and does not set the name in the Dock: that comes from the packaged .app
+	/// and its Info.plist (CFBundleName, CFBundleDisplayName). Without a package the Dock
+	/// may show the executable's name.</summary>
 	/// <exception cref="ArgumentException">The name is empty, whitespace, or contains a null character.</exception>
 	/// <exception cref="ArgumentNullException">The name is null.</exception>
 	public MacOSHostBuilder UseSystemAppName(string name)

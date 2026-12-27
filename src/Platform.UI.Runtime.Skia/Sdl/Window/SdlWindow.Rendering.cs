@@ -164,6 +164,7 @@ internal sealed unsafe partial class SdlWindow
 	private void OnPresented(SKPath clip, ulong nowNs)
 	{
 		_presentedFrames++;
+		Host.TimerResolution.OnFrame(nowNs);
 		if (_renderer is GraphiteWindowRenderer)
 		{
 			Host.Rendering.OnFrameDrawn(nowNs);

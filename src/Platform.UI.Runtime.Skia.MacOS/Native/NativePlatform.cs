@@ -14,8 +14,10 @@ internal static partial class NativeCodeBrix
 	[return: MarshalAs(UnmanagedType.I1)]
 	internal static partial bool codebrix_application_set_name(string name);
 
-	[LibraryImport("libCodeBrixNativeMac.dylib")]
-	internal static partial void codebrix_application_update_running_name();
+	// Commented out: the native function used non-public macOS API (App Review guideline 2.5.1), and is commented out too.
+	// See the note in PlatformNativeMac/PlatformNativeMac/CDBRXApplication.m.
+	//[LibraryImport("libCodeBrixNativeMac.dylib")]
+	//internal static partial void codebrix_application_update_running_name();
 
 	[LibraryImport("libCodeBrixNativeMac.dylib", StringMarshalling = StringMarshalling.Utf8)]
 	internal static partial void codebrix_application_set_badge(string badge);

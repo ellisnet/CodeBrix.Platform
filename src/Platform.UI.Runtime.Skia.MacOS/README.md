@@ -1,11 +1,13 @@
 # Skia Host for macOS
 
-Set the macOS-visible application name with
-`.UseMacOS(mac => mac.UseSystemAppName("My App"))`. It sets Cocoa's process name,
-AppKit's application-menu name and the running-application display name used by
-the Dock. It works independently of `UseSystemMenuBar()`; both options may be
-combined in either order. The override is applied at startup and does not
-rename the executable or assembly. Omitting it keeps the existing name.
+Set the application name in the macOS menu bar with
+`.UseMacOS(mac => mac.UseSystemAppName("My App"))`. It sets Cocoa's process name
+and AppKit's application-menu name. It works independently of
+`UseSystemMenuBar()`; both options may be combined in either order. The override
+is applied at startup and does not rename the executable or assembly. Omitting it
+keeps the existing name. It does not set the name in the Dock: that comes from the
+packaged `.app` and its Info.plist (`CFBundleName`, `CFBundleDisplayName`), and an
+unpackaged run may show the executable's name.
 See `AGENT-README.txt` for validation rules and macOS compatibility details.
 
 The default uses in-window XAML menus. Opt into the system menu bar in this

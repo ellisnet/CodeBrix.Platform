@@ -100,6 +100,9 @@ internal abstract unsafe class SdlHost : SkiaHost, ISkiaApplicationHost, ISdlInp
 	/// <summary>What draws the windows, and the GPU device.</summary>
 	internal SdlRendering Rendering { get; }
 
+	/// <summary>Turns Windows' 1 ms timer on while something moves. Replaced when the run starts.</summary>
+	internal SdlTimerResolution TimerResolution { get; private set; } = new(null);
+
 	/// <summary>Queues work for the main thread. Can be called from any thread.</summary>
 	/// <param name="action">The work.</param>
 	internal void Post(Action action) => _dispatchQueue.Post(action);
@@ -203,6 +206,7 @@ internal abstract unsafe class SdlHost : SkiaHost, ISkiaApplicationHost, ISdlInp
 			using var synchronizationContext = NativeDispatcher.Main.SynchronizationContext.Apply();
 
 			SetHints();
+			TimerResolution = SdlTimerResolution.Create();
 			var name = Assembly.GetEntryAssembly()?.GetName();
 			SDL_SetAppMetadata(name?.Name, name?.Version?.ToString(), name?.Name);
 			Platform.BeforeSdlInit();
@@ -467,6 +471,11 @@ internal abstract unsafe class SdlHost : SkiaHost, ISkiaApplicationHost, ISdlInp
 		if (Rendering.RunUpkeep(SDL_GetTicksNS()) is { } upkeepDueNs)
 		{
 			nextDueNs = Math.Min(nextDueNs, upkeepDueNs);
+		}
+
+		if (TimerResolution.Relax(SDL_GetTicksNS()) is { } relaxDueNs)
+		{
+			nextDueNs = Math.Min(nextDueNs, relaxDueNs);
 		}
 
 		if (nextDueNs != ulong.MaxValue)

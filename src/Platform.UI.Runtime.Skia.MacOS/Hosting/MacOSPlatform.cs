@@ -69,8 +69,10 @@ internal sealed unsafe class MacOSPlatform(string? systemAppName, bool useSystem
 	/// <inheritdoc />
 	public void AfterSdlInit(string videoDriver)
 	{
-		// SDL_Init made the process known to the system, which the name shown in the Dock needs.
-		NativeCodeBrix.codebrix_application_update_running_name();
+		// Commented out: this gave the running process the name of UseSystemAppName in the Dock, which only non-public macOS
+		// API can do (App Review guideline 2.5.1). The Dock's name comes from the .app and its Info.plist. The menu bar's
+		// name does not depend on this; BeforeSdlInit sets it. See the note in CDBRXApplication.m.
+		//NativeCodeBrix.codebrix_application_update_running_name();
 
 		// SDL gives an application without menus a standard menu bar. The shortcuts of its Window menu (Cmd+W, Cmd+M,
 		// Ctrl+Cmd+F) belong to the application, as they always did; the menu entries themselves stay.

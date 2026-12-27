@@ -38,6 +38,8 @@ internal static class PreviewProgram
         SDL_Texture* texture = null;
         try
         {
+            // The loop below waits 16 ms per frame. Without Windows' 1 ms timer that would take about twice as long.
+            SDL_SetHint(SDL_HINT_TIMER_RESOLUTION, "1");
             if (!SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO)) throw new InvalidOperationException(SDL_GetError());
             window = SDL_CreateWindow("CodeBrix PlayTest - view only", width / 2, height / 2, SDL_WindowFlags.SDL_WINDOW_RESIZABLE);
             if (window == null) throw new InvalidOperationException(SDL_GetError());

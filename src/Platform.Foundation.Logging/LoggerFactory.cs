@@ -22,7 +22,9 @@ namespace CodeBrix.Platform.Foundation.Logging //Was previously: Uno.Foundation.
 
 		internal Logger CreateLogger(string name)
 		{
-			if (ExternalLoggerFactory == null)
+			// Read once: another thread (the finalizer's, for one) may log while the factory is being replaced or cleared.
+			var externalLoggerFactory = ExternalLoggerFactory;
+			if (externalLoggerFactory == null)
 			{
 				return _nullLogger;
 			}
@@ -31,7 +33,7 @@ namespace CodeBrix.Platform.Foundation.Logging //Was previously: Uno.Foundation.
 			{
 				if (!_loggers.TryGetValue(name, out var logger))
 				{
-					_loggers[name] = logger = new Logger(ExternalLoggerFactory.CreateLogger(name));
+					_loggers[name] = logger = new Logger(externalLoggerFactory.CreateLogger(name));
 				}
 
 				return logger;

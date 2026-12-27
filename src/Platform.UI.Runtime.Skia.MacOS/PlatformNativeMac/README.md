@@ -24,13 +24,20 @@ Naming is applied before the managed application starts. AppKit requires the
 process-local main-bundle name caches (including localized names), as changing
 `NSProcessInfo.processName` alone does not change the application-menu title.
 The bridge checks cache mutability and fails startup explicitly if a future OS
-cannot provide it; it never writes an Info.plist. Running-application/Dock naming
-uses dynamically looked-up LaunchServices SPI (`_LSGetCurrentApplicationASN`,
-`_LSSetApplicationInformationItem`, `_kLSDisplayNameKey`), with a diagnostic and
-Cocoa/AppKit fallback if those entry points are absent or the update fails.
-Keep the actual AppKit accessibility-title and `NSRunningApplication.localizedName`
-regressions when changing this code; checking only the menu item's `title`
-property misses the system-generated application label.
+cannot provide it; it never writes an Info.plist.
+
+The name in the Dock, and `NSRunningApplication.localizedName`, is not set: only
+non-public LaunchServices functions can change it for a running process. This
+library must use public macOS APIs only, because App Review rejects applications
+for others (guideline 2.5.1), and finds the names in the binary even when nothing
+calls them. The code that did it is commented out in `CDBRXApplication.m`, with the
+details. The Dock name of a packaged application comes from the `.app` and its
+Info.plist (`CFBundleName`, `CFBundleDisplayName`); an unpackaged run may show the
+executable's name.
+
+Keep the actual AppKit accessibility-title regression when changing this code;
+checking only the menu item's `title` property misses the system-generated
+application label.
 
 To build directly with Xcode, run
 

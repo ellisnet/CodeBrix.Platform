@@ -1098,9 +1098,9 @@ builder. Builder calls are chainable and return the builder.
         MacOSHostBuilder UseSystemMenuBar(bool enabled = true);
     }
 
-    UseSystemAppName("My App") sets Cocoa's process name, AppKit's application
-    name (including the application-menu title), and macOS's running-application
-    display name used by the Dock. It is independent of UseSystemMenuBar: use
+    UseSystemAppName("My App") sets Cocoa's process name and AppKit's application
+    name (including the application-menu title). It does not set the name in the
+    Dock (see below). It is independent of UseSystemMenuBar: use
     either option alone or both in either order. The name is applied at host
     startup, before the managed App is created, and is process-wide rather than
     per-window. Omitting it preserves the existing naming behavior. Null, blank,
@@ -1111,12 +1111,12 @@ builder. Builder calls are chainable and return the builder.
             .UseSystemMenuBar())
 
     This runtime override does not rename assemblies, executable files, folders,
-    bundle identifiers, or rewrite Info.plist. A distributed .app should also
-    use matching CFBundleName/CFBundleDisplayName metadata for Finder and other
-    displays before the process starts. Running-application name synchronization
-    uses a dynamically resolved LaunchServices compatibility API; if a future
-    macOS version removes it, a diagnostic is logged and Cocoa/AppKit retain the
-    configured name while the Dock may retain the bundle/executable name.
+    bundle identifiers, or rewrite Info.plist. The Dock name of a packaged
+    application comes from the .app and its Info.plist, so a distributed .app
+    should use matching CFBundleName/CFBundleDisplayName metadata, which Finder
+    and other displays read too. An unpackaged run may show the executable's name
+    in the Dock. macOS has no public API that changes it for a running process,
+    and the App Store accepts public APIs only.
 
     Opt-in native menu example (only in the macOS head's Program.cs):
 
@@ -2572,6 +2572,15 @@ PERFORMANCE TIPS
     and is the only option in a virtual machine without a GPU and on the frame
     buffer. Choose it with UseRenderer(HostRenderer.Software) or, for one run,
     CODEBRIX_RENDERER=software.
+  - WINDOWS TIMERS: while anything on screen moves, the framework turns Windows'
+    1 ms timer on, and off again a second after the last movement, so animation
+    and video need nothing from you. When NOTHING on screen moves, Task.Delay,
+    Thread.Sleep and System.Threading.Timer wake only about every 15.6 ms. An
+    application that needs exact short waits without drawing (audio or MIDI
+    sequencing, polling an instrument) asks for the timer itself, before
+    host.Run(), with CodeBrix.Sdl3 (it comes with this package):
+        SDL3.SDL_SetHint(SDL3.SDL_HINT_TIMER_RESOLUTION, "1");
+    It then stays on for the whole run, and costs battery.
   - THROTTLE THE FRAME RATE where it helps: LinuxHostBuilder.RenderFrameRate
     (default: the display's refresh rate). A kiosk dashboard that updates once
     a second, or a battery-powered device, does not need 60 frames per second.

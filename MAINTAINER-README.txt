@@ -1380,6 +1380,12 @@ due. Rules that follow:
     timer (SdlFrameTimer) wakes the loop when a frame is due. With a fixed rate
     SDL sleeps between two callbacks without listening, and every await that
     comes back from another thread waits for the next frame.
+  - SdlTimerResolution turns Windows' 1 ms timer on (SDL_HINT_TIMER_RESOLUTION)
+    while frames follow each other within 100 ms, and off again a second after
+    the last movement. CodeBrix.Sdl3 leaves that timer off to save battery;
+    without it SdlFrameTimer and .NET's timers wake only about every 15.6 ms and
+    everything that moves is jerky on Windows. An application that set the hint
+    to "1" before the run, or set SDL's environment variable, is left alone.
   - Work from other threads goes through SdlHost.Post; Wake is the only other
     call allowed off the main thread.
 
@@ -1656,10 +1662,16 @@ MACOS APPLICATION NAMING AND SYSTEM MENU VALIDATION
 UseMacOS(mac => mac.UseSystemAppName("My App")) applies a startup-only,
 process-wide name independently of menu projection. It sets NSProcessInfo's
 name and AppKit's process-local bundle-name caches before SDL_Init (which creates
-NSApplication), then synchronizes the running-application display name right
-after it. No bundle/executable/assembly files are renamed
-or modified. See PlatformNativeMac/README.md under the macOS head for the guarded
-LaunchServices SPI and cache-mutability compatibility behavior.
+NSApplication). No bundle/executable/assembly files are renamed
+or modified. See PlatformNativeMac/README.md under the macOS head for the
+cache-mutability compatibility behavior.
+
+It does not set the name in the Dock. That needed non-public LaunchServices
+functions, whose names in the binary put every application at risk under App
+Review guideline 2.5.1; the code is commented out, with the details, in
+CDBRXApplication.m. The Dock name of a packaged application comes from the .app
+and its Info.plist (CFBundleName, CFBundleDisplayName); an unpackaged run may show
+the executable's name.
 
 The opt-in is UseMacOS(mac => mac.UseSystemMenuBar()). MacOSMenuBarExtension
 selects the first visible MenuBar in visual-tree order per window. Only that
@@ -1703,7 +1715,7 @@ mode also checks that a menu shortcut runs its command once. Validation rejects 
 embedded-null names and checks that configuring the builder is fluent and does
 not mutate process state.
 The naming checks include Unicode, NSProcessInfo.processName, AppKit's actual
-application-menu accessibility title, NSRunningApplication.localizedName, and
+application-menu accessibility title, and
 unchanged assembly identity. Run them on Apple Silicon and on Intel after a
 change; the native Release binary contains both CPUs.
 
