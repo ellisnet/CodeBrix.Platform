@@ -10,11 +10,12 @@ CodeBrix.Platform.SkiaSharp.Views is for ONE situation: an application that
 must use SkiaSharp (its own drawing code, or a library that takes SkiaSharp
 types) inside a CodeBrix.Platform application (.NET 10 or later).
 CodeBrix.Platform itself does not use SkiaSharp. It draws with
-CodeBrix.GraphicsCore, whose SKCanvas, SKPaint, ... are DIFFERENT types from
-SkiaSharp's, and no other CodeBrix.Platform package depends on this one.
+CodeBrix.GraphicsCore, whose GfxCanvas, GfxPaint, ... are other types than
+SkiaSharp's SKCanvas, SKPaint, ..., and no other CodeBrix.Platform package
+depends on this one.
 
 If your code does not need SkiaSharp, do not reference this package. Draw
-with CodeBrix.GraphicsCore through the framework's own SKCanvasElement
+with CodeBrix.GraphicsCore through the framework's own GfxCanvasElement
 (namespace CodeBrix.Platform.UI.Graphics, in the core package): it draws
 straight on the compositor's canvas and is the direct, GPU-capable route.
 
@@ -80,8 +81,9 @@ KEY NAMESPACES / USINGS
     using SkiaSharp.Views.Windows;        // SKXamlCanvas, SKPaintSurfaceEventArgs,
                                           // UWPExtensions
     using SkiaSharp;                      // SKCanvas, SKPaint, SKSurface, SKImageInfo, ...
-Do not import CodeBrix.GraphicsCore.Skia in the same file: it has types of the
-same names (SKCanvas, SKPaint, ...) that are not interchangeable with these.
+The framework's own drawing types (GfxCanvas, GfxPaint, ... of
+CodeBrix.GraphicsCore.Skia) have other names, so one file can import both; the
+two sets of types are not interchangeable.
 XAML:
     xmlns:skia="using:SkiaSharp.Views.Windows"
     <skia:SKXamlCanvas x:Name="Canvas" PaintSurface="OnPaintSurface" />
@@ -178,7 +180,7 @@ this package — see WHAT THIS PACKAGE DOES NOT DO.
 
 WHEN TO USE WHICH SURFACE
 =========================
-    SKCanvasElement (core package, CodeBrix.Platform.UI.Graphics)
+    GfxCanvasElement (core package, CodeBrix.Platform.UI.Graphics)
         The default choice. Subclass + RenderOverride; draws with
         CodeBrix.GraphicsCore directly into the compositor's frame — no
         bitmap, no copy, always in DIPs, on the GPU when the head renders on
@@ -353,12 +355,12 @@ PERFORMANCE TIPS
     DispatcherQueueTimer or at the end of your handler (each call paints
     one frame).
   - Ported code that expects SKGLView performance will not get it here:
-    SKXamlCanvas is CPU Skia. Move heavy drawing to SKCanvasElement.
+    SKXamlCanvas is CPU Skia. Move heavy drawing to GfxCanvasElement.
 
 COMMON PITFALLS TO AVOID
 ========================
   - Declaring SkiaSharp's swap-chain panel in a ported page: this package has
-    no such type. Use SKXamlCanvas, or SKCanvasElement for drawing on the GPU.
+    no such type. Use SKXamlCanvas, or GfxCanvasElement for drawing on the GPU.
   - Forgetting SkiaSharp.NativeAssets.Linux in a Linux head: the application
     starts, and the first SKXamlCanvas that paints throws because
     libSkiaSharp is not there.
@@ -444,4 +446,4 @@ QUICK REFERENCE CARD
       Always canvas.Clear() first; buffer is reused. CPU drawing.
     UWPExtensions                               ToSKPoint/ToPoint, ToSKRect/ToRect,
                                                 ToSKSize/ToSize, ToSKColor/ToColor
-    Not SkiaSharp?  SKCanvasElement (CodeBrix.Platform.UI.Graphics, core package)
+    Not SkiaSharp?  GfxCanvasElement (CodeBrix.Platform.UI.Graphics, core package)

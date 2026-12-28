@@ -71,8 +71,8 @@ public sealed class PixelStats
     public static PixelStats FromPng(byte[] png)
     {
         ArgumentNullException.ThrowIfNull(png);
-        using var image = SKImage.FromEncodedData(png) ?? throw new ArgumentException("The bytes are not a PNG image.", nameof(png));
-        var info = new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+        using var image = GfxImage.FromEncodedData(png) ?? throw new ArgumentException("The bytes are not a PNG image.", nameof(png));
+        var info = new GfxImageInfo(image.Width, image.Height, GfxColorType.Bgra8888, GfxAlphaType.Unpremul);
         var pixels = new byte[info.BytesSize];
         unsafe
         {

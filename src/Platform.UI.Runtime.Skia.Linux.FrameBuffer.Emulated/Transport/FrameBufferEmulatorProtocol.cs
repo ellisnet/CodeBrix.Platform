@@ -47,7 +47,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.Transport
 /// <para>
 /// SHARED MEMORY — a 64-byte little-endian header (field offsets below), then
 /// two page-aligned pixel slots of height*stride bytes each, top-down rows,
-/// BGRA8888 premultiplied (matches SKColorType.Bgra8888/Premul and Cairo
+/// BGRA8888 premultiplied (matches GfxColorType.Bgra8888/Premul and Cairo
 /// ARGB32 on little-endian). The head renders frame N into slot N % 2, then
 /// atomically stores LatestSequence = N, then sends FrameReady(N) on the
 /// socket. Sequence 0 means "no frame yet". The IDE reads on its own tick:

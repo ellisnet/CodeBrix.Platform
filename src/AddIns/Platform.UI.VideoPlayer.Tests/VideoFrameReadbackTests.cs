@@ -27,14 +27,14 @@ public class VideoFrameReadbackTests
         // recording could still draw them.
         //Arrange
         using var readback = new VideoFrameReadback();
-        using var recording = RecordAndRelease(readback, SKColors.Red, 16, 16);
+        using var recording = RecordAndRelease(readback, GfxColors.Red, 16, 16);
 
         //Act
-        using var latest = PresentSequence(readback, 16, 16, SKColors.Lime, SKColors.Blue, SKColors.Yellow, SKColors.Blue);
+        using var latest = PresentSequence(readback, 16, 16, GfxColors.Lime, GfxColors.Blue, GfxColors.Yellow, GfxColors.Blue);
 
         //Assert
-        Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(SKColors.Red);
-        PixelOf(latest, 8, 8).Should().Be(SKColors.Blue);
+        Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(GfxColors.Red);
+        PixelOf(latest, 8, 8).Should().Be(GfxColors.Blue);
     }
 
     [Fact]
@@ -43,17 +43,17 @@ public class VideoFrameReadbackTests
         // A new frame size used to dispose the bitmap a recording still drew, and disposing the driver freed both.
         //Arrange
         var readback = new VideoFrameReadback();
-        using var recording = RecordAndRelease(readback, SKColors.Red, 16, 16);
+        using var recording = RecordAndRelease(readback, GfxColors.Red, 16, 16);
 
         //Act
-        PresentSequence(readback, 40, 30, SKColors.Blue, SKColors.Blue, SKColors.Lime)!.Dispose();
+        PresentSequence(readback, 40, 30, GfxColors.Blue, GfxColors.Blue, GfxColors.Lime)!.Dispose();
         readback.Dispose();
         GC.Collect();
         GC.WaitForPendingFinalizers();
         ScribbleOverFreedMemory();
 
         //Assert
-        Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(SKColors.Red);
+        Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(GfxColors.Red);
     }
 
     [Fact]
@@ -64,12 +64,12 @@ public class VideoFrameReadbackTests
 
         //Act: the surface holds only the newest picture and disposes the previous one, as it does when nothing
         //recorded the older ones.
-        using var latest = PresentSequence(readback, 32, 32, SKColors.Red, SKColors.Lime, SKColors.Blue, SKColors.Red,
-            SKColors.Lime, SKColors.Blue, SKColors.Red, SKColors.Lime, SKColors.Blue, SKColors.Red);
+        using var latest = PresentSequence(readback, 32, 32, GfxColors.Red, GfxColors.Lime, GfxColors.Blue, GfxColors.Red,
+            GfxColors.Lime, GfxColors.Blue, GfxColors.Red, GfxColors.Lime, GfxColors.Blue, GfxColors.Red);
 
         //Assert
         readback.BufferCount.Should().Be(2);
-        PixelOf(latest, 4, 4).Should().Be(SKColors.Red);
+        PixelOf(latest, 4, 4).Should().Be(GfxColors.Red);
     }
 
     [Fact]
@@ -77,14 +77,14 @@ public class VideoFrameReadbackTests
     {
         //Arrange
         using var readback = new VideoFrameReadback();
-        using var held = readback.Read(Solid(SKColors.Red, 8, 8))!;
+        using var held = readback.Read(Solid(GfxColors.Red, 8, 8))!;
 
         //Act
-        using var latest = PresentSequence(readback, 8, 8, SKColors.Lime, SKColors.Blue, SKColors.Yellow);
+        using var latest = PresentSequence(readback, 8, 8, GfxColors.Lime, GfxColors.Blue, GfxColors.Yellow);
 
         //Assert
-        PixelOf(held, 2, 2).Should().Be(SKColors.Red);
-        PixelOf(latest, 2, 2).Should().Be(SKColors.Yellow);
+        PixelOf(held, 2, 2).Should().Be(GfxColors.Red);
+        PixelOf(latest, 2, 2).Should().Be(GfxColors.Yellow);
         readback.BufferCount.Should().Be(3);
     }
 
@@ -93,7 +93,7 @@ public class VideoFrameReadbackTests
     {
         //Arrange
         using var readback = new VideoFrameReadback();
-        using var empty = SKImage.Create(new SKImageInfo(0, 0));
+        using var empty = GfxImage.Create(new GfxImageInfo(0, 0));
 
         //Act / Assert
         (empty is null || readback.Read(empty) is null).Should().BeTrue();
@@ -102,20 +102,20 @@ public class VideoFrameReadbackTests
 
     // Reads one frame of the colour, records a picture that draws it (as the head records the window frame), and lets
     // go of the presented image the way the surface does when the next frame replaces it.
-    private static SKPicture RecordAndRelease(VideoFrameReadback readback, SKColor colour, int width, int height)
+    private static GfxPicture RecordAndRelease(VideoFrameReadback readback, GfxColor colour, int width, int height)
     {
         using var source = Solid(colour, width, height);
         using var presented = readback.Read(source)!;
-        using var recorder = new SKPictureRecorder();
-        var canvas = recorder.BeginRecording(new SKRect(0, 0, width, height));
-        canvas.DrawImage(presented, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+        using var recorder = new GfxPictureRecorder();
+        var canvas = recorder.BeginRecording(new GfxRect(0, 0, width, height));
+        canvas.DrawImage(presented, 0, 0, new GfxSamplingOptions(GfxFilterMode.Nearest, GfxMipmapMode.None));
         return recorder.EndRecording();
     }
 
     // Presents each colour in turn, disposing the previous picture as the surface element does; returns the last.
-    private static SKImage? PresentSequence(VideoFrameReadback readback, int width, int height, params SKColor[] colours)
+    private static GfxImage? PresentSequence(VideoFrameReadback readback, int width, int height, params GfxColor[] colours)
     {
-        SKImage? current = null;
+        GfxImage? current = null;
         foreach (var colour in colours)
         {
             using var source = Solid(colour, width, height);
@@ -127,25 +127,25 @@ public class VideoFrameReadbackTests
         return current;
     }
 
-    private static SKImage Solid(SKColor colour, int width, int height)
+    private static GfxImage Solid(GfxColor colour, int width, int height)
     {
-        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        using var surface = GfxSurface.Create(new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
         surface.Canvas.Clear(colour);
         return surface.Snapshot();
     }
 
-    private static SKColor PixelOf(SKImage? image, int x, int y)
+    private static GfxColor PixelOf(GfxImage? image, int x, int y)
     {
         image.Should().NotBeNull();
-        using var bitmap = SKBitmap.FromImage(image!);
+        using var bitmap = GfxBitmap.FromImage(image!);
         return bitmap.GetPixel(x, y);
     }
 
-    private static SKBitmap Replay(SKPicture recording, int width, int height)
+    private static GfxBitmap Replay(GfxPicture recording, int width, int height)
     {
-        var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
-        using var canvas = new SKCanvas(bitmap);
-        canvas.Clear(SKColors.Transparent);
+        var bitmap = new GfxBitmap(new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+        using var canvas = new GfxCanvas(bitmap);
+        canvas.Clear(GfxColors.Transparent);
         canvas.DrawPicture(recording);
         return bitmap;
     }

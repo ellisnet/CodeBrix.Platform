@@ -135,11 +135,11 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		public async Task Check_FontFallback()
 		{
 			var SUT = new TextBlock { Text = "示例文本", FontSize = 24 };
-			var skFont = FontDetailsCache.GetFont(SUT.FontFamily?.Source, (float)SUT.FontSize, SUT.FontWeight, SUT.FontStretch, SUT.FontStyle).details.SKFont;
+			var skFont = FontDetailsCache.GetFont(SUT.FontFamily?.Source, (float)SUT.FontSize, SUT.FontWeight, SUT.FontStretch, SUT.FontStyle).details.GfxFont;
 			Assert.IsFalse(skFont.ContainsGlyph(SUT.Text[0]));
 
-			var fallbackFont = SKFontManager.Default.MatchCharacter(SUT.Text[0]);
-			using var fallbackSkFont = new SKFont(fallbackFont);
+			var fallbackFont = GfxFontManager.Default.MatchCharacter(SUT.Text[0]);
+			using var fallbackSkFont = new GfxFont(fallbackFont);
 
 			Assert.IsTrue(fallbackSkFont.ContainsGlyph(SUT.Text[0]));
 
@@ -159,7 +159,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
-		// Different platforms will resolve SKFontManager.Default.MatchCharacter to different fonts
+		// Different platforms will resolve GfxFontManager.Default.MatchCharacter to different fonts
 		[PlatformCondition(ConditionMode.Include, RuntimeTestPlatforms.SkiaWindows)]
 		public async Task Check_FontFallback_Shaping()
 		{
@@ -170,11 +170,11 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 				LineHeight = 34,
 			};
 
-			var skFont = FontDetailsCache.GetFont(SUT.FontFamily?.Source, (float)SUT.FontSize, SUT.FontWeight, SUT.FontStretch, SUT.FontStyle).details.SKFont;
+			var skFont = FontDetailsCache.GetFont(SUT.FontFamily?.Source, (float)SUT.FontSize, SUT.FontWeight, SUT.FontStretch, SUT.FontStyle).details.GfxFont;
 			Assert.IsFalse(skFont.ContainsGlyph(SUT.Text[0]));
 
-			var fallbackFont = SKFontManager.Default.MatchCharacter(SUT.Text[0]);
-			using var fallbackSkFont = new SKFont(fallbackFont);
+			var fallbackFont = GfxFontManager.Default.MatchCharacter(SUT.Text[0]);
+			using var fallbackSkFont = new GfxFont(fallbackFont);
 
 			Assert.IsTrue(fallbackSkFont.ContainsGlyph(SUT.Text[0]));
 

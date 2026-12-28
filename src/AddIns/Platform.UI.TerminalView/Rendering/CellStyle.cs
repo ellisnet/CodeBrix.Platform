@@ -13,13 +13,13 @@ namespace CodeBrix.Platform.UI.TerminalView.Rendering;
 /// Produced by <see cref="AttributeDecoder"/>.
 /// </summary>
 public readonly record struct CellStyle(
-    SKColor Foreground,
-    SKColor Background,
+    GfxColor Foreground,
+    GfxColor Background,
     bool Bold,
     bool Italic,
     bool Underline,
     bool CrossedOut)
 {
     /// <summary>True when the background differs from the terminal default and needs a fill rect.</summary>
-    public bool HasVisibleBackground(SKColor defaultBackground) => Background != defaultBackground;
+    public bool HasVisibleBackground(GfxColor defaultBackground) => Background != defaultBackground;
 }

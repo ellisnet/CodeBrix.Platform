@@ -37,7 +37,7 @@ public interface IWebGpuRenderer
 	/// </summary>
 	/// <param name="canvas">The canvas, clipped to the view.</param>
 	/// <param name="size">The view's size in effective pixels.</param>
-	void OnOverlay(SKCanvas canvas, SKSize size)
+	void OnOverlay(GfxCanvas canvas, GfxSize size)
 	{
 	}
 

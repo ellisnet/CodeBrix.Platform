@@ -23,7 +23,7 @@ internal interface ISdlWindowRenderer : IDisposable
 	/// <param name="window">The window. It is open, and neither minimised nor being drawn already.</param>
 	/// <param name="target">The composition target of the window's root.</param>
 	/// <returns>The clip path of the native elements in the frame, or null when nothing was presented.</returns>
-	SKPath? Render(SdlWindow window, CompositionTarget target);
+	GfxPath? Render(SdlWindow window, CompositionTarget target);
 
 	/// <summary>
 	/// Called instead of <see cref="Render"/> when the window shows nothing. The framework may have painted it all the same.

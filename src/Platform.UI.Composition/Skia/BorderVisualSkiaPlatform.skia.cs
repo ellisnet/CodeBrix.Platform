@@ -17,11 +17,11 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the rendering code that lived in <c>BorderVisual.skia.cs</c>, moved verbatim.</remarks>
 internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 {
-	private static readonly SKPathBuilder _sparePrePaintingClippingPath = new SKPathBuilder();
+	private static readonly GfxPathBuilder _sparePrePaintingClippingPath = new GfxPathBuilder();
 
 	private readonly BorderVisual _owner;
 
-	private SKRoundRect? _borderPathOuterRect;
+	private GfxRoundRect? _borderPathOuterRect;
 
 	/// <summary>
 	/// Creates the platform state of <paramref name="owner"/>.
@@ -58,7 +58,7 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 		}
 	}
 
-	internal override bool GetPrePaintingClipping(SKPath dst)
+	internal override bool GetPrePaintingClipping(GfxPath dst)
 	{
 		// This method is only important for airspace (to accurately deal with corner radii, etc.),
 		// other than that it doesn't really do anything.
@@ -72,7 +72,7 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 
 				using var path = _sparePrePaintingClippingPath.Detach();
 
-				dst.Op(path, SKPathOp.Intersect, dst);
+				dst.Op(path, GfxPathOp.Intersect, dst);
 
 				return true;
 			}
@@ -81,7 +81,7 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 				dst.Reset();
 				_sparePrePaintingClippingPath.AddRoundRect(rect);
 				using var elsePath = _sparePrePaintingClippingPath.Detach();
-				dst.Op(elsePath, SKPathOp.Union, dst);
+				dst.Op(elsePath, GfxPathOp.Union, dst);
 				return true;
 			}
 		}
@@ -91,17 +91,17 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 		}
 	}
 
-	private protected override SKPath? GetPostPaintingClipping()
+	private protected override GfxPath? GetPostPaintingClipping()
 	{
 		UpdatePathsAndCornerClip();
 		return (_owner._childClipCausedByCornerRadius is { } childClip ? CompositionClipSkiaPlatform.Of(childClip).GetClipPath(_owner) : null) is { } path
 			? base.GetPostPaintingClipping() is { } baseClip
-				? path.Op(baseClip, SKPathOp.Intersect)
+				? path.Op(baseClip, GfxPathOp.Intersect)
 				: path
 			: base.GetPostPaintingClipping();
 	}
 
-	private protected override void ApplyPostPaintingClipping(SKCanvas canvas)
+	private protected override void ApplyPostPaintingClipping(GfxCanvas canvas)
 	{
 		if (base.GetPostPaintingClipping() is null)
 		{
@@ -133,8 +133,8 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 		owner._childClipCausedByCornerRadius = null;
 		owner._backgroundClip = null;
 
-		var outerArea = new SKRect(0, 0, Size.X, Size.Y);
-		var innerArea = new SKRect(
+		var outerArea = new GfxRect(0, 0, Size.X, Size.Y);
+		var innerArea = new GfxRect(
 			(float)owner._borderThickness.Left,
 			(float)owner._borderThickness.Top,
 			(float)(owner._borderThickness.Left + Math.Max(0, Size.X - (owner._borderThickness.Left + owner._borderThickness.Right))),
@@ -145,8 +145,8 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 
 		unsafe
 		{
-			var outerRadii = stackalloc SKPoint[4];
-			var innerRadii = stackalloc SKPoint[4];
+			var outerRadii = stackalloc GfxPoint[4];
+			var innerRadii = stackalloc GfxPoint[4];
 			fullCornerRadius.Outer.GetRadii(outerRadii);
 			fullCornerRadius.Inner.GetRadii(innerRadii);
 
@@ -160,7 +160,7 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 					// The offsets shouldn't be part of the background path calculations, but should be done
 					// at the point of rendering by translation the final output by the thickness.
 					// This matters because if the path is for an image with a scaling RelativeTransform.
-					// In that case, if you factor the thickness in the path itself (i.e. include it in SKPath.Bounds),
+					// In that case, if you factor the thickness in the path itself (i.e. include it in GfxPath.Bounds),
 					// the shader will sample from the image after the offset is applied.
 					// E.g., if we have a border with a 20px border thickness and 100x100 background area for an ImageBrush with a
 					// RelativeTransform = ScaleTransform { ScaleX = 3, ScaleY = 3, CenterX = 0.5, CenterY = 0.5 }, here's what we want:
@@ -255,13 +255,13 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 		}
 	}
 
-	private static unsafe SKPath CreateBackgroundPath(bool useInnerBorderBoundsAsAreaForBackground, SKSize innerArea, SKSize outerArea, SKPoint* outerRadii, SKPoint* innerRadii)
+	private static unsafe GfxPath CreateBackgroundPath(bool useInnerBorderBoundsAsAreaForBackground, GfxSize innerArea, GfxSize outerArea, GfxPoint* outerRadii, GfxPoint* innerRadii)
 	{
-		using var backgroundPath = new SKPathBuilder();
-		var roundRect = new SKRoundRect();
+		using var backgroundPath = new GfxPathBuilder();
+		var roundRect = new GfxRoundRect();
 		var rect = useInnerBorderBoundsAsAreaForBackground
-			? new SKRect(0, 0, innerArea.Width, innerArea.Height)
-			: new SKRect(0, 0, outerArea.Width, outerArea.Height);
+			? new GfxRect(0, 0, innerArea.Width, innerArea.Height)
+			: new GfxRect(0, 0, outerArea.Width, outerArea.Height);
 		CodeBrixSkiaApi.sk_rrect_set_rect_radii(
 			roundRect.Handle,
 			&rect,
@@ -272,22 +272,22 @@ internal class BorderVisualSkiaPlatform : ContainerVisualSkiaPlatform
 		return backgroundPath.Snapshot();
 	}
 
-	private unsafe SKPath CreateBorderPath(SKRect innerArea, SKRect outerArea, SKPoint* outerRadii, SKPoint* innerRadii)
+	private unsafe GfxPath CreateBorderPath(GfxRect innerArea, GfxRect outerArea, GfxPoint* outerRadii, GfxPoint* innerRadii)
 	{
-		using var borderPath = new SKPathBuilder();
+		using var borderPath = new GfxPathBuilder();
 
-		borderPath.FillType = SKPathFillType.EvenOdd;
+		borderPath.FillType = GfxPathFillType.EvenOdd;
 
-		// The order here (outer then inner) is important because of the SKPathFillType.
+		// The order here (outer then inner) is important because of the GfxPathFillType.
 		{
-			var outerRect = new SKRoundRect();
+			var outerRect = new GfxRoundRect();
 			CodeBrixSkiaApi.sk_rrect_set_rect_radii(outerRect.Handle, &outerArea, outerRadii);
 			_borderPathOuterRect = outerRect;
 			borderPath.AddRoundRect(outerRect);
 			borderPath.Close();
 		}
 		{
-			var innerRect = new SKRoundRect();
+			var innerRect = new GfxRoundRect();
 			CodeBrixSkiaApi.sk_rrect_set_rect_radii(innerRect.Handle, &innerArea, innerRadii);
 			borderPath.AddRoundRect(innerRect);
 			borderPath.Close();

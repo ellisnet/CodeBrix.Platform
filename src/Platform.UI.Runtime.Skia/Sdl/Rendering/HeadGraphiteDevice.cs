@@ -30,10 +30,10 @@ internal sealed class HeadGraphiteDevice(SdlWindow window) : IHeadGraphiteDevice
 			};
 
 	/// <inheritdoc />
-	public SKGraphiteContext? GraphiteContext => Current?.Graphite;
+	public GfxGpuContext? GraphiteContext => Current?.Graphite;
 
 	/// <inheritdoc />
-	public SKGraphiteRecorder? Recorder => Current?.Recorder;
+	public GfxGpuRecorder? Recorder => Current?.Recorder;
 
 	/// <inheritdoc />
 	public Instance Instance => Current?.Instance ?? Instance.Null;
@@ -54,7 +54,7 @@ internal sealed class HeadGraphiteDevice(SdlWindow window) : IHeadGraphiteDevice
 	public bool HasUncapturedErrorHandler => Current is not null;
 
 	/// <inheritdoc />
-	public event Action<SKGraphiteContext>? DeviceGoingAway
+	public event Action<GfxGpuContext>? DeviceGoingAway
 	{
 		add => window.Host.Rendering.DeviceGoingAway += value;
 		remove => window.Host.Rendering.DeviceGoingAway -= value;

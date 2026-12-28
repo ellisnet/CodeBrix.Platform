@@ -18,7 +18,7 @@ internal interface IPrivateSessionFactory
 	/// <param name="rootTransform">The transform to the root visual of the drawing.</param>
 	/// <param name="opacity">The accumulated opacity.</param>
 	/// <param name="session">The new session.</param>
-	void CreateInstance(Visual visual, SKCanvas canvas, ref Matrix4x4 rootTransform, float opacity, out PaintingSession session);
+	void CreateInstance(Visual visual, GfxCanvas canvas, ref Matrix4x4 rootTransform, float opacity, out PaintingSession session);
 }
 
 /// <summary>
@@ -36,13 +36,13 @@ internal readonly ref struct PaintingSession
 	/// </summary>
 	public readonly struct SessionFactory : IPrivateSessionFactory
 	{
-		void IPrivateSessionFactory.CreateInstance(Visual visual, SKCanvas canvas, ref Matrix4x4 rootTransform, float opacity, out PaintingSession session)
+		void IPrivateSessionFactory.CreateInstance(Visual visual, GfxCanvas canvas, ref Matrix4x4 rootTransform, float opacity, out PaintingSession session)
 		{
 			session = new PaintingSession(visual, canvas, ref rootTransform, opacity);
 		}
 	}
 
-	private PaintingSession(Visual visual, SKCanvas canvas, ref Matrix4x4 rootTransform, float opacity)
+	private PaintingSession(Visual visual, GfxCanvas canvas, ref Matrix4x4 rootTransform, float opacity)
 	{
 		Canvas = canvas;
 		RootTransform = ref rootTransform;
@@ -59,7 +59,7 @@ internal readonly ref struct PaintingSession
 	/// <summary>
 	/// The canvas to draw on.
 	/// </summary>
-	public readonly SKCanvas Canvas;
+	public readonly GfxCanvas Canvas;
 
 	/// <summary>The transform matrix to the root visual of this drawing session (which isn't necessarily the identity matrix due to scaling (DPI) and/or RenderTargetBitmap.</summary>
 	public readonly ref Matrix4x4 RootTransform;

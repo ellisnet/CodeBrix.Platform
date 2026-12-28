@@ -57,12 +57,12 @@ public class HeadVideoPresentationTests
             //Act
             // The head draws the first picture only after the second frame was composed.
             Present(presenter, white);
-            using SKPicture first = Record(presenter);
+            using GfxPicture first = Record(presenter);
             Present(presenter, black);
-            using SKPicture second = Record(presenter);
+            using GfxPicture second = Record(presenter);
 
             //Assert
-            using SKBitmap pixels = graphics.DrawFrame(Width * 2, Height, canvas =>
+            using GfxBitmap pixels = graphics.DrawFrame(Width * 2, Height, canvas =>
             {
                 canvas.DrawPicture(first);
                 canvas.Translate(Width, 0f);
@@ -84,12 +84,12 @@ public class HeadVideoPresentationTests
             using GraphicsCoreVideoPresenter presenter = OnDeviceOf(graphics, composeOffThread);
             using VideoFrame white = TestFrames.CreateFlat(pool, Width, Height, 235, 128, 128, TestFrames.Bt709Limited);
             Present(presenter, white);
-            using SKPicture picture = Record(presenter);
+            using GfxPicture picture = Record(presenter);
 
             for (int frame = 0; frame < 5; frame++)
             {
                 //Act
-                using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+                using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
 
                 //Assert
                 pixels.GetPixel(16, 8).Red.Should().BeGreaterThan(250);
@@ -146,12 +146,12 @@ public class HeadVideoPresentationTests
             // The fence is signalled now, so the pool may hand this memory to the decoder - long before the head draws
             // the window. Whatever is written there must not reach the picture.
             Present(presenter, frame);
-            using SKPicture picture = Record(presenter);
+            using GfxPicture picture = Record(presenter);
             frame.Buffer.IsFenceSignaled().Should().BeTrue();
             TestFrames.Overwrite(frame, 16);
 
             //Assert
-            using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+            using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
             pixels.GetPixel(16, 8).Red.Should().BeGreaterThan(250, "the frame was white when it was composed");
         });
 
@@ -178,12 +178,12 @@ public class HeadVideoPresentationTests
             // at the time is not recorded, and moves on only later.
             if (oldDeviceIsGoneAlready) old.Dispose();
             VideoRenderDriver.UseDeviceOf(replacement, presenter, composeOffThread).Should().BeTrue();
-            using SKPicture picture = Record(presenter);
+            using GfxPicture picture = Record(presenter);
             old.Dispose();
 
             //Assert
             presenter.ActiveRenderPath.Should().Be(VideoRenderBackend.Gpu);
-            using SKBitmap pixels = replacement.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+            using GfxBitmap pixels = replacement.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
             pixels.GetPixel(4, 4).Red.Should().BeLessThan(5, "the white frame is inverted, on the new device too");
         });
 
@@ -197,17 +197,17 @@ public class HeadVideoPresentationTests
             using PinnedFrameBufferPool pool = new PinnedFrameBufferPool();
             using GraphicsCoreVideoPresenter presenter = OnDeviceOf(graphics, composeOffThread);
             using VideoFrame frame = TestFrames.CreateFlat(pool, Width, Height, 16, 128, 128, TestFrames.Bt709Limited);
-            using SKBitmap badge = new SKBitmap(new SKImageInfo(8, 8, SKColorType.Bgra8888, SKAlphaType.Premul));
-            badge.Erase(SKColors.White);
-            using SKImage badgeImage = SKImage.FromBitmap(badge);
-            presenter.Composing += (_, args) => args.Canvas.DrawImage(badgeImage, 0f, 0f, SKSamplingOptions.Default);
+            using GfxBitmap badge = new GfxBitmap(new GfxImageInfo(8, 8, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+            badge.Erase(GfxColors.White);
+            using GfxImage badgeImage = GfxImage.FromBitmap(badge);
+            presenter.Composing += (_, args) => args.Canvas.DrawImage(badgeImage, 0f, 0f, GfxSamplingOptions.Default);
 
             //Act
             Present(presenter, frame);
-            using SKPicture picture = Record(presenter);
+            using GfxPicture picture = Record(presenter);
 
             //Assert
-            using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+            using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
             pixels.GetPixel(4, 4).Red.Should().Be(255, "the badge covers the corner");
             pixels.GetPixel(20, 12).Red.Should().BeLessThan(5, "the rest is the black frame");
         });
@@ -224,8 +224,8 @@ public class HeadVideoPresentationTests
 
         //Act
         Present(presenter, frame);
-        using SKPicture picture = Record(presenter);
-        using SKBitmap pixels = head.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+        using GfxPicture picture = Record(presenter);
+        using GfxBitmap pixels = head.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
 
         //Assert
         presenter.ActiveRenderPath.Should().Be(VideoRenderBackend.Gpu);
@@ -250,9 +250,9 @@ public class HeadVideoPresentationTests
 
             //Act
             Present(presenter, tooWide);
-            using SKPicture picture = Record(presenter);
+            using GfxPicture picture = Record(presenter);
             VideoRenderBackend refused = presenter.ActiveRenderPath;
-            using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+            using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
             Present(presenter, ordinary);
             Record(presenter).Dispose();
 
@@ -290,8 +290,8 @@ public class HeadVideoPresentationTests
             {
                 //Act
                 bool changed = VideoRenderDriver.UseDeviceOf(graphics, presenter, wanted);
-                using SKPicture picture = Record(presenter);
-                using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+                using GfxPicture picture = Record(presenter);
+                using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
 
                 //Assert
                 changed.Should().BeTrue();
@@ -346,9 +346,9 @@ public class HeadVideoPresentationTests
                     // A few paints in one way, then a few in the other.
                     if (paint % 5 == 4) composeOffThread = !composeOffThread;
                     VideoRenderDriver.UseDeviceOf(graphics, presenter, composeOffThread);
-                    using SKPicture picture = Record(presenter);
+                    using GfxPicture picture = Record(presenter);
                     IsComposedAsWanted(presenter, graphics, composeOffThread);
-                    using SKBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
+                    using GfxBitmap pixels = graphics.DrawFrame(Width, Height, canvas => canvas.DrawPicture(picture));
 
                     long number = presenter.CurrentFrameNumber;
                     number.Should().BeGreaterThanOrEqualTo(shown, "a video does not go back");
@@ -409,8 +409,8 @@ public class HeadVideoPresentationTests
                 VideoRenderDriver.UseDeviceOf(head, presenter, composeOffThread).Should().BeFalse("the head has none now");
                 presenter.Update();
                 presenter.ActiveRenderPath.Should().Be(VideoRenderBackend.Cpu);
-                using SKImage captured = presenter.CaptureComposedFrame()!;
-                using SKBitmap pixels = SKBitmap.FromImage(captured);
+                using GfxImage captured = presenter.CaptureComposedFrame()!;
+                using GfxBitmap pixels = GfxBitmap.FromImage(captured);
                 pixels.GetPixel(16, 8).Red.Should().BeGreaterThan(250, "the video goes on, on the processor");
             }
             finally
@@ -453,10 +453,10 @@ public class HeadVideoPresentationTests
     }
 
     // What the player's paint does: draws into the window's recording, not onto the window.
-    private static SKPicture Record(GraphicsCoreVideoPresenter presenter)
+    private static GfxPicture Record(GraphicsCoreVideoPresenter presenter)
     {
-        using SKPictureRecorder pictures = new SKPictureRecorder();
-        presenter.Draw(pictures.BeginRecording(SKRect.Create(Width, Height)), SKRect.Create(Width, Height), VideoStretch.Fill);
+        using GfxPictureRecorder pictures = new GfxPictureRecorder();
+        presenter.Draw(pictures.BeginRecording(GfxRect.Create(Width, Height)), GfxRect.Create(Width, Height), VideoStretch.Fill);
         return pictures.EndRecording();
     }
 
@@ -468,7 +468,7 @@ public class HeadVideoPresentationTests
         HeadlessGraphicsContext.Run(test);
     }
 
-    private static int WorstDifference(byte[] expected, SKBitmap actual)
+    private static int WorstDifference(byte[] expected, GfxBitmap actual)
     {
         int worst = 0;
         for (int y = 0; y < Height; y++)
@@ -476,7 +476,7 @@ public class HeadVideoPresentationTests
             for (int x = 0; x < Width; x++)
             {
                 int index = ((y * Width) + x) * 4;
-                SKColor pixel = actual.GetPixel(x, y);
+                GfxColor pixel = actual.GetPixel(x, y);
                 worst = Math.Max(worst, Math.Abs(expected[index] - pixel.Blue));
                 worst = Math.Max(worst, Math.Abs(expected[index + 1] - pixel.Green));
                 worst = Math.Max(worst, Math.Abs(expected[index + 2] - pixel.Red));

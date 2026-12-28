@@ -30,13 +30,13 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	private readonly long _id = Interlocked.Increment(ref _nextId);
 	private readonly ConcurrentQueue<string> _errors = new();
 	private readonly Action _onLost;
-	private readonly Action<SKGraphiteContext>? _onGoingAway;
+	private readonly Action<GfxGpuContext>? _onGoingAway;
 	private volatile string? _lostReason;
 	private volatile bool _wasDestroyed;
 	private volatile bool _isDisposed;
 	private int _errorCount;
 
-	private SdlGpuDevice(Action onLost, Action<SKGraphiteContext>? onGoingAway, Instance instance)
+	private SdlGpuDevice(Action onLost, Action<GfxGpuContext>? onGoingAway, Instance instance)
 	{
 		_onLost = onLost;
 		_onGoingAway = onGoingAway;
@@ -66,10 +66,10 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	internal string AdapterName { get; private set; } = "";
 
 	/// <summary>The Graphite context.</summary>
-	internal SKGraphiteContext Graphite { get; private set; } = null!;
+	internal GfxGpuContext Graphite { get; private set; } = null!;
 
 	/// <summary>The recorder every window is drawn with.</summary>
-	internal SKGraphiteRecorder Recorder { get; private set; } = null!;
+	internal GfxGpuRecorder Recorder { get; private set; } = null!;
 
 	/// <summary>The raster images on the GPU.</summary>
 	internal GpuImages Images { get; } = new();
@@ -91,7 +91,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	/// <param name="step">What failed, or null.</param>
 	/// <param name="reason">Why it failed, or null.</param>
 	/// <returns>The device, or null.</returns>
-	internal static SdlGpuDevice? TryCreate(SdlWindow window, Action onLost, Action<SKGraphiteContext> onGoingAway, out SdlGpuSurface? surface, out string? step, out string? reason)
+	internal static SdlGpuDevice? TryCreate(SdlWindow window, Action onLost, Action<GfxGpuContext> onGoingAway, out SdlGpuSurface? surface, out string? step, out string? reason)
 	{
 		surface = null;
 		if (TryStart(onLost, onGoingAway, out step, out reason) is not { } gpu)
@@ -127,7 +127,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	/// <param name="reason">Why there is none, or null.</param>
 	/// <param name="onGoingAway">Called before the device is given up or destroyed.</param>
 	/// <returns>The device, or null.</returns>
-	internal static SdlGpuDevice? TryCreateWithoutWindow(Action onLost, out string? reason, Action<SKGraphiteContext>? onGoingAway = null)
+	internal static SdlGpuDevice? TryCreateWithoutWindow(Action onLost, out string? reason, Action<GfxGpuContext>? onGoingAway = null)
 	{
 		if (TryStart(onLost, onGoingAway, out _, out reason) is not { } gpu)
 		{
@@ -163,8 +163,8 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 	{
 		using (var recording = Recorder.Snap())
 		{
-			var status = recording is null ? SKGraphiteInsertStatus.InvalidRecording : Graphite.InsertRecording(recording);
-			if (status != SKGraphiteInsertStatus.Success)
+			var status = recording is null ? GfxGpuInsertStatus.InvalidRecording : Graphite.InsertRecording(recording);
+			if (status != GfxGpuInsertStatus.Success)
 			{
 				// The images this recording was to upload have no content.
 				Images.Flush();
@@ -173,7 +173,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		}
 
 		beforeSubmit?.Invoke();
-		if (!(wait ? Graphite.Submit(new SKGraphiteSubmitInfo { Sync = true }) : Graphite.Submit()))
+		if (!(wait ? Graphite.Submit(new GfxGpuSubmitInfo { Sync = true }) : Graphite.Submit()))
 		{
 			throw new InvalidOperationException("Graphite could not submit the frame.");
 		}
@@ -275,7 +275,7 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		_devices.TryRemove(_id, out _);
 	}
 
-	private static SdlGpuDevice? TryStart(Action onLost, Action<SKGraphiteContext>? onGoingAway, out string? step, out string? reason)
+	private static SdlGpuDevice? TryStart(Action onLost, Action<GfxGpuContext>? onGoingAway, out string? step, out string? reason)
 	{
 		step = "native library";
 		try
@@ -382,9 +382,9 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		Backend = WebGpu.CodebrixDeviceGetBackend(Device);
 
 		step = "Graphite";
-		using (var backend = new SKGraphiteDawnBackendContext { WgpuInstance = Instance.Handle, WgpuDevice = Device.Handle, WgpuQueue = Queue.Handle })
+		using (var backend = new GfxWebGpuBackendContext { Instance = Instance.Handle, Device = Device.Handle, Queue = Queue.Handle })
 		{
-			if (SKGraphiteContext.CreateDawn(backend) is not { } graphite)
+			if (GfxGpuContext.CreateWebGpu(backend) is not { } graphite)
 			{
 				reason = "Skia made no Graphite context on the device";
 				return false;

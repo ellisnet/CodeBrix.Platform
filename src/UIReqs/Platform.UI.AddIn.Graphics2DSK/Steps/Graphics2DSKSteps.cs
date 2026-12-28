@@ -78,7 +78,7 @@ public sealed class Graphics2DSKSteps
 
 			try
 			{
-				if (!SKCanvasElement.IsSupportedOnCurrentPlatform())
+				if (!GfxCanvasElement.IsSupportedOnCurrentPlatform())
 				{
 					// The element's own answer, which is exactly whether the framework registered
 					// the compositor factory it draws through. Nothing a scenario could say would
@@ -107,7 +107,7 @@ public sealed class Graphics2DSKSteps
 		ElementFactory.RegisterKind(FillCanvasKind, () => new FillCanvas());
 		ElementFactory.RegisterKind(ClipProbeCanvasKind, () => new ClipProbeCanvas());
 
-		ElementFactory.RegisterProperty<SKCanvasFixture>("Fill", (canvas, value) => canvas.SetFill(value));
+		ElementFactory.RegisterProperty<GfxCanvasFixture>("Fill", (canvas, value) => canvas.SetFill(value));
 	}
 
 	/// <summary>
@@ -203,8 +203,8 @@ public sealed class Graphics2DSKSteps
 		return count;
 	}
 
-	private static SKCanvasFixture CanvasOf(string name) =>
-		ElementRegistry.Resolve(name) as SKCanvasFixture
+	private static GfxCanvasFixture CanvasOf(string name) =>
+		ElementRegistry.Resolve(name) as GfxCanvasFixture
 		?? throw new NotSupportedException(
 			$"\"{name}\" is not a {FillCanvasKind} or a {ClipProbeCanvasKind}, so it draws nothing of "
 			+ "its own and has no render count.");

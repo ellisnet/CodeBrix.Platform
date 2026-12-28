@@ -35,8 +35,8 @@ public class TwoSkiaLibrariesTests
 		using var frame = CompositeOverWhite(canvas);
 
 		//Assert
-		frame.GetPixel(15, 15).Should().Be(new FrameworkSkia.SKColor(0x10, 0x20, 0x30, 0xFF));
-		frame.GetPixel(5, 5).Should().Be(FrameworkSkia.SKColors.White, "what the handler left clear is transparent");
+		frame.GetPixel(15, 15).Should().Be(new FrameworkSkia.GfxColor(0x10, 0x20, 0x30, 0xFF));
+		frame.GetPixel(5, 5).Should().Be(FrameworkSkia.GfxColors.White, "what the handler left clear is transparent");
 		var blended = frame.GetPixel(25, 25);
 		blended.Red.Should().Be(0xFF);
 		blended.Green.Should().BeInRange((byte)0x7D, (byte)0x81, "half red over white");
@@ -63,26 +63,26 @@ public class TwoSkiaLibrariesTests
 		var modules = process.Modules.Cast<ProcessModule>().Select(m => m.ModuleName).ToArray();
 
 		//Assert
-		first.GetPixel(4, 4).Should().Be(FrameworkSkia.SKColors.Red);
-		second.GetPixel(4, 4).Should().Be(FrameworkSkia.SKColors.Blue);
+		first.GetPixel(4, 4).Should().Be(FrameworkSkia.GfxColors.Red);
+		second.GetPixel(4, 4).Should().Be(FrameworkSkia.GfxColors.Blue);
 		modules.Should().Contain(n => n.Contains("libSkiaSharp", StringComparison.OrdinalIgnoreCase));
 		modules.Should().Contain(n => n.Contains("CodeBrixSkia", StringComparison.OrdinalIgnoreCase));
 	}
 
 	/// <summary>Draws what the canvas presents over a white frame, with the framework's Skia library.</summary>
-	private static FrameworkSkia.SKBitmap CompositeOverWhite(SKXamlCanvas canvas)
+	private static FrameworkSkia.GfxBitmap CompositeOverWhite(SKXamlCanvas canvas)
 	{
 		var presented = canvas.PresentedBitmap()!;
-		var info = new FrameworkSkia.SKImageInfo(presented.PixelWidth, presented.PixelHeight,
-			FrameworkSkia.SKColorType.Bgra8888, FrameworkSkia.SKAlphaType.Premul);
+		var info = new FrameworkSkia.GfxImageInfo(presented.PixelWidth, presented.PixelHeight,
+			FrameworkSkia.GfxColorType.Bgra8888, FrameworkSkia.GfxAlphaType.Premul);
 		var pin = GCHandle.Alloc(canvas.PresentedPixels(), GCHandleType.Pinned);
 		try
 		{
-			using var image = FrameworkSkia.SKImage.FromPixelCopy(info, pin.AddrOfPinnedObject(), info.RowBytes);
-			var frame = new FrameworkSkia.SKBitmap(info);
-			using var target = new FrameworkSkia.SKCanvas(frame);
-			target.Clear(FrameworkSkia.SKColors.White);
-			target.DrawImage(image, 0, 0, FrameworkSkia.SKSamplingOptions.Default);
+			using var image = FrameworkSkia.GfxImage.FromPixelCopy(info, pin.AddrOfPinnedObject(), info.RowBytes);
+			var frame = new FrameworkSkia.GfxBitmap(info);
+			using var target = new FrameworkSkia.GfxCanvas(frame);
+			target.Clear(FrameworkSkia.GfxColors.White);
+			target.DrawImage(image, 0, 0, FrameworkSkia.GfxSamplingOptions.Default);
 			target.Flush();
 			return frame;
 		}

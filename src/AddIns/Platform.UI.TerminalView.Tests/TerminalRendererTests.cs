@@ -29,7 +29,7 @@ public class TerminalRendererTests
         var rect = renderer.GetCaretRect();
 
         //Assert
-        rect.Should().Be(SKRect.Create(3 * cell.Width, 2 * cell.Height, cell.Width, cell.Height));
+        rect.Should().Be(GfxRect.Create(3 * cell.Width, 2 * cell.Height, cell.Width, cell.Height));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class TerminalRendererTests
         var snappedBack = renderer.GetCaretRect();
 
         //Assert
-        live.Should().Be(SKRect.Create(2 * cell.Width, 9 * cell.Height, cell.Width, cell.Height));
+        live.Should().Be(GfxRect.Create(2 * cell.Width, 9 * cell.Height, cell.Width, cell.Height));
         oneBack.IsEmpty.Should().BeTrue(); // the cursor's line (the last row) moved below the viewport
         outOfView.IsEmpty.Should().BeTrue();
         snappedBack.Should().Be(live);
@@ -68,8 +68,8 @@ public class TerminalRendererTests
         var threeBack = renderer.GetCaretRect();
 
         //Assert
-        live.Should().Be(SKRect.Create(4 * cell.Width, 2 * cell.Height, cell.Width, cell.Height));
-        threeBack.Should().Be(SKRect.Create(4 * cell.Width, 5 * cell.Height, cell.Width, cell.Height));
+        live.Should().Be(GfxRect.Create(4 * cell.Width, 2 * cell.Height, cell.Width, cell.Height));
+        threeBack.Should().Be(GfxRect.Create(4 * cell.Width, 5 * cell.Height, cell.Width, cell.Height));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class TerminalRendererTests
     {
         //Arrange
         var renderer = CreateRenderer(rows: 10, out var cell);
-        var seen = new List<SKRect>();
+        var seen = new List<GfxRect>();
         renderer.CaretRectChanged += () => seen.Add(renderer.GetCaretRect());
 
         //Act
@@ -109,9 +109,9 @@ public class TerminalRendererTests
 
         //Assert
         seen.Should().Equal(
-            SKRect.Create(2 * cell.Width, 0, cell.Width, cell.Height),
-            SKRect.Create(3 * cell.Width, 0, cell.Width, cell.Height),
-            SKRect.Empty);
+            GfxRect.Create(2 * cell.Width, 0, cell.Width, cell.Height),
+            GfxRect.Create(3 * cell.Width, 0, cell.Width, cell.Height),
+            GfxRect.Empty);
     }
 
     [Fact]

@@ -32,8 +32,8 @@ namespace CodeBrix.Platform.UI.WebGpu;
 /// <para>
 /// <b>Drivers.</b> <see cref="FrameDriver"/> decides when frames run: Continuous (the default; at
 /// <see cref="TargetFrameRate"/> on the user-interface thread, until <see cref="IsPaused"/>), OnDemand (one frame per
-/// <see cref="Invalidate"/>), or Manual (you call <see cref="BeginFrame"/> / <see cref="EndFrame"/> yourself, from any
-/// ONE thread at a time - your own render thread included).
+/// <see cref="Invalidate"/>, and one by itself after its device was lost), or Manual (you call <see cref="BeginFrame"/> /
+/// <see cref="EndFrame"/> yourself, from any ONE thread at a time - your own render thread included).
 /// </para>
 /// <para>
 /// <b>Device.</b> The view owns its WebGPU device. It is created lazily, on the first frame after the view is loaded
@@ -78,7 +78,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	private readonly WebGpuRenderEventArgs _renderArgs;
 	private readonly WebGpuOverlayEventArgs _overlayArgs = new();
 
-	private SKCanvasVisualBase? _canvasVisual;
+	private GfxCanvasVisualBase? _canvasVisual;
 	private XamlRoot? _hookedXamlRoot;
 	private volatile IWebGpuRenderer? _renderer;
 	private int _repaintPosted;
@@ -432,11 +432,20 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	void IWebGpuRenderEngineHost.OnRenderPathChanged(WebGpuRenderPath oldPath, WebGpuRenderPath newPath) =>
 		RenderPathChanged?.Invoke(this, new WebGpuRenderPathChangedEventArgs(oldPath, newPath));
 
-	void IWebGpuRenderEngineHost.Present(SKImage frame) => _surface.Present(frame);
+	void IWebGpuRenderEngineHost.Present(GfxImage frame) => _surface.Present(frame);
 
 	void IWebGpuRenderEngineHost.PresentDirect(IWebGpuDirectFrameSource source) => _surface.PresentDirect(source);
 
 	void IWebGpuRenderEngineHost.ClearPresented() => _surface.ClearFrame();
+
+	// Any thread. The paint asks for the frame that replaces the device (Paint).
+	void IWebGpuRenderEngineHost.OnDeviceGone()
+	{
+		if (_scheduler.Driver == WebGpuFrameDriver.OnDemand)
+		{
+			RequestRepaint();
+		}
+	}
 
 	#endregion
 
@@ -444,13 +453,24 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	private protected override ContainerVisual CreateElementVisual()
 	{
-		if (ApiExtensibility.CreateInstance<SKCanvasVisualBaseFactory>(this, out var factory))
+		if (ApiExtensibility.CreateInstance<GfxCanvasVisualBaseFactory>(this, out var factory))
 		{
-			return _canvasVisual = factory.CreateInstance((o, size) => _surface.Paint((SKCanvas)o, size), Compositor.GetSharedCompositor());
+			return _canvasVisual = factory.CreateInstance((o, size) => Paint((GfxCanvas)o, size), Compositor.GetSharedCompositor());
 		}
 
 		throw new InvalidOperationException(
-			$"Failed to create an instance of {nameof(SKCanvasVisualBase)} - the WebGPU render view requires a Skia composition target.");
+			$"Failed to create an instance of {nameof(GfxCanvasVisualBase)} - the WebGPU render view requires a Skia composition target.");
+	}
+
+	// Inside the head's paint. Under OnDemand nobody else asks for the frame that replaces a lost device, so the view does,
+	// once per loss. Only a view on screen is painted: one that is hidden asks when it is shown again. Internal for the tests.
+	internal void Paint(GfxCanvas canvas, Size size)
+	{
+		_surface.Paint(canvas, size);
+		if (_scheduler.Driver == WebGpuFrameDriver.OnDemand && _engine.TryRequestFrameAfterLoss())
+		{
+			_scheduler.Invalidate();
+		}
 	}
 
 	internal override bool IsViewHit() => true;
@@ -659,7 +679,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	}
 
 	// Render thread, inside the paint.
-	private void DrawOverlay(SKCanvas canvas, SKSize size)
+	private void DrawOverlay(GfxCanvas canvas, GfxSize size)
 	{
 		var renderer = _renderer;
 		var overlay = Overlay;
@@ -730,7 +750,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	private void OnClearColorChanged(WinColor color)
 	{
-		_engine.ClearColor = new SKColor(color.R, color.G, color.B, color.A);
+		_engine.ClearColor = new GfxColor(color.R, color.G, color.B, color.A);
 		_scheduler.Invalidate();
 	}
 

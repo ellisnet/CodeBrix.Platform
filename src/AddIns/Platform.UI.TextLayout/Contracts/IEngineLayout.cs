@@ -57,19 +57,19 @@ internal interface IEngineLayout
 	/// <param name="index">The text index.</param>
 	/// <param name="caretThickness">The width of the rectangle.</param>
 	/// <returns>The rectangle, in layout coordinates.</returns>
-	SKRect GetCaretRectForIndex(int index, float caretThickness);
+	GfxRect GetCaretRectForIndex(int index, float caretThickness);
 
 	/// <summary>The rectangle covering the cluster at a text index.</summary>
 	/// <param name="index">The text index.</param>
 	/// <returns>The rectangle, in layout coordinates.</returns>
-	SKRect GetRectForIndex(int index);
+	GfxRect GetRectForIndex(int index);
 
 	/// <summary>The text index at a point.</summary>
 	/// <param name="point">The point, in layout coordinates.</param>
 	/// <param name="ignoreEndingNewLine">Whether a trailing new line is skipped.</param>
 	/// <param name="extendedSelection">True to clamp into the text instead of returning -1 outside it.</param>
 	/// <returns>The text index, or -1.</returns>
-	int GetIndexAt(SKPoint point, bool ignoreEndingNewLine, bool extendedSelection);
+	int GetIndexAt(GfxPoint point, bool ignoreEndingNewLine, bool extendedSelection);
 
 	/// <summary>The line a text index falls on.</summary>
 	/// <param name="index">The text index.</param>
@@ -80,11 +80,11 @@ internal interface IEngineLayout
 	/// <param name="start">The first text index.</param>
 	/// <param name="length">The number of characters.</param>
 	/// <returns>A new list of the rectangles, in layout coordinates.</returns>
-	IReadOnlyList<SKRect> GetSelectionRects(int start, int length);
+	IReadOnlyList<GfxRect> GetSelectionRects(int start, int length);
 
 	/// <summary>One path combining every positioned glyph outline; the caller owns it.</summary>
 	/// <returns>The path.</returns>
-	SKPath GetOutlinePath();
+	GfxPath GetOutlinePath();
 
 	/// <summary>Every positioned glyph in visual order, each with its own outline; the caller owns them.</summary>
 	/// <returns>The glyphs.</returns>
@@ -94,5 +94,5 @@ internal interface IEngineLayout
 	/// <param name="canvas">The destination canvas.</param>
 	/// <param name="origin">Where the layout's top-left corner lands.</param>
 	/// <param name="paint">The paint to draw with.</param>
-	void Draw(SKCanvas canvas, SKPoint origin, SKPaint paint);
+	void Draw(GfxCanvas canvas, GfxPoint origin, GfxPaint paint);
 }

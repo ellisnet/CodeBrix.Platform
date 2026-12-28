@@ -24,11 +24,11 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 		_owner = owner;
 	}
 
-	private protected override (SKShader? shader, SKColor color) GetPaintingParameters(SKRect bounds)
+	private protected override (GfxShader? shader, GfxColor color) GetPaintingParameters(GfxRect bounds)
 	{
-		var center = _owner.EllipseCenter.ToSKPoint();
-		var gradientOrigin = _owner.GradientOriginOffset.ToSKPoint();
-		var radius = _owner.EllipseRadius.ToSKPoint();
+		var center = _owner.EllipseCenter.ToGfxPoint();
+		var gradientOrigin = _owner.GradientOriginOffset.ToGfxPoint();
+		var radius = _owner.EllipseRadius.ToGfxPoint();
 		var transform = CreateTransformMatrix(bounds);
 
 		// Transform the points into absolute coordinates.
@@ -55,16 +55,16 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 
 		// Skia does not allow explicit definition of RadiusX and RadiusY.
 		// Compute transformation matrix to compensate.
-		ComputeRadiusAndScale(center, radius.X, radius.Y, out float gradientRadius, out SKMatrix matrix);
+		ComputeRadiusAndScale(center, radius.X, radius.Y, out float gradientRadius, out GfxMatrix matrix);
 
 		if (gradientRadius > 0)
 		{
-			SKShader shader;
+			GfxShader shader;
 			if (_owner.EllipseCenter == _owner.GradientOriginOffset)
 			{
 				// Fast path for when ellipse center is the same as gradient origin
 				shader =
-					SKShader.CreateRadialGradient(
+					GfxShader.CreateRadialGradient(
 						center, gradientRadius, Colors, ColorPositions, TileMode, transform.PreConcat(matrix));
 			}
 			else
@@ -77,7 +77,7 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 				// index (length - 1 - i). Mirroring each position in place instead would only be right
 				// for a [0, a, 1] stop set - [0, 0.25, 0.75, 1] would come out as [0, 0.75, 0.25, 1],
 				// which Skia forces monotonic and the middle colours land in the wrong places.
-				var reversedColors = new SKColor[Colors!.Length];
+				var reversedColors = new GfxColor[Colors!.Length];
 				for (int i = 0; i < reversedColors.Length; i++)
 				{
 					reversedColors[i] = Colors[reversedColors.Length - 1 - i];
@@ -92,13 +92,13 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 				var totalMatrix = transform.PreConcat(matrix);
 				gradientOrigin = totalMatrix.Invert().MapPoint(gradientOrigin);
 
-				shader = SKShader.CreateCompose(
-					SKShader.CreateColor(GetLastColorOrTransparent()),
-					SKShader.CreateTwoPointConicalGradient(center, gradientRadius, gradientOrigin, 0, reversedColors, reversedColorPositions, TileMode, totalMatrix)
+				shader = GfxShader.CreateCompose(
+					GfxShader.CreateColor(GetLastColorOrTransparent()),
+					GfxShader.CreateTwoPointConicalGradient(center, gradientRadius, gradientOrigin, 0, reversedColors, reversedColorPositions, TileMode, totalMatrix)
 				);
 			}
 
-			return (shader, SKColors.Black);
+			return (shader, GfxColors.Black);
 		}
 		else
 		{
@@ -107,25 +107,25 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 
 			// If there are no gradient stops available, use transparent.
 
-			SKColor color = GetLastColorOrTransparent();
+			GfxColor color = GetLastColorOrTransparent();
 			double alpha = (color.Alpha / 255.0);
 			return (null, color.WithAlpha((byte)(alpha * 255)));
 		}
 	}
 
-	private SKColor GetLastColorOrTransparent()
+	private GfxColor GetLastColorOrTransparent()
 	{
 		if (Colors!.Length > 0)
 		{
 			return Colors[Colors.Length - 1];
 		}
 
-		return SKColors.Transparent;
+		return GfxColors.Transparent;
 	}
 
-	private void ComputeRadiusAndScale(SKPoint center, float radiusX, float radiusY, out float radius, out SKMatrix matrix)
+	private void ComputeRadiusAndScale(GfxPoint center, float radiusX, float radiusY, out float radius, out GfxMatrix matrix)
 	{
-		matrix = SKMatrix.Identity;
+		matrix = GfxMatrix.Identity;
 		if (radiusX == 0 || radiusY == 0)
 		{
 			// Handle this specific case as zero division would cause us troubles.
@@ -164,7 +164,7 @@ internal class CompositionRadialGradientBrushSkiaPlatform : CompositionGradientB
 		}
 	}
 
-	private void SetScaleTranslate(ref SKMatrix matrix, float sx, float sy, float tx, float ty)
+	private void SetScaleTranslate(ref GfxMatrix matrix, float sx, float sy, float tx, float ty)
 	{
 		matrix.ScaleX = sx;
 		matrix.SkewX = 0;

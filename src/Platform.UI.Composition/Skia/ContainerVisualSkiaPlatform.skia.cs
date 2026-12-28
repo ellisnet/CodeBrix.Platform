@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the rendering code that lived in <c>ContainerVisual.skia.cs</c>, moved verbatim.</remarks>
 internal class ContainerVisualSkiaPlatform : VisualSkiaPlatform
 {
-	private static SKPath _sparePrePaintingClippingPath = new SKPath();
+	private static GfxPath _sparePrePaintingClippingPath = new GfxPath();
 
 	private readonly ContainerVisual _owner;
 
@@ -27,32 +27,32 @@ internal class ContainerVisualSkiaPlatform : VisualSkiaPlatform
 	}
 
 	/// <returns>true if a ViewBox exists</returns>
-	internal bool GetArrangeClipPathInElementCoordinateSpace(SKPath dst) // TODO: Do not use SKPath here, bad for perf and prevents usage for IDirectManipulationHandler.IsInBoundsForResume
+	internal bool GetArrangeClipPathInElementCoordinateSpace(GfxPath dst) // TODO: Do not use GfxPath here, bad for perf and prevents usage for IDirectManipulationHandler.IsInBoundsForResume
 	{
 		if (_owner.LayoutClip is not { isAncestorClip: var isAncestorClip, rect: var rect })
 		{
 			return false;
 		}
 
-		var clipRect = rect.ToSKRect();
-		using var clipRectBuilder = new SKPathBuilder();
+		var clipRect = rect.ToGfxRect();
+		using var clipRectBuilder = new GfxPathBuilder();
 		clipRectBuilder.AddRect(clipRect);
 		using var clipRectPath = clipRectBuilder.Snapshot();
-		dst.Op(clipRectPath, SKPathOp.Union, dst);
+		dst.Op(clipRectPath, GfxPathOp.Union, dst);
 		if (isAncestorClip)
 		{
 			Matrix4x4.Invert(_owner.TotalMatrix, out var totalMatrixInverted);
 			var childToParentTransform = _owner.Parent!.TotalMatrix * totalMatrixInverted;
 			if (!childToParentTransform.IsIdentity)
 			{
-				dst.Transform(childToParentTransform.ToSKMatrix());
+				dst.Transform(childToParentTransform.ToGfxMatrix());
 			}
 		}
 
 		return true;
 	}
 
-	internal override bool GetPrePaintingClipping(SKPath dst) // TODO: Do not use SKPath here, bad for perf and prevents usage for IDirectManipulationHandler.IsInBoundsForResume
+	internal override bool GetPrePaintingClipping(GfxPath dst) // TODO: Do not use GfxPath here, bad for perf and prevents usage for IDirectManipulationHandler.IsInBoundsForResume
 	{
 		var prePaintingClipPath = _sparePrePaintingClippingPath;
 
@@ -60,26 +60,26 @@ internal class ContainerVisualSkiaPlatform : VisualSkiaPlatform
 
 		if (base.GetPrePaintingClipping(dst))
 		{
-			// TODO: SKPath-less
+			// TODO: GfxPath-less
 			//if (GetArrangeClipPathInElementCoordinateSpace() is {} clipping)
 			//{
-			//	dst.AddRect(clipping.ToSKRect());
+			//	dst.AddRect(clipping.ToGfxRect());
 			//}
 
 			if (GetArrangeClipPathInElementCoordinateSpace(prePaintingClipPath))
 			{
-				dst.Op(prePaintingClipPath, SKPathOp.Intersect, dst);
+				dst.Op(prePaintingClipPath, GfxPathOp.Intersect, dst);
 			}
 
 			return true;
 		}
 		else
 		{
-			// TODO: SKPath-less
+			// TODO: GfxPath-less
 			//if (GetArrangeClipPathInElementCoordinateSpace() is {} clipping)
 			//{
 			//	dst.Reset();
-			//	dst.AddRect(clipping.ToSKRect());
+			//	dst.AddRect(clipping.ToGfxRect());
 
 			//	return true;
 			//}
@@ -87,7 +87,7 @@ internal class ContainerVisualSkiaPlatform : VisualSkiaPlatform
 			if (GetArrangeClipPathInElementCoordinateSpace(prePaintingClipPath))
 			{
 				dst.Reset();
-				dst.Op(prePaintingClipPath, SKPathOp.Union, dst);
+				dst.Op(prePaintingClipPath, GfxPathOp.Union, dst);
 
 				return true;
 			}

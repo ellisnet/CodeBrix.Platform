@@ -18,17 +18,17 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the drawing code that lived in <c>CompositionSpriteShape.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 {
-	private static readonly SKPaint _spareHitTestPaint = new();
-	private static readonly SKPathBuilder _spareHitTestPath = new();
-	// We don't call SKPaint.Reset() after usage, so make sure
-	// that only SKPaint.Color is being set
-	private static readonly SKPaint _spareColorPaint = new();
+	private static readonly GfxPaint _spareHitTestPaint = new();
+	private static readonly GfxPathBuilder _spareHitTestPath = new();
+	// We don't call GfxPaint.Reset() after usage, so make sure
+	// that only GfxPaint.Color is being set
+	private static readonly GfxPaint _spareColorPaint = new();
 
 	private SkiaGeometrySource2D? _geometryWithTransformations;
 	private SkiaGeometrySource2D? _fillGeometryWithTransformations;
 
-	private static readonly SKPaint _sparePaint = new SKPaint();
-	private static readonly SKPathBuilder _sparePath = new SKPathBuilder();
+	private static readonly GfxPaint _sparePaint = new GfxPaint();
+	private static readonly GfxPathBuilder _sparePath = new GfxPathBuilder();
 
 	private readonly CompositionSpriteShape _owner;
 
@@ -57,7 +57,7 @@ internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 
 				if (owner.Geometry is not null && (owner.Geometry.TrimStart != default || owner.Geometry.TrimEnd != default))
 				{
-					fillPaint.PathEffect = SKPathEffect.CreateTrim(owner.Geometry.TrimStart, owner.Geometry.TrimEnd);
+					fillPaint.PathEffect = GfxPathEffect.CreateTrim(owner.Geometry.TrimStart, owner.Geometry.TrimEnd);
 				}
 
 				finalFillGeometryWithTransformations.GetFillPath(fillPaint, _sparePath);
@@ -67,7 +67,7 @@ internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 				session.Canvas.ClipPath(fillPath, antialias: true);
 				if (owner.Compositor.TryGetEffectiveBackgroundColor(owner, out var colorFromTransition))
 				{
-					_spareColorPaint.Color = colorFromTransition.ToSKColor(session.Opacity);
+					_spareColorPaint.Color = colorFromTransition.ToGfxColor(session.Opacity);
 					session.Canvas.DrawRect(fillPath.Bounds, _spareColorPaint);
 				}
 				else
@@ -86,15 +86,15 @@ internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 				strokePaint.StrokeWidth = owner.StrokeThickness;
 				if (owner.StrokeDashArray is { Count: > 0 } strokeDashArray)
 				{
-					strokePaint.PathEffect = SKPathEffect.CreateDash(strokeDashArray.ToEvenArray(), 0);
+					strokePaint.PathEffect = GfxPathEffect.CreateDash(strokeDashArray.ToEvenArray(), 0);
 				}
 
 				if (owner.Geometry is not null && (owner.Geometry.TrimStart != default || owner.Geometry.TrimEnd != default))
 				{
-					var pathEffect = SKPathEffect.CreateTrim(owner.Geometry.TrimStart, owner.Geometry.TrimEnd);
-					if (strokePaint.PathEffect is SKPathEffect effect)
+					var pathEffect = GfxPathEffect.CreateTrim(owner.Geometry.TrimStart, owner.Geometry.TrimEnd);
+					if (strokePaint.PathEffect is GfxPathEffect effect)
 					{
-						pathEffect = SKPathEffect.CreateSum(effect, pathEffect);
+						pathEffect = GfxPathEffect.CreateSum(effect, pathEffect);
 					}
 
 					strokePaint.PathEffect = pathEffect;
@@ -127,12 +127,12 @@ internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 		}
 	}
 
-	private static void PrepareTempPaint(SKPaint paint, bool isStroke)
+	private static void PrepareTempPaint(GfxPaint paint, bool isStroke)
 	{
 		paint.Reset();
 		paint.IsAntialias = true;
 		paint.IsStroke = isStroke;
-		paint.Color = SKColors.White;   // Transparent color wouldn't draw anything
+		paint.Color = GfxColors.White;   // Transparent color wouldn't draw anything
 	}
 
 	/// <inheritdoc />
@@ -143,12 +143,12 @@ internal class CompositionSpriteShapeSkiaPlatform : CompositionShapeSkiaPlatform
 			var transform = _owner.CombinedTransformMatrix;
 			_geometryWithTransformations = transform.IsIdentity
 				? geometry
-				: geometry.Transform(transform.ToSKMatrix());
+				: geometry.Transform(transform.ToGfxMatrix());
 			if (_owner.FillGeometry?.BuildGeometry() is SkiaGeometrySource2D fillGeometry)
 			{
 				_fillGeometryWithTransformations = transform.IsIdentity
 					? fillGeometry
-					: fillGeometry.Transform(transform.ToSKMatrix());
+					: fillGeometry.Transform(transform.ToGfxMatrix());
 			}
 			else
 			{

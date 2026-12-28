@@ -118,13 +118,13 @@ public class RasterIconSourceTests
 	{
 		//Arrange
 		//Act
-		using var bitmap = SKBitmap.Decode(IconFixtures.Bytes(IconFixtures.AlphaPng));
+		using var bitmap = GfxBitmap.Decode(IconFixtures.Bytes(IconFixtures.AlphaPng));
 
 		//Assert
 		//Decoded by Skia's codec, which IS the platform's image decoder on every Skia head.
 		bitmap.Should().NotBeNull();
 		bitmap.Width.Should().Be(8);
-		bitmap.GetPixel(1, 4).Should().Be(new SKColor(0x00, 0xAA, 0x00, 0xFF));
+		bitmap.GetPixel(1, 4).Should().Be(new GfxColor(0x00, 0xAA, 0x00, 0xFF));
 		bitmap.GetPixel(6, 4).Alpha.Should().Be(0);
 	}
 
@@ -133,7 +133,7 @@ public class RasterIconSourceTests
 	{
 		//Arrange
 		//Act
-		using var bitmap = SKBitmap.Decode(IconFixtures.Bytes(IconFixtures.Jpeg));
+		using var bitmap = GfxBitmap.Decode(IconFixtures.Bytes(IconFixtures.Jpeg));
 
 		//Assert
 		//PNG and SVG are the two required formats; JPEG, BMP, GIF, WebP and ICO come free because
@@ -150,11 +150,11 @@ public class RasterIconSourceTests
 	{
 		//Arrange
 		//Act
-		using var bitmap = SKBitmap.Decode(IconFixtures.Bytes(IconFixtures.Bmp));
+		using var bitmap = GfxBitmap.Decode(IconFixtures.Bytes(IconFixtures.Bmp));
 
 		//Assert
 		bitmap.Should().NotBeNull();
-		bitmap.GetPixel(4, 4).Should().Be(new SKColor(0x00, 0xAA, 0x00, 0xFF));
+		bitmap.GetPixel(4, 4).Should().Be(new GfxColor(0x00, 0xAA, 0x00, 0xFF));
 	}
 
 	[Fact]

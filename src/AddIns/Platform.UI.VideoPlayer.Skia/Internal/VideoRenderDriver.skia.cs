@@ -356,7 +356,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 	/// Nothing here may raise an event or write a dependency property: the framework is in the middle of recording the
 	/// window. What there is to say goes through the dispatcher.
 	/// </remarks>
-	public bool PaintLive(SKCanvas canvas, Size area, Stretch stretch)
+	public bool PaintLive(GfxCanvas canvas, Size area, Stretch stretch)
 	{
 		if (_disposed || _detached || _presenter is not { } presenter)
 		{
@@ -382,7 +382,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 			// The surface element works out the letterboxing, so the presenter fills the rectangle it is given. It puts the
 			// composed surface itself into the window; CurrentImage would be a copy of it.
 			var destination = VideoSurfaceElement.ComputeDestinationRect(presenter.ComposedWidth, presenter.ComposedHeight, area, stretch);
-			canvas.Clear(SKColors.Black);
+			canvas.Clear(GfxColors.Black);
 			presenter.DrawComposedFrame(canvas, destination, VideoStretch.Fill);
 			return true;
 		}
@@ -394,11 +394,11 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 	}
 
 	/// <inheritdoc/>
-	public SKImage? CaptureLiveFrame() =>
+	public GfxImage? CaptureLiveFrame() =>
 		_disposed || _detached || _presenter is not { GraphicsContext: not null } presenter ? null : presenter.CaptureComposedFrame();
 
 	// UI thread. Reads the frame into a buffer no picture is using, wraps it with no copy, and presents it.
-	private void ReadbackAndPresent(SKImage image)
+	private void ReadbackAndPresent(GfxImage image)
 	{
 		if (image.Width <= 0 || image.Height <= 0)
 		{
@@ -483,7 +483,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 	/// <param name="context">The device's Graphite context.</param>
 	/// <param name="presenter">The presenter.</param>
 	/// <returns>Whether the presenter used that device.</returns>
-	internal static bool LetGoOf(SKGraphiteContext context, GraphicsCoreVideoPresenter presenter)
+	internal static bool LetGoOf(GfxGpuContext context, GraphicsCoreVideoPresenter presenter)
 	{
 		if (!ReferenceEquals(presenter.GraphicsContext, context))
 		{
@@ -495,7 +495,7 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 	}
 
 	// The head's main thread, which is this element's. The next frame finds out what the window is drawn with then.
-	private void OnDeviceGoingAway(SKGraphiteContext context)
+	private void OnDeviceGoingAway(GfxGpuContext context)
 	{
 		if (_presenter is { } presenter && LetGoOf(context, presenter))
 		{

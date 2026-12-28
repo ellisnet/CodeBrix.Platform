@@ -141,7 +141,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 
 #if __SKIA__
 		[TestMethod]
-		public void StreamGeometry_GetSKPath_CheckFillType()
+		public void StreamGeometry_GetGfxPath_CheckFillType()
 		{
 			var streamGeometry = new StreamGeometry();
 			using (var context = streamGeometry.Open())
@@ -150,8 +150,8 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 				context.LineTo(new Point(10, 10), isStroked: true, isSmoothJoin: true);
 			}
 
-			var skPath = CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform.GetSKPath(streamGeometry);
-			skPath.FillType.Should().Be(SKPathFillType.EvenOdd);
+			var skPath = CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform.GetGfxPath(streamGeometry);
+			skPath.FillType.Should().Be(GfxPathFillType.EvenOdd);
 		}
 #endif
 	}

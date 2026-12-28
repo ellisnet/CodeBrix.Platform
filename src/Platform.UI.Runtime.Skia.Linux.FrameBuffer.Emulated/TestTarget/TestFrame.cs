@@ -54,7 +54,7 @@ public sealed class TestFrame
 	/// <param name="y">The pixel's y coordinate, in device pixels.</param>
 	/// <returns>The pixel's color.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">The coordinates are outside the frame.</exception>
-	public SKColor GetPixel(int x, int y)
+	public GfxColor GetPixel(int x, int y)
 	{
 		if (x < 0 || x >= Width)
 		{
@@ -74,7 +74,7 @@ public sealed class TestFrame
 		var alpha = _pixels[offset + 3];
 		if (alpha == 0)
 		{
-			return new SKColor(0, 0, 0, 0);
+			return new GfxColor(0, 0, 0, 0);
 		}
 		if (alpha < 255)
 		{
@@ -82,16 +82,16 @@ public sealed class TestFrame
 			green = Unpremultiply(green, alpha);
 			blue = Unpremultiply(blue, alpha);
 		}
-		return new SKColor(red, green, blue, alpha);
+		return new GfxColor(red, green, blue, alpha);
 	}
 
 	/// <summary>
-	/// Copies the frame into a new <see cref="SKBitmap"/>. The caller owns it.
+	/// Copies the frame into a new <see cref="GfxBitmap"/>. The caller owns it.
 	/// </summary>
 	/// <returns>A bitmap holding this frame's pixels.</returns>
-	public SKBitmap ToBitmap()
+	public GfxBitmap ToBitmap()
 	{
-		var bitmap = new SKBitmap(new SKImageInfo(Width, Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+		var bitmap = new GfxBitmap(new GfxImageInfo(Width, Height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
 		try
 		{
 			Marshal.Copy(_pixels, 0, bitmap.GetPixels(), _pixels.Length);
@@ -120,8 +120,8 @@ public sealed class TestFrame
 		}
 
 		using var bitmap = ToBitmap();
-		using var image = SKImage.FromBitmap(bitmap);
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+		using var image = GfxImage.FromBitmap(bitmap);
+		using var data = image.Encode(GfxEncodedImageFormat.Png, 100);
 		using var stream = File.Create(path);
 		data.SaveTo(stream);
 	}

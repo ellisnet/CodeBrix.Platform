@@ -6,7 +6,7 @@ using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Foundation.Contracts;
 using CodeBrix.Platform.Foundation.Logging;
-using SKFontStyleWidth = CodeBrix.GraphicsCore.Skia.SKFontStyleWidth;
+using GfxFontStyleWidth = CodeBrix.GraphicsCore.Skia.GfxFontStyleWidth;
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 
@@ -28,16 +28,16 @@ internal static partial class FontDetailsCache
 {
 	private readonly record struct FontEntry(
 		string Name,
-		SKFontStyleWeight Weight,
-		SKFontStyleWidth Width,
-		SKFontStyleSlant Slant);
+		GfxFontStyleWeight Weight,
+		GfxFontStyleWidth Width,
+		GfxFontStyleSlant Slant);
 
-	private static IFontSourcePlatform<SKTypeface>? _source;
+	private static IFontSourcePlatform<GfxTypeface>? _source;
 
 	/// <summary>The platform's font source (the font configuration and the process-wide typeface cache), resolved once.</summary>
-	internal static IFontSourcePlatform<SKTypeface> Source => _source ??= ResolveFontSource();
+	internal static IFontSourcePlatform<GfxTypeface> Source => _source ??= ResolveFontSource();
 
-	private static partial IFontSourcePlatform<SKTypeface> ResolveFontSource();
+	private static partial IFontSourcePlatform<GfxTypeface> ResolveFontSource();
 
 	/// <summary>
 	/// The first font in the application's fallback families (<see cref="IFontSourcePlatform{TTypeface}.FallbackFontFamilies"/>)
@@ -72,7 +72,7 @@ internal static partial class FontDetailsCache
 			}
 
 			var details = GetFont(family, fontSize, weight, stretch, style).details;
-			if (details.SKFont.ContainsGlyph(codepoint))
+			if (details.GfxFont.ContainsGlyph(codepoint))
 			{
 				return details;
 			}
@@ -101,7 +101,7 @@ internal static partial class FontDetailsCache
 	internal static FontDetails? GetFallbackFont(int codepoint, float fontSize, ushort fontWeight, EngineFontStretch fontStretch, EngineFontStyle fontStyle)
 	{
 		// Line-break and other control characters have no visible glyph, so they must never trigger
-		// font fallback. On some hosts (e.g. Linux with the LyX math fonts installed) SKFontManager's
+		// font fallback. On some hosts (e.g. Linux with the LyX math fonts installed) GfxFontManager's
 		// MatchCharacter(U+000A) resolves to a math font such as esint10, whose shaped glyph paints a
 		// stray "elongated f"/integral stroke at the end of every broken line. Returning null keeps the
 		// character in the caller's own font (via "?? inline.FontDetails"), where it maps to an inkless
@@ -112,7 +112,7 @@ internal static partial class FontDetailsCache
 		}
 
 		var symbolsFont = GetFont(Source.SymbolsFont, fontSize, fontWeight, fontStretch, fontStyle).details;
-		if (symbolsFont.SKFont.ContainsGlyph(codepoint))
+		if (symbolsFont.GfxFont.ContainsGlyph(codepoint))
 		{
 			return symbolsFont;
 		}
@@ -141,13 +141,13 @@ internal static partial class FontDetailsCache
 			foreach (var file in Directory.EnumerateFiles("/system/fonts"))
 			{
 				var font = GetFont(file, fontSize, fontWeight, fontStretch, fontStyle).details;
-				if (font.SKFont.ContainsGlyph(codepoint))
+				if (font.GfxFont.ContainsGlyph(codepoint))
 				{
 					return font;
 				}
 			}
 		}
-		var typeface = SKFontManager.Default.MatchCharacter(codepoint);
+		var typeface = GfxFontManager.Default.MatchCharacter(codepoint);
 		return typeface is not null ? GetFont(typeface.FamilyName, fontSize, fontWeight, fontStretch, fontStyle).details : null;
 	}
 
@@ -189,9 +189,9 @@ internal static partial class FontDetailsCache
 			}
 
 			typeface = source.GetLoadedEmbeddedDefaultTypeface(weight, (int)stretch, (int)style)
-						?? SKTypeface.FromFamilyName(source.DefaultTextFontFamily, skWeight, skWidth, skSlant)
-						?? SKTypeface.FromFamilyName(null, skWeight, skWidth, skSlant)
-						?? SKTypeface.FromFamilyName(null);
+						?? GfxTypeface.FromFamilyName(source.DefaultTextFontFamily, skWeight, skWidth, skSlant)
+						?? GfxTypeface.FromFamilyName(null, skWeight, skWidth, skSlant)
+						?? GfxTypeface.FromFamilyName(null);
 		}
 
 		var details = FontDetails.Create(typeface, fontSize);
@@ -211,7 +211,7 @@ internal static partial class FontDetailsCache
 			}
 			else
 			{
-				return FontDetails.Create(loadedTypeface, details.SKFontSize);
+				return FontDetails.Create(loadedTypeface, details.GfxFontSize);
 			}
 		});
 		return (details, detailsTask);

@@ -33,7 +33,7 @@ internal sealed class GLCanvasSkiaPlatform : IGLCanvasPlatform
 	/// <summary>
 	/// The Skia platform state of a <see cref="GLVisual"/>: the border visual's painting, preceded by queuing the render the
 	/// element asked for. It is registered for <see cref="GLVisual"/> in the composition platform's visual factories
-	/// the first time an element creates its visual (the pattern the framework's TextVisual and SKCanvasVisual follow).
+	/// the first time an element creates its visual (the pattern the framework's TextVisual and GfxCanvasVisual follow).
 	/// </summary>
 	private sealed class GLVisualSkiaPlatform(GLVisual visual) : BorderVisualSkiaPlatform(visual)
 	{

@@ -252,15 +252,15 @@ internal static class WindowsDataFormats
 			return file[BitmapFileHeaderSize..];
 		}
 
-		using var decoded = SKBitmap.Decode(file);
+		using var decoded = GfxBitmap.Decode(file);
 		if (decoded is null)
 		{
 			return null;
 		}
 
 		// 32 bits per pixel in the order B, G, R, A, without compression, the bottom row first.
-		var info = new SKImageInfo(decoded.Width, decoded.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
-		using var pixels = new SKBitmap(info);
+		var info = new GfxImageInfo(decoded.Width, decoded.Height, GfxColorType.Bgra8888, GfxAlphaType.Unpremul);
+		using var pixels = new GfxBitmap(info);
 		using (var pixmap = decoded.PeekPixels())
 		{
 			if (pixmap is null || !pixmap.ReadPixels(info, pixels.GetPixels(), pixels.RowBytes))

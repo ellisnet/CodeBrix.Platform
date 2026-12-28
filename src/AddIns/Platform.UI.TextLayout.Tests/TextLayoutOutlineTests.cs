@@ -153,13 +153,13 @@ public class TextLayoutOutlineTests
 	{
 		//Arrange
 		using var layout = TextLayoutEngine.Layout("ABC", TestFamily, TestSize);
-		var info = new SKImageInfo(256, 128, SKColorType.Rgba8888, SKAlphaType.Premul);
-		using var surface = SKSurface.Create(info);
-		surface.Canvas.Clear(SKColors.White);
-		using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+		var info = new GfxImageInfo(256, 128, GfxColorType.Rgba8888, GfxAlphaType.Premul);
+		using var surface = GfxSurface.Create(info);
+		surface.Canvas.Clear(GfxColors.White);
+		using var paint = new GfxPaint { Color = GfxColors.Black, IsAntialias = true };
 
 		//Act
-		layout.Draw(surface.Canvas, new SKPoint(4f, 4f), paint);
+		layout.Draw(surface.Canvas, new GfxPoint(4f, 4f), paint);
 
 		//Assert
 		CountNonWhitePixels(surface, info).Should().BeGreaterThan(0);
@@ -170,11 +170,11 @@ public class TextLayoutOutlineTests
 	{
 		//Arrange
 		using var layout = TextLayoutEngine.Layout("A", TestFamily, TestSize);
-		var info = new SKImageInfo(256, 128, SKColorType.Rgba8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo(256, 128, GfxColorType.Rgba8888, GfxAlphaType.Premul);
 
 		//Act
-		var leftInk = InkColumnSum(layout, info, new SKPoint(4f, 4f));
-		var rightInk = InkColumnSum(layout, info, new SKPoint(120f, 4f));
+		var leftInk = InkColumnSum(layout, info, new GfxPoint(4f, 4f));
+		var rightInk = InkColumnSum(layout, info, new GfxPoint(120f, 4f));
 
 		//Assert - drawing further right moves the ink's centre of mass right
 		rightInk.Should().BeGreaterThan(leftInk);
@@ -185,28 +185,28 @@ public class TextLayoutOutlineTests
 	{
 		//Arrange
 		using var layout = TextLayoutEngine.Layout(string.Empty, TestFamily, TestSize);
-		var info = new SKImageInfo(64, 64, SKColorType.Rgba8888, SKAlphaType.Premul);
-		using var surface = SKSurface.Create(info);
-		surface.Canvas.Clear(SKColors.White);
-		using var paint = new SKPaint { Color = SKColors.Black };
+		var info = new GfxImageInfo(64, 64, GfxColorType.Rgba8888, GfxAlphaType.Premul);
+		using var surface = GfxSurface.Create(info);
+		surface.Canvas.Clear(GfxColors.White);
+		using var paint = new GfxPaint { Color = GfxColors.Black };
 
 		//Act
-		layout.Draw(surface.Canvas, SKPoint.Empty, paint);
+		layout.Draw(surface.Canvas, GfxPoint.Empty, paint);
 
 		//Assert
 		CountNonWhitePixels(surface, info).Should().Be(0);
 	}
 
-	private static int CountNonWhitePixels(SKSurface surface, SKImageInfo info)
+	private static int CountNonWhitePixels(GfxSurface surface, GfxImageInfo info)
 	{
 		using var image = surface.Snapshot();
-		using var bitmap = SKBitmap.FromImage(image);
+		using var bitmap = GfxBitmap.FromImage(image);
 		var count = 0;
 		for (var y = 0; y < info.Height; y++)
 		{
 			for (var x = 0; x < info.Width; x++)
 			{
-				if (bitmap.GetPixel(x, y) != SKColors.White)
+				if (bitmap.GetPixel(x, y) != GfxColors.White)
 				{
 					count++;
 				}
@@ -216,22 +216,22 @@ public class TextLayoutOutlineTests
 		return count;
 	}
 
-	private static double InkColumnSum(TextLayoutResult layout, SKImageInfo info, SKPoint origin)
+	private static double InkColumnSum(TextLayoutResult layout, GfxImageInfo info, GfxPoint origin)
 	{
-		using var surface = SKSurface.Create(info);
-		surface.Canvas.Clear(SKColors.White);
-		using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+		using var surface = GfxSurface.Create(info);
+		surface.Canvas.Clear(GfxColors.White);
+		using var paint = new GfxPaint { Color = GfxColors.Black, IsAntialias = true };
 		layout.Draw(surface.Canvas, origin, paint);
 
 		using var image = surface.Snapshot();
-		using var bitmap = SKBitmap.FromImage(image);
+		using var bitmap = GfxBitmap.FromImage(image);
 		double weighted = 0;
 		var inked = 0;
 		for (var y = 0; y < info.Height; y++)
 		{
 			for (var x = 0; x < info.Width; x++)
 			{
-				if (bitmap.GetPixel(x, y) != SKColors.White)
+				if (bitmap.GetPixel(x, y) != GfxColors.White)
 				{
 					weighted += x;
 					inked++;

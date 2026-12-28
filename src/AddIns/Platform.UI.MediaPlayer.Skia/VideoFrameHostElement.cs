@@ -19,8 +19,8 @@ namespace CodeBrix.Platform.UI.MediaPlayer.Skia;
 internal sealed class VideoFrameHostElement : FrameworkElement
 {
 	private readonly Compositor _compositor;
-	private SKCanvasVisualBase? _canvasVisual;
-	private SKImage? _frame;
+	private GfxCanvasVisualBase? _canvasVisual;
+	private GfxImage? _frame;
 	private readonly object _frameGate = new();
 	private Stretch _stretch = Stretch.Uniform;
 
@@ -36,12 +36,12 @@ internal sealed class VideoFrameHostElement : FrameworkElement
 
 	private protected override ContainerVisual CreateElementVisual()
 	{
-		if (ApiExtensibility.CreateInstance<SKCanvasVisualBaseFactory>(this, out var factory))
+		if (ApiExtensibility.CreateInstance<GfxCanvasVisualBaseFactory>(this, out var factory))
 		{
-			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((SKCanvas)o, size), _compositor);
+			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((GfxCanvas)o, size), _compositor);
 		}
 
-		throw new InvalidOperationException($"Failed to create an instance of {nameof(SKCanvasVisualBase)} - the media player requires a Skia composition target.");
+		throw new InvalidOperationException($"Failed to create an instance of {nameof(GfxCanvasVisualBase)} - the media player requires a Skia composition target.");
 	}
 
 	internal override bool IsViewHit() => true;
@@ -64,9 +64,9 @@ internal sealed class VideoFrameHostElement : FrameworkElement
 	/// Publishes a new video frame and requests a repaint. Called on the UI thread; ownership
 	/// of <paramref name="frame"/> transfers to this element (the previous frame is disposed).
 	/// </summary>
-	internal void PresentFrame(SKImage frame)
+	internal void PresentFrame(GfxImage frame)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -82,7 +82,7 @@ internal sealed class VideoFrameHostElement : FrameworkElement
 	/// </summary>
 	internal void ClearFrame()
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -92,37 +92,37 @@ internal sealed class VideoFrameHostElement : FrameworkElement
 		_canvasVisual?.Invalidate();
 	}
 
-	private void PaintFrame(SKCanvas canvas, Size area)
+	private void PaintFrame(GfxCanvas canvas, Size area)
 	{
 		lock (_frameGate)
 		{
-			// Keep the reference alive while drawing: SKImage disposal only happens in
+			// Keep the reference alive while drawing: GfxImage disposal only happens in
 			// PresentFrame/ClearFrame under the same gate, so drawing inside the lock is the
 			// simple, safe option (the draw is a fast blit of an already-rasterized image).
 			if (_frame is { } frame)
 			{
 				var dest = ComputeDestinationRect(frame.Width, frame.Height, area, _stretch);
 				canvas.Save();
-				canvas.ClipRect(new SKRect(0, 0, (float)area.Width, (float)area.Height));
-				canvas.Clear(SKColors.Black);
-				canvas.DrawImage(frame, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+				canvas.ClipRect(new GfxRect(0, 0, (float)area.Width, (float)area.Height));
+				canvas.Clear(GfxColors.Black);
+				canvas.DrawImage(frame, dest, new GfxSamplingOptions(GfxFilterMode.Linear, GfxMipmapMode.None));
 				canvas.Restore();
 				return;
 			}
 		}
 
 		// No frame yet (nothing playing, or an audio-only media): leave the area blank.
-		canvas.Clear(SKColors.Transparent);
+		canvas.Clear(GfxColors.Transparent);
 	}
 
-	private static SKRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
+	private static GfxRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
 	{
 		var areaWidth = (float)area.Width;
 		var areaHeight = (float)area.Height;
 
 		if (frameWidth <= 0 || frameHeight <= 0)
 		{
-			return new SKRect(0, 0, areaWidth, areaHeight);
+			return new GfxRect(0, 0, areaWidth, areaHeight);
 		}
 
 		float scaleX = areaWidth / frameWidth;
@@ -138,7 +138,7 @@ internal sealed class VideoFrameHostElement : FrameworkElement
 
 		var left = (areaWidth - width) / 2;
 		var top = (areaHeight - height) / 2;
-		return new SKRect(left, top, left + width, top + height);
+		return new GfxRect(left, top, left + width, top + height);
 
 		(float, float) Scaled(float scale) => (frameWidth * scale, frameHeight * scale);
 	}

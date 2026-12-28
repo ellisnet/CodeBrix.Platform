@@ -40,7 +40,7 @@ internal static class TestFonts
 			return preferred;
 		}
 
-		using var manager = SKFontManager.CreateDefault();
+		using var manager = GfxFontManager.CreateDefault();
 
 		foreach (var family in manager.GetFontFamilies())
 		{
@@ -55,10 +55,10 @@ internal static class TestFonts
 
 	private static bool HasDistinctBold(string family, bool requireExactFamilyName)
 	{
-		using var regular = SKTypeface.FromFamilyName(
-			family, SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
-		using var bold = SKTypeface.FromFamilyName(
-			family, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+		using var regular = GfxTypeface.FromFamilyName(
+			family, GfxFontStyleWeight.Normal, GfxFontStyleWidth.Normal, GfxFontStyleSlant.Upright);
+		using var bold = GfxTypeface.FromFamilyName(
+			family, GfxFontStyleWeight.Bold, GfxFontStyleWidth.Normal, GfxFontStyleSlant.Upright);
 
 		if (regular is null || bold is null)
 		{
@@ -80,7 +80,7 @@ internal static class TestFonts
 			return false;
 		}
 
-		return regular.FontWeight < (int)SKFontStyleWeight.SemiBold
-			&& bold.FontWeight >= (int)SKFontStyleWeight.SemiBold;
+		return regular.FontWeight < (int)GfxFontStyleWeight.SemiBold
+			&& bold.FontWeight >= (int)GfxFontStyleWeight.SemiBold;
 	}
 }

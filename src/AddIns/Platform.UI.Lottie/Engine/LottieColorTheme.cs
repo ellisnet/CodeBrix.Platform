@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Lottie.Engine;
 /// The Lottie colour-theming ENGINE (WPE1 C9): parses an animation's JSON into the vendored mutable System.Json DOM,
 /// finds the shapes whose names carry colour bindings ("{Color=MyBinding}", PropertyBindingsParser), and rewrites their
 /// colour keyframes when a binding's colour is set. Moved verbatim out of ThemableLottieVisualSource, which wraps it;
-/// names no XAML or WinRT type. Colours are packed ARGB values (0xAARRGGBB - the packing of SKColor and of
+/// names no XAML or WinRT type. Colours are packed ARGB values (0xAARRGGBB - the packing of GfxColor and of
 /// Windows.UI.Color), so this compiles in every flavor of the add-in, including the unit-test one without Skia.
 /// </summary>
 internal sealed class LottieColorTheme
@@ -240,7 +240,7 @@ internal sealed class LottieColorTheme
 		return sourceCacheKey + "-" + propertiesKey;
 	}
 
-	/// <summary>Packs a colour's components as ARGB (the SKColor / Windows.UI.Color packing).</summary>
+	/// <summary>Packs a colour's components as ARGB (the GfxColor / Windows.UI.Color packing).</summary>
 	internal static uint ToArgb(byte a, byte r, byte g, byte b) => ((uint)a << 24) | ((uint)r << 16) | ((uint)g << 8) | b;
 
 	internal static byte Alpha(uint argb) => (byte)(argb >> 24);

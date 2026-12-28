@@ -17,19 +17,19 @@ using Xunit;
 namespace CodeBrix.Platform.UI.Runtime.Skia.Tests;
 
 /// <summary>
-/// Fences the way from the head's own GPU device to an application's <see cref="SKCanvasElement"/>: the device announces
+/// Fences the way from the head's own GPU device to an application's <see cref="GfxCanvasElement"/>: the device announces
 /// that it goes, <see cref="SdlRendering"/> passes it on, and each loaded element is told while the context still works.
 /// There is no window; the device runs on WebGPU's software adapter. The element's side alone is fenced by
-/// SKCanvasElementTests in Platform.UI.Headless.Tests.
+/// GfxCanvasElementTests in Platform.UI.Headless.Tests.
 /// </summary>
-public sealed class SKCanvasElementDeviceNoticeTests : IDisposable
+public sealed class GfxCanvasElementDeviceNoticeTests : IDisposable
 {
 	private static readonly Dictionary<object, IHeadGraphiteDevice> _heads = [];
 
 	private readonly SdlRendering _rendering = new(null!);
 	private readonly SdlGpuDevice _gpu;
 
-	static SKCanvasElementDeviceNoticeTests()
+	static GfxCanvasElementDeviceNoticeTests()
 	{
 		// The Application type registers the canvas visual when it is first used; no application starts here.
 		RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
@@ -38,7 +38,7 @@ public sealed class SKCanvasElementDeviceNoticeTests : IDisposable
 		ApiExtensibility.Register(typeof(IHeadGraphiteDevice), owner => _heads.GetValueOrDefault(owner)!);
 	}
 
-	public SKCanvasElementDeviceNoticeTests()
+	public GfxCanvasElementDeviceNoticeTests()
 	{
 		_heads.Clear();
 		_gpu = SdlGpuDevice.TryCreateWithoutWindow(static () => { }, out var reason, _rendering.AnnounceDeviceGoingAway)
@@ -124,17 +124,17 @@ public sealed class SKCanvasElementDeviceNoticeTests : IDisposable
 		return element;
 	}
 
-	private sealed partial class ListeningElement(Action<SKGraphiteContext> onGoingAway) : SKCanvasElement
+	private sealed partial class ListeningElement(Action<GfxGpuContext> onGoingAway) : GfxCanvasElement
 	{
 		internal int Told { get; private set; }
 
-		internal SKGraphiteContext? Named { get; private set; }
+		internal GfxGpuContext? Named { get; private set; }
 
-		protected override void RenderOverride(SKCanvas canvas, Size area)
+		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
 		}
 
-		protected override void OnGraphiteContextGoingAway(SKGraphiteContext context)
+		protected override void OnGraphiteContextGoingAway(GfxGpuContext context)
 		{
 			Told++;
 			Named = context;
@@ -149,9 +149,9 @@ public sealed class SKCanvasElementDeviceNoticeTests : IDisposable
 
 		public string? UnavailableReason => IsAvailable ? null : "the device went";
 
-		public SKGraphiteContext? GraphiteContext => IsAvailable ? gpu.Graphite : null;
+		public GfxGpuContext? GraphiteContext => IsAvailable ? gpu.Graphite : null;
 
-		public SKGraphiteRecorder? Recorder => IsAvailable ? gpu.Recorder : null;
+		public GfxGpuRecorder? Recorder => IsAvailable ? gpu.Recorder : null;
 
 		public Instance Instance => gpu.Instance;
 
@@ -165,7 +165,7 @@ public sealed class SKCanvasElementDeviceNoticeTests : IDisposable
 
 		public bool HasUncapturedErrorHandler => true;
 
-		public event Action<SKGraphiteContext>? DeviceGoingAway
+		public event Action<GfxGpuContext>? DeviceGoingAway
 		{
 			add => rendering.DeviceGoingAway += value;
 			remove => rendering.DeviceGoingAway -= value;

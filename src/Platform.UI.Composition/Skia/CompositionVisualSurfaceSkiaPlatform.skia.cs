@@ -20,13 +20,13 @@ internal static class CompositionVisualSurfaceSkiaPlatform
 	/// <param name="surface">The surface.</param>
 	/// <param name="canvas">The canvas.</param>
 	/// <param name="opacity">The accumulated opacity (unused: the source visual carries its own).</param>
-	internal static void Paint(CompositionVisualSurface surface, SKCanvas canvas, float opacity)
+	internal static void Paint(CompositionVisualSurface surface, GfxCanvas canvas, float opacity)
 	{
 		if (surface.SourceVisual is { } sourceVisual)
 		{
 			int save = canvas.Save();
 			// Note that this is applied before the SourceOffset translates the canvas' matrix, so
-			canvas.ClipRect(new SKRect(0, 0, GetSize(surface).X, GetSize(surface).X), antialias: true);
+			canvas.ClipRect(new GfxRect(0, 0, GetSize(surface).X, GetSize(surface).X), antialias: true);
 
 			VisualSkiaPlatform.Of(sourceVisual).RenderRootVisual(canvas, surface.SourceOffset);
 			canvas.RestoreToCount(save);

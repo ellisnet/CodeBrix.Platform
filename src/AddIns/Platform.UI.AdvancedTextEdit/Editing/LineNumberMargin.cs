@@ -118,14 +118,14 @@ public partial class LineNumberMargin : AbstractMargin, IWeakEventListener
 
 	//was previously: OnRender(DrawingContext) drawing FormattedText objects; one paint pass on
 	//the hosted canvas draws every visible line's number right-aligned.
-	void RenderCanvasPaint(SKCanvas canvas, SKSize size)
+	void RenderCanvasPaint(GfxCanvas canvas, GfxSize size)
 	{
 		TextView? textView = this.TextView;
 		if (textView == null || !textView.VisualLinesValid)
 			return;
-		SKColor foreground = VisualLineElementTextRunProperties.GetSolidColor(Foreground)
-			?? new SKColor(128, 128, 128);
-		using var paint = new SKPaint { Color = foreground, IsAntialias = true };
+		GfxColor foreground = VisualLineElementTextRunProperties.GetSolidColor(Foreground)
+			?? new GfxColor(128, 128, 128);
+		using var paint = new GfxPaint { Color = foreground, IsAntialias = true };
 		foreach (VisualLine line in textView.VisualLines)
 		{
 			int lineNumber = line.FirstDocumentLine.LineNumber;
@@ -133,7 +133,7 @@ public partial class LineNumberMargin : AbstractMargin, IWeakEventListener
 				new[] { CreateRun(lineNumber.ToString(CultureInfo.CurrentCulture)) });
 			double y = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop);
 			layout.Draw(canvas,
-						new SKPoint((float)(size.Width - layout.Size.Width), (float)(y - textView.VerticalOffset)),
+						new GfxPoint((float)(size.Width - layout.Size.Width), (float)(y - textView.VerticalOffset)),
 						paint);
 		}
 	}

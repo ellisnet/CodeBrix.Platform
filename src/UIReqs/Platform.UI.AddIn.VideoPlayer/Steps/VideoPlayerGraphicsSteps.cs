@@ -126,8 +126,8 @@ public sealed class VideoPlayerGraphicsSteps
 	{
 		var player = PlayerOf(name);
 		var parsed = UIColors.Parse(GherkinValue.Unquote(color));
-		var expected = new SKColor(parsed.R, parsed.G, parsed.B, parsed.A);
-		SKColor? actual = null;
+		var expected = new GfxColor(parsed.R, parsed.G, parsed.B, parsed.A);
+		GfxColor? actual = null;
 		var reached = await Poll.UntilAsync(async () =>
 		{
 			await TestTargetFixture.RunOnUIThreadAsync(() =>
@@ -135,7 +135,7 @@ public sealed class VideoPlayerGraphicsSteps
 				using var picture = player.CapturePresentedFrame();
 				if (picture is not null)
 				{
-					using var pixels = SKBitmap.FromImage(picture);
+					using var pixels = GfxBitmap.FromImage(picture);
 					actual = pixels.GetPixel(pixels.Width / 2, pixels.Height / 2);
 				}
 			}).ConfigureAwait(false);

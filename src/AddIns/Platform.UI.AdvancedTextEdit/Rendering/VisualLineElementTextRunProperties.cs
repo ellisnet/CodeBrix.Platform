@@ -123,7 +123,7 @@ public class VisualLineElementTextRunProperties : ICloneable
 	/// Gets the foreground as a Skia color, derived from <see cref="ForegroundBrush"/> when that is
 	/// a <see cref="SolidColorBrush"/>; null when there is no brush or the brush has no single color.
 	/// </summary>
-	public SKColor? ForegroundColor {
+	public GfxColor? ForegroundColor {
 		get { return GetSolidColor(foregroundBrush); }
 	}
 
@@ -286,12 +286,12 @@ public class VisualLineElementTextRunProperties : ICloneable
 	/// <summary>
 	/// Extracts the color from a brush, when the brush is a <see cref="SolidColorBrush"/>.
 	/// </summary>
-	internal static SKColor? GetSolidColor(Brush? brush)
+	internal static GfxColor? GetSolidColor(Brush? brush)
 	{
 		if (brush is SolidColorBrush solid)
 		{
 			var c = solid.Color;
-			return new SKColor(c.R, c.G, c.B, c.A);
+			return new GfxColor(c.R, c.G, c.B, c.A);
 		}
 		return null;
 	}

@@ -90,7 +90,7 @@ sealed class CaretLayer : IBackgroundRenderer
 
 	internal Brush? CaretBrush;
 
-	public void Draw(TextView textView, SKCanvas canvas)
+	public void Draw(TextView textView, GfxCanvas canvas)
 	{
 		if (!isVisible || !blink)
 			return;
@@ -98,7 +98,7 @@ sealed class CaretLayer : IBackgroundRenderer
 		//was previously: the fallback read TextBlock.Foreground off the text view's inherited
 		//properties; a Panel inherits none here, so the text view's internal Foreground is used.
 		Brush? caretBrush = this.CaretBrush ?? textView.Foreground;
-		SKColor color = VisualLineElementTextRunProperties.GetSolidColor(caretBrush) ?? SKColors.Black;
+		GfxColor color = VisualLineElementTextRunProperties.GetSolidColor(caretBrush) ?? GfxColors.Black;
 
 		if (this.textArea.OverstrikeMode)
 		{
@@ -110,7 +110,7 @@ sealed class CaretLayer : IBackgroundRenderer
 						  caretRectangle.Width,
 						  caretRectangle.Height);
 		r = PixelSnapHelpers.Round(r, PixelSnapHelpers.GetPixelSize(textView));
-		using var paint = new SKPaint { Color = color, Style = SKPaintStyle.Fill };
-		canvas.DrawRect(SKRect.Create((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height), paint);
+		using var paint = new GfxPaint { Color = color, Style = GfxPaintStyle.Fill };
+		canvas.DrawRect(GfxRect.Create((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height), paint);
 	}
 }

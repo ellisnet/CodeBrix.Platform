@@ -9,7 +9,7 @@ using CodeBrix.GraphicsCore.Skia;
 namespace CodeBrix.Platform.UI.Composition.Skia;
 
 /// <summary>
-/// Renders a frame of a compositor's tree onto an <see cref="SKCanvas"/>: the frame begins on the compositor
+/// Renders a frame of a compositor's tree onto a <see cref="GfxCanvas"/>: the frame begins on the compositor
 /// (running animations advance), the tree is rendered from the root visual, and the frame ends on the compositor
 /// (background transitions advance, another frame is requested while anything is animating).
 /// </summary>
@@ -26,7 +26,7 @@ internal static class CompositorSkiaPlatform
 	/// <param name="compositor">The compositor that owns the tree.</param>
 	/// <param name="canvas">The canvas to render on.</param>
 	/// <param name="rootVisual">The root visual.</param>
-	internal static void RenderRootVisual(Compositor compositor, SKCanvas canvas, ContainerVisual rootVisual)
+	internal static void RenderRootVisual(Compositor compositor, GfxCanvas canvas, ContainerVisual rootVisual)
 	{
 		if (rootVisual is null)
 		{

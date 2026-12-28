@@ -24,7 +24,7 @@ namespace CodeBrix.Platform.UI.PlotterView.Contracts;
 /// </para>
 /// <para>
 /// The chart engine's one foreign contract, the platform's font source
-/// (<c>CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform&lt;SKTypeface&gt;</c>, WPE1 C7), is registered by the
+/// (<c>CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform&lt;GfxTypeface&gt;</c>, WPE1 C7), is registered by the
 /// platform's framework or text assembly instead; <see cref="ResolveFontSource"/> runs those bootstraps
 /// (<see cref="FontSourceAssemblyNames"/>) when it is not registered yet.
 /// </para>
@@ -61,22 +61,22 @@ internal static class PlatformContract
 	/// <returns>The registered font source.</returns>
 	/// <exception cref="InvalidOperationException">No font source is registered, and none of those assemblies
 	/// registered one when loaded.</exception>
-	internal static IFontSourcePlatform<SKTypeface> ResolveFontSource()
+	internal static IFontSourcePlatform<GfxTypeface> ResolveFontSource()
 	{
-		if (ApiExtensibility.CreateInstance<IFontSourcePlatform<SKTypeface>>(typeof(IFontSourcePlatform<SKTypeface>), out var source))
+		if (ApiExtensibility.CreateInstance<IFontSourcePlatform<GfxTypeface>>(typeof(IFontSourcePlatform<GfxTypeface>), out var source))
 		{
 			return source;
 		}
 
 		RunPlatformBootstraps(FontSourceAssemblyNames);
 
-		if (ApiExtensibility.CreateInstance<IFontSourcePlatform<SKTypeface>>(typeof(IFontSourcePlatform<SKTypeface>), out source))
+		if (ApiExtensibility.CreateInstance<IFontSourcePlatform<GfxTypeface>>(typeof(IFontSourcePlatform<GfxTypeface>), out source))
 		{
 			return source;
 		}
 
 		throw new InvalidOperationException(
-			$"The platform contract {typeof(IFontSourcePlatform<SKTypeface>).FullName} is not registered. "
+			$"The platform contract {typeof(IFontSourcePlatform<GfxTypeface>).FullName} is not registered. "
 			+ "The platform bootstrap must run before it is used.");
 	}
 

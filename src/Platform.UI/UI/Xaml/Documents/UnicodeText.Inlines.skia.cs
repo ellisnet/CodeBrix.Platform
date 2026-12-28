@@ -47,7 +47,7 @@ internal readonly partial struct UnicodeText : IParsedText
 		}
 	}
 
-	private static readonly SKPaint _spareDrawPaint = new();
+	private static readonly GfxPaint _spareDrawPaint = new();
 
 	bool ITextLayout.IsBaseDirectionRightToLeft => _rtl;
 
@@ -171,36 +171,36 @@ internal readonly partial struct UnicodeText : IParsedText
 			foreach (var run in line.runs)
 			{
 				// Ideally, we would want to get the path of the glyphs and then draw them using CompositionBrush.Paint, but this
-				// does not work for Emojis which don't have a path and instead must be drawn directly with SKCanvas.DrawText
-				// var path = new SKPath();
+				// does not work for Emojis which don't have a path and instead must be drawn directly with GfxCanvas.DrawText
+				// var path = new GfxPath();
 				// for (var i = 0; i < run.glyphs.Length; i++)
 				// {
 				// 	var glyph = run.glyphs[i];
-				// 	var p = run.fontDetails.SKFont.GetGlyphPath((ushort)glyph.info.Codepoint);
-				// 	p.Transform(SKMatrix.CreateTranslation(glyph.xPosInRun + glyph.position.XOffset * run.fontDetails.TextScale.textScaleX, glyph.position.YOffset * run.fontDetails.TextScale.textScaleY), p);
+				// 	var p = run.fontDetails.GfxFont.GetGlyphPath((ushort)glyph.info.Codepoint);
+				// 	p.Transform(GfxMatrix.CreateTranslation(glyph.xPosInRun + glyph.position.XOffset * run.fontDetails.TextScale.textScaleX, glyph.position.YOffset * run.fontDetails.TextScale.textScaleY), p);
 				// 	path.AddPath(p);
 				// }
-				// path.Transform(SKMatrix.CreateTranslation(currentLineX, line.y + line.baselineOffset), path);
+				// path.Transform(GfxMatrix.CreateTranslation(currentLineX, line.y + line.baselineOffset), path);
 				//
 				// session.Canvas.Save();
 				// session.Canvas.ClipPath(path, antialias: true);
 				// run.inline.Foreground.GetOrCreateCompositionBrush(Compositor.GetSharedCompositor()).Paint(session.Canvas, session.Opacity, path.Bounds);
 				// session.Canvas.Restore();
 
-				using (var textBlobBuilder = new SKTextBlobBuilder())
+				using (var textBlobBuilder = new GfxTextBlobBuilder())
 				{
 					var glyphs = new ushort[run.glyphs.Length];
-					var positions = new SKPoint[run.glyphs.Length];
+					var positions = new GfxPoint[run.glyphs.Length];
 					for (var i = 0; i < run.glyphs.Length; i++)
 					{
 						var glyph = run.glyphs[i];
 						glyphs[i] = (ushort)glyph.info.Codepoint;
-						positions[i] = new SKPoint(glyph.xPosInRun + glyph.position.GlyphPosition.XOffset * run.fontDetails.TextScale.textScaleX, line.y + glyph.position.GlyphPosition.YOffset * run.fontDetails.TextScale.textScaleY);
+						positions[i] = new GfxPoint(glyph.xPosInRun + glyph.position.GlyphPosition.XOffset * run.fontDetails.TextScale.textScaleX, line.y + glyph.position.GlyphPosition.YOffset * run.fontDetails.TextScale.textScaleY);
 					}
 
-					void DrawText(ReadOnlySpan<ushort> glyphs, ReadOnlySpan<SKPoint> positions, PaintingSession session, Brush? brush)
+					void DrawText(ReadOnlySpan<ushort> glyphs, ReadOnlySpan<GfxPoint> positions, PaintingSession session, Brush? brush)
 					{
-						textBlobBuilder.AddPositionedRun(glyphs, run.fontDetails.SKFont, positions);
+						textBlobBuilder.AddPositionedRun(glyphs, run.fontDetails.GfxFont, positions);
 						var blob1 = textBlobBuilder.Build(); // Build resets the blob builder
 						var paint = SetupPaint(brush, session.Opacity);
 						session.Canvas.DrawText(blob1, currentLineX, line.baselineOffset, paint);
@@ -223,7 +223,7 @@ internal readonly partial struct UnicodeText : IParsedText
 
 						var leftX = positions[selectionLeft].X;
 						var rightX = positions[selectionRight - 1].X + GlyphWidth(run.glyphs[selectionRight - 1].position, run.fontDetails);
-						var selectionRect = new SKRect(currentLineX + leftX, line.y, currentLineX + rightX, line.y + line.lineHeight);
+						var selectionRect = new GfxRect(currentLineX + leftX, line.y, currentLineX + rightX, line.y + line.lineHeight);
 						CompositionBrushSkiaPlatform.Of(sd.background).Paint(session.Canvas, session.Opacity, selectionRect);
 
 						var glyphsSpan = glyphs.AsSpan();
@@ -251,8 +251,8 @@ internal readonly partial struct UnicodeText : IParsedText
 						var decorations = decoratedInline.TextDecorations;
 						if ((decorations & (TextDecorations.Underline | TextDecorations.Strikethrough)) != 0)
 						{
-							var metrics = run.fontDetails.SKFontMetrics;
-							var fontSize = run.fontDetails.SKFontSize;
+							var metrics = run.fontDetails.GfxFontMetrics;
+							var fontSize = run.fontDetails.GfxFontSize;
 							var baselineY = line.y + line.baselineOffset;
 							var decorationPaint = SetupPaint(run.inline.Foreground, session.Opacity);
 
@@ -260,14 +260,14 @@ internal readonly partial struct UnicodeText : IParsedText
 							{
 								var thickness = Math.Max(1f, metrics.UnderlineThickness ?? fontSize / 14f);
 								var y = baselineY + (metrics.UnderlinePosition ?? fontSize / 10f);
-								session.Canvas.DrawRect(new SKRect(currentLineX, y, currentLineX + run.width, y + thickness), decorationPaint);
+								session.Canvas.DrawRect(new GfxRect(currentLineX, y, currentLineX + run.width, y + thickness), decorationPaint);
 							}
 
 							if ((decorations & TextDecorations.Strikethrough) != 0)
 							{
 								var thickness = Math.Max(1f, metrics.StrikeoutThickness ?? fontSize / 14f);
 								var y = baselineY + (metrics.StrikeoutPosition ?? fontSize / -3.5f);
-								session.Canvas.DrawRect(new SKRect(currentLineX, y - thickness / 2, currentLineX + run.width, y + thickness / 2), decorationPaint);
+								session.Canvas.DrawRect(new GfxRect(currentLineX, y - thickness / 2, currentLineX + run.width, y + thickness / 2), decorationPaint);
 							}
 						}
 					}
@@ -282,13 +282,13 @@ internal readonly partial struct UnicodeText : IParsedText
 		// this frame and wait to be called again after measuring.
 		if (caret is { } c && caret.Value.index <= _text.Length)
 		{
-			CompositionBrushSkiaPlatform.Of(c.brush).Paint(session.Canvas, session.Opacity, GetCaretRectForIndex(c.index, c.thickness).ToXaml().ToSKRect());
+			CompositionBrushSkiaPlatform.Of(c.brush).Paint(session.Canvas, session.Opacity, GetCaretRectForIndex(c.index, c.thickness).ToXaml().ToGfxRect());
 		}
 	}
 
 	// foreground is null only on the host-free TextRunSpec construction path, where no XAML brush
 	// exists. Reset() leaves the paint opaque black, which is the documented fallback for that path.
-	private static SKPaint SetupPaint(Brush? foreground, float opacity)
+	private static GfxPaint SetupPaint(Brush? foreground, float opacity)
 	{
 		var paint = _spareDrawPaint;
 		paint.Reset();
@@ -298,7 +298,7 @@ internal readonly partial struct UnicodeText : IParsedText
 		if (foreground is SolidColorBrush scb)
 		{
 			var scbColor = scb.Color;
-			paint.Color = new SKColor(
+			paint.Color = new GfxColor(
 				red: scbColor.R,
 				green: scbColor.G,
 				blue: scbColor.B,
@@ -307,7 +307,7 @@ internal readonly partial struct UnicodeText : IParsedText
 		else if (foreground is GradientBrush gb)
 		{
 			var gbColor = gb.FallbackColorWithOpacity;
-			paint.Color = new SKColor(
+			paint.Color = new GfxColor(
 				red: gbColor.R,
 				green: gbColor.G,
 				blue: gbColor.B,
@@ -316,7 +316,7 @@ internal readonly partial struct UnicodeText : IParsedText
 		else if (foreground is XamlCompositionBrushBase xcbb)
 		{
 			var gbColor = xcbb.FallbackColorWithOpacity;
-			paint.Color = new SKColor(
+			paint.Color = new GfxColor(
 				red: gbColor.R,
 				green: gbColor.G,
 				blue: gbColor.B,

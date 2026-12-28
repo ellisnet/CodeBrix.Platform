@@ -158,7 +158,7 @@ internal sealed unsafe class MacOSPlatform(string? systemAppName, bool useSystem
 	}
 
 	/// <inheritdoc />
-	public void ApplyNativeElementClip(SdlWindow window, SKPath clip) => Find(window)?.ApplyClip(clip);
+	public void ApplyNativeElementClip(SdlWindow window, GfxPath clip) => Find(window)?.ApplyClip(clip);
 
 	/// <inheritdoc />
 	public IntPtr GetMetalLayer(SdlWindow window)

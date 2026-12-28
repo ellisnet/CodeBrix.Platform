@@ -1,0 +1,68 @@
+# ==============================================================================
+# .gitattributes (repository root)
+# ==============================================================================
+#
+# ORDER MATTERS: git applies the LAST matching line, so the general rule comes
+# first and the more specific rules come after it.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Everything: LF on every platform. A Windows checkout with core.autocrlf=true
+# would otherwise rewrite every text file to CRLF, and the generated files,
+# test baselines, scripts and docs would then differ from what the tools here
+# produce. The committed blobs are LF; this only stops a checkout from changing
+# them.
+# ------------------------------------------------------------------------------
+* text=auto eol=lf
+
+# Never touched by newline translation, wherever they live.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.bmp    binary
+*.ico    binary
+*.icc    binary
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.so     binary
+*.dylib  binary
+*.dll    binary
+*.pdb    binary
+*.a      binary
+*.lib    binary
+*.jar    binary
+*.nupkg  binary
+*.snk    binary
+*.xz     binary
+*.gz     binary
+*.zip    binary
+*.pdf    binary
+*.glb    binary
+*.bin    binary
+*.hdr    binary
+*.ktx2   binary
+*.cbv    binary
+*.wav    binary
+*.flac   binary
+*.ogg    binary
+*.opus   binary
+*.mp3    binary
+*.mp4    binary
+*.mkv    binary
+*.webm   binary
+*.sfz    -text
+
+# ------------------------------------------------------------------------------
+# Files that are committed with CRLF or mixed line endings and are kept exactly
+# as they are: licence texts and data that came with third-party assets, and
+# one ported syntax-highlighting definition. -text switches every conversion
+# off for them. These lines must stay BELOW the "*" rule, or it overrides them.
+# ------------------------------------------------------------------------------
+samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Core/Assets/models/cube-pets/LICENSE-Kenney-cube-pets.txt          -text
+samples/CodeBrixPlatform/WebGpuDemo/src/WebGpuDemo.Core/Assets/models/survival-kit/LICENSE-Kenney-survival-kit.txt  -text
+samples/assets/SplendidGrandPiano/Data/Res.txt                                                                       -text
+src/AddIns/Platform.UI.AdvancedTextEdit/Highlighting/Resources/MarkDownWithFontSize-Mode.xshd                        -text

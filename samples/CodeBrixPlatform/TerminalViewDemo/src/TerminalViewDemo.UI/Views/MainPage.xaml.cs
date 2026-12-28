@@ -55,16 +55,16 @@ public sealed partial class MainPage : Page
         if (SchemeCombo.SelectedIndex == 1)
         {
             //Light scheme: black-on-white, with a selection tint that reads on white
-            Terminal.BackgroundColor = new SKColor(0xff, 0xff, 0xff);
-            Terminal.ForegroundColor = new SKColor(0x00, 0x00, 0x00);
-            Terminal.SelectionColor = new SKColor(0x33, 0x66, 0xcc, 0x59);
+            Terminal.BackgroundColor = new GfxColor(0xff, 0xff, 0xff);
+            Terminal.ForegroundColor = new GfxColor(0x00, 0x00, 0x00);
+            Terminal.SelectionColor = new GfxColor(0x33, 0x66, 0xcc, 0x59);
         }
         else
         {
             //Default scheme: the control's own defaults (white on the engine's black)
-            Terminal.BackgroundColor = new SKColor(0x00, 0x00, 0x00);
-            Terminal.ForegroundColor = new SKColor(0xff, 0xff, 0xff);
-            Terminal.SelectionColor = new SKColor(0x4d, 0x8b, 0xd8, 0x66);
+            Terminal.BackgroundColor = new GfxColor(0x00, 0x00, 0x00);
+            Terminal.ForegroundColor = new GfxColor(0xff, 0xff, 0xff);
+            Terminal.SelectionColor = new GfxColor(0x4d, 0x8b, 0xd8, 0x66);
         }
 
         Terminal.GrabFocus();

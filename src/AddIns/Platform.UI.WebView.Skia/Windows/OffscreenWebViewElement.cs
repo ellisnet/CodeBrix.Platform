@@ -10,20 +10,20 @@ namespace CodeBrix.Platform.UI.WebView.Skia.Offscreen;
 
 internal sealed class OffscreenWebViewElement(Compositor compositor) : FrameworkElement
 {
-    private SKCanvasVisualBase? _canvas;
-    private SKImage? _frame;
+    private GfxCanvasVisualBase? _canvas;
+    private GfxImage? _frame;
     private readonly object _gate = new();
 
     private protected override ContainerVisual CreateElementVisual()
     {
-        if (ApiExtensibility.CreateInstance<SKCanvasVisualBaseFactory>(this, out var factory))
-            return _canvas = factory.CreateInstance((canvas, area) => Paint((SKCanvas)canvas, area), compositor);
+        if (ApiExtensibility.CreateInstance<GfxCanvasVisualBaseFactory>(this, out var factory))
+            return _canvas = factory.CreateInstance((canvas, area) => Paint((GfxCanvas)canvas, area), compositor);
         throw new InvalidOperationException("The offscreen WebView requires a Skia composition target.");
     }
 
     internal override bool IsViewHit() => true;
 
-    internal void PresentFrame(SKImage frame)
+    internal void PresentFrame(GfxImage frame)
     {
         lock (_gate) { _frame?.Dispose(); _frame = frame; }
         _canvas?.Invalidate();
@@ -35,13 +35,13 @@ internal sealed class OffscreenWebViewElement(Compositor compositor) : Framework
         _canvas?.Invalidate();
     }
 
-    private void Paint(SKCanvas canvas, Size area)
+    private void Paint(GfxCanvas canvas, Size area)
     {
         lock (_gate)
         {
             if (_frame is not null)
-                canvas.DrawImage(_frame, new SKRect(0, 0, (float)area.Width, (float)area.Height),
-                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+                canvas.DrawImage(_frame, new GfxRect(0, 0, (float)area.Width, (float)area.Height),
+                    new GfxSamplingOptions(GfxFilterMode.Linear, GfxMipmapMode.None));
         }
     }
 }

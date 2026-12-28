@@ -12,12 +12,12 @@ namespace Microsoft.UI.Composition;
 
 internal sealed class SingleFrameProvider : IFrameProvider
 {
-	private readonly SKImage _image;
+	private readonly GfxImage _image;
 	private readonly int _bytes;
 	private bool _disposed;
 	private readonly object _lock = new();
 
-	public SingleFrameProvider(SKImage image)
+	public SingleFrameProvider(GfxImage image)
 	{
 		_image = image;
 		_bytes = _image.Info.BytesSize;
@@ -25,7 +25,7 @@ internal sealed class SingleFrameProvider : IFrameProvider
 		GC.AddMemoryPressure(_bytes);
 	}
 
-	public SKImage? CurrentImage => _image;
+	public GfxImage? CurrentImage => _image;
 
 	public void Dispose()
 	{

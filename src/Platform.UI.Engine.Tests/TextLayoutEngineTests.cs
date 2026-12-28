@@ -30,7 +30,7 @@ public class TextLayoutEngineTests
 		using var rightToLeft = TextLayoutEngine.Layout("שלום עולם", fontSize: 20f);
 		var caretStart = single.GetCaretRect(0);
 		var caretEnd = single.GetCaretRect(text.Length);
-		var middleIndex = single.GetNearestIndexAt(new SKPoint(single.Size.Width / 2, single.LineHeight / 2));
+		var middleIndex = single.GetNearestIndexAt(new GfxPoint(single.Size.Width / 2, single.LineHeight / 2));
 		var selection = wrapped.GetSelectionRects(0, text.Length);
 		var lastLine = wrapped.GetLineMetrics(wrapped.LineCount - 1);
 
@@ -63,15 +63,15 @@ public class TextLayoutEngineTests
 			new[]
 			{
 				new TextRunDescriptor("Bold ", null, 24f, TextFontWeight.Bold),
-				new TextRunDescriptor("red", null, 24f) { Color = SKColors.Red },
+				new TextRunDescriptor("red", null, 24f) { Color = GfxColors.Red },
 			});
-		using var bitmap = new SKBitmap((int)Math.Ceiling(layout.Size.Width) + 4, (int)Math.Ceiling(layout.Size.Height) + 4);
-		using var canvas = new SKCanvas(bitmap);
-		using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-		canvas.Clear(SKColors.Transparent);
+		using var bitmap = new GfxBitmap((int)Math.Ceiling(layout.Size.Width) + 4, (int)Math.Ceiling(layout.Size.Height) + 4);
+		using var canvas = new GfxCanvas(bitmap);
+		using var paint = new GfxPaint { Color = GfxColors.Black, IsAntialias = true };
+		canvas.Clear(GfxColors.Transparent);
 
 		//Act
-		layout.Draw(canvas, new SKPoint(2, 2), paint);
+		layout.Draw(canvas, new GfxPoint(2, 2), paint);
 		canvas.Flush();
 		using var outline = layout.GetOutlinePath();
 		var glyphs = layout.GetGlyphOutlines();

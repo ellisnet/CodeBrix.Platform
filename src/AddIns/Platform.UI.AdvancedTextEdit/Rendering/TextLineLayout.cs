@@ -131,7 +131,7 @@ public sealed class TextLineLayout
 	/// The visual line's whole layout is drawn clipped to this row's band; per-run colors set by
 	/// colorizers are baked into the layout and need no handling here.
 	/// </remarks>
-	public void DrawRow(SKCanvas canvas, SKPoint origin, SKPaint paint)
+	public void DrawRow(GfxCanvas canvas, GfxPoint origin, GfxPaint paint)
 	{
 		if (canvas == null)
 			throw new ArgumentNullException(nameof(canvas));
@@ -143,8 +143,8 @@ public sealed class TextLineLayout
 		canvas.Save();
 		try
 		{
-			canvas.ClipRect(SKRect.Create(origin.X, origin.Y, layout.Size.Width, (float)Height));
-			layout.Draw(canvas, new SKPoint(origin.X, origin.Y - (float)Top), paint);
+			canvas.ClipRect(GfxRect.Create(origin.X, origin.Y, layout.Size.Width, (float)Height));
+			layout.Draw(canvas, new GfxPoint(origin.X, origin.Y - (float)Top), paint);
 		}
 		finally
 		{

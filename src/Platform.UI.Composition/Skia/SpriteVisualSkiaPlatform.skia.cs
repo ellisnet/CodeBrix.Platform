@@ -29,7 +29,7 @@ internal class SpriteVisualSkiaPlatform : ContainerVisualSkiaPlatform
 	{
 		if (_owner.Brush is { } brush)
 		{
-			CompositionBrushSkiaPlatform.Of(brush).Paint(session.Canvas, session.Opacity, new SKRect(left: 0, top: 0, right: _owner.Size.X, bottom: _owner.Size.Y));
+			CompositionBrushSkiaPlatform.Of(brush).Paint(session.Canvas, session.Opacity, new GfxRect(left: 0, top: 0, right: _owner.Size.X, bottom: _owner.Size.Y));
 		}
 	}
 

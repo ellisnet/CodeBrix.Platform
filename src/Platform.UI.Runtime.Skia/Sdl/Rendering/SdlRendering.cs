@@ -41,7 +41,7 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 		host.VideoDriver == "wayland");
 
 	/// <summary>See <see cref="Graphics.IHeadGraphiteDevice.DeviceGoingAway"/>. It is about the device, whichever window asks.</summary>
-	internal event Action<SKGraphiteContext>? DeviceGoingAway;
+	internal event Action<GfxGpuContext>? DeviceGoingAway;
 
 	/// <summary>Settles which renderer is tried first. Called once, when SDL's video driver is known.</summary>
 	internal void Start()
@@ -88,13 +88,13 @@ internal sealed class SdlRendering(SdlHost host) : IDisposable
 
 	/// <summary>Tells the add-ins and the elements that a device is about to go. Called by the device itself.</summary>
 	/// <param name="context">The device's Graphite context.</param>
-	internal void AnnounceDeviceGoingAway(SKGraphiteContext context)
+	internal void AnnounceDeviceGoingAway(GfxGpuContext context)
 	{
 		foreach (var listener in DeviceGoingAway?.GetInvocationList() ?? [])
 		{
 			try
 			{
-				((Action<SKGraphiteContext>)listener)(context);
+				((Action<GfxGpuContext>)listener)(context);
 			}
 			catch (Exception e)
 			{

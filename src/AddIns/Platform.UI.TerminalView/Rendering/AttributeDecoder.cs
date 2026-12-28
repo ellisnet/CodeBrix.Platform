@@ -20,7 +20,7 @@ public static class AttributeDecoder
     /// <summary>
     /// Decodes a packed attribute against the view's default colors.
     /// </summary>
-    public static CellStyle Decode(int attribute, SKColor defaultForeground, SKColor defaultBackground)
+    public static CellStyle Decode(int attribute, GfxColor defaultForeground, GfxColor defaultBackground)
     {
         var (fgIndex, bgIndex, flags) = CharacterAttribute.Unpack(attribute);
 
@@ -57,7 +57,7 @@ public static class AttributeDecoder
             flags.HasFlag(FLAGS.CrossedOut));
     }
 
-    private static SKColor Resolve(int index, SKColor defaultColor, SKColor invertedDefault)
+    private static GfxColor Resolve(int index, GfxColor defaultColor, GfxColor invertedDefault)
     {
         if (index == CharacterAttribute.DefaultColorIndex) { return defaultColor; }
         if (index == CharacterAttribute.InvertedDefaultColorIndex) { return invertedDefault; }
@@ -65,12 +65,12 @@ public static class AttributeDecoder
         if (index >= 0 && index < Color.DefaultAnsiColors.Count)
         {
             var c = Color.DefaultAnsiColors[index];
-            return new SKColor(c.Red, c.Green, c.Blue);
+            return new GfxColor(c.Red, c.Green, c.Blue);
         }
 
         return defaultColor;
     }
 
-    private static SKColor Dim(SKColor color) =>
+    private static GfxColor Dim(GfxColor color) =>
         new((byte)(color.Red * 0.6), (byte)(color.Green * 0.6), (byte)(color.Blue * 0.6));
 }

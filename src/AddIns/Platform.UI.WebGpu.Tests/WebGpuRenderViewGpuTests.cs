@@ -37,11 +37,11 @@ public sealed class WebGpuRenderViewGpuTests
 		return view;
 	}
 
-	private static SKColor PresentedPixel(WebGpuRenderView view)
+	private static GfxColor PresentedPixel(WebGpuRenderView view)
 	{
 		using var captured = view.Surface.CaptureFrame();
 		captured.Should().NotBeNull();
-		using var bitmap = new SKBitmap(new SKImageInfo(captured!.Width, captured.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+		using var bitmap = new GfxBitmap(new GfxImageInfo(captured!.Width, captured.Height, GfxColorType.Bgra8888, GfxAlphaType.Unpremul));
 		captured.ReadPixels(bitmap.Info, bitmap.GetPixels(), bitmap.RowBytes, 0, 0).Should().BeTrue();
 		return bitmap.GetPixel(8, 8);
 	}
@@ -57,7 +57,7 @@ public sealed class WebGpuRenderViewGpuTests
 
 		//Assert
 		view.Surface.FramesPresented.Should().Be(2);
-		PresentedPixel(view).Should().Be(SKColors.Lime);
+		PresentedPixel(view).Should().Be(GfxColors.Lime);
 		((WebGpuReadbackPresenter)view.Engine.Presenter!).HasPendingFrame.Should().BeFalse();
 		view.LeaveTree();
 	}
@@ -73,7 +73,7 @@ public sealed class WebGpuRenderViewGpuTests
 
 		//Assert
 		view.Surface.FramesPresented.Should().Be(2);
-		PresentedPixel(view).Should().Be(SKColors.Lime);
+		PresentedPixel(view).Should().Be(GfxColors.Lime);
 		view.LeaveTree();
 	}
 
@@ -83,7 +83,7 @@ public sealed class WebGpuRenderViewGpuTests
 		//Arrange
 		var view = ViewWithAFrameInFlight();
 		long presentedAtDeviceLost = -1;
-		SKColor? pixelAtDeviceLost = null;
+		GfxColor? pixelAtDeviceLost = null;
 		view.DeviceLost += (_, _) =>
 		{
 			presentedAtDeviceLost = view.Surface.FramesPresented;
@@ -95,7 +95,7 @@ public sealed class WebGpuRenderViewGpuTests
 
 		//Assert: the flush came first - when DeviceLost was raised the in-flight frame was already on screen.
 		presentedAtDeviceLost.Should().Be(2);
-		pixelAtDeviceLost.Should().Be(SKColors.Lime);
+		pixelAtDeviceLost.Should().Be(GfxColors.Lime);
 		view.IsDeviceReady.Should().BeFalse();
 		view.Surface.HasFrame.Should().BeFalse();
 	}
@@ -122,7 +122,7 @@ public sealed class WebGpuRenderViewGpuTests
 		//Assert
 		afterOnDemand.Should().Be(1);
 		view.Surface.FramesPresented.Should().Be(2);
-		PresentedPixel(view).Should().Be(SKColors.Blue);
+		PresentedPixel(view).Should().Be(GfxColors.Blue);
 		view.LeaveTree();
 	}
 }

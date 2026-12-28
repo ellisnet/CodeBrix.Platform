@@ -67,7 +67,7 @@ public sealed class TextLayoutSurface : XamlCanvas
 
 	private TextLayoutResult? _layout;
 
-	private SKBitmap? _painted;
+	private GfxBitmap? _painted;
 
 	private WriteableBitmap? _shown;
 
@@ -105,13 +105,13 @@ public sealed class TextLayoutSurface : XamlCanvas
 	public TextLayoutPaintMode Mode { get; set; } = TextLayoutPaintMode.Blank;
 
 	/// <summary>Where the layout's top left corner lands on the canvas.</summary>
-	public SKPoint Origin { get; set; } = SKPoint.Empty;
+	public GfxPoint Origin { get; set; } = GfxPoint.Empty;
 
 	/// <summary>The colour the glyphs are painted in, unless a run carries its own.</summary>
-	public SKColor InkColor { get; set; } = SKColors.Black;
+	public GfxColor InkColor { get; set; } = GfxColors.Black;
 
 	/// <summary>The colour the selection rectangles are filled with.</summary>
-	public SKColor SelectionColor { get; set; } = SKColors.Yellow;
+	public GfxColor SelectionColor { get; set; } = GfxColors.Yellow;
 
 	/// <summary>The first text index of the range <see cref="TextLayoutPaintMode.Selection"/> fills.</summary>
 	public int SelectionStart { get; set; }
@@ -122,7 +122,7 @@ public sealed class TextLayoutSurface : XamlCanvas
 	/// <summary>Paints the surface now and shows the result. Display scale is pinned at 1.0 on this panel.</summary>
 	public void Invalidate()
 	{
-		var info = new SKImageInfo((int) ActualWidth, (int) ActualHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo((int) ActualWidth, (int) ActualHeight, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 		if (info.Width <= 0 || info.Height <= 0)
 		{
 			return;
@@ -131,12 +131,12 @@ public sealed class TextLayoutSurface : XamlCanvas
 		if (_painted is null || _shown is null || _painted.Info != info)
 		{
 			_painted?.Dispose();
-			_painted = new SKBitmap(info);
+			_painted = new GfxBitmap(info);
 			_shown = new WriteableBitmap(info.Width, info.Height);
 			Background = new ImageBrush { ImageSource = _shown, Stretch = Stretch.Fill };
 		}
 
-		using (var canvas = new SKCanvas(_painted))
+		using (var canvas = new GfxCanvas(_painted))
 		{
 			Paint(canvas);
 			canvas.Flush();
@@ -146,10 +146,10 @@ public sealed class TextLayoutSurface : XamlCanvas
 		_shown.Invalidate();
 	}
 
-	private void Paint(SKCanvas canvas)
+	private void Paint(GfxCanvas canvas)
 	{
 		// FIRST, always: the bitmap is not cleared between frames.
-		canvas.Clear(SKColors.Transparent);
+		canvas.Clear(GfxColors.Transparent);
 
 		var layout = _layout;
 		if (layout is null)
@@ -180,21 +180,21 @@ public sealed class TextLayoutSurface : XamlCanvas
 		}
 	}
 
-	private void DrawGlyphs(SKCanvas canvas, TextLayoutResult layout)
+	private void DrawGlyphs(GfxCanvas canvas, TextLayoutResult layout)
 	{
-		using var paint = new SKPaint { Color = InkColor, IsAntialias = true };
+		using var paint = new GfxPaint { Color = InkColor, IsAntialias = true };
 		layout.Draw(canvas, Origin, paint);
 	}
 
-	private void StrokeCombinedOutline(SKCanvas canvas, TextLayoutResult layout)
+	private void StrokeCombinedOutline(GfxCanvas canvas, TextLayoutResult layout)
 	{
 		// The path is the caller's, so it is disposed here rather than left to a finalizer.
 		using var path = layout.GetOutlinePath();
-		using var paint = new SKPaint
+		using var paint = new GfxPaint
 		{
 			Color = InkColor,
 			IsAntialias = true,
-			Style = SKPaintStyle.Stroke,
+			Style = GfxPaintStyle.Stroke,
 			StrokeWidth = OutlineStrokeWidth,
 		};
 
@@ -204,12 +204,12 @@ public sealed class TextLayoutSurface : XamlCanvas
 		canvas.RestoreToCount(saved);
 	}
 
-	private void FillGlyphOutlines(SKCanvas canvas, TextLayoutResult layout, bool firstOnly)
+	private void FillGlyphOutlines(GfxCanvas canvas, TextLayoutResult layout, bool firstOnly)
 	{
 		IReadOnlyList<GlyphOutline> outlines = layout.GetGlyphOutlines();
 		try
 		{
-			using var paint = new SKPaint { Color = InkColor, IsAntialias = true };
+			using var paint = new GfxPaint { Color = InkColor, IsAntialias = true };
 			for (var index = 0; index < outlines.Count; index++)
 			{
 				if (firstOnly && index != 0)
@@ -242,14 +242,14 @@ public sealed class TextLayoutSurface : XamlCanvas
 		}
 	}
 
-	private void FillSelection(SKCanvas canvas, TextLayoutResult layout)
+	private void FillSelection(GfxCanvas canvas, TextLayoutResult layout)
 	{
 		var rectangles = layout.GetSelectionRects(SelectionStart, SelectionLength);
-		using var paint = new SKPaint
+		using var paint = new GfxPaint
 		{
 			Color = SelectionColor,
 			IsAntialias = false,
-			Style = SKPaintStyle.Fill,
+			Style = GfxPaintStyle.Fill,
 		};
 
 		foreach (var rectangle in rectangles)
@@ -257,7 +257,7 @@ public sealed class TextLayoutSurface : XamlCanvas
 			// Whole pixels, no antialiasing: a fill a scenario asserts a colour on must not have
 			// a blended edge of its own.
 			canvas.DrawRect(
-				new SKRect(
+				new GfxRect(
 					MathF.Round(Origin.X + rectangle.Left),
 					MathF.Round(Origin.Y + rectangle.Top),
 					MathF.Round(Origin.X + rectangle.Right),

@@ -13,7 +13,7 @@ using CodeBrix.Platform.UI.Dispatching;
 using Buffer = CodeBrix.GraphicsCore.HarfBuzz.Buffer;
 using GlyphInfo = Microsoft.UI.Xaml.Documents.TextFormatting.GlyphInfo;
 
-using SegmentInfo = (int LeadingSpaces, int TrailingSpaces, int LineBreakLength, CodeBrix.GraphicsCore.Skia.SKTypeface? Typeface, Microsoft.UI.Xaml.Documents.TextFormatting.FontDetails? FallbackFont, int NextStartingIndex);
+using SegmentInfo = (int LeadingSpaces, int TrailingSpaces, int LineBreakLength, CodeBrix.GraphicsCore.Skia.GfxTypeface? Typeface, Microsoft.UI.Xaml.Documents.TextFormatting.FontDetails? FallbackFont, int NextStartingIndex);
 
 namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 
@@ -56,7 +56,7 @@ internal static class RunTextEngineExtensions
 
 	private static SegmentInfo GetSegmentStartingFrom(Run run, int i, ReadOnlySpan<char> text)
 	{
-		var skFont = run.GetFontInfo().SKFont;
+		var skFont = run.GetFontInfo().GfxFont;
 
 		var defaultTypeface = skFont.Typeface;
 
@@ -68,7 +68,7 @@ internal static class RunTextEngineExtensions
 		int leadingSpaces = 0;
 		int trailingSpaces = 0;
 		int lineBreakLength = 0;
-		SKTypeface? segmentTypeface = null;
+		GfxTypeface? segmentTypeface = null;
 		// The font the missing-character lookup chose for this segment, when it is not the run's own: kept so the
 		// segment is shaped with exactly that font rather than with one looked up again by family name (which cannot
 		// find a font the application loaded from its package, such as the symbols font).
@@ -124,7 +124,7 @@ internal static class RunTextEngineExtensions
 
 			var (codepoint, codepointLength) = GetCodePoint(text, i);
 
-			SKTypeface? currentTypeface;
+			GfxTypeface? currentTypeface;
 			FontDetails? currentFallbackFont = null;
 			if (skFont.ContainsGlyph(codepoint))
 			{
@@ -138,7 +138,7 @@ internal static class RunTextEngineExtensions
 				// found" case handled just below.
 				currentFallbackFont = FontDetailsCache.GetFallbackFont(
 					codepoint, (float)run.FontSize, run.FontWeight.Weight, run.FontStretch.ToEngine(), run.FontStyle.ToEngine());
-				currentTypeface = currentFallbackFont?.SKFont.Typeface;
+				currentTypeface = currentFallbackFont?.GfxFont.Typeface;
 			}
 
 			if (currentTypeface is null)
@@ -206,13 +206,13 @@ internal static class RunTextEngineExtensions
 		List<Segment> segments = new();
 		using CodeBrix.GraphicsCore.HarfBuzz.Buffer buffer = new();
 		var fontInfo = run.GetFontInfo();
-		var defaultTypeface = fontInfo.SKFont.Typeface;
+		var defaultTypeface = fontInfo.GfxFont.Typeface;
 		var defaultFont = fontInfo.Font;
-		var fontSize = fontInfo.SKFontSize;
+		var fontSize = fontInfo.GfxFontSize;
 
 		defaultFont.GetScale(out int defaultFontScale, out _);
-		float defaultTextSizeY = fontInfo.SKFontSize / defaultFontScale;
-		float defaultTextSizeX = defaultTextSizeY * fontInfo.SKFontScaleX;
+		float defaultTextSizeY = fontInfo.GfxFontSize / defaultFontScale;
+		float defaultTextSizeX = defaultTextSizeY * fontInfo.GfxFontScaleX;
 
 		var text = run.Text.AsSpan();
 		int i = 0;
@@ -254,7 +254,7 @@ internal static class RunTextEngineExtensions
 				font = fallbackFont.Font;
 				font.GetScale(out fontScale, out _);
 				textSizeY = fontSize / fontScale;
-				textSizeX = textSizeY * fontInfo.SKFontScaleX;
+				textSizeX = textSizeY * fontInfo.GfxFontScaleX;
 			}
 			else
 			{

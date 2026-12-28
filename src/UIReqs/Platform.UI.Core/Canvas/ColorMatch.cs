@@ -24,7 +24,7 @@ public static class ColorMatch
 	/// <param name="background">The panel background, used when the pixel is not opaque.</param>
 	/// <param name="tolerance">The per-channel tolerance.</param>
 	/// <returns><c>true</c> when every channel is within the tolerance.</returns>
-	public static bool Matches(SKColor actual, Color expected, Color background,
+	public static bool Matches(GfxColor actual, Color expected, Color background,
 		int tolerance = DefaultTolerance)
 	{
 		var seen = Composite(actual, background);
@@ -39,7 +39,7 @@ public static class ColorMatch
 	/// <param name="other">The other pixel.</param>
 	/// <param name="tolerance">The per-channel tolerance.</param>
 	/// <returns><c>true</c> when every channel is within the tolerance.</returns>
-	public static bool Matches(SKColor actual, SKColor other, int tolerance = DefaultTolerance) =>
+	public static bool Matches(GfxColor actual, GfxColor other, int tolerance = DefaultTolerance) =>
 		Near(actual.Red, other.Red, tolerance)
 		&& Near(actual.Green, other.Green, tolerance)
 		&& Near(actual.Blue, other.Blue, tolerance)
@@ -52,7 +52,7 @@ public static class ColorMatch
 	/// <param name="color">The colour to compose.</param>
 	/// <param name="background">The panel background.</param>
 	/// <returns>The composited, opaque colour.</returns>
-	public static SKColor Composite(SKColor color, Color background)
+	public static GfxColor Composite(GfxColor color, Color background)
 	{
 		if (color.Alpha == 255)
 		{
@@ -60,7 +60,7 @@ public static class ColorMatch
 		}
 
 		var alpha = color.Alpha / 255.0;
-		return new SKColor(
+		return new GfxColor(
 			Blend(color.Red, background.R, alpha),
 			Blend(color.Green, background.G, alpha),
 			Blend(color.Blue, background.B, alpha),
@@ -71,7 +71,7 @@ public static class ColorMatch
 	/// <param name="color">The colour to quantize.</param>
 	/// <param name="bitsPerChannel">How many bits per channel to keep.</param>
 	/// <returns>The quantized colour.</returns>
-	public static SKColor Quantize(SKColor color, int bitsPerChannel = InkQuantizationBits)
+	public static GfxColor Quantize(GfxColor color, int bitsPerChannel = InkQuantizationBits)
 	{
 		if (bitsPerChannel is < 1 or > 8)
 		{
@@ -80,7 +80,7 @@ public static class ColorMatch
 		}
 
 		var mask = (byte) (0xFF << (8 - bitsPerChannel));
-		return new SKColor(
+		return new GfxColor(
 			(byte) (color.Red & mask),
 			(byte) (color.Green & mask),
 			(byte) (color.Blue & mask),
@@ -90,7 +90,7 @@ public static class ColorMatch
 	/// <summary>A colour as the #AARRGGBB a feature file would write.</summary>
 	/// <param name="color">The colour.</param>
 	/// <returns>The description.</returns>
-	public static string Describe(SKColor color) => string.Create(CultureInfo.InvariantCulture,
+	public static string Describe(GfxColor color) => string.Create(CultureInfo.InvariantCulture,
 		$"#{color.Alpha:X2}{color.Red:X2}{color.Green:X2}{color.Blue:X2}");
 
 	/// <summary>A colour as the #AARRGGBB a feature file would write.</summary>
@@ -102,7 +102,7 @@ public static class ColorMatch
 	/// <summary>The Skia colour a framework colour stands for.</summary>
 	/// <param name="color">The framework colour.</param>
 	/// <returns>The same colour as Skia sees it.</returns>
-	public static SKColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
+	public static GfxColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
 
 	private static bool Near(byte actual, byte expected, int tolerance) =>
 		Math.Abs(actual - expected) <= tolerance;

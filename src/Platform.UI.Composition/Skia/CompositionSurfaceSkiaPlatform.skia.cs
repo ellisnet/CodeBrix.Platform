@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="ICompositionSurfacePlatform"/>: the image of a
-/// <see cref="PlatformCompositionSurface"/> is an <see cref="SKImage"/> supplied by a frame provider (one frame, or the
+/// <see cref="PlatformCompositionSurface"/> is a <see cref="GfxImage"/> supplied by a frame provider (one frame, or the
 /// frames of an animated image that a timer advances).
 /// </summary>
 /// <remarks>This is the image code that lived in <c>PlatformCompositionSurface.skia.cs</c>, moved verbatim.</remarks>
@@ -69,13 +69,13 @@ internal sealed class CompositionSurfaceSkiaPlatform : ICompositionSurfacePlatfo
 	/// <summary>
 	/// Gets the current image of the surface.
 	/// </summary>
-	internal SKImage? Image => FrameProvider?.CurrentImage;
+	internal GfxImage? Image => FrameProvider?.CurrentImage;
 
 	/// <summary>
 	/// Replaces the surface's image with <paramref name="image"/>.
 	/// </summary>
 	/// <param name="image">The image.</param>
-	internal void SetImage(SKImage image)
+	internal void SetImage(GfxImage image)
 	{
 		FrameProvider = FrameProviderFactory.Create(image);
 	}
@@ -89,13 +89,13 @@ internal sealed class CompositionSurfaceSkiaPlatform : ICompositionSurfacePlatfo
 	/// <inheritdoc />
 	public (bool success, object nativeResult) LoadFromStream(int? targetWidth, int? targetHeight, Stream imageStream)
 	{
-		using var stream = new SKManagedStream(imageStream);
+		using var stream = new GfxManagedStream(imageStream);
 
 		if (targetWidth is int actualTargetWidth && targetHeight is int actualTargetHeight)
 		{
-			using var codec = SKCodec.Create(stream);
+			using var codec = GfxCodec.Create(stream);
 
-			var bitmap = new SKBitmap(actualTargetWidth, actualTargetHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+			var bitmap = new GfxBitmap(actualTargetWidth, actualTargetHeight, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 
 			var result = codec.GetPixels(bitmap.Info, bitmap.GetPixels());
 
@@ -104,12 +104,12 @@ internal sealed class CompositionSurfaceSkiaPlatform : ICompositionSurfacePlatfo
 				_owner.Log().Debug($"Image load result {result}");
 			}
 
-			if (result == SKCodecResult.Success)
+			if (result == GfxCodecResult.Success)
 			{
-				SetFrameProviderAndOnFrameChanged(FrameProviderFactory.Create(SKImage.FromBitmap(bitmap)), null);
+				SetFrameProviderAndOnFrameChanged(FrameProviderFactory.Create(GfxImage.FromBitmap(bitmap)), null);
 			}
 
-			return (result == SKCodecResult.Success || result == SKCodecResult.IncompleteInput, result);
+			return (result == GfxCodecResult.Success || result == GfxCodecResult.IncompleteInput, result);
 		}
 		else
 		{
@@ -137,11 +137,11 @@ internal sealed class CompositionSurfaceSkiaPlatform : ICompositionSurfacePlatfo
 	/// <inheritdoc />
 	public unsafe void CopyPixels(int pixelWidth, int pixelHeight, ReadOnlyMemory<byte> data)
 	{
-		var info = new SKImageInfo(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo(pixelWidth, pixelHeight, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 
 		using (var pData = data.Pin())
 		{
-			SetFrameProviderAndOnFrameChanged(FrameProviderFactory.Create(SKImage.FromPixelCopy(info, (IntPtr)pData.Pointer, pixelWidth * 4)), null);
+			SetFrameProviderAndOnFrameChanged(FrameProviderFactory.Create(GfxImage.FromPixelCopy(info, (IntPtr)pData.Pointer, pixelWidth * 4)), null);
 		}
 	}
 

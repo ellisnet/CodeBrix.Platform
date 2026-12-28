@@ -11,6 +11,6 @@ namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 // resolves the platform's registered one, once, so both copies share one typeface cache and measure identically.
 internal static partial class FontDetailsCache
 {
-	private static partial IFontSourcePlatform<SKTypeface> ResolveFontSource() =>
-		PlatformContract.Resolve<IFontSourcePlatform<SKTypeface>>();
+	private static partial IFontSourcePlatform<GfxTypeface> ResolveFontSource() =>
+		PlatformContract.Resolve<IFontSourcePlatform<GfxTypeface>>();
 }

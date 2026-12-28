@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml;
 /// </summary>
 internal static class NonUniformCornerRadiusSkiaExtensions
 {
-	unsafe internal static void GetRadii(this in NonUniformCornerRadius radius, SKPoint* radiiStore)
+	unsafe internal static void GetRadii(this in NonUniformCornerRadius radius, GfxPoint* radiiStore)
 	{
 		*(radiiStore++) = new(radius.TopLeft.X, radius.TopLeft.Y);
 		*(radiiStore++) = new(radius.TopRight.X, radius.TopRight.Y);

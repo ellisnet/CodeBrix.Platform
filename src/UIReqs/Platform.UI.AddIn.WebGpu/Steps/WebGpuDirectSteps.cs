@@ -72,7 +72,7 @@ public sealed class WebGpuDirectSteps
 		var view = ElementRegistry.Resolve(name) as WebGpuRenderView
 			?? throw new NotSupportedException($"\"{name}\" is not a WebGpuRenderView.");
 		var expected = UIColors.Parse(GherkinValue.Unquote(color));
-		var expectedSk = new SKColor(expected.R, expected.G, expected.B, expected.A);
+		var expectedSk = new GfxColor(expected.R, expected.G, expected.B, expected.A);
 		double share = 0;
 		var reached = await Poll.UntilAsync(() =>
 		{
@@ -84,7 +84,7 @@ public sealed class WebGpuDirectSteps
 			name, percent, color, share * 100.0);
 	}
 
-	private static double ShareOf(WebGpuRenderView view, SKColor expected)
+	private static double ShareOf(WebGpuRenderView view, GfxColor expected)
 	{
 		using var picture = view.Surface.CaptureFrame();
 		if (picture is null)
@@ -92,7 +92,7 @@ public sealed class WebGpuDirectSteps
 			return 0;
 		}
 
-		using var bitmap = new SKBitmap(new SKImageInfo(picture.Width, picture.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+		using var bitmap = new GfxBitmap(new GfxImageInfo(picture.Width, picture.Height, GfxColorType.Bgra8888, GfxAlphaType.Unpremul));
 		if (!picture.ReadPixels(bitmap.Info, bitmap.GetPixels(), bitmap.RowBytes, 0, 0))
 		{
 			return 0;

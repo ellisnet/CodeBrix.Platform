@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Skia;
 
 /// <summary>
 /// The Skia platform's canvas supply for the AdvancedTextEdit add-in: the add-in's <see cref="RenderCanvas"/>, the software
-/// present path (a pinned staging buffer drawn through a cached SKSurface, copied into a WriteableBitmap shown through
+/// present path (a pinned staging buffer drawn through a cached GfxSurface, copied into a WriteableBitmap shown through
 /// an ImageBrush background) the add-in has always drawn on.
 /// </summary>
 internal sealed class RenderCanvasSkiaPlatform : IRenderCanvasPlatform

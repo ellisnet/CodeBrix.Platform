@@ -187,8 +187,8 @@ internal sealed unsafe partial class WindowsDragDrop
 			}
 
 			// Blending onto nothing leaves the colours multiplied with their alpha.
-			using var image = SKImage.FromPixelCopy(new SKImageInfo(bitmap.bmWidth, bitmap.bmHeight, SKColorType.Bgra8888, SKAlphaType.Premul), (nint)bits, bitmap.bmWidth * 4);
-			using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+			using var image = GfxImage.FromPixelCopy(new GfxImageInfo(bitmap.bmWidth, bitmap.bmHeight, GfxColorType.Bgra8888, GfxAlphaType.Premul), (nint)bits, bitmap.bmWidth * 4);
+			using var png = image.Encode(GfxEncodedImageFormat.Png, 100);
 			return png.ToArray();
 		}
 		finally

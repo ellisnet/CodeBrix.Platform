@@ -694,7 +694,7 @@ public sealed partial class VideoPlayer : Panel
 	/// picture back. (On the processor path it is safe from any thread.) This is the screenshot hook,
 	/// and the way a headless verification proves that pixels actually flowed.
 	/// </remarks>
-	public SKImage? CapturePresentedFrame() => _surface.CapturePresentedFrame();
+	public GfxImage? CapturePresentedFrame() => _surface.CapturePresentedFrame();
 
 	#endregion
 

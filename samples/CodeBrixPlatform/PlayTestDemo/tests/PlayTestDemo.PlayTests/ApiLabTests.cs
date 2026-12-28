@@ -274,10 +274,10 @@ public sealed partial class ApplicationTests
     {
         await OpenLabAsync();
         var png = await Page.GetByTestId("Swatch").ScreenshotAsync();
-        using var image = SKBitmap.Decode(png);
+        using var image = GfxBitmap.Decode(png);
         (image.Width, image.Height).Should().Be((160, 80));
-        image.GetPixel(5, 5).Should().Be(new SKColor(0x2E, 0x7D, 0x32));
-        image.GetPixel(80, 40).Should().Be(SKColors.White);
+        image.GetPixel(5, 5).Should().Be(new GfxColor(0x2E, 0x7D, 0x32));
+        image.GetPixel(80, 40).Should().Be(GfxColors.White);
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed partial class ApplicationTests
         await Button("Recolor the swatch").ClickAsync();
         var box = await Page.GetByTestId("Swatch").BoundingBoxAsync();
         var png = await Page.ScreenshotAsync(new() { Stable = true });
-        using var image = SKBitmap.Decode(png);
-        image.GetPixel((int)box.X + 5, (int)box.Y + 5).Should().Be(new SKColor(0x46, 0x82, 0xB4));
+        using var image = GfxBitmap.Decode(png);
+        image.GetPixel((int)box.X + 5, (int)box.Y + 5).Should().Be(new GfxColor(0x46, 0x82, 0xB4));
     }
 }

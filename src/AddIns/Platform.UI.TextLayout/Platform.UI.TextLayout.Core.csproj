@@ -68,7 +68,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- CodeBrix.GraphicsCore supplies the public surface's geometry types (SKRect, SKPath, SKCanvas), the engine's
+		<!-- CodeBrix.GraphicsCore supplies the public surface's geometry types (GfxRect, GfxPath, GfxCanvas), the engine's
 		     fonts and HarfBuzz, which shapes. The version comes from the PackageReference Update entry in
 		     src/Directory.Build.targets. -->
 		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />

@@ -173,7 +173,7 @@ Events:
       One per frame of the BUILT-IN drivers (Continuous, OnDemand), on the UI
       thread. Not raised under Manual (whoever opens the frame renders it).
       The args object is reused; keep nothing.
-  Overlay(WebGpuOverlayEventArgs: SKCanvas Canvas, SKSize Size)
+  Overlay(WebGpuOverlayEventArgs: GfxCanvas Canvas, GfxSize Size)
       Every paint of the view (during the head's paint, NOT on the frame's
       thread), over the frame, in effective pixels. The args object is reused;
       keep nothing.
@@ -239,7 +239,7 @@ IWebGpuRenderer
 ---------------
   void OnRender(WebGpuFrame frame);                     required
   void OnDeviceReady(IWebGpuDeviceSource device) { }    optional (default: nothing)
-  void OnOverlay(SKCanvas canvas, SKSize size) { }      optional
+  void OnOverlay(GfxCanvas canvas, GfxSize size) { }    optional
   void OnDeviceLost(string reason) { }                  optional
 The view calls the renderer FIRST, then raises the matching event.
 
@@ -296,6 +296,8 @@ DRIVERS
                         it; the last picture stays.
   OnDemand              One frame per Invalidate() (coalesced), plus one when
                         the view is loaded and one when its pixel size changes.
+                        One exception: after a LOST device the view renders one
+                        frame by itself (see LIFETIME).
   Manual                Nothing by itself. Call BeginFrame/EndFrame (from any
                         one thread at a time), or let a native module call the
                         hand-off's begin_frame/end_frame.
@@ -325,7 +327,21 @@ LIFETIME
   * An error the device reports (a validation error outside the frame's
     checked commands, a lost device) means its state cannot be trusted:
     DeviceLost with the error text, one log line, and a fresh device on the next
-    frame (DeviceReady again).
+    frame (DeviceReady again; RenderPath goes through None). That includes a
+    device of the view's own that your code or a native module destroyed
+    (DeviceDestroy). A lost device of the HEAD's is replaced by the head - see
+    DIRECT PATHS.
+  * After a LOST device (the view's own or the head's) an OnDemand view renders
+    one frame by itself, on the new device, so the picture comes back without an
+    Invalidate(). As after every replacement, your code still re-creates its
+    device resources in DeviceReady, which is raised before that frame's Render.
+    A hidden view renders the frame when it is shown again, an unloaded one
+    renders none. There is no such frame after an error that is not a loss, nor
+    when the device is lost again before a frame was finished. Continuous simply
+    goes on with its next frame; under Manual your next BeginFrame gets the new
+    device.
+  * When the new device cannot be created, DeviceLost is raised with the reason
+    and the view does not try again until it is loaded again.
   * DeviceOptions set while the view owns its device, or RequireOwnedDevice
     changed while a device exists with the latch on: the device is replaced at
     the next frame - DeviceLost("Device options changed."), RenderPath through
@@ -645,10 +661,10 @@ COMPLETE EXAMPLES
             /* record into frame.Encoder */
             _hud = $"frame {frame.FrameIndex}  {1 / Math.Max(frame.DeltaSeconds, 1e-6):F0} fps";
         }
-        public void OnOverlay(SKCanvas canvas, SKSize size)     // the head's paint: no WebGPU here
+        public void OnOverlay(GfxCanvas canvas, GfxSize size)   // the head's paint: no WebGPU here
         {
-            using var font = new SKFont(SKTypeface.Default, 16);
-            using var ink = new SKPaint { Color = SKColors.White, IsAntialias = true };
+            using var font = new GfxFont(GfxTypeface.Default, 16);
+            using var ink = new GfxPaint { Color = GfxColors.White, IsAntialias = true };
             canvas.DrawText(_hud, 12, 24, font, ink);
         }
         public void OnDeviceLost(string reason) { /* release resources */ }
@@ -818,7 +834,7 @@ xmlns:webGpu="using:CodeBrix.Platform.UI.WebGpu"
     event RenderPathChanged(WebGpuRenderPathChangedEventArgs)  OldPath, NewPath
 
 interface IWebGpuRenderer
-    OnRender(WebGpuFrame)   [OnDeviceReady(IWebGpuDeviceSource)  OnOverlay(SKCanvas, SKSize)  OnDeviceLost(string)]
+    OnRender(WebGpuFrame)   [OnDeviceReady(IWebGpuDeviceSource)  OnOverlay(GfxCanvas, GfxSize)  OnDeviceLost(string)]
 
 sealed class WebGpuFrame : IDisposable
     Encoder  Texture  TextureView  Format  Width  Height  FrameIndex

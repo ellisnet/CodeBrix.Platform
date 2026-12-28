@@ -177,7 +177,7 @@ internal struct EnginePoint
 /// <summary>
 /// A rectangle in the engine (Windows.Foundation.Rect semantics: float storage, double access, Right/Bottom summed in
 /// float). It never validates a negative size: that check belongs to Windows.Foundation.Rect's constructor, which the
-/// framework runs when it converts (and TextLayout replicates when it converts to an SKRect).
+/// framework runs when it converts (and TextLayout replicates when it converts to a GfxRect).
 /// </summary>
 internal struct EngineRect
 {
@@ -246,36 +246,36 @@ internal static class EngineFontExtensions
 	/// <summary>The Skia weight of a numeric weight (the same scale).</summary>
 	/// <param name="weight">The numeric weight.</param>
 	/// <returns>The Skia weight.</returns>
-	public static SKFontStyleWeight ToSkiaWeight(this ushort weight) => (SKFontStyleWeight)weight;
+	public static GfxFontStyleWeight ToSkiaWeight(this ushort weight) => (GfxFontStyleWeight)weight;
 
 	/// <summary>The Skia slant of a style.</summary>
 	/// <param name="style">The style.</param>
 	/// <returns>The Skia slant.</returns>
-	public static SKFontStyleSlant ToSkiaSlant(this EngineFontStyle style) =>
+	public static GfxFontStyleSlant ToSkiaSlant(this EngineFontStyle style) =>
 		style switch
 		{
-			EngineFontStyle.Italic => SKFontStyleSlant.Italic,
-			EngineFontStyle.Normal => SKFontStyleSlant.Upright,
-			EngineFontStyle.Oblique => SKFontStyleSlant.Oblique,
-			_ => SKFontStyleSlant.Upright
+			EngineFontStyle.Italic => GfxFontStyleSlant.Italic,
+			EngineFontStyle.Normal => GfxFontStyleSlant.Upright,
+			EngineFontStyle.Oblique => GfxFontStyleSlant.Oblique,
+			_ => GfxFontStyleSlant.Upright
 		};
 
 	/// <summary>The Skia width of a stretch.</summary>
 	/// <param name="stretch">The stretch.</param>
 	/// <returns>The Skia width.</returns>
-	public static SKFontStyleWidth ToSkiaWidth(this EngineFontStretch stretch) =>
+	public static GfxFontStyleWidth ToSkiaWidth(this EngineFontStretch stretch) =>
 		stretch switch
 		{
-			EngineFontStretch.Undefined => SKFontStyleWidth.Normal,
-			EngineFontStretch.UltraCondensed => SKFontStyleWidth.UltraCondensed,
-			EngineFontStretch.ExtraCondensed => SKFontStyleWidth.ExtraCondensed,
-			EngineFontStretch.Condensed => SKFontStyleWidth.Condensed,
-			EngineFontStretch.SemiCondensed => SKFontStyleWidth.SemiCondensed,
-			EngineFontStretch.Normal => SKFontStyleWidth.Normal,
-			EngineFontStretch.SemiExpanded => SKFontStyleWidth.SemiExpanded,
-			EngineFontStretch.Expanded => SKFontStyleWidth.Expanded,
-			EngineFontStretch.ExtraExpanded => SKFontStyleWidth.ExtraExpanded,
-			EngineFontStretch.UltraExpanded => SKFontStyleWidth.UltraExpanded,
-			_ => SKFontStyleWidth.Normal,
+			EngineFontStretch.Undefined => GfxFontStyleWidth.Normal,
+			EngineFontStretch.UltraCondensed => GfxFontStyleWidth.UltraCondensed,
+			EngineFontStretch.ExtraCondensed => GfxFontStyleWidth.ExtraCondensed,
+			EngineFontStretch.Condensed => GfxFontStyleWidth.Condensed,
+			EngineFontStretch.SemiCondensed => GfxFontStyleWidth.SemiCondensed,
+			EngineFontStretch.Normal => GfxFontStyleWidth.Normal,
+			EngineFontStretch.SemiExpanded => GfxFontStyleWidth.SemiExpanded,
+			EngineFontStretch.Expanded => GfxFontStyleWidth.Expanded,
+			EngineFontStretch.ExtraExpanded => GfxFontStyleWidth.ExtraExpanded,
+			EngineFontStretch.UltraExpanded => GfxFontStyleWidth.UltraExpanded,
+			_ => GfxFontStyleWidth.Normal,
 		};
 }

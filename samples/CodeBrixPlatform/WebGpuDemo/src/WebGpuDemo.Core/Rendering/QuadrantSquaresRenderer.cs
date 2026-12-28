@@ -39,9 +39,9 @@ public sealed class QuadrantSquaresRenderer : IWebGpuRenderer, IDisposable
         @fragment fn fs(in: Out) -> @location(0) vec4<f32> { return in.color; }
         """;
 
-    private readonly SKPaint _panel = new() { Color = new SKColor(0, 0, 0, 170), IsAntialias = true };
-    private readonly SKPaint _text = new() { Color = SKColors.White, IsAntialias = true };
-    private readonly SKFont _font = new(SKTypeface.Default, 16);
+    private readonly GfxPaint _panel = new() { Color = new GfxColor(0, 0, 0, 170), IsAntialias = true };
+    private readonly GfxPaint _text = new() { Color = GfxColors.White, IsAntialias = true };
+    private readonly GfxFont _font = new(GfxTypeface.Default, 16);
     private WgslPipeline _pipeline;
     private long _framesRendered;
     private int _devicesReady;
@@ -86,11 +86,11 @@ public sealed class QuadrantSquaresRenderer : IWebGpuRenderer, IDisposable
     }
 
     /// <inheritdoc/>
-    public void OnOverlay(SKCanvas canvas, SKSize size)
+    public void OnOverlay(GfxCanvas canvas, GfxSize size)
     {
         // The head's paint: Skia only, never a WebGPU object.
-        canvas.DrawRoundRect(new SKRect(12, 12, 260, 44), 8, 8, _panel);
-        canvas.DrawText(_label, 24, 34, SKTextAlign.Left, _font, _text);
+        canvas.DrawRoundRect(new GfxRect(12, 12, 260, 44), 8, 8, _panel);
+        canvas.DrawText(_label, 24, 34, GfxTextAlign.Left, _font, _text);
     }
 
     /// <inheritdoc/>

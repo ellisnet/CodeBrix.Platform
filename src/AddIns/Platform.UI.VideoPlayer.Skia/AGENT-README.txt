@@ -183,7 +183,7 @@ VideoPlayer — the picture
       the file (anamorphic video) is not applied: such a picture looks squeezed,
       and Fill in an element of the right shape corrects it.
 
-  SKImage? CapturePresentedFrame()
+  GfxImage? CapturePresentedFrame()
       An independent copy of the picture on screen — the COMPOSED frame, with the
       effect chain and every layer already in it — which the CALLER owns and must
       dispose. Null before the first frame. Call it on the UI thread: on the
@@ -461,16 +461,16 @@ MainPage.xaml:
         // e.Canvas is the composition surface; its coordinates are the VIDEO's, and
         // e.Context carries the video rect, the timestamp, the frame number, the
         // running backend and whether effects are active.
-        using var paint = new SKPaint { Color = SKColors.White, IsAntialias = true };
+        using var paint = new GfxPaint { Color = GfxColors.White, IsAntialias = true };
         e.Canvas.DrawCircle(e.Context.VideoRect.MidX, e.Context.VideoRect.MidY, 24, paint);
     };
 
 7. A screenshot of what is on screen
 ------------------------------------
-    using SKImage? shot = Player.CapturePresentedFrame();
+    using GfxImage? shot = Player.CapturePresentedFrame();
     if (shot is not null)
     {
-        using SKData png = shot.Encode(SKEncodedImageFormat.Png, 100);
+        using GfxData png = shot.Encode(GfxEncodedImageFormat.Png, 100);
         File.WriteAllBytes(path, png.ToArray());
     }
 
@@ -596,7 +596,7 @@ xmlns:video="using:CodeBrix.Platform.UI.VideoPlayer.Skia"
     void Play();  void Pause();  void Stop();  void Seek(TimeSpan position);
     void SetSourceStream(Stream stream);        void Close();
     void SeekToChapter(int index);  bool NextChapter();  bool PreviousChapter();
-    SKImage? CapturePresentedFrame();           // caller owns it
+    GfxImage? CapturePresentedFrame();          // caller owns it
     event EventHandler MediaOpened;             event EventHandler PlaybackEnded;
     event EventHandler<VideoPlayerFailedEventArgs> MediaFailed;
     event EventHandler<VideoPlayerRenderPathChangedEventArgs> RenderPathChanged;

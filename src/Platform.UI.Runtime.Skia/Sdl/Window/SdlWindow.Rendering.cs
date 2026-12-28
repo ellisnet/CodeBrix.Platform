@@ -38,7 +38,7 @@ internal sealed unsafe partial class SdlWindow
 	internal HeadGraphiteDevice GraphiteDevice => _graphiteDevice ??= new HeadGraphiteDevice(this);
 
 	/// <summary>What shows where the content is transparent. Always opaque: a translucent colour lies on white.</summary>
-	internal SKColor OpaqueBackground { get; private set; } = SKColors.White;
+	internal GfxColor OpaqueBackground { get; private set; } = GfxColors.White;
 
 	/// <summary>Whether the application gave the window a background.</summary>
 	internal bool HasOwnBackground { get; private set; }
@@ -161,7 +161,7 @@ internal sealed unsafe partial class SdlWindow
 		RequestFrameNow();
 	}
 
-	private void OnPresented(SKPath clip, ulong nowNs)
+	private void OnPresented(GfxPath clip, ulong nowNs)
 	{
 		_presentedFrames++;
 		Host.TimerResolution.OnFrame(nowNs);
@@ -220,12 +220,12 @@ internal sealed unsafe partial class SdlWindow
 	private void UpdateBackground()
 	{
 		HasOwnBackground = false;
-		OpaqueBackground = SKColors.White;
+		OpaqueBackground = GfxColors.White;
 
 		if (Window?.Background is SolidColorBrush brush)
 		{
 			HasOwnBackground = true;
-			OpaqueBackground = OverWhite(new SKColor(brush.Color.AsUInt32()));
+			OpaqueBackground = OverWhite(new GfxColor(brush.Color.AsUInt32()));
 		}
 		else if (Window?.Background is not null)
 		{
@@ -238,9 +238,9 @@ internal sealed unsafe partial class SdlWindow
 	/// <summary>The colour a translucent colour makes on white.</summary>
 	/// <param name="color">The colour.</param>
 	/// <returns>The opaque result.</returns>
-	internal static SKColor OverWhite(SKColor color)
+	internal static GfxColor OverWhite(GfxColor color)
 	{
-		return new SKColor(Blend(color.Red), Blend(color.Green), Blend(color.Blue));
+		return new GfxColor(Blend(color.Red), Blend(color.Green), Blend(color.Blue));
 
 		byte Blend(byte channel) => (byte)(((channel * color.Alpha) + (255 * (255 - color.Alpha)) + 127) / 255);
 	}

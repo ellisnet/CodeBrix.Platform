@@ -14,6 +14,6 @@ internal sealed class ApplicationSkiaPlatform : IApplicationPlatform
 	/// <inheritdoc />
 	public void RegisterExtensions()
 	{
-		ApiExtensibility.Register(typeof(SKCanvasVisualBaseFactory), _ => new SKCanvasVisualFactory());
+		ApiExtensibility.Register(typeof(GfxCanvasVisualBaseFactory), _ => new GfxCanvasVisualFactory());
 	}
 }

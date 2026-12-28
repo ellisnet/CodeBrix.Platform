@@ -14,10 +14,10 @@ namespace CodeBrix.Platform.UI.Runtime.Skia; //Was previously: Uno.UI.Runtime.Sk
 internal abstract class FrameBufferRenderer
 {
 	protected readonly IXamlRootHost _host;
-	private readonly SKPaint _cursorPaint;
+	private readonly GfxPaint _cursorPaint;
 	private readonly float _cursorRadius;
 	private readonly bool? _cursorVisible;
-	protected SKSurface? _surface;
+	protected GfxSurface? _surface;
 	private int _renderCount;
 	private bool _receivedMouseEvent;
 
@@ -26,7 +26,7 @@ internal abstract class FrameBufferRenderer
 	protected FrameBufferRenderer(IXamlRootHost host, MouseIndicatorOptions mouseIndicatorOptions)
 	{
 		_host = host;
-		_cursorPaint = new SKPaint { Color = mouseIndicatorOptions.MouseCursorColor.ToSKColor() };
+		_cursorPaint = new GfxPaint { Color = mouseIndicatorOptions.MouseCursorColor.ToGfxColor() };
 		_cursorRadius = mouseIndicatorOptions.MouseCursorRadius;
 		_cursorVisible = mouseIndicatorOptions.ShowMouseCursor;
 		_receivedMouseEvent = FrameBufferPointerInputSource.Instance.ReceivedMouseEvent;
@@ -65,7 +65,7 @@ internal abstract class FrameBufferRenderer
 		_surface?.Canvas.Save();
 		_surface?.Canvas.Translate(transX, transY);
 		_surface?.Canvas.RotateDegrees(degrees);
-		_surface?.Canvas.Clear(SKColors.Transparent);
+		_surface?.Canvas.Clear(GfxColors.Transparent);
 
 		global::CodeBrix.Platform.UI.Skia.CompositionTargetSkiaPlatform.OnNativePlatformFrameRequested(ct, _surface?.Canvas, size =>
 		{
@@ -78,7 +78,7 @@ internal abstract class FrameBufferRenderer
 			_surface.Canvas.Save();
 			_surface.Canvas.Translate((float)transX, (float)transY);
 			_surface.Canvas.RotateDegrees(degrees);
-			_surface.Canvas.Clear(SKColors.Transparent);
+			_surface.Canvas.Clear(GfxColors.Transparent);
 			return _surface.Canvas;
 		});
 		// A null PointerCursor hides the pointer (WinUI convention, see the
@@ -94,5 +94,5 @@ internal abstract class FrameBufferRenderer
 
 	public abstract void InvalidateRender();
 
-	protected abstract SKSurface UpdateSize(int width, int height);
+	protected abstract GfxSurface UpdateSize(int width, int height);
 }

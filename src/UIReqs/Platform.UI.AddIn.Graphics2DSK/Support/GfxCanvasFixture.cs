@@ -21,9 +21,9 @@ namespace CodeBrix.Platform.UI.AddIn.Graphics2DSK.UIReqs.Support;
 /// an edge.
 /// </para>
 /// </summary>
-public abstract class SKCanvasFixture : SKCanvasElement
+public abstract class GfxCanvasFixture : GfxCanvasElement
 {
-	private SKColor[] _stripes = [];
+	private GfxColor[] _stripes = [];
 
 	/// <summary>
 	/// How many times the framework has asked this element to draw itself since it was built.
@@ -60,11 +60,11 @@ public abstract class SKCanvasFixture : SKCanvasElement
 				+ "by commas, such as \"Red,Blue\".");
 		}
 
-		var stripes = new SKColor[parts.Length];
+		var stripes = new GfxColor[parts.Length];
 		for (var index = 0; index < parts.Length; index++)
 		{
 			var color = Colors.Parse(parts[index]);
-			stripes[index] = new SKColor(color.R, color.G, color.B, color.A);
+			stripes[index] = new GfxColor(color.R, color.G, color.B, color.A);
 		}
 
 		_stripes = stripes;
@@ -82,7 +82,7 @@ public abstract class SKCanvasFixture : SKCanvasElement
 	/// </summary>
 	/// <param name="canvas">The canvas to draw on, with the origin at this element's top left.</param>
 	/// <param name="area">The area this element was arranged at.</param>
-	protected override void RenderOverride(SKCanvas canvas, Size area)
+	protected override void RenderOverride(GfxCanvas canvas, Size area)
 	{
 		RenderCount++;
 		DrawnArea = area;
@@ -92,7 +92,7 @@ public abstract class SKCanvasFixture : SKCanvasElement
 			return;
 		}
 
-		using var paint = new SKPaint { IsAntialias = false, Style = SKPaintStyle.Fill };
+		using var paint = new GfxPaint { IsAntialias = false, Style = GfxPaintStyle.Fill };
 		var width = WholePixels(area.Width);
 		var height = WholePixels(area.Height);
 		if (width <= 0 || height <= 0)
@@ -115,7 +115,7 @@ public abstract class SKCanvasFixture : SKCanvasElement
 			var left = (width * index) / _stripes.Length;
 			var right = (width * (index + 1)) / _stripes.Length;
 			paint.Color = _stripes[index];
-			canvas.DrawRect(SKRect.Create(left, 0, right - left, height), paint);
+			canvas.DrawRect(GfxRect.Create(left, 0, right - left, height), paint);
 		}
 	}
 

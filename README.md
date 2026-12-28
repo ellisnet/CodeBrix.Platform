@@ -59,7 +59,7 @@ dotnet add package CodeBrix.Platform.AudioPlayer.ApacheLicenseForever
   rendering as an automatic fallback and as a choice (`UseRenderer`); the frame buffer head draws
   in software
 * x64 and ARM64 on Linux, Windows and macOS, and RISC-V 64 on Linux (glibc-based distributions)
-* Custom 2D drawing with Skia straight into the window's frame (`SKCanvasElement`)
+* Custom 2D drawing with Skia straight into the window's frame (`GfxCanvasElement`)
 * One shared codebase: a `.Core` class library, a `.UI` shared project of XAML, and one thin
   executable head project per target platform
 * Application windowing (`AppWindow`, `OverlappedPresenter`), UI-thread dispatching
@@ -104,7 +104,7 @@ A CodeBrix.Platform solution has three kinds of projects:
 | `CodeBrix.Platform.Svg.ApacheLicenseForever` | SVG (`SvgImageSource`) support |
 | `CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever` | `SKXamlCanvas` for applications that draw with SkiaSharp itself; the framework does not use SkiaSharp |
 | `CodeBrix.Platform.TerminalView.ApacheLicenseForever` | Terminal emulator view (`TerminalControl` element rendering a CodeBrix.Terminal engine: VT100 / VT220 / xterm escape sequences, 256-color ANSI attributes, scrollback, selection, clipboard copy and paste) — transport-agnostic, for SSH clients, embedded consoles and build-output panes |
-| `CodeBrix.Platform.TextLayout.ApacheLicenseForever` | Shaped, bidirectional text layout without XAML — measurement, caret and hit-test geometry, selection rectangles, glyph outlines, drawing to any `SKCanvas` |
+| `CodeBrix.Platform.TextLayout.ApacheLicenseForever` | Shaped, bidirectional text layout without XAML — measurement, caret and hit-test geometry, selection rectangles, glyph outlines, drawing to any `GfxCanvas` |
 | `CodeBrix.Platform.VideoPlayer.ApacheLicenseForever` | Video playback (`VideoPlayer` element: AV1 in WebM, Matroska and CodeBrix `.cbv` files, with the AudioPlayer transport surface plus muting, `Stretch` letterboxing, a colour-grading effect chain, drawable layers, and captions and chapters as data) — composed on the GPU the window is drawn with, or on the processor where the head has none; AV1 and Opus decoding arrive as separate packages the application registers |
 | `CodeBrix.Platform.WebGpu.ApacheLicenseForever` | WebGPU rendering in a page (`WebGpuRenderView` element: Continuous, OnDemand and Manual frame drivers over one `BeginFrame`/`EndFrame` protocol callable from any thread, an `IWebGpuRenderer` class or events, a Skia overlay for HUDs, and the device shared with other WebGPU libraries and native modules) — composited like any other XAML content on every head, with a direct GPU path where the head offers one to applications that opt in |
 | `CodeBrix.Platform.WebView.ApacheLicenseForever` | WebView on every head (adds Linux support via the system WPE WebKit engine) |

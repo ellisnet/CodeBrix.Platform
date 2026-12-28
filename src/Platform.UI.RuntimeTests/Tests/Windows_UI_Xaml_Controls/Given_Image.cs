@@ -607,7 +607,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			var buffer = await FileIO.ReadBufferAsync(storageFile);
 			var data = buffer.ToArray();
 
-			var skBitmap = SKBitmap.FromImage(SKImage.FromEncodedData(data));
+			var skBitmap = GfxBitmap.FromImage(GfxImage.FromEncodedData(data));
 
 			var bitmap = await UITestHelper.ScreenShot(image);
 
@@ -615,9 +615,9 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			Assert.AreEqual(72, skBitmap.Height);
 
 
-			var skBitmapScaled = new SKBitmap(skBitmap.Info with { Width = 100, Height = 100 });
+			var skBitmapScaled = new GfxBitmap(skBitmap.Info with { Width = 100, Height = 100 });
 
-			Assert.IsTrue(skBitmap.ScalePixels(skBitmapScaled, new SKSamplingOptions(SKCubicResampler.CatmullRom)));
+			Assert.IsTrue(skBitmap.ScalePixels(skBitmapScaled, new GfxSamplingOptions(GfxCubicResampler.CatmullRom)));
 
 			for (int x = 0; x < 100; x++)
 			{
@@ -723,18 +723,18 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			// using SkiaSharp;
 			// var width = 100;
 			// var height = 100;
-			// var bitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+			// var bitmap = new GfxBitmap(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 			// var idx = 0;
 			// for (int i = 0; i < height; i++)
 			// {
 			// 	for (int j = 0; j < width; j++)
 			// 	{
-			// 		bitmap.SetPixel(j, i, new SKColor(0, 127, 0, 127));
+			// 		bitmap.SetPixel(j, i, new GfxColor(0, 127, 0, 127));
 			// 	}
 			// }
 			// using (var fs = new FileStream("when_alpha_blending.png", FileMode.OpenOrCreate))
 			// {
-			// 	bitmap.Encode(SKEncodedImageFormat.Png, 100).SaveTo(fs);
+			// 	bitmap.Encode(GfxEncodedImageFormat.Png, 100).SaveTo(fs);
 			// }
 			var SUT = new Image { Source = new BitmapImage { UriSource = new Uri("ms-appx:///Assets/when_alpha_blending.png") } };
 			var loaded = false;

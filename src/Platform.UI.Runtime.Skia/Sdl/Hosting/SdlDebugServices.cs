@@ -161,7 +161,7 @@ internal static class SdlDebugServices
 				using var stream = await (await data.GetBitmapAsync()).OpenReadAsync();
 				using var bytes = new MemoryStream();
 				await stream.AsStreamForRead().CopyToAsync(bytes);
-				using var bitmap = CodeBrix.GraphicsCore.Skia.SKBitmap.Decode(bytes.ToArray());
+				using var bitmap = CodeBrix.GraphicsCore.Skia.GfxBitmap.Decode(bytes.ToArray());
 				log($"{what}: bitmap of {bytes.Length} bytes, {bitmap?.Width}x{bitmap?.Height}");
 			}
 

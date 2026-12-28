@@ -265,7 +265,7 @@ public sealed partial class MainPage : Page
 
                 Directory.CreateDirectory(options.OutputFolder);
                 var pngPath = Path.Combine(options.OutputFolder, options.PngName());
-                using (var png = capture.Encode(SKEncodedImageFormat.Png, 100))
+                using (var png = capture.Encode(GfxEncodedImageFormat.Png, 100))
                 {
                     File.WriteAllBytes(pngPath, png.ToArray());
                 }
@@ -372,10 +372,10 @@ public sealed partial class MainPage : Page
     /// <param name="folder">The folder to write it into.</param>
     /// <param name="name">The file name to give it.</param>
     /// <returns>The encoded bytes, so two captures can be compared exactly.</returns>
-    private static byte[] WriteCapture(SKImage image, string folder, string name)
+    private static byte[] WriteCapture(GfxImage image, string folder, string name)
     {
         Directory.CreateDirectory(folder);
-        using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var png = image.Encode(GfxEncodedImageFormat.Png, 100);
         var bytes = png.ToArray();
         var path = Path.Combine(folder, name);
         File.WriteAllBytes(path, bytes);
@@ -397,12 +397,12 @@ public sealed partial class MainPage : Page
     /// Sampling every fourth pixel in each direction is plenty to tell a picture from a black
     /// rectangle, and keeps even a large capture to a few hundred thousand reads.
     /// </remarks>
-    private static void Measure(SKImage image, out double nonBlackPercent, out double meanLuminance)
+    private static void Measure(GfxImage image, out double nonBlackPercent, out double meanLuminance)
     {
         nonBlackPercent = 0;
         meanLuminance = 0;
 
-        using var bitmap = SKBitmap.FromImage(image);
+        using var bitmap = GfxBitmap.FromImage(image);
         if (bitmap is null || bitmap.Width == 0 || bitmap.Height == 0)
         {
             return;

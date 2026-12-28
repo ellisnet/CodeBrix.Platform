@@ -22,8 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
 
     <!-- Bundled Open Sans font -->
     <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.248.1181" />
@@ -31,7 +31,7 @@
     <!-- The drawing pane: the drawing model that Rendering/SketchCanvas.cs shows. This is the
          package's CodeBrix.GraphicsCore flavour, the library the platform itself draws with. A
          different repo, so always a package reference. -->
-    <PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.355.1290" />
+    <PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.361.444" />
 
     <!-- glTF loading for the 3D pane's bundled model. -->
     <PackageReference Include="SharpGLTF.Runtime" Version="1.0.7" />
@@ -46,7 +46,7 @@
         sudo apt install libwpewebkit-2.0-1 libwpebackend-fdo-1.0-1 libwpe-1.0-1
       * Graphics3DGL: the GLCanvasElement the 3D pane draws into.
     THE VERSIONS BELOW ARE TOO OLD FOR THIS CODE: it needs the first family release that draws with
-    CodeBrix.GraphicsCore (SKCanvasElement in the framework, the namespace
+    CodeBrix.GraphicsCore (GfxCanvasElement in the framework, the namespace
     CodeBrix.Platform.UI.Graphics3DGL). Set all of them, and the package in each head, when it is published.
   -->
   <ItemGroup>

@@ -45,13 +45,13 @@ internal static class CodeBrixSkiaApi
 	}
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_canvas_draw_picture", CallingConvention = CallingConvention.Cdecl)]
-	internal static extern unsafe void sk_canvas_draw_picture(IntPtr canvas, IntPtr picture, SKMatrix* matrix, IntPtr paint);
+	internal static extern unsafe void sk_canvas_draw_picture(IntPtr canvas, IntPtr picture, GfxMatrix* matrix, IntPtr paint);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_canvas_draw_text_blob", CallingConvention = CallingConvention.Cdecl)]
 	internal static extern void sk_canvas_draw_text_blob(IntPtr canvas, IntPtr textBlob, float x, float y, IntPtr paint);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_canvas_set_matrix", CallingConvention = CallingConvention.Cdecl)]
-	internal static extern unsafe void sk_canvas_set_matrix(IntPtr canvas, SKMatrix44* matrix);
+	internal static extern unsafe void sk_canvas_set_matrix(IntPtr canvas, GfxMatrix44* matrix);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_picture_recorder_end_recording", CallingConvention = CallingConvention.Cdecl)]
 	internal static extern IntPtr sk_picture_recorder_end_recording(IntPtr recorder);
@@ -60,10 +60,10 @@ internal static class CodeBrixSkiaApi
 	internal static extern void sk_refcnt_safe_unref(IntPtr refcnt);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_rrect_set_rect_radii", CallingConvention = CallingConvention.Cdecl)]
-	internal static extern unsafe void sk_rrect_set_rect_radii(IntPtr rrect, SKRect* rect, SKPoint* radii);
+	internal static extern unsafe void sk_rrect_set_rect_radii(IntPtr rrect, GfxRect* rect, GfxPoint* radii);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_textblob_builder_alloc_run_pos", CallingConvention = CallingConvention.Cdecl)]
-	internal static extern unsafe void sk_textblob_builder_alloc_run_pos(IntPtr builder, IntPtr font, int count, SKRect* bounds, CodeBrixSKRunBufferInternal* runbuffer);
+	internal static extern unsafe void sk_textblob_builder_alloc_run_pos(IntPtr builder, IntPtr font, int count, GfxRect* bounds, CodeBrixGfxRunBufferInternal* runbuffer);
 
 	[DllImport(SKIA, EntryPoint = "codebrix_sk_textblob_builder_make", CallingConvention = CallingConvention.Cdecl)]
 	internal static extern IntPtr sk_textblob_builder_make(IntPtr builder);

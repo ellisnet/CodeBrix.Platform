@@ -17,17 +17,17 @@ namespace CodeBrix.Platform.UI.TerminalView.Internal;
 //RenderCanvas (src/AddIns/Platform.UI.AdvancedTextEdit/Rendering/Internal/RenderCanvas.cs),
 //which re-creates the proven software present path of the family's SKXamlCanvas
 //(src/AddIns/CodeBrix.Platform.SkiaSharp.Views, SKXamlCanvas.Skia.cs): draw into a pinned
-//staging buffer through a cached SKSurface, copy into a WriteableBitmap shown via an
+//staging buffer through a cached GfxSurface, copy into a WriteableBitmap shown via an
 //ImageBrush background. It is deliberately internal - consumers who want a general-purpose
-//Skia canvas should use CodeBrix.Platform.UI.Graphics.SKCanvasElement - and deliberately
+//Skia canvas should use CodeBrix.Platform.UI.Graphics.GfxCanvasElement - and deliberately
 //smaller: one paint callback, always in device-independent pixels (the canvas is pre-scaled
 //by the display's scale factor, so paint code never sees raw pixels). A third identical copy
 //lives in the PlotterView add-in (src/AddIns/Platform.UI.PlotterView/Internal/RenderCanvas.cs).
 //Keep the three copies in sync when fixing bugs in any of them.
 
 /// <summary>
-/// The terminal's drawing surface: a XAML element whose content is painted with an
-/// <see cref="SKCanvas"/> in device-independent pixels.
+/// The terminal's drawing surface: a XAML element whose content is painted with a
+/// <see cref="GfxCanvas"/> in device-independent pixels.
 /// </summary>
 internal sealed partial class RenderCanvas : Canvas
 {
@@ -40,7 +40,7 @@ internal sealed partial class RenderCanvas : Canvas
 	private int _pixelWidth;
 	private int _pixelHeight;
 	private WriteableBitmap? _bitmap;
-	private SKSurface? _stagingSurface;
+	private GfxSurface? _stagingSurface;
 	private bool _isVisible = true;
 	private int _loadUnloadCounter;
 
@@ -82,7 +82,7 @@ internal sealed partial class RenderCanvas : Canvas
 	/// Called on each repaint with the surface's canvas, already scaled so that one canvas unit is
 	/// one device-independent pixel, and the paintable size in device-independent pixels.
 	/// </summary>
-	public event Action<SKCanvas, SKSize>? Paint;
+	public event Action<GfxCanvas, GfxSize>? Paint;
 
 	/// <summary>
 	/// Repaints the surface. Safe to call from any thread; the paint happens on the UI thread.
@@ -161,11 +161,11 @@ internal sealed partial class RenderCanvas : Canvas
 		}
 
 		var scale = (float)Scale;
-		var info = new SKImageInfo(
+		var info = new GfxImageInfo(
 			Math.Max(1, (int)(width * scale)),
 			Math.Max(1, (int)(height * scale)),
-			SKColorType.Bgra8888,
-			SKAlphaType.Premul);
+			GfxColorType.Bgra8888,
+			GfxAlphaType.Premul);
 
 		EnsureBitmap(info);
 		if (_bitmap is null || _pixels is null)
@@ -175,18 +175,18 @@ internal sealed partial class RenderCanvas : Canvas
 
 		// The surface is cached while the staging buffer is unchanged (see EnsureBitmap/FreeBitmap):
 		// allocating one per paint causes measurable GC churn when the caret blink repaints.
-		_stagingSurface ??= SKSurface.Create(info, _pixelsHandle.AddrOfPinnedObject(), info.RowBytes);
+		_stagingSurface ??= GfxSurface.Create(info, _pixelsHandle.AddrOfPinnedObject(), info.RowBytes);
 		var canvas = _stagingSurface.Canvas;
 		canvas.RestoreToCount(1);
 		canvas.ResetMatrix();
 		// The staging buffer persists across frames (see the caching note above), so every frame
 		// starts by clearing it - otherwise pixels from the previous frame survive wherever the
 		// new frame paints nothing, and edited text draws over its old glyphs.
-		canvas.Clear(SKColors.Transparent);
+		canvas.Clear(GfxColors.Transparent);
 		canvas.Scale(scale);
 		canvas.Save();
 
-		Paint(canvas, new SKSize((float)width, (float)height));
+		Paint(canvas, new GfxSize((float)width, (float)height));
 
 		_stagingSurface.Flush();
 
@@ -198,7 +198,7 @@ internal sealed partial class RenderCanvas : Canvas
 		_bitmap.Invalidate();
 	}
 
-	private void EnsureBitmap(SKImageInfo info)
+	private void EnsureBitmap(GfxImageInfo info)
 	{
 		if (_bitmap?.PixelWidth != info.Width || _bitmap?.PixelHeight != info.Height)
 		{

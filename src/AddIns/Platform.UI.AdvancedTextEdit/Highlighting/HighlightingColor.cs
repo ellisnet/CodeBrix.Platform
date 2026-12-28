@@ -292,10 +292,10 @@ public class HighlightingColor : IFreezable, ICloneable, IEquatable<Highlighting
 	public virtual string ToCss()
 	{
 		StringBuilder b = new StringBuilder();
-		//Neutral since WPE1 C8: the brushes' GetColorValue is GetColor(null) as an SKColor
+		//Neutral since WPE1 C8: the brushes' GetColorValue is GetColor(null) as a GfxColor
 		if (Foreground != null)
 		{
-			SKColor? c = Foreground.GetColorValue();
+			GfxColor? c = Foreground.GetColorValue();
 			if (c != null)
 			{
 				b.AppendFormat(CultureInfo.InvariantCulture, "color: #{0:x2}{1:x2}{2:x2}; ", c.Value.Red, c.Value.Green, c.Value.Blue);
@@ -303,7 +303,7 @@ public class HighlightingColor : IFreezable, ICloneable, IEquatable<Highlighting
 		}
 		if (Background != null)
 		{
-			SKColor? c = Background.GetColorValue();
+			GfxColor? c = Background.GetColorValue();
 			if (c != null)
 			{
 				b.AppendFormat(CultureInfo.InvariantCulture, "background-color: #{0:x2}{1:x2}{2:x2}; ", c.Value.Red, c.Value.Green, c.Value.Blue);

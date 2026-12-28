@@ -57,11 +57,11 @@ public class Given_AcrylicBrush
 
 		var storageFile = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/test_image_200_200.png"));
 		using var stream = await storageFile.OpenStreamForReadAsync();
-		using var image = SKImage.FromEncodedData(SKData.Create(stream));
-		using var surface = SKSurface.Create(info: new SKImageInfo(image.Width, image.Height));
+		using var image = GfxImage.FromEncodedData(GfxData.Create(stream));
+		using var surface = GfxSurface.Create(info: new GfxImageInfo(image.Width, image.Height));
 		using var canvas = surface.Canvas;
-		using var paint = new SKPaint();
-		using var filter = SKImageFilter.CreateBlur(30.0f, 30.0f, SKImageFilter.CreateImage(image, new SKSamplingOptions(SKCubicResampler.CatmullRom)));
+		using var paint = new GfxPaint();
+		using var filter = GfxImageFilter.CreateBlur(30.0f, 30.0f, GfxImageFilter.CreateImage(image, new GfxSamplingOptions(GfxCubicResampler.CatmullRom)));
 
 		paint.IsAntialias = true;
 		paint.ImageFilter = filter;

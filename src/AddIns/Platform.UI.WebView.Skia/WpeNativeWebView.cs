@@ -399,8 +399,8 @@ internal sealed class WpeNativeWebView : ICleanableNativeWebView, INativeWebView
 	private void ApplyBackgroundColor()
 	{
 		var color = _focusTarget?.Background is Microsoft.UI.Xaml.Media.SolidColorBrush { Color: { A: 255 } solid }
-			? new CodeBrix.GraphicsCore.Skia.SKColor(solid.R, solid.G, solid.B)
-			: CodeBrix.GraphicsCore.Skia.SKColors.White;
+			? new CodeBrix.GraphicsCore.Skia.GfxColor(solid.R, solid.G, solid.B)
+			: CodeBrix.GraphicsCore.Skia.GfxColors.White;
 
 		_element.BackgroundColor = color;
 		_wpe.SetBackgroundColor(color);

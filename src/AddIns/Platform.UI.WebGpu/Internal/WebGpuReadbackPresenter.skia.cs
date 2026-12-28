@@ -7,7 +7,7 @@ namespace CodeBrix.Platform.UI.WebGpu.Internal;
 /// <summary>
 /// The Readback render path's GPU side: the view's OWN WebGPU device, an off-screen (headless) target the size of the
 /// element, and reference-counted BGRA buffers each finished frame is read back into - one GPU-to-processor copy per
-/// frame - and wrapped, with no further copy, as the SKImage the surface paints.
+/// frame - and wrapped, with no further copy, as the GfxImage the surface paints.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -47,7 +47,7 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	internal static readonly TimeSpan DeferredReadbackWait = TimeSpan.FromSeconds(2);
 
 	// Skia calls this when a picture is destroyed (any thread): the picture's reference on its buffer goes.
-	private static readonly SKImageRasterReleaseDelegate ReleasePicture = (_, context) => ((ReadbackBuffer)context!).Release();
+	private static readonly GfxImageRasterReleaseDelegate ReleasePicture = (_, context) => ((ReadbackBuffer)context!).Release();
 
 	// The buffers this presenter owns a reference to. Small (two or three in steady state); a list, not a pool type,
 	// because it is only walked on the frame's thread.
@@ -205,7 +205,7 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	/// the read failed (the target's LastError says why).
 	/// </summary>
 	/// <returns>The picture; ownership passes to the caller (the surface disposes it when it is replaced).</returns>
-	internal unsafe SKImage? ReadFrame()
+	internal unsafe GfxImage? ReadFrame()
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 		if (Target is not { } target)
@@ -227,12 +227,12 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 
 	// A picture over the buffer's pixels (no copy). The picture takes its own reference on the buffer; Skia's release
 	// callback gives it back.
-	private static SKImage? WrapPicture(ReadbackBuffer buffer, int width, int height)
+	private static GfxImage? WrapPicture(ReadbackBuffer buffer, int width, int height)
 	{
-		var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 		buffer.AddRef();
-		using var pixmap = new SKPixmap(info, buffer.Pixels, buffer.RowBytes);
-		var image = SKImage.FromPixels(pixmap, ReleasePicture, buffer);
+		using var pixmap = new GfxPixmap(info, buffer.Pixels, buffer.RowBytes);
+		var image = GfxImage.FromPixels(pixmap, ReleasePicture, buffer);
 		if (image is null)
 		{
 			buffer.Release();

@@ -26,4 +26,4 @@ internal sealed record TextRunSpec(
 	ushort FontWeight,
 	EngineFontStretch FontStretch,
 	EngineFontStyle FontStyle,
-	SKColor? Color = null);
+	GfxColor? Color = null);

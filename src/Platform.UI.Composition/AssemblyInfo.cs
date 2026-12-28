@@ -27,13 +27,13 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("SamplesApp.Wasm")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia")]
 
-// The Skia-canvas host seam (Platform.UI/Graphics/SKCanvasHost.skia.cs), link-compiled into these add-in Cores (Compositor.GetSharedCompositor).
+// The Skia-canvas host seam (Platform.UI/Graphics/GfxCanvasHost.skia.cs), link-compiled into these add-in Cores (Compositor.GetSharedCompositor).
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL.Core")]
 // The WebGpu add-in's render view owns its canvas visual (Compositor.GetSharedCompositor), as the framework's
-// SKCanvasElement does.
+// GfxCanvasElement does.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia")]
 
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp")]

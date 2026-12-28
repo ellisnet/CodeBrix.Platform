@@ -72,13 +72,13 @@ internal static class SkiaPlatformBootstrap
 
 			// The shared text engine's font source (WPE1 C5): the engine copy in this assembly uses it directly; the copy in
 			// CodeBrix.Platform.UI.TextLayout.Core resolves it from here, so both share one typeface cache.
-			ApiExtensibility.Register(typeof(CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform<CodeBrix.GraphicsCore.Skia.SKTypeface>), _ => FontSourceSkiaPlatform.Instance);
+			ApiExtensibility.Register(typeof(CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform<CodeBrix.GraphicsCore.Skia.GfxTypeface>), _ => FontSourceSkiaPlatform.Instance);
 
-			// A text block's visual paints its text, and an SKCanvasVisual paints its render callback: register their
+			// A text block's visual paints its text, and a GfxCanvasVisual paints its render callback: register their
 			// platform states with the composition platform, whose visual factories this assembly's own visual types extend.
 			var composition = (CodeBrix.Platform.UI.Composition.Skia.CompositionSkiaPlatform)CodeBrix.Platform.UI.Composition.Contracts.CompositionPlatformServices.Composition;
 			composition.Visuals.Register<Microsoft.UI.Composition.TextVisual>(static visual => new TextVisualSkiaPlatform(visual));
-			composition.Visuals.Register<CodeBrix.Platform.UI.Graphics.SKCanvasVisual>(static visual => new SKCanvasVisualSkiaPlatform(visual));
+			composition.Visuals.Register<CodeBrix.Platform.UI.Graphics.GfxCanvasVisual>(static visual => new GfxCanvasVisualSkiaPlatform(visual));
 
 			_registered = true;
 		}

@@ -101,7 +101,7 @@ public class WebGpuRenderViewTests
 		view.Scheduler.TargetFrameRate.Should().Be(0.0);
 		view.Scheduler.IsPaused.Should().BeTrue();
 		view.Surface.Stretch.Should().Be(Stretch.Uniform);
-		view.Engine.ClearColor.Should().Be(SKColors.Red);
+		view.Engine.ClearColor.Should().Be(GfxColors.Red);
 	}
 
 	[Fact]
@@ -131,7 +131,7 @@ public class WebGpuRenderViewTests
 		Action defaults = () =>
 		{
 			renderer.OnDeviceReady(new WebGpuRenderView());
-			renderer.OnOverlay(null!, SKSize.Empty);
+			renderer.OnOverlay(null!, GfxSize.Empty);
 			renderer.OnDeviceLost("gone");
 		};
 

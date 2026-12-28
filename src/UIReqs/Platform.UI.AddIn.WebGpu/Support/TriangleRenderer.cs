@@ -96,7 +96,7 @@ public sealed unsafe class TriangleRenderer : IWebGpuRenderer
 	}
 
 	/// <inheritdoc/>
-	public void OnOverlay(SKCanvas canvas, SKSize size)
+	public void OnOverlay(GfxCanvas canvas, GfxSize size)
 	{
 		ArgumentNullException.ThrowIfNull(canvas);
 		if (!_drawOverlay)
@@ -104,8 +104,8 @@ public sealed unsafe class TriangleRenderer : IWebGpuRenderer
 			return;
 		}
 
-		using var paint = new SKPaint { Color = SKColors.White };
-		canvas.DrawRect(new SKRect(0, 0, OverlaySquare, OverlaySquare), paint);
+		using var paint = new GfxPaint { Color = GfxColors.White };
+		canvas.DrawRect(new GfxRect(0, 0, OverlaySquare, OverlaySquare), paint);
 	}
 
 	/// <inheritdoc/>

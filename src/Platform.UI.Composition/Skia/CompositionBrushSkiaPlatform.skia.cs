@@ -50,7 +50,7 @@ internal class CompositionBrushSkiaPlatform : ICompositionBrushPlatform
 	/// <param name="canvas">The canvas to paint on.</param>
 	/// <param name="opacity">The accumulated opacity to paint with.</param>
 	/// <param name="bounds">The area to paint.</param>
-	internal virtual void Paint(SKCanvas canvas, float opacity, SKRect bounds) { }
+	internal virtual void Paint(GfxCanvas canvas, float opacity, GfxRect bounds) { }
 
 	/// <inheritdoc />
 	public virtual bool CanPaint() => false;

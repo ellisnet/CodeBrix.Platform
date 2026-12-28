@@ -170,7 +170,7 @@ public sealed partial class TerminalControl : Control
     public event Action<string>? CopyRequested;
 
     /// <summary>The translucent overlay painted over selected cells.</summary>
-    public SKColor SelectionColor
+    public GfxColor SelectionColor
     {
         get => _renderer.SelectionColor;
         set { _renderer.SelectionColor = value; InvalidateCanvas(); }
@@ -183,14 +183,14 @@ public sealed partial class TerminalControl : Control
     public int Rows => _renderer.Rows;
 
     /// <summary>The default text color. Default: the engine's white.</summary>
-    public SKColor ForegroundColor
+    public GfxColor ForegroundColor
     {
         get => _renderer.ForegroundColor;
         set { _renderer.ForegroundColor = value; InvalidateCanvas(); }
     }
 
     /// <summary>The terminal background. Default: the engine's black.</summary>
-    public SKColor BackgroundColor
+    public GfxColor BackgroundColor
     {
         get => _renderer.BackgroundColor;
         set { _renderer.BackgroundColor = value; InvalidateCanvas(); }

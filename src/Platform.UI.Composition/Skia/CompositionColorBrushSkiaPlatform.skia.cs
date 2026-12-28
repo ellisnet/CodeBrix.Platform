@@ -12,9 +12,9 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the painting code that lived in <c>CompositionColorBrush.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionColorBrushSkiaPlatform : CompositionBrushSkiaPlatform
 {
-	// We don't call SKPaint.Reset() after usage, so make sure
-	// that only SKPaint.Color is being set
-	private static readonly SKPaint _tempPaint = new();
+	// We don't call GfxPaint.Reset() after usage, so make sure
+	// that only GfxPaint.Color is being set
+	private static readonly GfxPaint _tempPaint = new();
 
 	private readonly CompositionColorBrush _owner;
 
@@ -28,9 +28,9 @@ internal class CompositionColorBrushSkiaPlatform : CompositionBrushSkiaPlatform
 	}
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
-		_tempPaint.Color = _owner.Color.ToSKColor(opacity);
+		_tempPaint.Color = _owner.Color.ToGfxColor(opacity);
 		canvas.DrawRect(bounds, _tempPaint);
 	}
 

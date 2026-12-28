@@ -13,7 +13,7 @@ internal static partial class FontDetailsCache
 {
 	// The framework's copy of the engine uses the framework's font source directly (it is also registered for the
 	// TextLayout copy and for the other platforms' use by this assembly's platform bootstrap).
-	private static partial IFontSourcePlatform<SKTypeface> ResolveFontSource() => FontSourceSkiaPlatform.Instance;
+	private static partial IFontSourcePlatform<GfxTypeface> ResolveFontSource() => FontSourceSkiaPlatform.Instance;
 
 	/// <summary>
 	/// <see cref="GetFont(string?, float, ushort, EngineFontStretch, EngineFontStyle)"/> for the framework's XAML-typed

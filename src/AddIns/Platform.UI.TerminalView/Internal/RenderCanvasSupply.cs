@@ -28,10 +28,10 @@ internal static class RenderCanvasSupply
 	/// </summary>
 	/// <param name="renderCanvas">A surface <see cref="Create"/> made.</param>
 	/// <param name="paint">The handler.</param>
-	internal static void AddPaintHandler(FrameworkElement renderCanvas, Action<SKCanvas, SKSize> paint) =>
+	internal static void AddPaintHandler(FrameworkElement renderCanvas, Action<GfxCanvas, GfxSize> paint) =>
 		Platform.AddPaintHandler(
 			renderCanvas,
-			(canvas, size) => paint((SKCanvas)canvas, new SKSize((float)size.Width, (float)size.Height)));
+			(canvas, size) => paint((GfxCanvas)canvas, new GfxSize((float)size.Width, (float)size.Height)));
 
 	/// <summary>Repaints a surface. Safe to call from any thread; the paint happens on the UI thread.</summary>
 	/// <param name="renderCanvas">A surface <see cref="Create"/> made.</param>

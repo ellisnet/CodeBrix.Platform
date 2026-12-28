@@ -17,8 +17,8 @@ public enum WebGpuFrameDriver
 
 	/// <summary>
 	/// The view renders one frame for each <c>Invalidate()</c> (several calls before that frame runs make one
-	/// frame), plus one when it is loaded and one when its pixel size changes, on the user-interface thread. For
-	/// pictures that change only when something happens.
+	/// frame), plus one when it is loaded, one when its pixel size changes and one after its device was lost, on the
+	/// user-interface thread. For pictures that change only when something happens.
 	/// </summary>
 	OnDemand = 1,
 

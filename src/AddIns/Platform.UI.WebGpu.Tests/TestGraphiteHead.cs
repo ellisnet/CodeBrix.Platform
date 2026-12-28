@@ -49,11 +49,11 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 
 	public bool HasUncapturedErrorHandler => false;
 
-	public SKGraphiteContext? GraphiteContext => IsAvailable ? _parts!.Context : null;
+	public GfxGpuContext? GraphiteContext => IsAvailable ? _parts!.Context : null;
 
-	public SKGraphiteRecorder? Recorder => IsAvailable && !HideRecorder ? _parts!.Recorder : null;
+	public GfxGpuRecorder? Recorder => IsAvailable && !HideRecorder ? _parts!.Recorder : null;
 
-	public event Action<SKGraphiteContext>? DeviceGoingAway;
+	public event Action<GfxGpuContext>? DeviceGoingAway;
 
 	/// <summary>Creates the head, or says why this machine cannot.</summary>
 	/// <param name="reason">Why there is none, or null.</param>
@@ -102,14 +102,14 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 	/// <param name="height">The window's height in pixels.</param>
 	/// <param name="paint">Paints the window.</param>
 	/// <returns>The window's pixels (the caller disposes them).</returns>
-	internal SKBitmap DrawFrame(int width, int height, Action<SKCanvas> paint)
+	internal GfxBitmap DrawFrame(int width, int height, Action<GfxCanvas> paint)
 	{
-		using var pictures = new SKPictureRecorder();
-		paint(pictures.BeginRecording(SKRect.Create(0, 0, width, height)));
+		using var pictures = new GfxPictureRecorder();
+		paint(pictures.BeginRecording(GfxRect.Create(0, 0, width, height)));
 		using var picture = pictures.EndRecording();
 
-		using var window = SKSurface.Create(_parts!.Recorder, new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
-		window.Canvas.Clear(SKColors.Transparent);
+		using var window = GfxSurface.Create(_parts!.Recorder, new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+		window.Canvas.Clear(GfxColors.Transparent);
 		window.Canvas.DrawPicture(picture);
 		return Read(window, width, height);
 	}
@@ -119,17 +119,17 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 	/// <param name="width">Its width.</param>
 	/// <param name="height">Its height.</param>
 	/// <returns>The pixels (the caller disposes them).</returns>
-	internal SKBitmap Read(SKSurface surface, int width, int height)
+	internal GfxBitmap Read(GfxSurface surface, int width, int height)
 	{
 		using (var recording = _parts!.Recorder.Snap())
 		{
 			_parts.Context.InsertRecording(recording);
 		}
 
-		var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-		var bitmap = new SKBitmap(info);
+		var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+		var bitmap = new GfxBitmap(info);
 		var read = false;
-		_parts.Context.RequestReadPixels(surface, info, new SKRectI(0, 0, width, height), result =>
+		_parts.Context.RequestReadPixels(surface, info, new GfxRectI(0, 0, width, height), result =>
 		{
 			if (result is null)
 			{
@@ -144,7 +144,7 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 
 			read = true;
 		});
-		_parts.Context.Submit(new SKGraphiteSubmitInfo { Sync = true });
+		_parts.Context.Submit(new GfxGpuSubmitInfo { Sync = true });
 		if (read)
 		{
 			return bitmap;
@@ -164,9 +164,9 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 	// One device's worth of objects, disposed in the order the library asks for.
 	private sealed class Parts : IDisposable
 	{
-		private readonly SKGraphiteImageCache _images = new();
+		private readonly GfxGpuImageCache _images = new();
 
-		private Parts(WebGpuDevice device, SKGraphiteContext context)
+		private Parts(WebGpuDevice device, GfxGpuContext context)
 		{
 			Device = device;
 			Context = context;
@@ -175,9 +175,9 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 
 		internal WebGpuDevice Device { get; }
 
-		internal SKGraphiteContext Context { get; }
+		internal GfxGpuContext Context { get; }
 
-		internal SKGraphiteRecorder Recorder { get; }
+		internal GfxGpuRecorder Recorder { get; }
 
 		internal static Parts? TryCreate(bool sixteenBitTextures, bool hardware, out string? reason)
 		{
@@ -196,19 +196,19 @@ internal sealed class TestGraphiteHead : IHeadGraphiteDevice, IDisposable
 				return null;
 			}
 
-			using var backend = new SKGraphiteDawnBackendContext
+			using var backend = new GfxWebGpuBackendContext
 			{
-				WgpuInstance = device.Instance.Handle,
-				WgpuDevice = device.Device.Handle,
-				WgpuQueue = device.Queue.Handle,
+				Instance = device.Instance.Handle,
+				Device = device.Device.Handle,
+				Queue = device.Queue.Handle,
 			};
-			if (SKGraphiteContext.CreateDawn(backend) is { } context)
+			if (GfxGpuContext.CreateWebGpu(backend) is { } context)
 			{
 				return new Parts(device, context);
 			}
 
 			device.Dispose();
-			reason = "SKGraphiteContext.CreateDawn returned null";
+			reason = "GfxGpuContext.CreateWebGpu returned null";
 			return null;
 		}
 

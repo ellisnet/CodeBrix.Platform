@@ -68,7 +68,7 @@ public class SvgProviderCssTests
 		//Assert
 		//The SVG default for "color" is black, so an untinted themed icon is a black icon.
 		loaded.Should().BeTrue();
-		PixelAtCentre(provider).Should().Be(new SKColor(0x00, 0x00, 0x00, 0xFF));
+		PixelAtCentre(provider).Should().Be(new GfxColor(0x00, 0x00, 0x00, 0xFF));
 	}
 
 	[Fact]
@@ -86,7 +86,7 @@ public class SvgProviderCssTests
 		//The whole point of the icon design: the file is untouched on disk and comes out in the
 		//application's colour, because the stylesheet reached the parser.
 		loaded.Should().BeTrue();
-		PixelAtCentre(provider).Should().Be(new SKColor(0x22, 0x66, 0xDD, 0xFF));
+		PixelAtCentre(provider).Should().Be(new GfxColor(0x22, 0x66, 0xDD, 0xFF));
 	}
 
 	[Fact]
@@ -103,7 +103,7 @@ public class SvgProviderCssTests
 		//Assert
 		//CurrentColorOnly is a promise not to touch a colour the artwork states outright - which is
 		//what makes it safe to switch on for a whole bar of mixed icons.
-		PixelAtCentre(provider).Should().Be(new SKColor(0x00, 0x00, 0x00, 0xFF));
+		PixelAtCentre(provider).Should().Be(new GfxColor(0x00, 0x00, 0x00, 0xFF));
 	}
 
 	[Fact]
@@ -118,7 +118,7 @@ public class SvgProviderCssTests
 		await provider.TryLoadSvgDataAsync(IconFixtures.Bytes(IconFixtures.MonochromeSvg));
 
 		//Assert
-		PixelAtCentre(provider).Should().Be(new SKColor(0x22, 0x66, 0xDD, 0xFF));
+		PixelAtCentre(provider).Should().Be(new GfxColor(0x22, 0x66, 0xDD, 0xFF));
 	}
 
 	[Fact]
@@ -178,12 +178,12 @@ public class SvgProviderCssTests
 			TintMode = mode,
 		}.TintCss!;
 
-	private static SKColor PixelAtCentre(SvgProvider provider)
+	private static GfxColor PixelAtCentre(SvgProvider provider)
 	{
-		var picture = (SKPicture)provider.TryGetLoadedDataAsPictureAsync()!;
-		using var bitmap = new SKBitmap(24, 24);
-		using var canvas = new SKCanvas(bitmap);
-		canvas.Clear(SKColors.Transparent);
+		var picture = (GfxPicture)provider.TryGetLoadedDataAsPictureAsync()!;
+		using var bitmap = new GfxBitmap(24, 24);
+		using var canvas = new GfxCanvas(bitmap);
+		canvas.Clear(GfxColors.Transparent);
 		canvas.DrawPicture(picture);
 		return bitmap.GetPixel(12, 12);
 	}

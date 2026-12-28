@@ -14,11 +14,11 @@ internal static class Screenshots
     // The renderer's premultiplied BGRA pixels as a PNG.
     internal static byte[] Encode(byte[] pixels, int width, int height)
     {
-        var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        using var bitmap = new SKBitmap(info);
+        var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+        using var bitmap = new GfxBitmap(info);
         System.Runtime.InteropServices.Marshal.Copy(pixels, 0, bitmap.GetPixels(), pixels.Length);
-        using var image = SKImage.FromBitmap(bitmap);
-        using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var image = GfxImage.FromBitmap(bitmap);
+        using var png = image.Encode(GfxEncodedImageFormat.Png, 100);
         return png.ToArray();
     }
 

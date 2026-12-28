@@ -21,7 +21,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Highlighting;
 //the brush instance is simply never mutated. SystemColorHighlightingBrush no longer reflects over
 //the WPF System.Windows.SystemColors class; it resolves the color name from a fixed internal table
 //of common system-color names instead (this framework has no live system-color broker).
-//WPE1 C8 (the adapters form, decision D-M4): the built-in brushes STORE a neutral colour (SKColor)
+//WPE1 C8 (the adapters form, decision D-M4): the built-in brushes STORE a neutral colour (GfxColor)
 //and create their XAML brush on first GetBrush; GetColorValue (internal) is the neutral read the
 //highlighting engine and a CodeBrix.Mobile editor use. The public members are unchanged adapters.
 
@@ -54,25 +54,25 @@ public abstract class HighlightingBrush
 	}
 
 	/// <summary>
-	/// The neutral colour of the brush (WPE1 C8): what <see cref="GetColor"/> returns for a null context, as an
-	/// <see cref="SKColor"/>. The built-in brushes answer from their neutral storage, with no XAML type involved; any
+	/// The neutral colour of the brush (WPE1 C8): what <see cref="GetColor"/> returns for a null context, as a
+	/// <see cref="GfxColor"/>. The built-in brushes answer from their neutral storage, with no XAML type involved; any
 	/// other brush answers through its <see cref="GetColor"/> (and so needs the XAML object model).
 	/// </summary>
 	/// <returns>The colour, or null when the brush has no single colour.</returns>
-	internal virtual SKColor? GetColorValue() => GetColorValueThroughXaml();
+	internal virtual GfxColor? GetColorValue() => GetColorValueThroughXaml();
 
 	[MethodImpl(MethodImplOptions.NoInlining)] //keeps the WinRT Color out of callers that never get here
-	SKColor? GetColorValueThroughXaml()
+	GfxColor? GetColorValueThroughXaml()
 	{
 		Color? color = GetColor(null);
-		return color is { } c ? new SKColor(c.R, c.G, c.B, c.A) : null;
+		return color is { } c ? new GfxColor(c.R, c.G, c.B, c.A) : null;
 	}
 
 	/// <summary>The WinRT colour of a neutral colour (the XAML-side adapters).</summary>
-	internal static Color ToWinRTColor(SKColor color) => Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
+	internal static Color ToWinRTColor(GfxColor color) => Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
 
 	/// <summary>The neutral colour of a WinRT colour (the XAML-side adapters).</summary>
-	internal static SKColor ToSKColor(Color color) => new SKColor(color.R, color.G, color.B, color.A);
+	internal static GfxColor ToGfxColor(Color color) => new GfxColor(color.R, color.G, color.B, color.A);
 }
 
 /// <summary>
@@ -81,18 +81,18 @@ public abstract class HighlightingBrush
 public sealed class SimpleHighlightingBrush : HighlightingBrush
 {
 	//The neutral storage (WPE1 C8); the SolidColorBrush is created on the first GetBrush and then always returned.
-	readonly SKColor color;
+	readonly GfxColor color;
 	object? brush;
 
 	/// <summary>
 	/// Creates a new HighlightingBrush with the specified color.
 	/// </summary>
-	public SimpleHighlightingBrush(Color color) : this(ToSKColor(color))
+	public SimpleHighlightingBrush(Color color) : this(ToGfxColor(color))
 	{
 	}
 
 	/// <summary>Creates a brush of a neutral colour (the highlighting engine's constructor: xshd loading).</summary>
-	internal SimpleHighlightingBrush(SKColor color)
+	internal SimpleHighlightingBrush(GfxColor color)
 	{
 		this.color = color;
 	}
@@ -112,7 +112,7 @@ public sealed class SimpleHighlightingBrush : HighlightingBrush
 	}
 
 	/// <inheritdoc/>
-	internal override SKColor? GetColorValue() => color;
+	internal override GfxColor? GetColorValue() => color;
 
 	/// <inheritdoc/>
 	public override string ToString()
@@ -137,7 +137,7 @@ public sealed class SimpleHighlightingBrush : HighlightingBrush
 	/// <inheritdoc/>
 	public override int GetHashCode()
 	{
-		//Windows.UI.Color's hash: the packed ARGB value, which is exactly what SKColor holds
+		//Windows.UI.Color's hash: the packed ARGB value, which is exactly what GfxColor holds
 		return unchecked((int)(uint)color);
 	}
 }
@@ -153,19 +153,19 @@ sealed class SystemColorHighlightingBrush : HighlightingBrush
 	//default values). No built-in highlighting definition references a system color; this type only
 	//serves user-supplied definitions that use the "SystemColors.<Name>" syntax.
 	//(Neutral colours since WPE1 C8: the table is read by the highlighting engine with no XAML type involved.)
-	static readonly Dictionary<string, SKColor> knownColors = new Dictionary<string, SKColor>(StringComparer.Ordinal) {
-		{ "ActiveCaptionText", new SKColor(0x00, 0x00, 0x00, 0xFF) },
-		{ "Control", new SKColor(0xF0, 0xF0, 0xF0, 0xFF) },
-		{ "ControlText", new SKColor(0x00, 0x00, 0x00, 0xFF) },
-		{ "GrayText", new SKColor(0x6D, 0x6D, 0x6D, 0xFF) },
-		{ "Highlight", new SKColor(0x00, 0x78, 0xD7, 0xFF) },
-		{ "HighlightText", new SKColor(0xFF, 0xFF, 0xFF, 0xFF) },
-		{ "Info", new SKColor(0xFF, 0xFF, 0xE1, 0xFF) },
-		{ "InfoText", new SKColor(0x00, 0x00, 0x00, 0xFF) },
-		{ "Menu", new SKColor(0xF0, 0xF0, 0xF0, 0xFF) },
-		{ "MenuText", new SKColor(0x00, 0x00, 0x00, 0xFF) },
-		{ "Window", new SKColor(0xFF, 0xFF, 0xFF, 0xFF) },
-		{ "WindowText", new SKColor(0x00, 0x00, 0x00, 0xFF) },
+	static readonly Dictionary<string, GfxColor> knownColors = new Dictionary<string, GfxColor>(StringComparer.Ordinal) {
+		{ "ActiveCaptionText", new GfxColor(0x00, 0x00, 0x00, 0xFF) },
+		{ "Control", new GfxColor(0xF0, 0xF0, 0xF0, 0xFF) },
+		{ "ControlText", new GfxColor(0x00, 0x00, 0x00, 0xFF) },
+		{ "GrayText", new GfxColor(0x6D, 0x6D, 0x6D, 0xFF) },
+		{ "Highlight", new GfxColor(0x00, 0x78, 0xD7, 0xFF) },
+		{ "HighlightText", new GfxColor(0xFF, 0xFF, 0xFF, 0xFF) },
+		{ "Info", new GfxColor(0xFF, 0xFF, 0xE1, 0xFF) },
+		{ "InfoText", new GfxColor(0x00, 0x00, 0x00, 0xFF) },
+		{ "Menu", new GfxColor(0xF0, 0xF0, 0xF0, 0xFF) },
+		{ "MenuText", new GfxColor(0x00, 0x00, 0x00, 0xFF) },
+		{ "Window", new GfxColor(0xFF, 0xFF, 0xFF, 0xFF) },
+		{ "WindowText", new GfxColor(0x00, 0x00, 0x00, 0xFF) },
 	};
 
 	readonly string name;
@@ -194,7 +194,7 @@ sealed class SystemColorHighlightingBrush : HighlightingBrush
 		return (Brush)(brush ??= new SolidColorBrush(ToWinRTColor(knownColors[name])));
 	}
 
-	internal override SKColor? GetColorValue() => knownColors[name];
+	internal override GfxColor? GetColorValue() => knownColors[name];
 
 	public override string ToString()
 	{

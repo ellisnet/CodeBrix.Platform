@@ -13,9 +13,9 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 //was previously: ICSharpCode.AvalonEdit/Rendering/BackgroundGeometryBuilder.cs in the AvalonEdit
 //repo (MIT). The output changed with the drawing stack: instead of a WPF PathGeometry, the builder
 //produces the rectangle list (CreateRectangles) and an optional rounded outline path (CreatePath,
-//an SKPath) that consumers fill or stroke with an SKPaint. The rounded outline is the same shape
+//a GfxPath) that consumers fill or stroke with a GfxPaint. The rounded outline is the same shape
 //upstream assembled by inserting WPF path segments; it is re-expressed as a forward walk (down the
-//right side, across the bottom, up the left side) because an SKPath is append-only. Per-row text
+//right side, across the bottom, up the left side) because a GfxPath is append-only. Per-row text
 //bounds now come from the visual line's single engine layout (GetSelectionRects over the layout
 //range); wrapped rows no longer exclude the whitespace hidden by the wrap, so a selection may
 //extend over it at a wrap boundary.
@@ -28,9 +28,9 @@ public sealed class BackgroundGeometryBuilder
 {
 	double cornerRadius;
 
-	readonly List<SKRect> rectangles = new();
-	readonly List<List<SKRect>> figures = new();
-	List<SKRect>? figure;
+	readonly List<GfxRect> rectangles = new();
+	readonly List<List<GfxRect>> figures = new();
+	List<GfxRect>? figure;
 	double lastBottom;
 
 	/// <summary>
@@ -239,7 +239,7 @@ public sealed class BackgroundGeometryBuilder
 					visualLine.GetLayoutIndex(segmentEndVCInLine), layoutStart, line.LayoutStart + line.LayoutLength);
 				if (layoutEnd > layoutStart)
 				{
-					foreach (SKRect b in layout.GetSelectionRects(layoutStart, layoutEnd - layoutStart))
+					foreach (GfxRect b in layout.GetSelectionRects(layoutStart, layoutEnd - layoutStart))
 					{
 						double mid = (b.Top + b.Bottom) / 2;
 						if (mid < line.Top || mid >= line.Top + line.Height)
@@ -337,8 +337,8 @@ public sealed class BackgroundGeometryBuilder
 		{
 			CloseFigure();
 		}
-		figure ??= new List<SKRect>();
-		var rect = new SKRect((float)left, (float)top, (float)right, (float)bottom);
+		figure ??= new List<GfxRect>();
+		var rect = new GfxRect((float)left, (float)top, (float)right, (float)bottom);
 		figure.Add(rect);
 		rectangles.Add(rect);
 		this.lastBottom = bottom;
@@ -359,11 +359,11 @@ public sealed class BackgroundGeometryBuilder
 
 	/// <summary>
 	/// Gets the rectangles added so far, aligned according to <see cref="AlignToWholePixels"/>.
-	/// Fill them with an SKPaint to paint square-cornered backgrounds.
+	/// Fill them with a GfxPaint to paint square-cornered backgrounds.
 	/// </summary>
-	public IReadOnlyList<SKRect> CreateRectangles()
+	public IReadOnlyList<GfxRect> CreateRectangles()
 	{
-		return new List<SKRect>(rectangles);
+		return new List<GfxRect>(rectangles);
 	}
 
 	/// <summary>
@@ -371,27 +371,27 @@ public sealed class BackgroundGeometryBuilder
 	/// rectangles, with corners rounded by <see cref="CornerRadius"/>.
 	/// Returns null when the geometry is empty. The caller owns the path and must dispose it.
 	/// </summary>
-	public SKPath? CreatePath()
+	public GfxPath? CreatePath()
 	{
 		CloseFigure();
 		if (figures.Count == 0)
 			return null;
 		//was previously: appended directly to an SKPath; SkiaSharp 4 obsoleted the mutable
 		//SKPath surface, so the contours are assembled in an SKPathBuilder and detached.
-		using var path = new SKPathBuilder();
-		foreach (List<SKRect> f in figures)
+		using var path = new GfxPathBuilder();
+		foreach (List<GfxRect> f in figures)
 		{
 			AddFigureToPath(path, f);
 		}
 		return path.Detach();
 	}
 
-	void AddFigureToPath(SKPathBuilder path, List<SKRect> rects)
+	void AddFigureToPath(GfxPathBuilder path, List<GfxRect> rects)
 	{
 		double cr = cornerRadius;
 		int n = rects.Count;
-		SKRect r0 = rects[0];
-		SKRect rn = rects[n - 1];
+		GfxRect r0 = rects[0];
+		GfxRect rn = rects[n - 1];
 
 		path.MoveTo(r0.Left, (float)(r0.Top + cr));
 		// top edge
@@ -404,11 +404,11 @@ public sealed class BackgroundGeometryBuilder
 		// right side, downwards
 		for (int i = 0; i < n; i++)
 		{
-			SKRect r = rects[i];
+			GfxRect r = rects[i];
 			path.LineTo(r.Right, (float)(r.Bottom - cr));
 			if (i < n - 1)
 			{
-				SKRect next = rects[i + 1];
+				GfxRect next = rects[i + 1];
 				if (!((double)next.Right).IsClose(r.Right))
 				{
 					double crS = next.Right < r.Right ? -cr : cr;
@@ -429,9 +429,9 @@ public sealed class BackgroundGeometryBuilder
 		// left side, upwards
 		for (int i = n - 1; i >= 1; i--)
 		{
-			SKRect r = rects[i];
+			GfxRect r = rects[i];
 			path.LineTo(r.Left, (float)(r.Top + cr));
-			SKRect upper = rects[i - 1];
+			GfxRect upper = rects[i - 1];
 			if (!((double)upper.Left).IsClose(r.Left))
 			{
 				double crS = r.Left < upper.Left ? cr : -cr;
@@ -444,17 +444,17 @@ public sealed class BackgroundGeometryBuilder
 		path.Close();
 	}
 
-	void ArcTo(SKPathBuilder path, float x, float y, bool clockwise)
+	void ArcTo(GfxPathBuilder path, float x, float y, bool clockwise)
 	{
 		float r = (float)cornerRadius;
 		if (r > 0)
 		{
 			path.ArcTo(
-				new SKPoint(r, r),
+				new GfxPoint(r, r),
 				0,
-				SKPathArcSize.Small,
-				clockwise ? SKPathDirection.Clockwise : SKPathDirection.CounterClockwise,
-				new SKPoint(x, y));
+				GfxPathArcSize.Small,
+				clockwise ? GfxPathDirection.Clockwise : GfxPathDirection.CounterClockwise,
+				new GfxPoint(x, y));
 		}
 		else
 		{

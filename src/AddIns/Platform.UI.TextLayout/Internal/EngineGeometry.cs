@@ -20,7 +20,7 @@ internal static class EngineGeometry
 	/// <returns>The rectangle by its edges.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">The rectangle has a negative size and the application disallows
 	/// that (FoundationFeatureConfiguration.Rect.AllowNegativeWidthHeight is false).</exception>
-	internal static SKRect ToSKRect(EngineRect rect)
+	internal static GfxRect ToGfxRect(EngineRect rect)
 	{
 		if (!CodeBrix.Platform.FoundationFeatureConfiguration.Rect.AllowNegativeWidthHeight
 			&& ((float)rect.Width < 0 || (float)rect.Height < 0))
@@ -29,6 +29,6 @@ internal static class EngineGeometry
 			throw new ArgumentOutOfRangeException("width", NegativeErrorMessage);
 		}
 
-		return new SKRect((float)rect.Left, (float)rect.Top, (float)rect.Right, (float)rect.Bottom);
+		return new GfxRect((float)rect.Left, (float)rect.Top, (float)rect.Right, (float)rect.Bottom);
 	}
 }

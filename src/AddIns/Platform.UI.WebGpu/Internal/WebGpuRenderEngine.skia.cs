@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.WebGpu.Internal;
 /// <summary>
 /// What the render engine tells its owner (the <see cref="WebGpuRenderView"/>, or a test double). Every callback runs
 /// on the thread that caused it - the frame's thread, or the user-interface thread for <c>Detach</c> - with the
-/// engine's frame gate held.
+/// engine's frame gate held (except <see cref="OnDeviceGone"/>).
 /// </summary>
 internal interface IWebGpuRenderEngineHost
 {
@@ -35,7 +35,7 @@ internal interface IWebGpuRenderEngineHost
 
 	/// <summary>A finished frame's picture: show it (ownership transfers).</summary>
 	/// <param name="frame">The picture.</param>
-	void Present(SKImage frame);
+	void Present(GfxImage frame);
 
 	/// <summary>
 	/// A direct render path published a GPU-resident frame: show what <paramref name="source"/> holds from now on
@@ -46,6 +46,12 @@ internal interface IWebGpuRenderEngineHost
 
 	/// <summary>Drop the picture on screen - before the bitmaps behind it are released.</summary>
 	void ClearPresented();
+
+	/// <summary>
+	/// The view's own device was lost just now. The one callback outside the frame gate: on any thread, while WebGPU holds
+	/// locks of its own, so it only asks for a paint (which asks <see cref="WebGpuRenderEngine.TryRequestFrameAfterLoss"/>).
+	/// </summary>
+	void OnDeviceGone();
 }
 
 /// <summary>
@@ -67,8 +73,14 @@ internal interface IWebGpuRenderEngineHost
 /// <see cref="Detach"/> (Unloaded, NOT disposal), after DeviceLost has told the renderer to release its resources; and
 /// it is re-created by the first frame after the next Attach. A new pixel size is a new target at the next frame. A
 /// device that cannot be created (no adapter, or a launch that says there is none) is reported once and not retried
-/// until the next Attach. Errors the OWNED device reports through its uncaptured-error callback mean its state can no
-/// longer be trusted: DeviceLost, one log line, and a fresh device on the next frame.
+/// until the next Attach. Errors the OWNED device reports through its uncaptured-error callback, and its loss (whoever
+/// caused it), mean its state can no longer be trusted: DeviceLost, one log line, and a fresh device on the next frame.
+/// </para>
+/// <para>
+/// <b>The frame after a loss.</b> The Continuous driver brings that next frame anyway. Under OnDemand the view asks for it:
+/// its paint - so only a view that is loaded and visible - calls <see cref="TryRequestFrameAfterLoss"/>, and
+/// that one frame replaces the lost device before it renders. A device lost again before a frame was finished is not
+/// followed by another such frame, so a renderer that loses every device does not make the view replace devices for ever.
 /// </para>
 /// </remarks>
 internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTextureTarget
@@ -86,7 +98,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private IHeadGraphiteDevice? _awaitedHead;   // the head whose device went away while the view ran on it
 	private volatile bool _isLive;
 	private long _pixelSize;        // width << 32 | height, written by the UI thread, read by the frame's thread
-	private long _clearColor;       // premultiplied BGRA as SKColor bits, the same
+	private long _clearColor;       // premultiplied BGRA as GfxColor bits, the same
 	private WebGpuPresenter? _presenter;
 	private volatile WebGpuRenderPath _path;
 	private bool _unavailableLatched;
@@ -107,6 +119,9 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private volatile bool _requireOwnedDevice;
 	private int _settingsChanged;   // DeviceSettingChange bits, set by the UI thread, taken by the frame's thread
 	private volatile WebGpuDeviceInfo? _deviceInfo;
+	private volatile bool _frameOwed;           // a loss took the picture away and no frame was opened since
+	private volatile bool _recoveryRequested;   // the next frame replaces a lost device before it renders
+	private volatile bool _isRecovering;        // since such a frame was opened, no frame ended on a sound device
 
 	[Flags]
 	private enum DeviceSettingChange
@@ -132,7 +147,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		_createDevice = createDevice ?? WebGpuViewDevice.CreateOwned;
 		Frame = new WebGpuFrame(this);
 		_handoff = new WebGpuHandoffBlock(this);
-		ClearColor = SKColors.Black;
+		ClearColor = GfxColors.Black;
 	}
 
 	/// <summary>The one frame object, reused for every frame.</summary>
@@ -201,9 +216,9 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private void MarkChanged(DeviceSettingChange change) => Interlocked.Or(ref _settingsChanged, (int)change);
 
 	/// <summary>The colour every frame's texture is cleared to before the renderer draws (unpremultiplied).</summary>
-	internal SKColor ClearColor
+	internal GfxColor ClearColor
 	{
-		get => (SKColor)(uint)Interlocked.Read(ref _clearColor);
+		get => (GfxColor)(uint)Interlocked.Read(ref _clearColor);
 		set => Interlocked.Exchange(ref _clearColor, (uint)value);
 	}
 
@@ -240,6 +255,9 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			_unavailableLatched = false;
 			_creationFailed = false;
 			_directFailed = false;
+			_frameOwed = false;
+			_recoveryRequested = false;
+			_isRecovering = false;
 			_attachTimestamp = Stopwatch.GetTimestamp();
 			_isLive = true;
 		}
@@ -378,6 +396,11 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 			{
 				LoseDevice("The WebGPU device reported an error and was replaced: " + errors);
 			}
+
+			if (!presenter.Device.IsLost)
+			{
+				_isRecovering = false;
+			}
 		}
 		finally
 		{
@@ -448,6 +471,23 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		}
 	}
 
+	/// <summary>
+	/// Whether one frame should be run because the device is gone: true after a loss that took the picture away or that no
+	/// frame has met yet. The frame opened next then replaces a lost device BEFORE it renders. The view asks at every paint
+	/// under the OnDemand driver, whose next frame may otherwise never come. Any thread.
+	/// </summary>
+	/// <returns>True when a frame should be requested (again true until that frame is opened).</returns>
+	internal bool TryRequestFrameAfterLoss()
+	{
+		if (!_isLive || _isRecovering || !(_frameOwed || Volatile.Read(ref _presenter) is { DeviceGone: true }))
+		{
+			return false;
+		}
+
+		_recoveryRequested = true;
+		return true;
+	}
+
 	// Frame gate held. Everything that has to happen before a frame can be recorded.
 	private WebGpuFrameOutcome Open()
 	{
@@ -463,6 +503,17 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 		}
 
 		ApplyDeviceSettingChanges();
+
+		_frameOwed = false;
+		if (_recoveryRequested)
+		{
+			_recoveryRequested = false;
+			_isRecovering = true;
+			if (_presenter is { Device.IsLost: true } lost)
+			{
+				LoseDevice("The WebGPU device reported an error and was replaced: " + lost.TakeErrors());
+			}
+		}
 
 		if (_presenter?.FailureReason is { } failure)
 		{
@@ -688,6 +739,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	{
 		var device = presenter.Device;
 		var path = presenter.Path;
+		device.Lost = _host.OnDeviceGone;
 		Volatile.Write(ref _presenter, presenter);
 		_frameIndex = 0;
 		CodebrixDeviceHandoff.Fill(this, _handoff.Device);
@@ -821,6 +873,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	private void LoseDevice(string reason)
 	{
 		_devicesLost++;
+		_frameOwed = _presenter is { Device.IsLost: true } && !_isRecovering;
 		if (this.Log().IsEnabled(_devicesLost == 1 ? LogLevel.Warning : LogLevel.Debug))
 		{
 			if (_devicesLost == 1)
@@ -892,7 +945,7 @@ internal sealed unsafe class WebGpuRenderEngine : IWebGpuDeviceSource, IWebGpuTe
 	}
 
 	// Every frame starts cleared: one render pass with LoadOp.Clear, ended at once. Premultiplied, like the texture.
-	private static void RecordClear(CommandEncoder encoder, TextureView view, SKColor color)
+	private static void RecordClear(CommandEncoder encoder, TextureView view, GfxColor color)
 	{
 		var alpha = color.Alpha / 255.0;
 		var attachment = new RenderPassColorAttachment

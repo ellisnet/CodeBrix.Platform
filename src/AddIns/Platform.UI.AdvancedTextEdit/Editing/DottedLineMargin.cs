@@ -85,12 +85,12 @@ internal sealed partial class DottedLineMarginElement : Panel
 		return finalSize;
 	}
 
-	void RenderCanvasPaint(SKCanvas canvas, SKSize size)
+	void RenderCanvasPaint(GfxCanvas canvas, GfxSize size)
 	{
-		SKColor? color = VisualLineElementTextRunProperties.GetSolidColor(stroke);
+		GfxColor? color = VisualLineElementTextRunProperties.GetSolidColor(stroke);
 		if (color == null)
 			return;
-		using var paint = new SKPaint { Color = color.Value, IsAntialias = true, Style = SKPaintStyle.Fill };
+		using var paint = new GfxPaint { Color = color.Value, IsAntialias = true, Style = GfxPaintStyle.Fill };
 		float x = size.Width / 2;
 		for (float y = 0.5f; y < size.Height; y += 2f)
 		{

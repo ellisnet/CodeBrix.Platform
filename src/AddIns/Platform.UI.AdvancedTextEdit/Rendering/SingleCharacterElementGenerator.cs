@@ -117,10 +117,10 @@ internal sealed class SingleCharacterElementGenerator : VisualLineElementGenerat
 		}
 	}
 
-	static SKColor GetNonPrintableColor(ITextRunConstructionContext context)
+	static GfxColor GetNonPrintableColor(ITextRunConstructionContext context)
 	{
 		return VisualLineElementTextRunProperties.GetSolidColor(context.TextView.NonPrintableCharacterBrush)
-			?? new SKColor(128, 128, 128, 200);
+			?? new GfxColor(128, 128, 128, 200);
 	}
 
 	sealed class SpaceTextElement : FormattedTextElement
@@ -177,7 +177,7 @@ internal sealed class SingleCharacterElementGenerator : VisualLineElementGenerat
 			int indentationSize = Math.Max(1, context.TextView.Options.IndentationSize);
 			int n = indentationSize - (layoutText.Length % indentationSize);
 			string text;
-			SKColor? color = null;
+			GfxColor? color = null;
 			if (showTabMarker)
 			{
 				// The no-break padding keeps the engine from wrapping inside the expanded tab.
@@ -222,7 +222,7 @@ internal sealed class SingleCharacterElementGenerator : VisualLineElementGenerat
 			if (context == null)
 				throw new ArgumentNullException(nameof(context));
 			layoutText.Append(Text);
-			return CreateTextRunDescriptor(Text, SKColors.White);
+			return CreateTextRunDescriptor(Text, GfxColors.White);
 		}
 	}
 }

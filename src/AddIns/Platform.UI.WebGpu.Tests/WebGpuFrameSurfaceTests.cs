@@ -16,18 +16,18 @@ public class WebGpuFrameSurfaceTests
 {
 	private static readonly Size Area = new(100, 80);
 
-	private static SKImage SolidImage(int width, int height, SKColor color)
+	private static GfxImage SolidImage(int width, int height, GfxColor color)
 	{
-		using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+		using var bitmap = new GfxBitmap(new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
 		bitmap.Erase(color);
 		bitmap.SetImmutable();
-		return SKImage.FromBitmap(bitmap);
+		return GfxImage.FromBitmap(bitmap);
 	}
 
-	private static SKBitmap Paint(WebGpuFrameSurface surface, SKColor background)
+	private static GfxBitmap Paint(WebGpuFrameSurface surface, GfxColor background)
 	{
-		var bitmap = new SKBitmap(new SKImageInfo((int)Area.Width, (int)Area.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
-		using var canvas = new SKCanvas(bitmap);
+		var bitmap = new GfxBitmap(new GfxImageInfo((int)Area.Width, (int)Area.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+		using var canvas = new GfxCanvas(bitmap);
 		canvas.Clear(background);
 		surface.Paint(canvas, Area);
 		canvas.Flush();
@@ -41,10 +41,10 @@ public class WebGpuFrameSurfaceTests
 		var surface = new WebGpuFrameSurface(() => { }, null);
 
 		//Act
-		using var painted = Paint(surface, SKColors.Blue);
+		using var painted = Paint(surface, GfxColors.Blue);
 
 		//Assert
-		painted.GetPixel(50, 40).Should().Be(SKColors.Blue);
+		painted.GetPixel(50, 40).Should().Be(GfxColors.Blue);
 	}
 
 	[Fact]
@@ -52,13 +52,13 @@ public class WebGpuFrameSurfaceTests
 	{
 		//Arrange
 		var surface = new WebGpuFrameSurface(() => { }, null);
-		surface.Present(SolidImage(100, 80, SKColors.Transparent));
+		surface.Present(SolidImage(100, 80, GfxColors.Transparent));
 
 		//Act
-		using var painted = Paint(surface, SKColors.Blue);
+		using var painted = Paint(surface, GfxColors.Blue);
 
 		//Assert
-		painted.GetPixel(50, 40).Should().Be(SKColors.Blue);
+		painted.GetPixel(50, 40).Should().Be(GfxColors.Blue);
 	}
 
 	[Fact]
@@ -66,14 +66,14 @@ public class WebGpuFrameSurfaceTests
 	{
 		//Arrange
 		var surface = new WebGpuFrameSurface(() => { }, null);
-		surface.Present(SolidImage(100, 80, SKColors.Red));
+		surface.Present(SolidImage(100, 80, GfxColors.Red));
 
 		//Act
-		using var painted = Paint(surface, SKColors.Blue);
+		using var painted = Paint(surface, GfxColors.Blue);
 
 		//Assert
-		painted.GetPixel(0, 0).Should().Be(SKColors.Red);
-		painted.GetPixel(99, 79).Should().Be(SKColors.Red);
+		painted.GetPixel(0, 0).Should().Be(GfxColors.Red);
+		painted.GetPixel(99, 79).Should().Be(GfxColors.Red);
 	}
 
 	[Fact]
@@ -84,17 +84,17 @@ public class WebGpuFrameSurfaceTests
 		var surface = new WebGpuFrameSurface(() => { }, (canvas, size) =>
 		{
 			order.Add($"overlay {size.Width}x{size.Height}");
-			using var paint = new SKPaint { Color = SKColors.Lime };
-			canvas.DrawRect(new SKRect(10, 10, 30, 30), paint);
+			using var paint = new GfxPaint { Color = GfxColors.Lime };
+			canvas.DrawRect(new GfxRect(10, 10, 30, 30), paint);
 		});
-		surface.Present(SolidImage(100, 80, SKColors.Red));
+		surface.Present(SolidImage(100, 80, GfxColors.Red));
 
 		//Act
-		using var painted = Paint(surface, SKColors.Blue);
+		using var painted = Paint(surface, GfxColors.Blue);
 
 		//Assert
-		painted.GetPixel(20, 20).Should().Be(SKColors.Lime);
-		painted.GetPixel(60, 60).Should().Be(SKColors.Red);
+		painted.GetPixel(20, 20).Should().Be(GfxColors.Lime);
+		painted.GetPixel(60, 60).Should().Be(GfxColors.Red);
 		order.Should().ContainSingle().Which.Should().Be("overlay 100x80");
 	}
 
@@ -106,7 +106,7 @@ public class WebGpuFrameSurfaceTests
 		var surface = new WebGpuFrameSurface(() => { }, (_, _) => calls++);
 
 		//Act
-		using var painted = Paint(surface, SKColors.Blue);
+		using var painted = Paint(surface, GfxColors.Blue);
 
 		//Assert
 		calls.Should().Be(1);
@@ -116,16 +116,16 @@ public class WebGpuFrameSurfaceTests
 	public void the_overlay_is_clipped_to_the_area()
 	{
 		//Arrange
-		var surface = new WebGpuFrameSurface(() => { }, (canvas, _) => canvas.Clear(SKColors.Lime));
-		var bitmap = new SKBitmap(new SKImageInfo(200, 200, SKColorType.Bgra8888, SKAlphaType.Premul));
-		using var canvas = new SKCanvas(bitmap);
-		canvas.Clear(SKColors.Blue);
+		var surface = new WebGpuFrameSurface(() => { }, (canvas, _) => canvas.Clear(GfxColors.Lime));
+		var bitmap = new GfxBitmap(new GfxImageInfo(200, 200, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+		using var canvas = new GfxCanvas(bitmap);
+		canvas.Clear(GfxColors.Blue);
 
 		//Act
 		surface.Paint(canvas, Area);
 
 		//Assert
-		bitmap.GetPixel(150, 150).Should().Be(SKColors.Blue);
+		bitmap.GetPixel(150, 150).Should().Be(GfxColors.Blue);
 		bitmap.Dispose();
 	}
 
@@ -137,9 +137,9 @@ public class WebGpuFrameSurfaceTests
 		var surface = new WebGpuFrameSurface(() => repaints++, null);
 
 		//Act
-		surface.Present(SolidImage(4, 4, SKColors.Red));
+		surface.Present(SolidImage(4, 4, GfxColors.Red));
 		surface.IsResizing = true;
-		surface.Present(SolidImage(4, 4, SKColors.Red));
+		surface.Present(SolidImage(4, 4, GfxColors.Red));
 
 		//Assert
 		repaints.Should().Be(1);
@@ -152,7 +152,7 @@ public class WebGpuFrameSurfaceTests
 		//Arrange
 		var repaints = 0;
 		var surface = new WebGpuFrameSurface(() => repaints++, null);
-		surface.Present(SolidImage(4, 4, SKColors.Red));
+		surface.Present(SolidImage(4, 4, GfxColors.Red));
 
 		//Act
 		surface.ClearFrame();
@@ -168,7 +168,7 @@ public class WebGpuFrameSurfaceTests
 	{
 		//Arrange
 		var surface = new WebGpuFrameSurface(() => { }, null);
-		surface.Present(SolidImage(4, 4, SKColors.Red));
+		surface.Present(SolidImage(4, 4, GfxColors.Red));
 
 		//Act
 		using var capture = surface.CaptureFrame();
@@ -176,8 +176,8 @@ public class WebGpuFrameSurfaceTests
 
 		//Assert
 		capture.Should().NotBeNull();
-		using var bitmap = SKBitmap.FromImage(capture!);
-		bitmap.GetPixel(1, 1).Should().Be(SKColors.Red);
+		using var bitmap = GfxBitmap.FromImage(capture!);
+		bitmap.GetPixel(1, 1).Should().Be(GfxColors.Red);
 	}
 
 	[Theory]

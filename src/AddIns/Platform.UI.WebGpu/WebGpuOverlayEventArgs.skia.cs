@@ -15,8 +15,8 @@ public sealed class WebGpuOverlayEventArgs : EventArgs
 	}
 
 	/// <summary>The canvas, clipped to the view, in the view's effective-pixel coordinates. Valid only for the call.</summary>
-	public SKCanvas Canvas { get; internal set; }
+	public GfxCanvas Canvas { get; internal set; }
 
 	/// <summary>The view's size in effective pixels.</summary>
-	public SKSize Size { get; internal set; }
+	public GfxSize Size { get; internal set; }
 }

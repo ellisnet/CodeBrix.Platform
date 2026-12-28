@@ -34,7 +34,7 @@ public static partial class CanvasAssert
 	/// </summary>
 	/// <param name="region">The region to measure.</param>
 	/// <returns>The dominant colour and its share of the region.</returns>
-	public static (SKColor Color, double Share) DominantColor(Region region)
+	public static (GfxColor Color, double Share) DominantColor(Region region)
 	{
 		ArgumentNullException.ThrowIfNull(region);
 

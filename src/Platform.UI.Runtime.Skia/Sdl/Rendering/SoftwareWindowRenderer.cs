@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 /// </summary>
 internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 {
-	private SKSurface? _surface;
+	private GfxSurface? _surface;
 
 	// What _surface was made for. SDL hands out another surface (or other pixels) after the window's size changed.
 	private IntPtr _pixels;
@@ -22,13 +22,13 @@ internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 	private int _pitch;
 
 	// The pixels Skia draws into when the window surface's format is not BGRA in memory; else null.
-	private SKBitmap? _ownPixels;
+	private GfxBitmap? _ownPixels;
 
 	/// <inheritdoc />
 	public string Description { get; private set; } = "software";
 
 	/// <inheritdoc />
-	public SKPath? Render(SdlWindow window, CompositionTarget target)
+	public GfxPath? Render(SdlWindow window, CompositionTarget target)
 	{
 		var sdlSurface = SDL_GetWindowSurface(window.Handle);
 		if (sdlSurface is null)
@@ -47,7 +47,7 @@ internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 			throw new InvalidOperationException($"SDL_LockSurface failed: {SDL_GetError()}");
 		}
 
-		SKPath clip;
+		GfxPath clip;
 		var drawn = false;
 		try
 		{
@@ -81,7 +81,7 @@ internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 			else if (window.HasOwnBackground)
 			{
 				// The framework clears to transparent; the window's background goes under what it drew.
-				canvas.DrawColor(window.OpaqueBackground, SKBlendMode.DstOver);
+				canvas.DrawColor(window.OpaqueBackground, GfxBlendMode.DstOver);
 			}
 
 			if (_ownPixels is { } own
@@ -118,7 +118,7 @@ internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 		}
 
 		using var image = _surface.Snapshot();
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+		using var data = image.Encode(GfxEncodedImageFormat.Png, 100);
 		using var file = File.Create(path);
 		data.SaveTo(file);
 		return true;
@@ -154,15 +154,15 @@ internal sealed unsafe class SoftwareWindowRenderer : ISdlWindowRenderer
 
 		// Both formats are B, G, R, (X or A) in memory; the window ignores the fourth byte.
 		var direct = sdlSurface->format is SDL_PixelFormat.SDL_PIXELFORMAT_XRGB8888 or SDL_PixelFormat.SDL_PIXELFORMAT_ARGB8888;
-		var info = new SKImageInfo(_width, _height, SKColorType.Bgra8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo(_width, _height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 		if (direct)
 		{
-			_surface = SKSurface.Create(info, _pixels, _pitch);
+			_surface = GfxSurface.Create(info, _pixels, _pitch);
 		}
 		else
 		{
-			_ownPixels = new SKBitmap(info);
-			_surface = SKSurface.Create(info, _ownPixels.GetPixels(), _ownPixels.RowBytes);
+			_ownPixels = new GfxBitmap(info);
+			_surface = GfxSurface.Create(info, _ownPixels.GetPixels(), _ownPixels.RowBytes);
 		}
 
 		if (_surface is null)

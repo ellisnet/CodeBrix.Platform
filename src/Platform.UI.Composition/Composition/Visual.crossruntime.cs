@@ -32,7 +32,7 @@ public partial class Visual : global::Microsoft.UI.Composition.CompositionObject
 	internal (Matrix4x4 matrix, bool isLocalMatrixIdentity) _totalMatrix = (Matrix4x4.Identity, true);
 	internal int _framesSinceSubtreeNotChanged;
 
-	internal VisualFlags _flags = VisualFlags.MatrixDirty | VisualFlags.PaintDirty | VisualFlags.ChildrenSKPictureInvalid;
+	internal VisualFlags _flags = VisualFlags.MatrixDirty | VisualFlags.PaintDirty | VisualFlags.ChildrenGfxPictureInvalid;
 
 	private IVisualPlatform _platform = null!; // Set in InitializePartial, i.e. by the constructor.
 
@@ -208,10 +208,10 @@ public partial class Visual : global::Microsoft.UI.Composition.CompositionObject
 	internal void InvalidateParentChildrenPicture(bool includeSelf)
 	{
 		var parent = includeSelf ? this : Parent;
-		while (parent is not null && (parent._flags & VisualFlags.ChildrenSKPictureInvalid) == 0)
+		while (parent is not null && (parent._flags & VisualFlags.ChildrenGfxPictureInvalid) == 0)
 		{
 			parent._platform.DiscardChildrenCache();
-			parent._flags |= VisualFlags.ChildrenSKPictureInvalid;
+			parent._flags |= VisualFlags.ChildrenGfxPictureInvalid;
 			parent = parent.Parent;
 		}
 	}
@@ -325,7 +325,7 @@ public partial class Visual : global::Microsoft.UI.Composition.CompositionObject
 		IsNativeHostVisualInherited = 4,
 		MatrixDirty = 8,
 		PaintDirty = 16,
-		ChildrenSKPictureInvalid = 32, // some child in the subtree of this visual is dirty.
+		ChildrenGfxPictureInvalid = 32, // some child in the subtree of this visual is dirty.
 	}
 }
 #endif

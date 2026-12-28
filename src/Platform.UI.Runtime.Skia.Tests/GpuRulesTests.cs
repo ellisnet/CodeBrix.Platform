@@ -27,7 +27,7 @@ public class GpuRulesTests
 
 		//Assert
 		choice!.Value.Format.Should().Be(TextureFormat.BGRA8Unorm);
-		choice.Value.ColorType.Should().Be(SKColorType.Bgra8888);
+		choice.Value.ColorType.Should().Be(GfxColorType.Bgra8888);
 	}
 
 	[Fact]
@@ -38,7 +38,7 @@ public class GpuRulesTests
 
 		//Assert
 		choice!.Value.Format.Should().Be(TextureFormat.RGBA8Unorm);
-		choice.Value.ColorType.Should().Be(SKColorType.Rgba8888);
+		choice.Value.ColorType.Should().Be(GfxColorType.Rgba8888);
 	}
 
 	[Fact]

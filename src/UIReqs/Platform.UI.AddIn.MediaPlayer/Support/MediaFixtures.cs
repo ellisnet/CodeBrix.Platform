@@ -90,14 +90,14 @@ public static class MediaFixtures
 	/// <returns>The PNG bytes.</returns>
 	public static byte[] EncodePosterPng(Color color)
 	{
-		using var bitmap = new SKBitmap(PosterSize, PosterSize, SKColorType.Rgba8888, SKAlphaType.Premul);
-		using (var canvas = new SKCanvas(bitmap))
+		using var bitmap = new GfxBitmap(PosterSize, PosterSize, GfxColorType.Rgba8888, GfxAlphaType.Premul);
+		using (var canvas = new GfxCanvas(bitmap))
 		{
-			canvas.Clear(new SKColor(color.R, color.G, color.B, color.A));
+			canvas.Clear(new GfxColor(color.R, color.G, color.B, color.A));
 		}
 
-		using var image = SKImage.FromBitmap(bitmap);
-		using var encoded = image.Encode(SKEncodedImageFormat.Png, 100)
+		using var image = GfxImage.FromBitmap(bitmap);
+		using var encoded = image.Encode(GfxEncodedImageFormat.Png, 100)
 			?? throw new InvalidOperationException("The poster picture could not be encoded as a PNG.");
 
 		return encoded.ToArray();

@@ -52,15 +52,15 @@
 		     NEVER add CodeBrix.VideoPlayback.Skia (it draws with SkiaSharp), and never add Dav1d, Opus or .Authoring -
 		     the first two are the application's own choice to register and the third is an
 		     authoring-time tool. -->
-		<PackageReference Include="CodeBrix.VideoPlayback.MitLicenseForever" Version="1.0.358.180" />
-		<PackageReference Include="CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever" Version="1.0.358.180" />
+		<PackageReference Include="CodeBrix.VideoPlayback.MitLicenseForever" Version="1.0.361.467" />
+		<PackageReference Include="CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever" Version="1.0.361.467" />
 
 		<!-- The sound: CodeBrix.VideoPlayback plays its audio track through CodeBrix.Audio's shared core but
 		     does not choose a device backend - that is the consumer's choice (desktop or Android). This
 		     desktop add-in takes CodeBrix.Audio (the shared core + the bundled codebrix_miniaudio desktop
 		     backend) explicitly, at the SAME version as the AudioPlayer add-in, so a video's sound plays with
 		     no extra package in the application. -->
-		<PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.340.1438" />
+		<PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.361.211" />
 
 		<!-- The canvas, image and Graphite types of the public API and the render driver. Its version is
 		     pinned centrally (src/Directory.Build.targets); the head brings its natives. -->

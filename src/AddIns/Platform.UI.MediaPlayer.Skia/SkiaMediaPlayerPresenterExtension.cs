@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.UI.MediaPlayer.Skia;
 /// <summary>
 /// The IMediaPlayerPresenterExtension implementation for all CodeBrix.Platform Skia heads except
 /// macOS. Decoded frames arrive from the playback engine's <see cref="VideoFrameSink"/> on a
-/// libvlc thread, are copied into an SKImage there (the sink's buffer is only valid during the
+/// libvlc thread, are copied into a GfxImage there (the sink's buffer is only valid during the
 /// callback), and are then presented on the UI thread through <see cref="VideoFrameHostElement"/>,
 /// which composites them into the Skia scene like any other XAML content.
 /// </summary>
@@ -58,10 +58,10 @@ public class SkiaMediaPlayerPresenterExtension : IMediaPlayerPresenterExtension
 	private void OnFrameReady(object? sender, VideoFrameReadyEventArgs args)
 	{
 		// Raised on a libvlc thread. The sink's pixel buffer is only valid until this handler
-		// returns, so the copy into an SKImage must happen here; only the presentation of the
+		// returns, so the copy into a GfxImage must happen here; only the presentation of the
 		// copied image is marshaled to the UI thread.
-		var info = new SKImageInfo((int)args.Width, (int)args.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
-		var image = SKImage.FromPixelCopy(info, args.Plane, (int)args.PitchBytes);
+		var info = new GfxImageInfo((int)args.Width, (int)args.Height, GfxColorType.Bgra8888, GfxAlphaType.Opaque);
+		var image = GfxImage.FromPixelCopy(info, args.Plane, (int)args.PitchBytes);
 		if (image is null)
 		{
 			return;

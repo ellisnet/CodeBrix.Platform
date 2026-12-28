@@ -8,7 +8,7 @@
 	no CodeBrix.GraphicsCore, so CodeBrix.Android can re-ship it through its intake unchanged.
 	The WebGpuRenderView element itself is in the Skia project in this folder (Platform.UI.WebGpu.Skia.csproj, assembly
 	CodeBrix.Platform.UI.WebGpu.Skia): its public API is made of CodeBrix.GraphicsCore's WebGPU types (Device,
-	Texture, CommandEncoder, the sharing contracts and hand-off structs) and Skia types (the overlay's SKCanvas). That
+	Texture, CommandEncoder, the sharing contracts and hand-off structs) and Skia types (the overlay's GfxCanvas). That
 	project carries the package, with this assembly inside it.
 	-->
 	<PropertyGroup>

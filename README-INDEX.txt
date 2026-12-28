@@ -21,7 +21,7 @@ AGENT-README FILES (consumer documentation, one per NuGet package)
           runtime, and the platform heads (Linux desktop, Windows, macOS and Linux
           frame buffer) plus the IDE-only emulated frame buffer head. START HERE for
           any CodeBrix.Platform application.
-          Also covers SKCanvasElement (custom Skia drawing), choosing the renderer,
+          Also covers GfxCanvasElement (custom Skia drawing), choosing the renderer,
           and moving an application from the earlier head packages and SkiaSharp
           (MIGRATING FROM THE EARLIER HEADS AND SKIASHARP).
           Includes independent UseSystemAppName("My App") and UseSystemMenuBar()

@@ -154,13 +154,13 @@ internal sealed class WindowsNativeElementHostingExtension(ContentPresenter pres
 			return;
 		}
 
-		using var bounds = new SKPathBuilder();
-		bounds.AddRect(new SKRect((float)_rectangle.Left, (float)_rectangle.Top, (float)_rectangle.Right, (float)_rectangle.Bottom));
+		using var bounds = new GfxPathBuilder();
+		bounds.AddRect(new GfxRect((float)_rectangle.Left, (float)_rectangle.Top, (float)_rectangle.Right, (float)_rectangle.Bottom));
 		using var boundsPath = bounds.Snapshot();
 
-		using var clip = new SKPath();
-		_ = window.NativeElementClip.Op(boundsPath, SKPathOp.Intersect, clip);
-		clip.Transform(SKMatrix.CreateTranslation((float)-_rectangle.X, (float)-_rectangle.Y));
+		using var clip = new GfxPath();
+		_ = window.NativeElementClip.Op(boundsPath, GfxPathOp.Intersect, clip);
+		clip.Transform(GfxMatrix.CreateTranslation((float)-_rectangle.X, (float)-_rectangle.Y));
 
 		// Most frames change nothing here.
 		var description = clip.ToSvgPathData();

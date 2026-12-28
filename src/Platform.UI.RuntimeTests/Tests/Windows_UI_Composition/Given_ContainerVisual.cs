@@ -73,7 +73,7 @@ public class Given_ContainerVisual
 
 	[TestMethod]
 	[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaMacOS | RuntimeTestPlatforms.SkiaAndroid)] // passed locally, times out in CI waiting for UITestHelper.WaitFor
-	public async Task When_SKPicture_Collapsing_Optimization()
+	public async Task When_GfxPicture_Collapsing_Optimization()
 	{
 		var oldValues =
 			(FeatureConfiguration.Rendering.EnableVisualSubtreeSkippingOptimization,
@@ -99,7 +99,7 @@ public class Given_ContainerVisual
 				})))
 		};
 
-		var skce = new FrameCounterSKCanvasElement() { Width = 100, Height = 100 };
+		var skce = new FrameCounterGfxCanvasElement() { Width = 100, Height = 100 };
 		popup.PlacementTarget = skce;
 		popup.DesiredPlacement = PopupPlacementMode.Bottom;
 		await UITestHelper.Load(new StackPanel { Children = { skce, popup } });
@@ -126,10 +126,10 @@ public class Given_ContainerVisual
 		ImageAssert.DoesNotHaveColorAt(screenShot2, p, Colors.Red);
 	}
 
-	private class FrameCounterSKCanvasElement : SKCanvasElement
+	private class FrameCounterGfxCanvasElement : GfxCanvasElement
 	{
 		public int FrameCounter { get; private set; }
-		protected override void RenderOverride(SKCanvas canvas, Size area)
+		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
 			FrameCounter++;
 			Invalidate();

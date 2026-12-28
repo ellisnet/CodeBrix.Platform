@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <summary>
 /// The Skia implementation of <see cref="Contracts.ICompositionBrushPlatform"/> for a
 /// <see cref="CompositionEffectBrush"/>: it turns the brush's effect graph (Win2D/Direct2D effect descriptions and
-/// source parameters) into an <see cref="SKImageFilter"/> and paints it as a backdrop filter.
+/// source parameters) into a <see cref="GfxImageFilter"/> and paints it as a backdrop filter.
 /// </summary>
 /// <remarks>This is the painting code that lived in <c>CompositionEffectBrush.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
@@ -25,8 +25,8 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 	private bool _isCurrentInputBackdrop;
 	private bool? _currentCompMode;
 
-	private SKRect _currentBounds;
-	private SKImageFilter? _filter;
+	private GfxRect _currentBounds;
+	private GfxImageFilter? _filter;
 	private bool _hasBackdropBrushInputPrivate; // this one is reset and set during effect generation and is only copied to _hasBackdropBrushInput once done. This avoids needless invalidations when HasBackdropBrushInput is reset then set immediately.
 
 	private readonly CompositionEffectBrush _owner;
@@ -43,11 +43,11 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 	/// <inheritdoc />
 	public override bool RequiresRepaintOnEveryFrame => _owner.HasBackdropBrushInput;
 
-	private SKImageFilter? GenerateGaussianBlurEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateGaussianBlurEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -59,7 +59,7 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 			effectInterop.GetNamedPropertyMapping("BlurAmount", out uint sigmaProp, out _);
 			float sigma = (float)(effectInterop.GetProperty(sigmaProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			return SKImageFilter.CreateBlur(sigma, sigma, sourceFilter,
+			return GfxImageFilter.CreateBlur(sigma, sigma, sourceFilter,
 				_owner.UseBlurPadding ?
 				bounds with
 				{
@@ -74,11 +74,11 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 		return null;
 	}
 
-	private SKImageFilter? GenerateGrayscaleEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateGrayscaleEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -86,7 +86,7 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 
 			_isCurrentInputBackdrop = false;
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Grayscale Matrix
 				{
 					0.21f, 0.72f, 0.07f, 0, 0,
@@ -99,11 +99,11 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 		return null;
 	}
 
-	private SKImageFilter? GenerateInvertEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateInvertEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -111,7 +111,7 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 
 			_isCurrentInputBackdrop = false;
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Invert Matrix
 				{
 					-1, 0,  0,  0, 1,
@@ -124,11 +124,11 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 		return null;
 	}
 
-	private SKImageFilter? GenerateHueRotationEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateHueRotationEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -144,7 +144,7 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 				angle *= 180.0f / MathF.PI;
 			}
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Hue Rotation Matrix
 				{
 					0.2127f + MathF.Cos(angle) * 0.7873f - MathF.Sin(angle) * 0.2127f, 0.715f - MathF.Cos(angle) * 0.715f - MathF.Sin(angle) * 0.715f, 0.072f - MathF.Cos(angle) * 0.072f + MathF.Sin(angle) * 0.928f, 0, 0,
@@ -157,13 +157,13 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 		return null;
 	}
 
-	private SKImageFilter? GenerateTintEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateTintEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: https://learn.microsoft.com/en-us/windows/win32/direct2d/tint-effect
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 1 /* only the Color property is required */ && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -179,7 +179,7 @@ internal class CompositionEffectBrushSkiaPlatform : CompositionBrushSkiaPlatform
 				}
 				else
 				{
-					return SKImageFilter.CreateOffset(0, 0, null, bounds);
+					return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 				}
 			}
 
@@ -201,39 +201,39 @@ $$"""
 				}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "color", new float[] { color.R * (1.0f / 255.0f), color.G * (1.0f / 255.0f), color.B * (1.0f / 255.0f), color.A * (1.0f / 255.0f) } }
 			};
 
-			SKRuntimeEffectChildren children = new(runtimeEffect);
+			GfxRuntimeEffectChildren children = new(runtimeEffect);
 			children.Add("input", null);
 
-			return SKImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
+			return GfxImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateBlendEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateBlendEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: Replace this with a pixel shader to get the same output as Windows
 
 		if (effectInterop.GetSourceCount() == 2 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource bg && effectInterop.GetSource(1) is IGraphicsEffectSource fg)
 		{
-			SKImageFilter? bgFilter = GenerateEffectFilter(bg, bounds);
+			GfxImageFilter? bgFilter = GenerateEffectFilter(bg, bounds);
 			if (bgFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
 			}
 
-			SKImageFilter? fgFilter = GenerateEffectFilter(fg, bounds);
+			GfxImageFilter? fgFilter = GenerateEffectFilter(fg, bounds);
 			if (fgFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -243,24 +243,24 @@ $$"""
 
 			effectInterop.GetNamedPropertyMapping("Mode", out uint modeProp, out _);
 			D2D1BlendEffectMode mode = (D2D1BlendEffectMode)(uint)(effectInterop.GetProperty(modeProp) ?? throw new InvalidOperationException("The effect property was null"));
-			SKBlendMode skMode = mode.ToSkia();
+			GfxBlendMode skMode = mode.ToSkia();
 
-			if (skMode == (SKBlendMode)0xFF) // Unsupported mode, fallback to default mode, we can add support for other modes when we move to Skia 3 through pixel shaders
+			if (skMode == (GfxBlendMode)0xFF) // Unsupported mode, fallback to default mode, we can add support for other modes when we move to Skia 3 through pixel shaders
 			{
-				skMode = SKBlendMode.Multiply;
+				skMode = GfxBlendMode.Multiply;
 			}
 
-			return SKImageFilter.CreateBlendMode(skMode, bgFilter, fgFilter, bounds);
+			return GfxImageFilter.CreateBlendMode(skMode, bgFilter, fgFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateCompositeEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateCompositeEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() > 1 && effectInterop.GetPropertyCount() == 1)
 		{
-			SKImageFilter? currentFilter = GenerateEffectFilter(effectInterop.GetSource(0), bounds);
+			GfxImageFilter? currentFilter = GenerateEffectFilter(effectInterop.GetSource(0), bounds);
 			if (currentFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -270,21 +270,21 @@ $$"""
 
 			effectInterop.GetNamedPropertyMapping("Mode", out uint modeProp, out _);
 			D2D1CompositeMode mode = (D2D1CompositeMode)(uint)(effectInterop.GetProperty(modeProp) ?? throw new InvalidOperationException("The effect property was null"));
-			SKBlendMode skMode = mode.ToSkia();
+			GfxBlendMode skMode = mode.ToSkia();
 
-			if (skMode == (SKBlendMode)0xFF) // Unsupported mode, fallback to default mode, we can add support for other modes when we move to Skia 3 through pixel shaders
+			if (skMode == (GfxBlendMode)0xFF) // Unsupported mode, fallback to default mode, we can add support for other modes when we move to Skia 3 through pixel shaders
 			{
-				skMode = SKBlendMode.SrcOver;
+				skMode = GfxBlendMode.SrcOver;
 			}
 
-			// We have to do this manually because SKImageFilter.CreateMerge(SKImageFilter, SKImageFilter, SKBlendMode, SKImageFilter.CropRect) is obsolete.
+			// We have to do this manually because GfxImageFilter.CreateMerge(GfxImageFilter, GfxImageFilter, GfxBlendMode, GfxImageFilter.CropRect) is obsolete.
 			for (uint idx = 1; idx < effectInterop.GetSourceCount(); idx++)
 			{
-				SKImageFilter? nextFilter = GenerateEffectFilter(effectInterop.GetSource(idx), bounds);
+				GfxImageFilter? nextFilter = GenerateEffectFilter(effectInterop.GetSource(idx), bounds);
 
 				if (nextFilter is not null && !_isCurrentInputBackdrop)
 				{
-					currentFilter = SKImageFilter.CreateBlendMode(skMode, currentFilter, nextFilter, bounds);
+					currentFilter = GfxImageFilter.CreateBlendMode(skMode, currentFilter, nextFilter, bounds);
 				}
 
 				_isCurrentInputBackdrop = false;
@@ -297,7 +297,7 @@ $$"""
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private SKImageFilter? GenerateColorSourceEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateColorSourceEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetPropertyCount() >= 1 /* only the Color property is required */)
 		{
@@ -305,17 +305,17 @@ $$"""
 			effectInterop.GetNamedPropertyMapping("Color", out uint colorProp, out _);
 			Color color = (Color)(effectInterop.GetProperty(colorProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateBlendMode(color.ToSKColor(), SKBlendMode.Src), null, bounds);
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateBlendMode(color.ToGfxColor(), GfxBlendMode.Src), null, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateOpacityEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateOpacityEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -327,7 +327,7 @@ $$"""
 			float opacity = (float)(effectInterop.GetProperty(opacityProp) ?? throw new InvalidOperationException("The effect property was null"));
 
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Opacity Matrix
 				{
 					1, 0, 0, 0,       0,
@@ -340,13 +340,13 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateContrastEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateContrastEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: https://learn.microsoft.com/en-us/windows/win32/direct2d/contrast-effect
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 1 /* only the Contrast property is required */ && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -362,7 +362,7 @@ $$"""
 				}
 				else
 				{
-					return SKImageFilter.CreateOffset(0, 0, null, bounds);
+					return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 				}
 			}
 
@@ -419,39 +419,39 @@ $$"""
 				}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "contrastValue", contrast }
 			};
 
-			SKRuntimeEffectChildren children = new(runtimeEffect);
+			GfxRuntimeEffectChildren children = new(runtimeEffect);
 			children.Add("input", null);
 
-			return SKImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
+			return GfxImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateArithmeticCompositeEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateArithmeticCompositeEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: Support "ClampOutput" property
 
 		if (effectInterop.GetSourceCount() == 2 && effectInterop.GetPropertyCount() >= 4 && effectInterop.GetSource(0) is IGraphicsEffectSource bg && effectInterop.GetSource(1) is IGraphicsEffectSource fg)
 		{
-			SKImageFilter? bgFilter = GenerateEffectFilter(bg, bounds);
+			GfxImageFilter? bgFilter = GenerateEffectFilter(bg, bounds);
 			if (bgFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
 			}
 
-			SKImageFilter? fgFilter = GenerateEffectFilter(fg, bounds);
+			GfxImageFilter? fgFilter = GenerateEffectFilter(fg, bounds);
 			if (fgFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -494,20 +494,20 @@ $$"""
 				}
 			}
 
-			return SKImageFilter.CreateArithmetic(multiplyAmount.Value, source1Amount.Value, source2Amount.Value, offset.Value, false, bgFilter, fgFilter, bounds);
+			return GfxImageFilter.CreateArithmetic(multiplyAmount.Value, source1Amount.Value, source2Amount.Value, offset.Value, false, bgFilter, fgFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateExposureEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateExposureEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/index.html#//apple_ref/doc/filter/ci/CIExposureAdjust
 		// Reference: https://stackoverflow.com/a/30483221/11547162
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -520,7 +520,7 @@ $$"""
 			float exposure = (float)(effectInterop.GetProperty(exposureProp) ?? throw new InvalidOperationException("The effect property was null"));
 			float multiplier = MathF.Pow(2.0f, exposure);
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Exposure Matrix
 				{
 					multiplier, 0,          0,          0, 0,
@@ -533,19 +533,19 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateCrossFadeEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateCrossFadeEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: We should use SkColorFilters::Lerp instead once the managed Skia API includes it
 
 		if (effectInterop.GetSourceCount() == 2 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource sourceA && effectInterop.GetSource(1) is IGraphicsEffectSource sourceB)
 		{
-			SKImageFilter? sourceFilter1 = GenerateEffectFilter(sourceB, bounds);
+			GfxImageFilter? sourceFilter1 = GenerateEffectFilter(sourceB, bounds);
 			if (sourceFilter1 is null && !_isCurrentInputBackdrop)
 			{
 				return null;
 			}
 
-			SKImageFilter? sourceFilter2 = GenerateEffectFilter(sourceA, bounds);
+			GfxImageFilter? sourceFilter2 = GenerateEffectFilter(sourceA, bounds);
 			if (sourceFilter2 is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -565,7 +565,7 @@ $$"""
 				}
 				else
 				{
-					return SKImageFilter.CreateOffset(0, 0, null, bounds);
+					return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 				}
 			}
 
@@ -582,7 +582,7 @@ $$"""
 				return sourceFilter2;
 			}
 
-			SKImageFilter fbFilter = SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			GfxImageFilter fbFilter = GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[]
 				{
 					crossfade, 0,         0,         0,         0,
@@ -603,33 +603,33 @@ $$"""
 					}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "crossfade", crossfade }
 			};
 
-			SKRuntimeEffectChildren children = new(runtimeEffect);
+			GfxRuntimeEffectChildren children = new(runtimeEffect);
 			children.Add("input", null);
 
-			SKImageFilter amafFilter = SKImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter1);
+			GfxImageFilter amafFilter = GfxImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter1);
 
-			return SKImageFilter.CreateBlendMode(SKBlendMode.Plus, fbFilter, amafFilter, bounds);
+			return GfxImageFilter.CreateBlendMode(GfxBlendMode.Plus, fbFilter, amafFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateLuminanceToAlphaEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateLuminanceToAlphaEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -637,19 +637,19 @@ $$"""
 
 			_isCurrentInputBackdrop = false;
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateLumaColor(), sourceFilter, bounds);
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateLumaColor(), sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateLinearTransferEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateLinearTransferEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: https://learn.microsoft.com/en-us/windows/win32/direct2d/linear-transfer
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 13 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -665,7 +665,7 @@ $$"""
 				}
 				else
 				{
-					return SKImageFilter.CreateOffset(0, 0, null, bounds);
+					return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 				}
 			}
 
@@ -747,13 +747,13 @@ $$"""
 					}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "redOffset", redOffset },
 				{ "redSlope", redSlope },
@@ -768,22 +768,22 @@ $$"""
 				{ "alphaSlope", alphaSlope }
 			};
 
-			SKRuntimeEffectChildren children = new(runtimeEffect);
+			GfxRuntimeEffectChildren children = new(runtimeEffect);
 			children.Add("input", null);
 
-			return SKImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
+			return GfxImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateGammaTransferEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateGammaTransferEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: https://learn.microsoft.com/en-us/windows/win32/direct2d/gamma-transfer
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 17 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -799,7 +799,7 @@ $$"""
 				}
 				else
 				{
-					return SKImageFilter.CreateOffset(0, 0, null, bounds);
+					return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 				}
 			}
 
@@ -893,13 +893,13 @@ $$"""
 					}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "redAmplitude", redAmplitude },
 				{ "redExponent", redExponent },
@@ -918,22 +918,22 @@ $$"""
 				{ "alphaOffset", alphaOffset }
 			};
 
-			SKRuntimeEffectChildren children = new(runtimeEffect);
+			GfxRuntimeEffectChildren children = new(runtimeEffect);
 			children.Add("input", null);
 
-			return SKImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
+			return GfxImageFilter.CreateColorFilter(runtimeEffect.ToColorFilter(uniforms, children), sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateTransform2DEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateTransform2DEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: Support "InterpolationMode", "BorderMode", and "Sharpness" properties
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 4 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -958,20 +958,20 @@ $$"""
 				}
 			}
 
-			return SKImageFilter.CreateMerge((ReadOnlySpan<SKImageFilter>)[SKImageFilter.CreateMatrix(matrix.Value.ToSKMatrix(), new SKSamplingOptions(SKCubicResampler.CatmullRom), sourceFilter)], bounds);
+			return GfxImageFilter.CreateMerge((ReadOnlySpan<GfxImageFilter>)[GfxImageFilter.CreateMatrix(matrix.Value.ToGfxMatrix(), new GfxSamplingOptions(GfxCubicResampler.CatmullRom), sourceFilter)], bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateBorderEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateBorderEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Note (1): Clamp and Mirror are currently broken, see https://github.com/mono/SkiaSharp/issues/866
 		// Note (2): This currently only works correctly when the source is CompositionEffectSourceParameter, this is because of a limitation in SkiaSharp 2, we can support other source types one we upgrade to SkiaSharp 3
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 2 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds, tryUsingSourceSize: true);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds, tryUsingSourceSize: true);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -984,7 +984,7 @@ $$"""
 			D2D1BorderEdgeMode xmode = (D2D1BorderEdgeMode)(uint)(effectInterop.GetProperty(modeXProp) ?? throw new InvalidOperationException("The effect property was null"));
 			D2D1BorderEdgeMode ymode = (D2D1BorderEdgeMode)(uint)(effectInterop.GetProperty(modeYProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			SKShaderTileMode mode;
+			GfxShaderTileMode mode;
 
 			//TODO: Support separate X,Y modes
 			if (xmode != ymode)
@@ -1003,13 +1003,13 @@ $$"""
 				mode = xmode.ToSkia();
 			}
 
-			if (mode == SKShaderTileMode.Repeat)
+			if (mode == GfxShaderTileMode.Repeat)
 			{
 				var srcBounds = source is CompositionEffectSourceParameter param && _owner.GetSourceParameter(param.Name) is ISizedBrush { Size: { } size }
-					? new SKRect(0, 0, size.X, size.Y)
+					? new GfxRect(0, 0, size.X, size.Y)
 					: bounds;
 
-				return SKImageFilter.CreateTile(srcBounds, bounds, sourceFilter);
+				return GfxImageFilter.CreateTile(srcBounds, bounds, sourceFilter);
 			}
 			else
 			{
@@ -1020,21 +1020,21 @@ $$"""
 					0,0,0
 				];
 
-				SKPointI kernelOffset = new(1, 1);
-				return SKImageFilter.CreateMatrixConvolution(new SKSizeI(3, 3), identityKernel, 1f, 0f, kernelOffset, mode, true, sourceFilter, bounds);
+				GfxPointI kernelOffset = new(1, 1);
+				return GfxImageFilter.CreateMatrixConvolution(new GfxSizeI(3, 3), identityKernel, 1f, 0f, kernelOffset, mode, true, sourceFilter, bounds);
 			}
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateSepiaEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateSepiaEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: Support "AlphaMode" property maybe?
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1046,7 +1046,7 @@ $$"""
 			float intensity = (float)(effectInterop.GetProperty(intensityProp) ?? throw new InvalidOperationException("The effect property was null"));
 
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Sepia Matrix
 				{
 					0.393f + 0.607f * (1 - intensity), 0.769f - 0.769f * (1 - intensity), 0.189f - 0.189f * (1 - intensity), 0, 0,
@@ -1059,11 +1059,11 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateTemperatureAndTintEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateTemperatureAndTintEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 2 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1079,7 +1079,7 @@ $$"""
 
 			var gains = TempAndTintHelpers.TempTintToGains(temp, tint);
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // TemperatureAndTint Matrix
 				{
 					gains.RedGain, 0,          0,              0, 0,
@@ -1092,13 +1092,13 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateColorMatrixEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateColorMatrixEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// TODO: Support "AlphaMode" and "ClampOutput" properties
 
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1109,7 +1109,7 @@ $$"""
 			effectInterop.GetNamedPropertyMapping("ColorMatrix", out uint matrixProp, out _);
 			float[] matrix = (float[])(effectInterop.GetProperty(matrixProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[]
 				{
 					matrix[0],  matrix[1],  matrix[2],  matrix[3],  matrix[16],
@@ -1122,11 +1122,11 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateDistantDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateDistantDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 4 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1156,18 +1156,18 @@ $$"""
 
 			Vector3 lightVector = EffectHelpers.GetLightVector(azimuth, elevation);
 
-			SKColor lightColor = color.ToSKColor();
-			return SKImageFilter.CreateDistantLitDiffuse(new SKPoint3(lightVector.X, lightVector.Y, lightVector.Z), lightColor, 1.0f, amount, sourceFilter, bounds);
+			GfxColor lightColor = color.ToGfxColor();
+			return GfxImageFilter.CreateDistantLitDiffuse(new GfxPoint3(lightVector.X, lightVector.Y, lightVector.Z), lightColor, 1.0f, amount, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateDistantSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateDistantSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 5 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1199,18 +1199,18 @@ $$"""
 
 			Vector3 lightVector = EffectHelpers.GetLightVector(azimuth, elevation);
 
-			SKColor lightColor = color.ToSKColor();
-			return SKImageFilter.CreateDistantLitSpecular(new SKPoint3(lightVector.X, lightVector.Y, lightVector.Z), lightColor, 1.0f, amount, exponent, sourceFilter, bounds);
+			GfxColor lightColor = color.ToGfxColor();
+			return GfxImageFilter.CreateDistantLitSpecular(new GfxPoint3(lightVector.X, lightVector.Y, lightVector.Z), lightColor, 1.0f, amount, exponent, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateSpotDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateSpotDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 6 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1239,17 +1239,17 @@ $$"""
 
 			Vector3 lightTarget = EffectHelpers.CalculateLightTargetVector(position, target);
 
-			return SKImageFilter.CreateSpotLitDiffuse(new SKPoint3(position.X, position.Y, position.Z), new SKPoint3(lightTarget.X, lightTarget.Y, lightTarget.Z), focus, angle, color.ToSKColor(), 1.0f, amount, sourceFilter, bounds);
+			return GfxImageFilter.CreateSpotLitDiffuse(new GfxPoint3(position.X, position.Y, position.Z), new GfxPoint3(lightTarget.X, lightTarget.Y, lightTarget.Z), focus, angle, color.ToGfxColor(), 1.0f, amount, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateSpotSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateSpotSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 7 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1280,17 +1280,17 @@ $$"""
 
 			Vector3 lightTarget = EffectHelpers.CalculateLightTargetVector(position, target);
 
-			return SKImageFilter.CreateSpotLitSpecular(new SKPoint3(position.X, position.Y, position.Z), new SKPoint3(lightTarget.X, lightTarget.Y, lightTarget.Z), exponent, angle, color.ToSKColor(), 1.0f, amount, focus, sourceFilter, bounds);
+			return GfxImageFilter.CreateSpotLitSpecular(new GfxPoint3(position.X, position.Y, position.Z), new GfxPoint3(lightTarget.X, lightTarget.Y, lightTarget.Z), exponent, angle, color.ToGfxColor(), 1.0f, amount, focus, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GeneratePointDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GeneratePointDiffuseEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 3 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1306,17 +1306,17 @@ $$"""
 			float amount = (float)(effectInterop.GetProperty(amountProp) ?? throw new InvalidOperationException("The effect property was null"));
 			Color color = (Color)(effectInterop.GetProperty(colorProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			return SKImageFilter.CreatePointLitDiffuse(new SKPoint3(position.X, position.Y, position.Z), color.ToSKColor(), 1.0f, amount, sourceFilter, bounds);
+			return GfxImageFilter.CreatePointLitDiffuse(new GfxPoint3(position.X, position.Y, position.Z), color.ToGfxColor(), 1.0f, amount, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GeneratePointSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GeneratePointSpecularEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() >= 4 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1334,25 +1334,25 @@ $$"""
 			float amount = (float)(effectInterop.GetProperty(amountProp) ?? throw new InvalidOperationException("The effect property was null"));
 			Color color = (Color)(effectInterop.GetProperty(colorProp) ?? throw new InvalidOperationException("The effect property was null"));
 
-			return SKImageFilter.CreatePointLitSpecular(new SKPoint3(position.X, position.Y, position.Z), color.ToSKColor(), 1.0f, amount, exponent, sourceFilter, bounds);
+			return GfxImageFilter.CreatePointLitSpecular(new GfxPoint3(position.X, position.Y, position.Z), color.ToGfxColor(), 1.0f, amount, exponent, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateAlphaMaskEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateAlphaMaskEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// This is a temporary workaround until we move to Skia 3 so we can implement it properly using pixel shaders
 
 		if (effectInterop.GetSourceCount() == 2 && effectInterop.GetSource(0) is IGraphicsEffectSource source && effectInterop.GetSource(1) is IGraphicsEffectSource mask)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
 			}
 
-			SKImageFilter? maskFilter = GenerateEffectFilter(mask, bounds);
+			GfxImageFilter? maskFilter = GenerateEffectFilter(mask, bounds);
 			if (maskFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1360,17 +1360,17 @@ $$"""
 
 			_isCurrentInputBackdrop = false;
 
-			return SKImageFilter.CreateBlendMode(SKBlendMode.SrcIn, maskFilter, sourceFilter, bounds);
+			return GfxImageFilter.CreateBlendMode(GfxBlendMode.SrcIn, maskFilter, sourceFilter, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateSaturationEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateSaturationEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		if (effectInterop.GetSourceCount() == 1 && effectInterop.GetPropertyCount() == 1 && effectInterop.GetSource(0) is IGraphicsEffectSource source)
 		{
-			SKImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
+			GfxImageFilter? sourceFilter = GenerateEffectFilter(source, bounds);
 			if (sourceFilter is null && !_isCurrentInputBackdrop)
 			{
 				return null;
@@ -1382,7 +1382,7 @@ $$"""
 
 			float saturation = MathF.Min((float)(effectInterop.GetProperty(saturationProp) ?? throw new InvalidOperationException("The effect property was null")), 2);
 
-			return SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix(
+			return GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateColorMatrix(
 				new float[] // Saturation Matrix
 				{
 					0.2126f + 0.7874f * saturation, 0.7152f - 0.7152f * saturation, 0.0722f - 0.0722f * saturation, 0.0f, 0.0f,
@@ -1395,7 +1395,7 @@ $$"""
 		return null;
 	}
 
-	private SKImageFilter? GenerateWhiteNoiseEffect(IGraphicsEffectD2D1Interop effectInterop, SKRect bounds)
+	private GfxImageFilter? GenerateWhiteNoiseEffect(IGraphicsEffectD2D1Interop effectInterop, GfxRect bounds)
 	{
 		// Reference: W. J. J. Rey. On generating random numbers, with help of y = [(a + x)sin(bx)] mod 1. presented at the 22nd European Meeting of Statisticians and the 7th Vilnius Conference on Probability Theory and Mathematical Statistics, August 1998, https://books.google.com/books/about/Probability_Theory_and_Mathematical_Stat.html?id=QTQk8tXrHKUC
 		// Reference: https://www.shadertoy.com/view/4dS3Wd
@@ -1405,7 +1405,7 @@ $$"""
 		{
 			if (_owner.Compositor.IsSoftwareRenderer is true)
 			{
-				return SKImageFilter.CreateOffset(0, 0, null, bounds);
+				return GfxImageFilter.CreateOffset(0, 0, null, bounds);
 			}
 
 			effectInterop.GetNamedPropertyMapping("Frequency", out uint frequencyProp, out _);
@@ -1443,25 +1443,25 @@ $$"""
 					}
 """;
 
-			SKRuntimeEffect runtimeEffect = SKRuntimeEffect.CreateShader(shader, out string errors);
+			GfxRuntimeEffect runtimeEffect = GfxRuntimeEffect.CreateShader(shader, out string errors);
 			if (errors is not null)
 			{
 				return null;
 			}
 
-			SKRuntimeEffectUniforms uniforms = new(runtimeEffect)
+			GfxRuntimeEffectUniforms uniforms = new(runtimeEffect)
 			{
 				{ "frequency", new float[2] { frequency.X, frequency.Y } },
 				{ "offset", new float[2] { offset.X, offset.Y } }
 			};
 
-			return SKImageFilter.CreateShader(runtimeEffect.ToShader(uniforms), false, bounds);
+			return GfxImageFilter.CreateShader(runtimeEffect.ToShader(uniforms), false, bounds);
 		}
 
 		return null;
 	}
 
-	private SKImageFilter? GenerateEffectFilter(object? effect, SKRect bounds, bool tryUsingSourceSize = false)
+	private GfxImageFilter? GenerateEffectFilter(object? effect, GfxRect bounds, bool tryUsingSourceSize = false)
 	{
 		// TODO: Cache pixel shaders, needed in order to implement animations and online rendering
 
@@ -1481,16 +1481,16 @@ $$"""
 
 						_isCurrentInputBackdrop = false;
 
-						SKRect srcBounds = bounds;
+						GfxRect srcBounds = bounds;
 						if (tryUsingSourceSize && brush is ISizedBrush { Size: Vector2 size })
 						{
 							srcBounds = bounds with { Right = size.X, Bottom = size.Y };
 						}
 
-						// Creating a static SKPictureRecorder to be reused for all calls causes a segfault for some reason
-						var recorder = new SKPictureRecorder();
+						// Creating a static GfxPictureRecorder to be reused for all calls causes a segfault for some reason
+						var recorder = new GfxPictureRecorder();
 						Of(brush).Paint(recorder.BeginRecording(srcBounds), 1, srcBounds);
-						return SKImageFilter.CreatePicture(recorder.EndRecording());
+						return GfxImageFilter.CreatePicture(recorder.EndRecording());
 					}
 
 					return null;
@@ -1600,14 +1600,14 @@ $$"""
 	}
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		UpdateFilter(bounds);
-		canvas.SaveLayer(new SKCanvasSaveLayerRec { Backdrop = _filter });
+		canvas.SaveLayer(new GfxCanvasSaveLayerRec { Backdrop = _filter });
 		canvas.Restore();
 	}
 
-	private void UpdateFilter(SKRect bounds)
+	private void UpdateFilter(GfxRect bounds)
 	{
 		if (_currentBounds != bounds || _filter is null || _owner.Compositor.IsSoftwareRenderer != _currentCompMode)
 		{

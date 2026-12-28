@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 
 /// <summary>
 /// The TerminalView engine (WPE1 C6): TerminalRenderer owns a CodeBrix.Terminal terminal, paints its cell grid, cursor
-/// and selection onto an SKCanvas and runs the selection gestures; TerminalInputEncoder turns the engine's own key
+/// and selection onto a GfxCanvas and runs the selection gestures; TerminalInputEncoder turns the engine's own key
 /// names into VT sequences. Both run with only the engine Cores, Skia/HarfBuzz and a platform font source in the
 /// process - and no WinUI assembly loads.
 /// </summary>
@@ -35,9 +35,9 @@ public class TerminalViewEngineTests
 		var resized = renderer.FitToSize(width, height, out var columns, out var rows);
 		renderer.Feed("\u001b]0;engine title\u0007");
 		renderer.Feed("hello \u001b[31mred\u001b[0m world\r\nsecond line");
-		using var bitmap = new SKBitmap(width, height);
-		using var canvas = new SKCanvas(bitmap);
-		renderer.Paint(canvas, new SKSize(width, height));
+		using var bitmap = new GfxBitmap(width, height);
+		using var canvas = new GfxCanvas(bitmap);
+		renderer.Paint(canvas, new GfxSize(width, height));
 		canvas.Flush();
 		var cell = renderer.Metrics;
 		var dragStarted = renderer.PressAt(0.5, cell.Height * 0.5, 1_000);

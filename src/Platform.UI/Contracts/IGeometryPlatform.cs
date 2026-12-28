@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Resolved once through <see cref="PlatformServices.Geometry"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform</c> (an <c>SKPath</c> in a <c>SkiaGeometrySource2D</c>),
+/// <c>CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform</c> (a <c>GfxPath</c> in a <c>SkiaGeometrySource2D</c>),
 /// registered by <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>.
 /// </para>
 /// </remarks>

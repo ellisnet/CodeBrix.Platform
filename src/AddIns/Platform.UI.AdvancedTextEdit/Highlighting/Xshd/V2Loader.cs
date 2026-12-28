@@ -22,7 +22,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Highlighting.Xshd;
 //colors, WPF font-weight names or a 1-999 number, and normal/italic/oblique). System-color
 //references resolve through the port's fixed system-color table (see SystemColorHighlightingBrush).
 //WPE1 C8: the parsed values are the neutral storage (numeric weight, TextFontStyle, a FontFamilyValue,
-//SKColor brushes), so an xshd file loads without the XAML object model; strings and results unchanged.
+//GfxColor brushes), so an xshd file loads without the XAML object model; strings and results unchanged.
 
 /// <summary>
 /// Loads .xshd files, version 2.0.
@@ -401,7 +401,7 @@ static class V2Loader
 		return new SystemColorHighlightingBrush(shortName);
 	}
 
-	static HighlightingBrush? FixedColorHighlightingBrush(SKColor? color)
+	static HighlightingBrush? FixedColorHighlightingBrush(GfxColor? color)
 	{
 		if (color == null)
 		{
@@ -438,7 +438,7 @@ static class V2Loader
 	/// <summary>
 	/// Converts an invariant color string (#AARRGGBB, #RRGGBB or a well-known color name) to a color.
 	/// </summary>
-	internal static SKColor ConvertColor(string color)
+	internal static GfxColor ConvertColor(string color)
 	{
 		return HighlightingValues.ParseColor(color);
 	}

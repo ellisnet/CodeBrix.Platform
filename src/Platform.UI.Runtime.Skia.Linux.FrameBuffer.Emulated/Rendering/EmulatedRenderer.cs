@@ -30,8 +30,8 @@ internal class EmulatedRenderer
 	private readonly IXamlRootHost _host;
 	private readonly IEmulatorTransport _connection;
 	private readonly AutoResetEvent _renderInvalidationEvent = new(false);
-	private readonly SKImageInfo _frameInfo;
-	private SKSurface? _surface;
+	private readonly GfxImageInfo _frameInfo;
+	private GfxSurface? _surface;
 	private long _sequence;
 	private long _invalidationGeneration;
 	private int _renderCount;
@@ -40,8 +40,8 @@ internal class EmulatedRenderer
 	{
 		_host = host;
 		_connection = connection;
-		_frameInfo = new SKImageInfo(connection.Width, connection.Height,
-			SKColorType.Bgra8888, SKAlphaType.Premul);
+		_frameInfo = new GfxImageInfo(connection.Width, connection.Height,
+			GfxColorType.Bgra8888, GfxAlphaType.Premul);
 
 		FrameBufferWindowWrapper.Instance.SetSize(new Size(connection.Width, connection.Height));
 
@@ -116,11 +116,11 @@ internal class EmulatedRenderer
 				"Unknown display orientation")
 		};
 
-		_surface ??= SKSurface.Create(_frameInfo);
+		_surface ??= GfxSurface.Create(_frameInfo);
 		_surface.Canvas.Save();
 		_surface.Canvas.Translate(transX, transY);
 		_surface.Canvas.RotateDegrees(degrees);
-		_surface.Canvas.Clear(SKColors.Transparent);
+		_surface.Canvas.Clear(GfxColors.Transparent);
 
 		global::CodeBrix.Platform.UI.Skia.CompositionTargetSkiaPlatform.OnNativePlatformFrameRequested(ct, _surface.Canvas, size =>
 		{
@@ -138,11 +138,11 @@ internal class EmulatedRenderer
 					$"The compositor requested {size.Width}x{size.Height}; this emulated device is fixed at {_frameInfo.Width}x{_frameInfo.Height}.");
 			}
 			_surface?.Dispose();
-			_surface = SKSurface.Create(_frameInfo);
+			_surface = GfxSurface.Create(_frameInfo);
 			_surface.Canvas.Save();
 			_surface.Canvas.Translate(transX, transY);
 			_surface.Canvas.RotateDegrees(degrees);
-			_surface.Canvas.Clear(SKColors.Transparent);
+			_surface.Canvas.Clear(GfxColors.Transparent);
 			return _surface.Canvas;
 		});
 

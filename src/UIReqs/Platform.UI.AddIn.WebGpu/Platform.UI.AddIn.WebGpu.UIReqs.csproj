@@ -34,6 +34,7 @@
 		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
 		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
 		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\DeviceLoss.cs" Link="Support\DeviceLoss.cs" />
 	</ItemGroup>
 
 </Project>

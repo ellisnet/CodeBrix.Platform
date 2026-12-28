@@ -205,7 +205,7 @@ static class ColorExtensions
 	public static Color ToColor(this Color color)
 		=> color;
 #else
-	public static System.Drawing.Color ToColor(this CodeBrix.GraphicsCore.Skia.SKColor color)
+	public static System.Drawing.Color ToColor(this CodeBrix.GraphicsCore.Skia.GfxColor color)
 		=> System.Drawing.Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
 #endif
 }

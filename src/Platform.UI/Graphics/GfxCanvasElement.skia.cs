@@ -15,9 +15,9 @@ namespace CodeBrix.Platform.UI.Graphics;
 /// <see cref="RenderOverride"/> and call <see cref="Invalidate"/> when the picture changes.
 /// </summary>
 /// <remarks>This is only available on Skia-based targets.</remarks>
-public abstract partial class SKCanvasElement : FrameworkElement
+public abstract partial class GfxCanvasElement : FrameworkElement
 {
-	private SKCanvasVisualBase? _canvasVisual;
+	private GfxCanvasVisualBase? _canvasVisual;
 
 	// The head's GPU device for the window this element was last painted in. The object is live (it reads the window's
 	// renderer on every call), so it is resolved once per window and asked for its recorder each time.
@@ -34,11 +34,11 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// Creates the element.
 	/// </summary>
 	/// <exception cref="PlatformNotSupportedException"><see cref="IsSupportedOnCurrentPlatform"/> is false.</exception>
-	protected SKCanvasElement()
+	protected GfxCanvasElement()
 	{
 		if (!IsSupportedOnCurrentPlatform())
 		{
-			throw new PlatformNotSupportedException($"This platform does not support {nameof(SKCanvasElement)}.");
+			throw new PlatformNotSupportedException($"This platform does not support {nameof(GfxCanvasElement)}.");
 		}
 	}
 
@@ -47,7 +47,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// started.
 	/// </summary>
 	/// <returns>True when the element can be created.</returns>
-	public static bool IsSupportedOnCurrentPlatform() => SKCanvasHost.IsSupported;
+	public static bool IsSupportedOnCurrentPlatform() => GfxCanvasHost.IsSupported;
 
 	/// <summary>
 	/// The Graphite recorder of the frame being painted, or <see langword="null"/> when the window is drawn on the CPU
@@ -57,7 +57,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// <remarks>
 	/// <para>
 	/// Use it to put images on the GPU the window is drawn with, for example with
-	/// <c>SKImage.ToTextureImage(recorder)</c> or <c>SKImage.FromTexture(recorder, ...)</c>, and draw them on the canvas
+	/// <c>GfxImage.ToTextureImage(recorder)</c> or <c>GfxImage.FromTexture(recorder, ...)</c>, and draw them on the canvas
 	/// that <see cref="RenderOverride"/> receives. When it is <see langword="null"/>, draw ordinary (raster) images.
 	/// </para>
 	/// <para>
@@ -72,7 +72,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// on the thread and for the duration of the <see cref="RenderOverride"/> call.
 	/// </para>
 	/// </remarks>
-	protected SKGraphiteRecorder? GraphiteRecorder => _isRendering ? ResolveGraphiteDevice()?.Recorder : null;
+	protected GfxGpuRecorder? GraphiteRecorder => _isRendering ? ResolveGraphiteDevice()?.Recorder : null;
 
 	/// <summary>
 	/// The Graphite context of the graphics device the window is drawn with, or <see langword="null"/> when the window
@@ -102,7 +102,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// the user interface for as long as it waits.
 	/// </para>
 	/// </remarks>
-	protected SKGraphiteContext? GraphiteContext => _isRendering ? ResolveGraphiteDevice()?.GraphiteContext : null;
+	protected GfxGpuContext? GraphiteContext => _isRendering ? ResolveGraphiteDevice()?.GraphiteContext : null;
 
 	/// <summary>
 	/// Invalidates the element and triggers a redraw.
@@ -112,13 +112,13 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// <summary>
 	/// The Skia drawing logic goes here.
 	/// </summary>
-	/// <param name="canvas">The SKCanvas that should be drawn on.</param>
+	/// <param name="canvas">The GfxCanvas that should be drawn on.</param>
 	/// <param name="area">The dimensions of the clipping area.</param>
 	/// <remarks>
 	/// When called, the <paramref name="canvas"/> is already set up such that the origin (0,0) is at the top-left of the clipping area.
 	/// Drawing outside this area (i.e. outside the (0, 0, area.Width, area.Height) rectangle) will be clipped out.
 	/// </remarks>
-	protected abstract void RenderOverride(SKCanvas canvas, Size area);
+	protected abstract void RenderOverride(GfxCanvas canvas, Size area);
 
 	/// <summary>
 	/// Called before the graphics device the window is drawn with goes away, with the Graphite context of that device: after
@@ -153,12 +153,12 @@ public abstract partial class SKCanvasElement : FrameworkElement
 	/// </para>
 	/// </remarks>
 	/// <param name="context">The context that is going away.</param>
-	protected virtual void OnGraphiteContextGoingAway(SKGraphiteContext context)
+	protected virtual void OnGraphiteContextGoingAway(GfxGpuContext context)
 	{
 	}
 
 	private protected override ContainerVisual CreateElementVisual() =>
-		_canvasVisual = SKCanvasHost.CreateVisual(this, Render);
+		_canvasVisual = GfxCanvasHost.CreateVisual(this, Render);
 
 	private protected override void OnLoaded()
 	{
@@ -166,8 +166,8 @@ public abstract partial class SKCanvasElement : FrameworkElement
 
 		// Only a class that overrides the member asks for the device here: the question makes a window that was not drawn
 		// yet choose its renderer, and nobody else needs the answer before the first paint.
-		Action<SKGraphiteContext> notice = OnGraphiteContextGoingAway;
-		_wantsDeviceNotice = notice.Method.DeclaringType != typeof(SKCanvasElement);
+		Action<GfxGpuContext> notice = OnGraphiteContextGoingAway;
+		_wantsDeviceNotice = notice.Method.DeclaringType != typeof(GfxCanvasElement);
 		if (_wantsDeviceNotice)
 		{
 			ResolveGraphiteDevice();
@@ -184,7 +184,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 
 	internal override bool IsViewHit() => true;
 
-	private void Render(SKCanvas canvas, Size area)
+	private void Render(GfxCanvas canvas, Size area)
 	{
 		var wasRendering = _isRendering;
 		_isRendering = true;
@@ -239,7 +239,7 @@ public abstract partial class SKCanvasElement : FrameworkElement
 		}
 	}
 
-	private void OnDeviceGoingAway(SKGraphiteContext context)
+	private void OnDeviceGoingAway(GfxGpuContext context)
 	{
 		// The head goes through the listeners it had when it began: another one may have unloaded this element meanwhile.
 		if (_announcingDevice is not null)

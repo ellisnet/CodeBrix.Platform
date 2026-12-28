@@ -15,15 +15,15 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurface surface) : ISdlWindowRenderer
 {
 	// The framework must get a canvas, also when the window has no texture for it right now.
-	private static readonly SKNoDrawCanvas _nowhere = new(1, 1);
+	private static readonly GfxNoDrawCanvas _nowhere = new(1, 1);
 
 	private SdlGpuSurface _surface = surface;
 
 	// The frame being drawn.
 	private Texture _texture;
 	private SurfaceGetCurrentTextureStatus _status;
-	private SKGraphiteBackendTexture? _backendTexture;
-	private SKSurface? _canvasSurface;
+	private GfxGpuBackendTexture? _backendTexture;
+	private GfxSurface? _canvasSurface;
 
 	/// <summary>The device.</summary>
 	internal SdlGpuDevice Gpu { get; } = gpu;
@@ -32,7 +32,7 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 	public string Description => $"Graphite on {Gpu.AdapterName}, {_surface.Choice.Format}, {_surface.Choice.PresentMode}";
 
 	/// <inheritdoc />
-	public SKPath? Render(SdlWindow window, CompositionTarget target)
+	public GfxPath? Render(SdlWindow window, CompositionTarget target)
 	{
 		if (!Gpu.IsUsable)
 		{
@@ -99,7 +99,7 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 			else if (window.HasOwnBackground)
 			{
 				// The framework clears to transparent; the window's background goes under what it drew.
-				_canvasSurface.Canvas.DrawColor(window.OpaqueBackground, SKBlendMode.DstOver);
+				_canvasSurface.Canvas.DrawColor(window.OpaqueBackground, GfxBlendMode.DstOver);
 			}
 
 #if DEBUG
@@ -151,7 +151,7 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 		return SDL_GetWindowSizeInPixels(window, &width, &height) ? (width, height) : default;
 	}
 
-	private SKCanvas? Begin(SdlWindow window, int width, int height)
+	private GfxCanvas? Begin(SdlWindow window, int width, int height)
 	{
 		_texture = _surface.Acquire(width, height, out _status);
 		if (_status == SurfaceGetCurrentTextureStatus.Lost)
@@ -165,8 +165,8 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 			return null;
 		}
 
-		_backendTexture = SKGraphiteBackendTexture.CreateDawn(_texture.Handle);
-		_canvasSurface = SKSurface.Create(Gpu.Recorder, _backendTexture, _surface.Choice.ColorType)
+		_backendTexture = GfxGpuBackendTexture.CreateWebGpu(_texture.Handle);
+		_canvasSurface = GfxSurface.Create(Gpu.Recorder, _backendTexture, _surface.Choice.ColorType)
 			?? throw new InvalidOperationException($"Skia cannot draw into the window's {_surface.Choice.Format} texture.");
 		return _canvasSurface.Canvas;
 	}
@@ -219,8 +219,8 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 
 	private void RequestSave(string path)
 	{
-		var info = new SKImageInfo((int)WebGpu.TextureGetWidth(_texture), (int)WebGpu.TextureGetHeight(_texture), SKColorType.Bgra8888, SKAlphaType.Premul);
-		Gpu.Graphite.RequestReadPixels(_canvasSurface!, info, new SKRectI(0, 0, info.Width, info.Height), result =>
+		var info = new GfxImageInfo((int)WebGpu.TextureGetWidth(_texture), (int)WebGpu.TextureGetHeight(_texture), GfxColorType.Bgra8888, GfxAlphaType.Premul);
+		Gpu.Graphite.RequestReadPixels(_canvasSurface!, info, new GfxRectI(0, 0, info.Width, info.Height), result =>
 		{
 			if (result is null)
 			{
@@ -228,8 +228,8 @@ internal sealed unsafe class GraphiteWindowRenderer(SdlGpuDevice gpu, SdlGpuSurf
 				return;
 			}
 
-			using var image = SKImage.FromPixelCopy(info, result.GetPlaneData(0), result.GetPlaneRowBytes(0));
-			using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+			using var image = GfxImage.FromPixelCopy(info, result.GetPlaneData(0), result.GetPlaneRowBytes(0));
+			using var data = image.Encode(GfxEncodedImageFormat.Png, 100);
 			using var file = File.Create(path);
 			data.SaveTo(file);
 			Console.Error.WriteLine($"dump: {path} read back from the GPU");

@@ -2,7 +2,7 @@
 	<!--
 	CodeBrix.Platform.UI.AdvancedTextEdit.Core: the editor - the document model, editing, highlighting, folding,
 	completion, search, snippets and the rendering, which lays text out through the TextLayout add-in's Core and
-	paints it on an SKCanvas - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7),
+	paints it on a GfxCanvas - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7),
 	the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The element that supplies the
 	canvas is the platform contract Contracts/IRenderCanvasPlatform.cs; the Skia project in this folder
 	(Platform.UI.AdvancedTextEdit.Skia.csproj, assembly CodeBrix.Platform.UI.AdvancedTextEdit) implements it and
@@ -37,8 +37,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- CodeBrix.GraphicsCore supplies the geometry and drawing types on the public surface (SKCanvas in
-		     background renderers and the render pass, SKRect/SKPoint in layout geometry). Its version
+		<!-- CodeBrix.GraphicsCore supplies the geometry and drawing types on the public surface (GfxCanvas in
+		     background renderers and the render pass, GfxRect/GfxPoint in layout geometry). Its version
 		     comes from the PackageReference Update entry in src/Directory.Build.targets, so it can
 		     never disagree with the family-wide pin. -->
 		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />

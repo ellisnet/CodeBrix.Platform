@@ -50,34 +50,34 @@ internal sealed class EngineLayout : IEngineLayout
 	public int GetLineEndInText(int lineIndex) => _layout.GetLineEndInText(lineIndex);
 
 	/// <inheritdoc />
-	public SKRect GetCaretRectForIndex(int index, float caretThickness) =>
-		EngineGeometry.ToSKRect(_layout.GetCaretRectForIndex(index, caretThickness));
+	public GfxRect GetCaretRectForIndex(int index, float caretThickness) =>
+		EngineGeometry.ToGfxRect(_layout.GetCaretRectForIndex(index, caretThickness));
 
 	/// <inheritdoc />
-	public SKRect GetRectForIndex(int index) => EngineGeometry.ToSKRect(_layout.GetRectForIndex(index));
+	public GfxRect GetRectForIndex(int index) => EngineGeometry.ToGfxRect(_layout.GetRectForIndex(index));
 
 	/// <inheritdoc />
-	public int GetIndexAt(SKPoint point, bool ignoreEndingNewLine, bool extendedSelection) =>
+	public int GetIndexAt(GfxPoint point, bool ignoreEndingNewLine, bool extendedSelection) =>
 		_layout.GetIndexAt(new EnginePoint(point.X, point.Y), ignoreEndingNewLine, extendedSelection);
 
 	/// <inheritdoc />
 	public (int start, int length, bool firstLine, bool lastLine, int lineIndex) GetLineAt(int index) => _layout.GetLineAt(index);
 
 	/// <inheritdoc />
-	public IReadOnlyList<SKRect> GetSelectionRects(int start, int length)
+	public IReadOnlyList<GfxRect> GetSelectionRects(int start, int length)
 	{
 		var rects = _layout.GetSelectionRects(start, length);
-		var result = new List<SKRect>(rects.Count);
+		var result = new List<GfxRect>(rects.Count);
 		foreach (var rect in rects)
 		{
-			result.Add(EngineGeometry.ToSKRect(rect));
+			result.Add(EngineGeometry.ToGfxRect(rect));
 		}
 
 		return result;
 	}
 
 	/// <inheritdoc />
-	public SKPath GetOutlinePath() => _layout.GetOutlinePath();
+	public GfxPath GetOutlinePath() => _layout.GetOutlinePath();
 
 	//Moved verbatim from the Skia twin's EngineLayoutSkiaPlatform.GetGlyphOutlines (formerly
 	//TextLayoutResult.GetGlyphOutlines): it copies each engine outline into the public GlyphOutline.
@@ -95,5 +95,5 @@ internal sealed class EngineLayout : IEngineLayout
 	}
 
 	/// <inheritdoc />
-	public void Draw(SKCanvas canvas, SKPoint origin, SKPaint paint) => _layout.DrawToCanvas(canvas, origin, paint);
+	public void Draw(GfxCanvas canvas, GfxPoint origin, GfxPaint paint) => _layout.DrawToCanvas(canvas, origin, paint);
 }

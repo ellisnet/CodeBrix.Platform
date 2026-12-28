@@ -54,7 +54,7 @@ public static partial class CanvasAssert
 	/// <param name="surface">The colour the region is painted behind its ink.</param>
 	/// <param name="color">The ink colour, when there is any ink.</param>
 	/// <returns><c>true</c> when the region holds ink.</returns>
-	public static bool TryInkColorOver(Region region, Color surface, out SKColor color)
+	public static bool TryInkColorOver(Region region, Color surface, out GfxColor color)
 	{
 		ArgumentNullException.ThrowIfNull(region);
 

@@ -23,10 +23,10 @@ internal class CompositionLinearGradientBrushSkiaPlatform : CompositionGradientB
 		_owner = owner;
 	}
 
-	private protected override (SKShader? shader, SKColor color) GetPaintingParameters(SKRect bounds)
+	private protected override (GfxShader? shader, GfxColor color) GetPaintingParameters(GfxRect bounds)
 	{
-		var startPoint = _owner.StartPoint.ToSKPoint();
-		var endPoint = _owner.EndPoint.ToSKPoint();
+		var startPoint = _owner.StartPoint.ToGfxPoint();
+		var endPoint = _owner.EndPoint.ToGfxPoint();
 		var transform = CreateTransformMatrix(bounds);
 
 		// Transform the points into absolute coordinates.
@@ -48,11 +48,11 @@ internal class CompositionLinearGradientBrushSkiaPlatform : CompositionGradientB
 		endPoint.Y += bounds.Top;
 
 		// Create linear gradient shader.
-		var shader = SKShader.CreateLinearGradient(
+		var shader = GfxShader.CreateLinearGradient(
 			startPoint, endPoint,
 			Colors, ColorPositions,
 			TileMode, transform);
 
-		return (shader, SKColors.Black);
+		return (shader, GfxColors.Black);
 	}
 }

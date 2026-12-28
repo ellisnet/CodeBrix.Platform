@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Editing;
 //a UIElement Layer whose OnRender drew a WPF geometry. In this port the selection layer is an
 //IBackgroundRenderer draw phase on the text view's paint pass: the geometry comes from
 //BackgroundGeometryBuilder (rectangles merged into an outline path, rounded when
-//TextArea.SelectionCornerRadius > 0) and is filled/stroked with SKPaint using the text area's
+//TextArea.SelectionCornerRadius > 0) and is filled/stroked with GfxPaint using the text area's
 //SelectionBrush and SelectionBorderBrush/-Thickness (the WPF SelectionBorder Pen equivalent).
 //The upstream weak-event subscriptions (VisualLinesChanged/ScrollOffsetChanged -> re-render)
 //are unnecessary: the paint pass re-runs this renderer on every repaint.
@@ -32,10 +32,10 @@ sealed class SelectionLayer : IBackgroundRenderer
 		get { return KnownLayer.Selection; }
 	}
 
-	public void Draw(TextView textView, SKCanvas canvas)
+	public void Draw(TextView textView, GfxCanvas canvas)
 	{
-		SKColor? fillColor = VisualLineElementTextRunProperties.GetSolidColor(textArea.SelectionBrush);
-		SKColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(textArea.SelectionBorderBrush);
+		GfxColor? fillColor = VisualLineElementTextRunProperties.GetSolidColor(textArea.SelectionBrush);
+		GfxColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(textArea.SelectionBorderBrush);
 		double borderThickness = borderColor != null ? textArea.SelectionBorderThickness : 0;
 		if (fillColor == null && (borderColor == null || borderThickness <= 0))
 			return;
@@ -49,24 +49,24 @@ sealed class SelectionLayer : IBackgroundRenderer
 		{
 			geoBuilder.AddSegment(textView, segment);
 		}
-		using SKPath? path = geoBuilder.CreatePath();
+		using GfxPath? path = geoBuilder.CreatePath();
 		if (path == null)
 			return;
 
 		if (fillColor != null)
 		{
-			using var fillPaint = new SKPaint {
+			using var fillPaint = new GfxPaint {
 				Color = fillColor.Value,
-				Style = SKPaintStyle.Fill,
+				Style = GfxPaintStyle.Fill,
 				IsAntialias = true,
 			};
 			canvas.DrawPath(path, fillPaint);
 		}
 		if (borderColor != null && borderThickness > 0)
 		{
-			using var borderPaint = new SKPaint {
+			using var borderPaint = new GfxPaint {
 				Color = borderColor.Value,
-				Style = SKPaintStyle.Stroke,
+				Style = GfxPaintStyle.Stroke,
 				StrokeWidth = (float)borderThickness,
 				IsAntialias = true,
 			};

@@ -30,9 +30,9 @@ public sealed class TextLayoutResult : IDisposable
 {
 	// The engine's layout (Contracts/IEngineLayout; a wrapper over this assembly's copy of the shared text engine).
 	private readonly IEngineLayout _layout;
-	private readonly SKSize _size;
+	private readonly GfxSize _size;
 
-	internal TextLayoutResult(IEngineLayout layout, SKSize desiredSize)
+	internal TextLayoutResult(IEngineLayout layout, GfxSize desiredSize)
 	{
 		_layout = layout;
 		_size = desiredSize;
@@ -42,7 +42,7 @@ public sealed class TextLayoutResult : IDisposable
 	public string Text => _layout.LayoutText;
 
 	/// <summary>The measured size of the laid-out text.</summary>
-	public SKSize Size => _size;
+	public GfxSize Size => _size;
 
 	/// <summary>The number of lines.</summary>
 	public int LineCount => _layout.LineCount;
@@ -60,7 +60,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// <param name="caretThickness">The width to give the returned rectangle.</param>
 	/// <returns>The caret rectangle, in layout coordinates.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textIndex"/> is outside the text.</exception>
-	public SKRect GetCaretRect(int textIndex, float caretThickness = 1f)
+	public GfxRect GetCaretRect(int textIndex, float caretThickness = 1f)
 	{
 		ValidateIndexInclusive(textIndex);
 		return _layout.GetCaretRectForIndex(textIndex, caretThickness);
@@ -72,7 +72,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// <param name="textIndex">A text index, from 0 to the length of <see cref="Text"/> inclusive.</param>
 	/// <returns>The rectangle, in layout coordinates.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textIndex"/> is outside the text.</exception>
-	public SKRect GetRectForIndex(int textIndex)
+	public GfxRect GetRectForIndex(int textIndex)
 	{
 		ValidateIndexInclusive(textIndex);
 		return _layout.GetRectForIndex(textIndex);
@@ -83,7 +83,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// </summary>
 	/// <param name="point">A point in layout coordinates.</param>
 	/// <returns>The text index, or -1 when the point falls outside the text.</returns>
-	public int GetIndexAt(SKPoint point) =>
+	public int GetIndexAt(GfxPoint point) =>
 		_layout.GetIndexAt(point, ignoreEndingNewLine: false, extendedSelection: false);
 
 	/// <summary>
@@ -95,7 +95,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// This is what a drag-selection wants: a point above, below, or beside the text still resolves
 	/// to the closest caret position instead of failing.
 	/// </remarks>
-	public int GetNearestIndexAt(SKPoint point) =>
+	public int GetNearestIndexAt(GfxPoint point) =>
 		_layout.GetIndexAt(point, ignoreEndingNewLine: false, extendedSelection: true);
 
 	/// <summary>
@@ -156,7 +156,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// bidi boundary splits it, so a right-to-left stretch inside left-to-right text is visually
 	/// discontiguous. That is why this never returns one bounding box.
 	/// </remarks>
-	public IReadOnlyList<SKRect> GetSelectionRects(int start, int length)
+	public IReadOnlyList<GfxRect> GetSelectionRects(int start, int length)
 	{
 		return _layout.GetSelectionRects(start, length);
 	}
@@ -167,10 +167,10 @@ public sealed class TextLayoutResult : IDisposable
 	/// <returns>The combined path. The caller owns it and must dispose it.</returns>
 	/// <remarks>
 	/// Fill it to draw the text, stroke it to outline the text, or do both for outlined text - which
-	/// is the case <see cref="Draw(SKCanvas, SKPoint, SKPaint)"/> cannot serve, because a text blob
+	/// is the case <see cref="Draw(GfxCanvas, GfxPoint, GfxPaint)"/> cannot serve, because a text blob
 	/// can only be filled.
 	/// </remarks>
-	public SKPath GetOutlinePath() => _layout.GetOutlinePath();
+	public GfxPath GetOutlinePath() => _layout.GetOutlinePath();
 
 	/// <summary>
 	/// Every positioned glyph in the layout, in visual order, each with its own outline.
@@ -196,7 +196,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// This draws filled glyphs via text blobs, which is the fast path. For stroked or outlined text
 	/// use <see cref="GetOutlinePath"/> and draw the path yourself.
 	/// </remarks>
-	public void Draw(SKCanvas canvas, SKPoint origin, SKPaint paint)
+	public void Draw(GfxCanvas canvas, GfxPoint origin, GfxPaint paint)
 	{
 		if (canvas is null)
 		{
@@ -216,7 +216,7 @@ public sealed class TextLayoutResult : IDisposable
 	/// </summary>
 	/// <param name="canvas">The destination canvas.</param>
 	/// <param name="paint">The paint to draw with.</param>
-	public void Draw(SKCanvas canvas, SKPaint paint) => Draw(canvas, SKPoint.Empty, paint);
+	public void Draw(GfxCanvas canvas, GfxPaint paint) => Draw(canvas, GfxPoint.Empty, paint);
 
 	/// <summary>
 	/// Releases the layout. See the type remarks: this is currently a no-op and exists so callers can

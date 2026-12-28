@@ -188,7 +188,7 @@ internal sealed class MacOSOffscreenWebView : ICleanableNativeWebView, INativeWe
             {
                 var generation = Volatile.Read(ref _generation);
                 var result = await RequestAsync("snapshot").ConfigureAwait(false);
-                var image = SKImage.FromEncodedData(Convert.FromBase64String(result.GetProperty("png").GetString()!))
+                var image = GfxImage.FromEncodedData(Convert.FromBase64String(result.GetProperty("png").GetString()!))
                     ?? throw new InvalidOperationException("WKWebView returned an invalid PNG.");
                 if (!_element.DispatcherQueue.TryEnqueue(() =>
                 {

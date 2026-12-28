@@ -18,7 +18,7 @@ namespace Microsoft.UI.Xaml.Documents.TextFormatting;
 /// <param name="Font">The font the glyph id belongs to; may differ between glyphs because of font fallback.</param>
 internal sealed record TextGlyphOutline(
 	ushort GlyphId,
-	SKPath? Path,
-	SKPoint Origin,
+	GfxPath? Path,
+	GfxPoint Origin,
 	float Advance,
-	SKFont Font);
+	GfxFont Font);

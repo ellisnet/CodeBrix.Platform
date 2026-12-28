@@ -103,7 +103,7 @@ XAML - either form works (the demo uses the second):
 Code:
 
     using CodeBrix.Platform.UI.TerminalView;   // TerminalControl
-    using CodeBrix.GraphicsCore.Skia;          // SKColor for the color properties
+    using CodeBrix.GraphicsCore.Skia;          // GfxColor for the color properties
     using CodeBrix.Terminal.Engine;            // only for Pty / UnixWindowSize
                                                // when hosting a local shell
 
@@ -168,9 +168,9 @@ Properties:
         The engine's current grid. Read-only; the grid follows the control
         size (minimum 4 columns x 2 rows).
 
-    public SKColor ForegroundColor { get; set; }     default white (ff,ff,ff)
-    public SKColor BackgroundColor { get; set; }     default black (00,00,00)
-    public SKColor SelectionColor { get; set; }      default (4d,8b,d8) alpha 66
+    public GfxColor ForegroundColor { get; set; }    default white (ff,ff,ff)
+    public GfxColor BackgroundColor { get; set; }    default black (00,00,00)
+    public GfxColor SelectionColor { get; set; }     default (4d,8b,d8) alpha 66
         The three theme knobs. Each setter repaints, so a scheme switch
         restyles the whole grid - scrollback included - instantly. Only
         DEFAULT-attributed cells follow ForegroundColor / BackgroundColor;
@@ -293,7 +293,7 @@ Colors and attributes:
   - Palette indices resolve against the engine's 256-entry
     Color.DefaultAnsiColors table: 0-7 standard, 8-15 bright, 16-231 the
     6x6x6 cube, and the grayscale ramp after it. There is no property to
-    replace that table; the three SKColor properties are the whole theme
+    replace that table; the three GfxColor properties are the whole theme
     surface.
   - The default-foreground / default-background sentinels resolve to
     ForegroundColor / BackgroundColor.
@@ -317,13 +317,13 @@ calls them directly and never consults a replacement. Their shape may
 change without notice.
 
     AttributeDecoder    static CellStyle Decode(int attribute,
-                            SKColor defaultForeground, SKColor defaultBackground)
+                            GfxColor defaultForeground, GfxColor defaultBackground)
                         - packed engine attribute -> concrete colors + flags,
                           applying the policies listed above
-    CellStyle           readonly record struct (SKColor Foreground,
-                            SKColor Background, bool Bold, bool Italic,
+    CellStyle           readonly record struct (GfxColor Foreground,
+                            GfxColor Background, bool Bold, bool Italic,
                             bool Underline, bool CrossedOut);
-                        bool HasVisibleBackground(SKColor defaultBackground)
+                        bool HasVisibleBackground(GfxColor defaultBackground)
     CellMetrics         readonly record struct; float Width, Height, Baseline;
                         static CellMetrics Measure(string? fontFamily, float fontSize)
                         - measures "x" through TextLayout; the cell geometry
@@ -502,9 +502,9 @@ endings, so set ConvertEol = true.
 
 5. A light color scheme
 -----------------------
-    Terminal.BackgroundColor = new SKColor(0xff, 0xff, 0xff);
-    Terminal.ForegroundColor = new SKColor(0x00, 0x00, 0x00);
-    Terminal.SelectionColor  = new SKColor(0x33, 0x66, 0xcc, 0x59);   // reads on white
+    Terminal.BackgroundColor = new GfxColor(0xff, 0xff, 0xff);
+    Terminal.ForegroundColor = new GfxColor(0x00, 0x00, 0x00);
+    Terminal.SelectionColor  = new GfxColor(0x33, 0x66, 0xcc, 0x59);  // reads on white
 
 6. Start a new session in the same control
 ------------------------------------------
@@ -637,7 +637,7 @@ WHAT THIS PACKAGE DOES NOT DO
   - It does not support TrueColor (24-bit) SGR; the engine's color model is
     the 256-color palette.
   - It does not expose the palette for editing, and has no theme beyond the
-    three SKColor properties.
+    three GfxColor properties.
   - It does not honour escape-driven window resizing or window
     manipulation queries (WindowCommand answers null).
   - It does not paint backgrounds applied by erase sequences beyond the
@@ -684,9 +684,9 @@ QUICK REFERENCE CARD
                 TitleChanged   Action<string>     OSC 0 / 2
                 CopyRequested  Action<string>     after a copy; observational
       props     Columns, Rows              int (read-only; min 4 x 2)
-                ForegroundColor            SKColor   white
-                BackgroundColor            SKColor   black
-                SelectionColor             SKColor   4d 8b d8 / alpha 66
+                ForegroundColor            GfxColor  white
+                BackgroundColor            GfxColor  black
+                SelectionColor             GfxColor  4d 8b d8 / alpha 66
                 ConvertEol                 bool      false (true for bare LF)
                 Scrollback                 int       1000; set before Loaded
                 TerminalFontFamily         string    Roboto Mono URI; monospaced

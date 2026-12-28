@@ -31,8 +31,8 @@
 	     Skia assembly and link-compiled here (internal in both), because this Core must not reference that assembly.
 	     The same arrangement as the shared text engine in Platform.UI.TextLayout.Core.csproj. -->
 	<ItemGroup>
-		<Compile Include="..\..\Platform.UI\Graphics\SKCanvasHost.skia.cs" Link="Hosting\SKCanvasHost.skia.cs" />
-		<Compile Include="..\..\Platform.UI\Graphics\SKCanvasHostElement.skia.cs" Link="Hosting\SKCanvasHostElement.skia.cs" />
+		<Compile Include="..\..\Platform.UI\Graphics\GfxCanvasHost.skia.cs" Link="Hosting\GfxCanvasHost.skia.cs" />
+		<Compile Include="..\..\Platform.UI\Graphics\GfxCanvasHostElement.skia.cs" Link="Hosting\GfxCanvasHostElement.skia.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -47,7 +47,7 @@
 		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Core.csproj" />
 	</ItemGroup>
 
-	<!-- NOT marked trimmable/AOT-compatible yet (WPE1 C1, 2026-09-24): SvgProvider calls CodeBrix.GraphicsCore.Svg's SKSvg.Load,
+	<!-- NOT marked trimmable/AOT-compatible yet (WPE1 C1, 2026-09-24): SvgProvider calls CodeBrix.GraphicsCore.Svg's GfxSvg.Load,
 	     which that library annotates RequiresUnreferencedCode (IL2026). The fix belongs in CodeBrix.GraphicsCore (another
 	     repository); see WPE1-1_REPORT.md, TRIMMABILITY. -->
 

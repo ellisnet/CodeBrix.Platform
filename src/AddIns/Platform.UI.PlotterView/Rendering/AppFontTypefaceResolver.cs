@@ -36,9 +36,9 @@ internal sealed class AppFontTypefaceResolver
     private const int NormalStretch = 5;
     private const int NormalStyle = 0;
 
-    private static IFontSourcePlatform<SKTypeface>? _source;
+    private static IFontSourcePlatform<GfxTypeface>? _source;
 
-    private readonly Dictionary<(string Family, ushort Weight), SKTypeface> _resolved = new();
+    private readonly Dictionary<(string Family, ushort Weight), GfxTypeface> _resolved = new();
     private readonly HashSet<(string Family, ushort Weight)> _pendingLoads = new();
 
     /// <summary>
@@ -62,7 +62,7 @@ internal sealed class AppFontTypefaceResolver
     /// <param name="fontFamily">The font family the plot model asked for.</param>
     /// <param name="fontWeight">The numeric font weight (400 normal, 700 bold).</param>
     /// <returns>The resolved typeface; never null.</returns>
-    public SKTypeface Resolve(string fontFamily, double fontWeight)
+    public GfxTypeface Resolve(string fontFamily, double fontWeight)
     {
         var family = SelectFamily(fontFamily);
         var weightValue = (ushort)Math.Clamp(
@@ -107,13 +107,13 @@ internal sealed class AppFontTypefaceResolver
     }
 
     /// <summary>The platform's font source, resolved once for the process (Contracts/PlatformContract.ResolveFontSource).</summary>
-    private static IFontSourcePlatform<SKTypeface> Source => _source ??= PlatformContract.ResolveFontSource();
+    private static IFontSourcePlatform<GfxTypeface> Source => _source ??= PlatformContract.ResolveFontSource();
 
     //The text engine's typeface selection (FontDetailsCache.GetFont), minus the sized font the chart never used: the
     //  font source's typeface for the family, or - while it is still loading, or when it cannot be found - the engine's
     //  interim face (the loaded embedded default, else the default family, else the host default). pendingLoad is the
     //  load to wait for, null when the family's own typeface (or its final fallback) is in hand.
-    private static SKTypeface GetTypeface(string fontFamily, ushort weight, out Task? pendingLoad)
+    private static GfxTypeface GetTypeface(string fontFamily, ushort weight, out Task? pendingLoad)
     {
         var source = Source;
         if (string.Equals(fontFamily, "XamlAutoFontFamily", StringComparison.OrdinalIgnoreCase))
@@ -128,9 +128,9 @@ internal sealed class AppFontTypefaceResolver
 
         return typeface
             ?? source.GetLoadedEmbeddedDefaultTypeface(weight, NormalStretch, NormalStyle)
-            ?? SKTypeface.FromFamilyName(source.DefaultTextFontFamily, (SKFontStyleWeight)weight, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
-            ?? SKTypeface.FromFamilyName(null, (SKFontStyleWeight)weight, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
-            ?? SKTypeface.FromFamilyName(null);
+            ?? GfxTypeface.FromFamilyName(source.DefaultTextFontFamily, (GfxFontStyleWeight)weight, GfxFontStyleWidth.Normal, GfxFontStyleSlant.Upright)
+            ?? GfxTypeface.FromFamilyName(null, (GfxFontStyleWeight)weight, GfxFontStyleWidth.Normal, GfxFontStyleSlant.Upright)
+            ?? GfxTypeface.FromFamilyName(null);
     }
 
     private string SelectFamily(string fontFamily)

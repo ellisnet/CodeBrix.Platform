@@ -12,32 +12,32 @@ namespace Microsoft.UI.Composition
 {
 	public static class SkiaExtensions
 	{
-		private static readonly SKColorFilter?[] _opacityToColorFilter = new SKColorFilter?[256];
+		private static readonly GfxColorFilter?[] _opacityToColorFilter = new GfxColorFilter?[256];
 
-		public static SKRect ToSKRect(this Rect rect)
-			=> new SKRect((float)rect.Left, (float)rect.Top, (float)rect.Right, (float)rect.Bottom);
+		public static GfxRect ToGfxRect(this Rect rect)
+			=> new GfxRect((float)rect.Left, (float)rect.Top, (float)rect.Right, (float)rect.Bottom);
 
-		public static Rect ToRect(this SKRect rect)
+		public static Rect ToRect(this GfxRect rect)
 			=> new Rect(x: (float)rect.Left, y: (float)rect.Top, width: (float)rect.Width, height: (float)rect.Height);
 
-		public static Size ToSize(this SKSize size)
+		public static Size ToSize(this GfxSize size)
 			=> new Size(size.Width, size.Height);
 
-		public static SKColor ToSKColor(this Color color)
-			=> new SKColor(red: color.R, green: color.G, blue: color.B, alpha: color.A);
+		public static GfxColor ToGfxColor(this Color color)
+			=> new GfxColor(red: color.R, green: color.G, blue: color.B, alpha: color.A);
 
-		public static SKColor ToSKColor(this System.Drawing.Color color)
-			=> new SKColor(red: color.R, green: color.G, blue: color.B, alpha: color.A);
+		public static GfxColor ToGfxColor(this System.Drawing.Color color)
+			=> new GfxColor(red: color.R, green: color.G, blue: color.B, alpha: color.A);
 
-		public static SKColor ToSKColor(this Color color, double alphaMultiplier)
-			=> new SKColor(red: color.R, green: color.G, blue: color.B, alpha: (byte)(color.A * alphaMultiplier));
+		public static GfxColor ToGfxColor(this Color color, double alphaMultiplier)
+			=> new GfxColor(red: color.R, green: color.G, blue: color.B, alpha: (byte)(color.A * alphaMultiplier));
 
-		public static SKPoint ToSKPoint(this Vector2 vector)
-			=> new SKPoint(vector.X, vector.Y);
+		public static GfxPoint ToGfxPoint(this Vector2 vector)
+			=> new GfxPoint(vector.X, vector.Y);
 
-		public static SKMatrix44 ToSKMatrix44(this Matrix4x4 m)
+		public static GfxMatrix44 ToGfxMatrix44(this Matrix4x4 m)
 		{
-			var ret = new SKMatrix44();
+			var ret = new GfxMatrix44();
 
 			ret[0, 0] = m.M11;
 			ret[1, 0] = m.M12;
@@ -62,9 +62,9 @@ namespace Microsoft.UI.Composition
 			return ret;
 		}
 
-		public static SKMatrix44 ToSKMatrix44(this Matrix3x2 m)
+		public static GfxMatrix44 ToGfxMatrix44(this Matrix3x2 m)
 		{
-			var ret = new SKMatrix44();
+			var ret = new GfxMatrix44();
 
 			ret[0, 0] = m.M11;
 			ret[1, 0] = m.M12;
@@ -89,9 +89,9 @@ namespace Microsoft.UI.Composition
 			return ret;
 		}
 
-		public static SKMatrix ToSKMatrix(this Matrix3x2 m)
+		public static GfxMatrix ToGfxMatrix(this Matrix3x2 m)
 		{
-			var ret = SKMatrix.Identity;
+			var ret = GfxMatrix.Identity;
 
 			ret.ScaleX = m.M11;
 			ret.SkewY = m.M12;
@@ -106,13 +106,13 @@ namespace Microsoft.UI.Composition
 		public static Matrix3x2 ToMatrix3x2(this Matrix4x4 m)
 			=> new Matrix3x2(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42);
 
-		public static SKMatrix ToSKMatrix(this Matrix4x4 m)
+		public static GfxMatrix ToGfxMatrix(this Matrix4x4 m)
 			=> new(
 				m.M11, m.M21, m.M41,
 				m.M12, m.M22, m.M42,
 				m.M14, m.M24, m.M44);
 
-		public static Matrix4x4 ToMatrix4x4(this SKMatrix m)
+		public static Matrix4x4 ToMatrix4x4(this GfxMatrix m)
 		{
 			var vals = m.Values;
 			return new(
@@ -123,21 +123,21 @@ namespace Microsoft.UI.Composition
 		}
 
 		/// <summary>
-		/// This is an alternative to the built-in SKBitmap.FromImage.
-		/// The problem with SKBitmap.FromImage is that it ignores the color type of the input image, and
-		/// uses SKImageInfo.PlatformColorType.
-		/// The code is the same as SKBitmap.FromImage except for respecting color type.
+		/// This is an alternative to the built-in GfxBitmap.FromImage.
+		/// The problem with GfxBitmap.FromImage is that it ignores the color type of the input image, and
+		/// uses GfxImageInfo.PlatformColorType.
+		/// The code is the same as GfxBitmap.FromImage except for respecting color type.
 		/// See https://github.com/mono/SkiaSharp/blob/7d7766532a4666f56944e65bee1c2158c320f09c/binding/Binding/SKBitmap.cs#L830-L843
 		/// </summary>
-		public static SKBitmap ToSKBitmap(this SKImage image)
+		public static GfxBitmap ToGfxBitmap(this GfxImage image)
 		{
 			if (image == null)
 			{
 				throw new ArgumentNullException(nameof(image));
 			}
 
-			var info = new SKImageInfo(image.Width, image.Height, image.ColorType, image.AlphaType);
-			var bmp = new SKBitmap(info);
+			var info = new GfxImageInfo(image.Width, image.Height, image.ColorType, image.AlphaType);
+			var bmp = new GfxBitmap(info);
 			if (!image.ReadPixels(info, bmp.GetPixels(), info.RowBytes, 0, 0))
 			{
 				bmp.Dispose();
@@ -147,11 +147,11 @@ namespace Microsoft.UI.Composition
 			return bmp!;
 		}
 
-		internal static SKColorFilter? ToColorFilter(this float opacity)
+		internal static GfxColorFilter? ToColorFilter(this float opacity)
 		{
 			return opacity == 1.0f ?
 			null :
-			_opacityToColorFilter[(byte)(0xFF * opacity)] ??= SKColorFilter.CreateBlendMode(new SKColor(0xFF, 0xFF, 0xFF, (byte)(0xFF * opacity)), SKBlendMode.Modulate);
+			_opacityToColorFilter[(byte)(0xFF * opacity)] ??= GfxColorFilter.CreateBlendMode(new GfxColor(0xFF, 0xFF, 0xFF, (byte)(0xFF * opacity)), GfxBlendMode.Modulate);
 		}
 	}
 }

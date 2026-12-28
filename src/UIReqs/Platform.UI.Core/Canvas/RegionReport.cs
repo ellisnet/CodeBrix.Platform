@@ -67,7 +67,7 @@ public static class RegionReport
 			.OrderByDescending(pair => pair.Value)
 			.Take(ReportedColorCount)
 			.Select((pair, index) => string.Create(CultureInfo.InvariantCulture,
-				$"colour {index + 1}    : {ColorMatch.Describe(new SKColor(pair.Key))} {pair.Value / total * 100:0.00}% ({pair.Value} pixels)"))
+				$"colour {index + 1}    : {ColorMatch.Describe(new GfxColor(pair.Key))} {pair.Value / total * 100:0.00}% ({pair.Value} pixels)"))
 			.ToArray();
 	}
 

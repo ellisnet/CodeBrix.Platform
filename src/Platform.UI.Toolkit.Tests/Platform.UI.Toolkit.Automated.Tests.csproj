@@ -16,7 +16,7 @@
 	<ItemGroup>
 		<PackageReference Include="MSTest" />
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>

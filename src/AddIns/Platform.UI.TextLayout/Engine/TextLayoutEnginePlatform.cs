@@ -43,7 +43,7 @@ internal sealed class TextLayoutEnginePlatform : ITextLayoutPlatform
 		float lineHeight,
 		TextAlign alignment,
 		bool wrap,
-		out SKSize desiredSize)
+		out GfxSize desiredSize)
 	{
 		var flowDirection = baseDirection == TextDirection.RightToLeft ? EngineFlowDirection.RightToLeft : EngineFlowDirection.LeftToRight;
 
@@ -68,7 +68,7 @@ internal sealed class TextLayoutEnginePlatform : ITextLayoutPlatform
 			wrap ? EngineTextWrapping.Wrap : EngineTextWrapping.NoWrap,
 			out var engineDesiredSize);
 
-		desiredSize = new SKSize((float)engineDesiredSize.Width, (float)engineDesiredSize.Height);
+		desiredSize = new GfxSize((float)engineDesiredSize.Width, (float)engineDesiredSize.Height);
 		return new EngineLayout(layout);
 	}
 

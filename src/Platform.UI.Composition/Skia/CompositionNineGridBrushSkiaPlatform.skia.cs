@@ -14,10 +14,10 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the painting code that lived in <c>CompositionNineGridBrush.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionNineGridBrushSkiaPlatform : CompositionBrushSkiaPlatform
 {
-	private static readonly SKPaint _tempPaint = new();
-	private SKBitmap? _bitmap;
-	private SKCanvas? _bitmapCanvas;
-	private SKRectI _insetRect;
+	private static readonly GfxPaint _tempPaint = new();
+	private GfxBitmap? _bitmap;
+	private GfxCanvas? _bitmapCanvas;
+	private GfxRectI _insetRect;
 
 	private readonly CompositionNineGridBrush _owner;
 
@@ -34,7 +34,7 @@ internal class CompositionNineGridBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 	public override bool RequiresRepaintOnEveryFrame => _owner.Source?.RequiresRepaintOnEveryFrame ?? false;
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		var owner = _owner;
 		if (owner.Source is not { } Source)
@@ -42,7 +42,7 @@ internal class CompositionNineGridBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 			return;
 		}
 
-		SKRect sourceBounds;
+		GfxRect sourceBounds;
 		if (Source is ISizedBrush sizedBrush && sizedBrush.Size is Vector2 sourceSize)
 		{
 			sourceBounds = new(0, 0, sourceSize.X, sourceSize.Y);
@@ -52,23 +52,23 @@ internal class CompositionNineGridBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 			sourceBounds = bounds;
 		}
 
-		var newSize = new SKSizeI((int)sourceBounds.Width, (int)sourceBounds.Height);
-		var info = new SKImageInfo(newSize.Width, newSize.Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+		var newSize = new GfxSizeI((int)sourceBounds.Width, (int)sourceBounds.Height);
+		var info = new GfxImageInfo(newSize.Width, newSize.Height, GfxImageInfo.PlatformColorType, GfxAlphaType.Premul);
 		if (_bitmap is null || _bitmapCanvas is null || _bitmap.Info.Size != newSize)
 		{
 			_bitmap?.Dispose();
 			_bitmapCanvas?.Dispose();
-			_bitmap = new SKBitmap(info);
-			_bitmapCanvas = new SKCanvas(_bitmap);
+			_bitmap = new GfxBitmap(info);
+			_bitmapCanvas = new GfxCanvas(_bitmap);
 		}
 		else
 		{
-			_bitmapCanvas.Clear(SKColors.Transparent);
+			_bitmapCanvas.Clear(GfxColors.Transparent);
 		}
 
 		Of(Source).Paint(_bitmapCanvas, opacity, sourceBounds);
 		_bitmapCanvas.Flush();
-		var image = SKImage.FromPixels(info, _bitmap.GetPixels());
+		var image = GfxImage.FromPixels(info, _bitmap.GetPixels());
 
 		_insetRect.Top = (int)(owner.TopInset * owner.TopInsetScale);
 		_insetRect.Bottom = (int)(sourceBounds.Height - (owner.BottomInset * owner.BottomInsetScale));
@@ -81,7 +81,7 @@ internal class CompositionNineGridBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 		if (owner.IsCenterHollow)
 		{
 			canvas.Save();
-			canvas.ClipRect(_insetRect, SKClipOperation.Difference, antialias: true);
+			canvas.ClipRect(_insetRect, GfxClipOperation.Difference, antialias: true);
 			canvas.DrawImageNinePatch(image, _insetRect, bounds, _tempPaint);
 			canvas.Restore();
 		}

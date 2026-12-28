@@ -91,7 +91,7 @@ internal sealed unsafe class MacOSWindow : IDisposable
 
 	/// <summary>Cuts the hosted native views to the part of the window the page leaves to them.</summary>
 	/// <param name="path">The part, in raw pixels.</param>
-	internal void ApplyClip(SKPath path)
+	internal void ApplyClip(GfxPath path)
 	{
 		var clip = path.IsEmpty ? null : path.ToSvgPathData();
 

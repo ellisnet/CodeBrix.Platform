@@ -20,7 +20,7 @@ public sealed partial class MainPage : Page
     /// <summary>The page the browser pane opens on, and returns to.</summary>
     const string HomeUrl = "https://en.wikipedia.org/wiki/Astarte";
 
-    static readonly SKColor[] BrushColors =
+    static readonly GfxColor[] BrushColors =
     {
         new(0x20, 0x20, 0x20), // near-black
         new(0xD3, 0x2F, 0x2F), // red
@@ -159,7 +159,7 @@ public sealed partial class MainPage : Page
     void OnSketchPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         var point = e.GetCurrentPoint(Sketch).Position;
-        if (drawing.PointerPressed(new SKPoint((float) point.X, (float) point.Y), ViewSize))
+        if (drawing.PointerPressed(new GfxPoint((float) point.X, (float) point.Y), ViewSize))
         {
             Sketch.CapturePointer(e.Pointer);
             Sketch.Invalidate();
@@ -172,7 +172,7 @@ public sealed partial class MainPage : Page
         if (!drawing.IsPointerActive)
             return;
         var point = e.GetCurrentPoint(Sketch).Position;
-        if (drawing.PointerMoved(new SKPoint((float) point.X, (float) point.Y), ViewSize))
+        if (drawing.PointerMoved(new GfxPoint((float) point.X, (float) point.Y), ViewSize))
             Sketch.Invalidate();
         e.Handled = true;
     }
@@ -191,7 +191,7 @@ public sealed partial class MainPage : Page
         Sketch.Invalidate();
     }
 
-    SKSize ViewSize => new((float) Sketch.ActualWidth, (float) Sketch.ActualHeight);
+    GfxSize ViewSize => new((float) Sketch.ActualWidth, (float) Sketch.ActualHeight);
 
     #endregion
 }

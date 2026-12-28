@@ -46,7 +46,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 
 		public override void InvalidateRender() => _renderInvalidationEvent.Set();
 
-		protected override SKSurface UpdateSize(int width, int height)
-			=> SKSurface.Create(new SKImageInfo(width, height, _fbDev.PixelFormat, SKAlphaType.Premul));
+		protected override GfxSurface UpdateSize(int width, int height)
+			=> GfxSurface.Create(new GfxImageInfo(width, height, _fbDev.PixelFormat, GfxAlphaType.Premul));
 	}
 }

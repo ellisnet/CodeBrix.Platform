@@ -84,7 +84,7 @@ public class TextLayoutEngineTests
 			// Probe the left quarter, not the centre. The centre of a cluster is exactly equidistant
 			// from the caret positions on either side of it, and the engine resolves that tie towards
 			// the cluster's end - so a centre probe legitimately returns i+1.
-			var probe = new SKPoint(rect.Left + (rect.Width / 4f), rect.Top + (rect.Height / 2f));
+			var probe = new GfxPoint(rect.Left + (rect.Width / 4f), rect.Top + (rect.Height / 2f));
 			var hit = layout.GetIndexAt(probe);
 
 			// Assert the hit lands on the SAME CLUSTER, not the same integer. For text where shaping
@@ -100,7 +100,7 @@ public class TextLayoutEngineTests
 		using var layout = TextLayoutEngine.Layout("Hello", TestFamily, TestSize);
 
 		//Act
-		var index = layout.GetIndexAt(new SKPoint(-50f, -50f));
+		var index = layout.GetIndexAt(new GfxPoint(-50f, -50f));
 
 		//Assert
 		index.Should().Be(-1);
@@ -113,7 +113,7 @@ public class TextLayoutEngineTests
 		using var layout = TextLayoutEngine.Layout("Hello", TestFamily, TestSize);
 
 		//Act
-		var index = layout.GetNearestIndexAt(new SKPoint(-50f, -50f));
+		var index = layout.GetNearestIndexAt(new GfxPoint(-50f, -50f));
 
 		//Assert
 		index.Should().BeGreaterThanOrEqualTo(0);

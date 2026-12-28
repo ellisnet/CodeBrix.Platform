@@ -156,7 +156,7 @@ internal sealed unsafe class WindowsPlatform : ISdlPlatform
 	public SizeInt32 SizeLimitFrame(SdlWindow window) => MeasureFrame(window);
 
 	/// <inheritdoc />
-	public void ApplyNativeElementClip(SdlWindow window, SKPath clip) => WindowsWindowSubclass.For(window)?.OnNativeElementClip(clip);
+	public void ApplyNativeElementClip(SdlWindow window, GfxPath clip) => WindowsWindowSubclass.For(window)?.OnNativeElementClip(clip);
 
 	// SDL gives the scan code with a prefix in the high byte for the extended keys (the arrows, for one). Applications have
 	// always seen the low byte, which is what the message carries.

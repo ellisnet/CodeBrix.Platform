@@ -143,12 +143,12 @@ public partial class FoldingMargin : AbstractMargin
 		RenderCanvasSupply.Invalidate(((FoldingMargin)d).renderCanvas);
 	}
 
-	SKColor FoldingMarkerColor {
-		get { return VisualLineElementTextRunProperties.GetSolidColor(FoldingMarkerBrush) ?? new SKColor(128, 128, 128); }
+	GfxColor FoldingMarkerColor {
+		get { return VisualLineElementTextRunProperties.GetSolidColor(FoldingMarkerBrush) ?? new GfxColor(128, 128, 128); }
 	}
 
-	SKColor SelectedFoldingMarkerColor {
-		get { return VisualLineElementTextRunProperties.GetSolidColor(SelectedFoldingMarkerBrush) ?? SKColors.Black; }
+	GfxColor SelectedFoldingMarkerColor {
+		get { return VisualLineElementTextRunProperties.GetSolidColor(SelectedFoldingMarkerBrush) ?? GfxColors.Black; }
 	}
 	#endregion
 
@@ -307,7 +307,7 @@ public partial class FoldingMargin : AbstractMargin
 	#region Paint
 	//was previously: OnRender(DrawingContext); one paint pass on the hosted canvas draws the fold
 	//lines and the marker boxes.
-	void RenderCanvasPaint(SKCanvas canvas, SKSize size)
+	void RenderCanvasPaint(GfxCanvas canvas, GfxSize size)
 	{
 		TextView? textView = this.TextView;
 		if (textView == null || !textView.VisualLinesValid)
@@ -319,8 +319,8 @@ public partial class FoldingMargin : AbstractMargin
 		UpdateMarkerRects(textView, pixelSize, size.Width);
 
 		var allTextLines = textView.VisualLines.SelectMany(vl => vl.TextLines).ToList();
-		SKColor?[] colors = new SKColor?[allTextLines.Count + 1];
-		SKColor?[] endMarker = new SKColor?[allTextLines.Count];
+		GfxColor?[] colors = new GfxColor?[allTextLines.Count + 1];
+		GfxColor?[] endMarker = new GfxColor?[allTextLines.Count];
 
 		CalculateFoldLinesForFoldingsActiveAtStart(textView, allTextLines, colors, endMarker);
 		CalculateFoldLinesForMarkers(textView, allTextLines, colors, endMarker);
@@ -332,11 +332,11 @@ public partial class FoldingMargin : AbstractMargin
 	/// Calculates fold lines for all folding sections that start in front of the current view
 	/// and run into the current view.
 	/// </summary>
-	void CalculateFoldLinesForFoldingsActiveAtStart(TextView textView, List<TextLineLayout> allTextLines, SKColor?[] colors, SKColor?[] endMarker)
+	void CalculateFoldLinesForFoldingsActiveAtStart(TextView textView, List<TextLineLayout> allTextLines, GfxColor?[] colors, GfxColor?[] endMarker)
 	{
 		FoldingManager foldingManager = this.FoldingManager
 			?? throw new InvalidOperationException("FoldingManager is not assigned");
-		SKColor foldingColor = FoldingMarkerColor;
+		GfxColor foldingColor = FoldingMarkerColor;
 		int viewStartOffset = textView.VisualLines[0].FirstDocumentLine.Offset;
 		int viewEndOffset = textView.VisualLines.Last().LastDocumentLine.EndOffset;
 		var foldings = foldingManager.GetFoldingsContaining(viewStartOffset);
@@ -380,10 +380,10 @@ public partial class FoldingMargin : AbstractMargin
 	/// <summary>
 	/// Calculates fold lines for all folding sections that start inside the current view.
 	/// </summary>
-	void CalculateFoldLinesForMarkers(TextView textView, List<TextLineLayout> allTextLines, SKColor?[] colors, SKColor?[] endMarker)
+	void CalculateFoldLinesForMarkers(TextView textView, List<TextLineLayout> allTextLines, GfxColor?[] colors, GfxColor?[] endMarker)
 	{
-		SKColor foldingColor = FoldingMarkerColor;
-		SKColor selectedColor = SelectedFoldingMarkerColor;
+		GfxColor foldingColor = FoldingMarkerColor;
+		GfxColor selectedColor = SelectedFoldingMarkerColor;
 		foreach (FoldingMarginMarker marker in markers)
 		{
 			bool isHovered = marker.FoldingSection == hoveredSection;
@@ -414,21 +414,21 @@ public partial class FoldingMargin : AbstractMargin
 	/// Draws the lines for the folding sections (vertical line with 'colors', horizontal lines
 	/// with 'endMarker'). Each entry in the input arrays corresponds to one text line row.
 	/// </summary>
-	void DrawFoldLines(TextView textView, SKCanvas canvas, SKSize size, Size pixelSize, SKColor?[] colors, SKColor?[] endMarker)
+	void DrawFoldLines(TextView textView, GfxCanvas canvas, GfxSize size, Size pixelSize, GfxColor?[] colors, GfxColor?[] endMarker)
 	{
 		// Because the strokes have flat caps, for vertical lines, Y coordinates must be on pixel
 		// boundaries, whereas the X coordinate must be in the middle of a pixel (and the other way
 		// round for horizontal lines).
 		double markerXPos = PixelSnapHelpers.PixelAlign(size.Width / 2, pixelSize.Width);
 		double startY = 0;
-		SKColor? currentColor = colors[0];
+		GfxColor? currentColor = colors[0];
 		int tlNumber = 0;
-		using var paint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = FoldLineThickness };
+		using var paint = new GfxPaint { Style = GfxPaintStyle.Stroke, StrokeWidth = FoldLineThickness };
 		foreach (VisualLine vl in textView.VisualLines)
 		{
 			foreach (TextLineLayout tl in vl.TextLines)
 			{
-				if (endMarker[tlNumber] is SKColor endColor)
+				if (endMarker[tlNumber] is GfxColor endColor)
 				{
 					double visualPos = GetVisualPos(textView, vl, tl, pixelSize.Height);
 					paint.Color = endColor;
@@ -438,7 +438,7 @@ public partial class FoldingMargin : AbstractMargin
 				if (colors[tlNumber + 1] != currentColor)
 				{
 					double visualPos = GetVisualPos(textView, vl, tl, pixelSize.Height);
-					if (currentColor is SKColor lineColor)
+					if (currentColor is GfxColor lineColor)
 					{
 						paint.Color = lineColor;
 						canvas.DrawLine((float)markerXPos, (float)(startY + pixelSize.Height / 2),
@@ -450,7 +450,7 @@ public partial class FoldingMargin : AbstractMargin
 				tlNumber++;
 			}
 		}
-		if (currentColor is SKColor tailColor)
+		if (currentColor is GfxColor tailColor)
 		{
 			paint.Color = tailColor;
 			canvas.DrawLine((float)markerXPos, (float)(startY + pixelSize.Height / 2),
@@ -462,16 +462,16 @@ public partial class FoldingMargin : AbstractMargin
 	/// Draws the +/- marker boxes on top of the fold lines.
 	/// </summary>
 	//was previously: FoldingMarginMarker.OnRender.
-	void DrawMarkers(SKCanvas canvas, Size pixelSize)
+	void DrawMarkers(GfxCanvas canvas, Size pixelSize)
 	{
-		SKColor foldingColor = FoldingMarkerColor;
-		SKColor selectedColor = SelectedFoldingMarkerColor;
-		SKColor foldingBackground = VisualLineElementTextRunProperties.GetSolidColor(FoldingMarkerBackgroundBrush) ?? SKColors.White;
-		SKColor selectedBackground = VisualLineElementTextRunProperties.GetSolidColor(SelectedFoldingMarkerBackgroundBrush) ?? SKColors.White;
+		GfxColor foldingColor = FoldingMarkerColor;
+		GfxColor selectedColor = SelectedFoldingMarkerColor;
+		GfxColor foldingBackground = VisualLineElementTextRunProperties.GetSolidColor(FoldingMarkerBackgroundBrush) ?? GfxColors.White;
+		GfxColor selectedBackground = VisualLineElementTextRunProperties.GetSolidColor(SelectedFoldingMarkerBackgroundBrush) ?? GfxColors.White;
 
-		using var fillPaint = new SKPaint { Style = SKPaintStyle.Fill };
-		using var borderPaint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = FoldLineThickness };
-		using var strokePaint = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = FoldLineThickness, StrokeCap = SKStrokeCap.Square };
+		using var fillPaint = new GfxPaint { Style = GfxPaintStyle.Fill };
+		using var borderPaint = new GfxPaint { Style = GfxPaintStyle.Stroke, StrokeWidth = FoldLineThickness };
+		using var strokePaint = new GfxPaint { Style = GfxPaintStyle.Stroke, StrokeWidth = FoldLineThickness, StrokeCap = GfxStrokeCap.Square };
 
 		foreach (FoldingMarginMarker m in markers)
 		{
@@ -479,7 +479,7 @@ public partial class FoldingMargin : AbstractMargin
 			Rect r = m.Rect;
 			if (r.Width <= pixelSize.Width || r.Height <= pixelSize.Height)
 				continue;
-			var box = SKRect.Create(
+			var box = GfxRect.Create(
 				(float)(r.X + pixelSize.Width / 2),
 				(float)(r.Y + pixelSize.Height / 2),
 				(float)(r.Width - pixelSize.Width),

@@ -24,7 +24,7 @@ internal class CompositionBrushWrapperSkiaPlatform : CompositionBrushSkiaPlatfor
 	}
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		if (_owner.WrappedBrush is { } wrappedBrush)
 		{

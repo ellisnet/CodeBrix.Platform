@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the clipping code that lived in <c>InsetClip.skia.cs</c>, moved verbatim.</remarks>
 internal class InsetClipSkiaPlatform : CompositionClipSkiaPlatform
 {
-	private (Rect? bounds, SKPath path)? _clipPath;
+	private (Rect? bounds, GfxPath path)? _clipPath;
 
 	private readonly InsetClip _owner;
 
@@ -23,7 +23,7 @@ internal class InsetClipSkiaPlatform : CompositionClipSkiaPlatform
 		_owner = owner;
 	}
 
-	internal override SKPath GetClipPath(Visual visual)
+	internal override GfxPath GetClipPath(Visual visual)
 	{
 		if (_owner.GetBounds(visual) is not { } bounds)
 		{
@@ -31,16 +31,16 @@ internal class InsetClipSkiaPlatform : CompositionClipSkiaPlatform
 		}
 		if (_clipPath is null || _clipPath.Value.bounds != bounds)
 		{
-			using var pathBuilder = new SKPathBuilder();
-			var rect = bounds.ToSKRect();
+			using var pathBuilder = new GfxPathBuilder();
+			var rect = bounds.ToGfxRect();
 			pathBuilder.AddRect(rect);
 			_clipPath = (bounds, pathBuilder.Snapshot());
 		}
 		return _clipPath.Value.path;
 	}
 
-	private protected override SKRect? GetClipRect(Visual visual)
+	private protected override GfxRect? GetClipRect(Visual visual)
 	{
-		return _owner.GetBounds(visual)?.ToSKRect();
+		return _owner.GetBounds(visual)?.ToGfxRect();
 	}
 }

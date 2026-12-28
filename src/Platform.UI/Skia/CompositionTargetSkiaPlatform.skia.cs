@@ -17,15 +17,15 @@ namespace CodeBrix.Platform.UI.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="ICompositionTargetPlatform"/>: records each frame of the root's visual tree
-/// into an <see cref="SKPicture"/> (with the clip path of the native elements it hosts), and draws the last recorded
+/// into a <see cref="GfxPicture"/> (with the clip path of the native elements it hosts), and draws the last recorded
 /// frame when the head's native window asks for pixels (<see cref="Draw"/>).
 /// </summary>
 internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 {
 	internal static (bool invertNativeElementClipPath, bool applyScalingToNativeElementClipPath) FrameRenderingOptions { get; set; } = (false, true);
 
-	private static SKPath? _lastNativeClipPath;
-	private static SKPath? _lastScaledNativeClipPath;
+	private static GfxPath? _lastNativeClipPath;
+	private static GfxPath? _lastScaledNativeClipPath;
 
 	private readonly CompositionTarget _owner;
 	private readonly SkiaRenderHelper.FpsHelper _fpsHelper = new();
@@ -36,7 +36,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 	private float _lastRasterizationScale = 1;
 
 	// only set on the UI thread and under _frameGate, only read under _frameGate
-	private (IntPtr frame, SKPath nativeElementClipPath)? _lastRenderedFrame;
+	private (IntPtr frame, GfxPath nativeElementClipPath)? _lastRenderedFrame;
 	// only set and read on the UI thread
 	private List<Visual> _nativeVisualsInZOrder = new();
 	// only set and read on the UI thread: the order of the native elements in the last recorded frame
@@ -66,14 +66,14 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 	/// of repeated calls, even if no new invalidations are requested.
 	/// </summary>
 	/// <remarks>
-	/// Before the Core/Skia split this was the <c>CompositionTarget.OnNativePlatformFrameRequested(SKCanvas?, Func&lt;Size, SKCanvas&gt;)</c>
+	/// Before the Core/Skia split this was the <c>CompositionTarget.OnNativePlatformFrameRequested(GfxCanvas?, Func&lt;Size, GfxCanvas&gt;)</c>
 	/// overload (a Skia partial of the Core type); the heads call it here now.
 	/// </remarks>
 	/// <param name="target">The composition target of the window to draw.</param>
 	/// <param name="canvas">The canvas to draw on, or <see langword="null"/> to get one from <paramref name="resizeFunc"/>.</param>
 	/// <param name="resizeFunc">Creates a canvas of the given size when the size changed or no canvas was given.</param>
 	/// <returns>The clip path of the native elements in the drawn frame.</returns>
-	internal static SKPath OnNativePlatformFrameRequested(CompositionTarget target, SKCanvas? canvas, Func<Size, SKCanvas> resizeFunc)
+	internal static GfxPath OnNativePlatformFrameRequested(CompositionTarget target, GfxCanvas? canvas, Func<Size, GfxCanvas> resizeFunc)
 	{
 		target.OnNativePlatformFrameRequested();
 
@@ -95,7 +95,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 			rootElement.Visual,
 			invertPath: FrameRenderingOptions.invertNativeElementClipPath);
 		var renderedFrame = (picture, path);
-		var previousFrame = default((IntPtr frame, SKPath path)?);
+		var previousFrame = default((IntPtr frame, GfxPath path)?);
 		lock (_frameGate)
 		{
 			previousFrame = _lastRenderedFrame;
@@ -103,7 +103,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 			_lastRenderedFrame = renderedFrame;
 		}
 
-		// Delete previous SKPicture now since we are swapping it
+		// Delete previous GfxPicture now since we are swapping it
 		if (previousFrame != null)
 		{
 			CodeBrixSkiaApi.sk_refcnt_safe_unref(previousFrame.Value.frame);
@@ -146,11 +146,11 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 	/// <param name="canvas">The head's canvas, or <see langword="null"/> when it has none yet.</param>
 	/// <param name="resizeFunc">Creates a canvas of the given pixel size.</param>
 	/// <returns>The clip path of the native elements.</returns>
-	internal SKPath Draw(SKCanvas? canvas, Func<Size, SKCanvas> resizeFunc)
+	internal GfxPath Draw(GfxCanvas? canvas, Func<Size, GfxCanvas> resizeFunc)
 	{
 		_owner.LogTrace()?.Trace($"CompositionTarget#{_owner.GetHashCode()}: {nameof(Draw)}");
 
-		(IntPtr frame, SKPath nativeElementClipPath)? lastRenderedFrameNullable;
+		(IntPtr frame, GfxPath nativeElementClipPath)? lastRenderedFrameNullable;
 		lock (_frameGate)
 		{
 			lastRenderedFrameNullable = _lastRenderedFrame;
@@ -161,7 +161,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 
 		if (lastRenderedFrameNullable is not { } lastRenderedFrame)
 		{
-			return new SKPath();
+			return new GfxPath();
 		}
 		else
 		{
@@ -190,7 +190,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 			SkiaRenderHelper.RenderPicture(
 				canvas,
 				lastRenderedFrame.frame,
-				SKColors.Transparent,
+				GfxColors.Transparent,
 				_fpsHelper);
 			canvas.Restore();
 
@@ -206,7 +206,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 
 					lastRenderedFrame
 						.nativeElementClipPath
-						.Transform(SKMatrix.CreateScale(rasterizationScale, rasterizationScale), _lastScaledNativeClipPath);
+						.Transform(GfxMatrix.CreateScale(rasterizationScale, rasterizationScale), _lastScaledNativeClipPath);
 
 					_lastNativeClipPath = lastRenderedFrame.nativeElementClipPath;
 				}
@@ -218,7 +218,7 @@ internal sealed class CompositionTargetSkiaPlatform : ICompositionTargetPlatform
 		}
 	}
 
-	private void ReturnFrame((IntPtr picture, SKPath path) frame)
+	private void ReturnFrame((IntPtr picture, GfxPath path) frame)
 	{
 		var pictureToDelete = IntPtr.Zero;
 

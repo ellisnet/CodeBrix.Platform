@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 
 /// <summary>
 /// The Lottie engine (WPE1 C9; D-M7, our own player over Skottie): LottieColorTheme rewrites an animation's colour
-/// bindings, LottiePlayer decodes it, plays segments on an ITickSource, and renders frames onto an SKCanvas - with only
+/// bindings, LottiePlayer decodes it, plays segments on an ITickSource, and renders frames onto a GfxCanvas - with only
 /// the engine Core, Skia and Skottie in the process: no WinUI assembly loads.
 /// </summary>
 public class LottieEngineTests
@@ -71,8 +71,8 @@ public class LottieEngineTests
 		var invalidations = 0;
 		player.InvalidateRequested += () => invalidations++;
 		player.IsPlayingChanged += playing.Add;
-		using var bitmap = new SKBitmap(200, 100);
-		using var canvas = new SKCanvas(bitmap);
+		using var bitmap = new GfxBitmap(200, 100);
+		using var canvas = new GfxCanvas(bitmap);
 
 		//Act
 		player.Play(0, 1, looped: true); // no animation yet: only remembered
@@ -81,8 +81,8 @@ public class LottieEngineTests
 		player.Play(0, 1, looped: true);
 		var timer = tickSources[0];
 		timer.RaiseTick();
-		canvas.Clear(SKColors.Transparent);
-		player.Render(canvas, new SKSize(200, 100), LottieStretch.Uniform, playbackRate: 1, clearColor: null);
+		canvas.Clear(GfxColors.Transparent);
+		player.Render(canvas, new GfxSize(200, 100), LottieStretch.Uniform, playbackRate: 1, clearColor: null);
 		canvas.Flush();
 		var centre = bitmap.GetPixel(100, 50);
 		var leftMargin = bitmap.GetPixel(10, 50); // Uniform: a 100x100 animation centred in 200x100
@@ -93,7 +93,7 @@ public class LottieEngineTests
 		var afterSetProgress = player.PlayState;
 		player.Play(0, 0.0001, looped: false);
 		Thread.Sleep(20);
-		player.Render(canvas, new SKSize(200, 100), LottieStretch.Fill, playbackRate: 1, clearColor: SKColors.White);
+		player.Render(canvas, new GfxSize(200, 100), LottieStretch.Fill, playbackRate: 1, clearColor: GfxColors.White);
 		var afterSegmentEnd = player.PlayState;
 
 		//Assert
@@ -140,8 +140,8 @@ public class LottieEngineTests
 		};
 		var platform = new TestTickSourcePlatform();
 		RegisterTickSourcePlatform();
-		using var bitmap = new SKBitmap(100, 100);
-		using var canvas = new SKCanvas(bitmap);
+		using var bitmap = new GfxBitmap(100, 100);
+		using var canvas = new GfxCanvas(bitmap);
 
 		//Act
 		_tickSourcePlatform = null; // registered builder answers "not registered"

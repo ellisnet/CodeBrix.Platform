@@ -134,7 +134,7 @@ public class TextLayoutClusterTests
 
 		//Act
 		var rect = layout.GetRectForIndex(1);
-		var hit = layout.GetIndexAt(new SKPoint(rect.Left + (rect.Width / 4f), rect.Top + (rect.Height / 2f)));
+		var hit = layout.GetIndexAt(new GfxPoint(rect.Left + (rect.Width / 4f), rect.Top + (rect.Height / 2f)));
 
 		//Assert
 		hit.Should().BeInRange(0, layout.Text.Length);

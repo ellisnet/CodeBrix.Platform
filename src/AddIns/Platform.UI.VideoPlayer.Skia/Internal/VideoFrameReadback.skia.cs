@@ -8,7 +8,7 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 
 /// <summary>
 /// The one readback per frame: copies a composed picture into processor memory and wraps those pixels, with no further
-/// copy, as the immutable SKImage the surface element paints.
+/// copy, as the immutable GfxImage the surface element paints.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,7 +29,7 @@ namespace CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
 internal sealed class VideoFrameReadback : IDisposable
 {
 	// Skia calls this when a picture is destroyed (any thread): the picture's reference on its buffer goes.
-	private static readonly SKImageRasterReleaseDelegate ReleasePicture =
+	private static readonly GfxImageRasterReleaseDelegate ReleasePicture =
 		(_, context) => ((VideoReadbackBuffer)context!).Release();
 
 	// The buffers this object holds a reference to: two or three in steady state, only walked on the UI thread.
@@ -45,7 +45,7 @@ internal sealed class VideoFrameReadback : IDisposable
 	/// </summary>
 	/// <param name="image">The composed frame (graphics-backed images need their context current).</param>
 	/// <returns>The picture; ownership passes to the caller (the surface element disposes it when it is replaced).</returns>
-	internal SKImage? Read(SKImage image)
+	internal GfxImage? Read(GfxImage image)
 	{
 		ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -56,7 +56,7 @@ internal sealed class VideoFrameReadback : IDisposable
 			return null;
 		}
 
-		var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+		var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 		var buffer = TakeFreeBuffer(width, height);
 		if (!image.ReadPixels(info, buffer.Pixels, buffer.RowBytes, 0, 0))
 		{
@@ -65,8 +65,8 @@ internal sealed class VideoFrameReadback : IDisposable
 
 		// The picture takes its own reference on the buffer; Skia's release callback gives it back.
 		buffer.AddRef();
-		using var pixmap = new SKPixmap(info, buffer.Pixels, buffer.RowBytes);
-		var picture = SKImage.FromPixels(pixmap, ReleasePicture, buffer);
+		using var pixmap = new GfxPixmap(info, buffer.Pixels, buffer.RowBytes);
+		var picture = GfxImage.FromPixels(pixmap, ReleasePicture, buffer);
 		if (picture is null)
 		{
 			buffer.Release();

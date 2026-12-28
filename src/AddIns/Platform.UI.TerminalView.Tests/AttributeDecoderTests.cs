@@ -12,8 +12,8 @@ namespace CodeBrix.Platform.UI.TerminalView.Tests;
 
 public class AttributeDecoderTests
 {
-    private static readonly SKColor Fore = new(0xff, 0xff, 0xff);
-    private static readonly SKColor Back = new(0x00, 0x00, 0x00);
+    private static readonly GfxColor Fore = new(0xff, 0xff, 0xff);
+    private static readonly GfxColor Back = new(0x00, 0x00, 0x00);
 
     private static int Pack(FLAGS flags, int fg, int bg) => ((int)flags << 18) | (fg << 9) | bg;
 
@@ -42,7 +42,7 @@ public class AttributeDecoderTests
 
         //Assert
         var expected = Color.DefaultAnsiColors[1];
-        style.Foreground.Should().Be(new SKColor(expected.Red, expected.Green, expected.Blue));
+        style.Foreground.Should().Be(new GfxColor(expected.Red, expected.Green, expected.Blue));
         style.Background.Should().Be(Back);
     }
 
@@ -57,7 +57,7 @@ public class AttributeDecoderTests
 
         //Assert - bright red (index 9), and the bold face flag
         var expected = Color.DefaultAnsiColors[9];
-        style.Foreground.Should().Be(new SKColor(expected.Red, expected.Green, expected.Blue));
+        style.Foreground.Should().Be(new GfxColor(expected.Red, expected.Green, expected.Blue));
         style.Bold.Should().Be(true);
     }
 
@@ -85,7 +85,7 @@ public class AttributeDecoderTests
         var style = AttributeDecoder.Decode(attribute, Fore, Back);
 
         //Assert
-        style.Foreground.Should().Be(new SKColor(153, 153, 153));
+        style.Foreground.Should().Be(new GfxColor(153, 153, 153));
     }
 
     [Fact]

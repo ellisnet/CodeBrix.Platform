@@ -10,7 +10,7 @@ namespace Windows.Graphics.Imaging
 		private static IGraphicsImagingPlatform _imagingPlatform;
 
 		/// <summary>
-		/// The platform's pixel store behind this bitmap; opaque here (on Skia, an <c>SKBitmap</c>).
+		/// The platform's pixel store behind this bitmap; opaque here (on Skia, a <c>GfxBitmap</c>).
 		/// </summary>
 		private readonly object _bitmap;
 
@@ -50,7 +50,7 @@ namespace Windows.Graphics.Imaging
 			ImagingPlatform.GetPixelWidth(_bitmap);
 
 		/// <summary>
-		/// Gets the platform's pixel store behind this bitmap (on Skia, an <c>SKBitmap</c>).
+		/// Gets the platform's pixel store behind this bitmap (on Skia, a <c>GfxBitmap</c>).
 		/// </summary>
 		internal object PlatformBitmap => _bitmap;
 

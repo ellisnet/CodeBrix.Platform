@@ -196,8 +196,8 @@ internal sealed class VirtualHost : SkiaHost, ISkiaApplicationHost, IXamlRootHos
 
     private void RenderLoop()
     {
-        SKSurface? surface = null;
-        SKImageInfo info = default;
+        GfxSurface? surface = null;
+        GfxImageInfo info = default;
         try
         {
             while (!_stopping)
@@ -211,10 +211,10 @@ internal sealed class VirtualHost : SkiaHost, ISkiaApplicationHost, IXamlRootHos
                 {
                     surface?.Dispose();
                     surface = null;
-                    info = new SKImageInfo(screen.Width, screen.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
-                    surface = SKSurface.Create(info) ?? throw new PlayTestException("Could not create the virtual Skia surface.");
+                    info = new GfxImageInfo(screen.Width, screen.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+                    surface = GfxSurface.Create(info) ?? throw new PlayTestException("Could not create the virtual Skia surface.");
                 }
-                surface.Canvas.Clear(SKColors.Transparent);
+                surface.Canvas.Clear(GfxColors.Transparent);
                 global::CodeBrix.Platform.UI.Skia.CompositionTargetSkiaPlatform.OnNativePlatformFrameRequested(target, surface.Canvas, _ => surface.Canvas);
                 surface.Canvas.Flush();
                 var pixels = new byte[info.BytesSize];

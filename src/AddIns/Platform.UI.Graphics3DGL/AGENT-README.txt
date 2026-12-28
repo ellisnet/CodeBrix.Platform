@@ -16,7 +16,7 @@ element, and a helper for off-screen OpenGL work:
     OffscreenGLContext    a headless OpenGL context for rendering into your own
                           framebuffer with no XAML element involved.
 
-It is for raw OpenGL only. To draw 2D graphics with Skia, use SKCanvasElement
+It is for raw OpenGL only. To draw 2D graphics with Skia, use GfxCanvasElement
 (part of the core package, namespace CodeBrix.Platform.UI.Graphics), which the
 head draws on the GPU when it has one.
 
@@ -510,7 +510,7 @@ WHAT THIS PACKAGE DOES NOT DO
   - It does not work in a unit-test host or on a head without a native
     OpenGL context: TryCreate returns false, the element reports
     InitializationFailed.
-  - It is not a 2D drawing element: for Skia drawing use SKCanvasElement (core
+  - It is not a 2D drawing element: for Skia drawing use GfxCanvasElement (core
     package, namespace CodeBrix.Platform.UI.Graphics).
 
 WORKING EXAMPLES ON GITHUB
@@ -523,7 +523,7 @@ WORKING EXAMPLES ON GITHUB
       RenderOverride), and cleanup in OnDestroy.
       src/EmulateFrameBufferDemo.UI/Views/MainPage.xaml — hosts that element
       (<render:ModelViewerCanvas x:Name="ModelView" />) in a Grid with XAML
-      overlaid on top, next to an SKCanvasElement pane.
+      overlaid on top, next to a GfxCanvasElement pane.
 
 QUICK REFERENCE CARD
 ====================
@@ -543,4 +543,4 @@ QUICK REFERENCE CARD
                                                 MakeCurrent(); GetProcAddress(name);
                                                 Dispose()
     Units:      RenderSize (DIPs) everywhere
-    Sibling:    SKCanvasElement (2D Skia) -> core package, CodeBrix.Platform.UI.Graphics
+    Sibling:    GfxCanvasElement (2D Skia) -> core package, CodeBrix.Platform.UI.Graphics

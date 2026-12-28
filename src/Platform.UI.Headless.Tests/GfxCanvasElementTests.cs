@@ -21,13 +21,13 @@ using Xunit;
 namespace CodeBrix.Platform.UI.Headless.Tests;
 
 /// <summary>
-/// <see cref="SKCanvasElement"/> with no head: what it hands its subclass to draw on, and the Graphite recorder it
+/// <see cref="GfxCanvasElement"/> with no head: what it hands its subclass to draw on, and the Graphite recorder it
 /// exposes, which it reads from the head's GPU device of the element's window, and the call before that device goes away.
 /// The pixels it puts on a window are the requirements of the UIReqs Graphics2DSK suite.
 /// </summary>
-public class SKCanvasElementTests
+public class GfxCanvasElementTests
 {
-	static SKCanvasElementTests()
+	static GfxCanvasElementTests()
 	{
 		//The Application type registers the canvas visual when it is first used; no application starts here.
 		RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
@@ -48,16 +48,16 @@ public class SKCanvasElementTests
 
 	//The visual gives its callback to the platform visual that derives from it only.
 	private static readonly PropertyInfo _renderCallback =
-		typeof(SKCanvasVisualBase).GetProperty("RenderCallback", BindingFlags.NonPublic | BindingFlags.Instance)
-		?? throw new InvalidOperationException("SKCanvasVisualBase no longer has a RenderCallback.");
+		typeof(GfxCanvasVisualBase).GetProperty("RenderCallback", BindingFlags.NonPublic | BindingFlags.Instance)
+		?? throw new InvalidOperationException("GfxCanvasVisualBase no longer has a RenderCallback.");
 
-	public SKCanvasElementTests() => _devices.Clear();
+	public GfxCanvasElementTests() => _devices.Clear();
 
 	[Fact]
 	public void When_A_Platform_Registered_The_Canvas_Visual_Then_The_Element_Is_Supported()
 	{
 		//Assert
-		SKCanvasElement.IsSupportedOnCurrentPlatform().Should().BeTrue();
+		GfxCanvasElement.IsSupportedOnCurrentPlatform().Should().BeTrue();
 	}
 
 	[Fact]
@@ -65,15 +65,15 @@ public class SKCanvasElementTests
 	{
 		//Arrange
 		var element = new ProbeElement();
-		using var bitmap = new SKBitmap(8, 8);
-		using var canvas = new SKCanvas(bitmap);
+		using var bitmap = new GfxBitmap(8, 8);
+		using var canvas = new GfxCanvas(bitmap);
 
 		//Act
 		Paint(element, canvas, new Size(4, 8));
 
 		//Assert
 		element.LastArea.Should().Be(new Size(4, 8));
-		bitmap.GetPixel(1, 1).Should().Be(SKColors.Red);
+		bitmap.GetPixel(1, 1).Should().Be(GfxColors.Red);
 		bitmap.GetPixel(6, 1).Alpha.Should().Be(0);
 	}
 
@@ -490,8 +490,8 @@ public class SKCanvasElementTests
 		element.RaiseLoaded();
 		Paint(element);
 		var before = element.LastContext;
-		SKGraphiteContext? contextDuring = context;
-		SKGraphiteRecorder? recorderDuring = device.Recorder;
+		GfxGpuContext? contextDuring = context;
+		GfxGpuRecorder? recorderDuring = device.Recorder;
 		element.OnGoingAway = () => (contextDuring, recorderDuring) = (element.CurrentContext, element.CurrentRecorder);
 
 		//Act: the head disposes the device right after the announcement, so it hands out nothing any more
@@ -524,35 +524,35 @@ public class SKCanvasElementTests
 
 	private static void Paint(ProbeElement element)
 	{
-		using var bitmap = new SKBitmap(8, 8);
-		using var canvas = new SKCanvas(bitmap);
+		using var bitmap = new GfxBitmap(8, 8);
+		using var canvas = new GfxCanvas(bitmap);
 		Paint(element, canvas, new Size(8, 8));
 	}
 
 	/// <summary>Paints the element the way its canvas visual does: through the callback the element gave the visual.</summary>
-	private static void Paint(ProbeElement element, SKCanvas canvas, Size area)
+	private static void Paint(ProbeElement element, GfxCanvas canvas, Size area)
 	{
-		var paint = (Action<object, Size>)_renderCallback.GetValue((SKCanvasVisualBase)element.Visual)!;
+		var paint = (Action<object, Size>)_renderCallback.GetValue((GfxCanvasVisualBase)element.Visual)!;
 		paint(canvas, area);
 	}
 
 	/// <summary>A recorder without a native one behind it: the tests compare references and never call it.</summary>
-	private static SKGraphiteRecorder NewRecorder()
+	private static GfxGpuRecorder NewRecorder()
 	{
-		var recorder = (SKGraphiteRecorder)RuntimeHelpers.GetUninitializedObject(typeof(SKGraphiteRecorder));
+		var recorder = (GfxGpuRecorder)RuntimeHelpers.GetUninitializedObject(typeof(GfxGpuRecorder));
 		GC.SuppressFinalize(recorder);
 		return recorder;
 	}
 
 	/// <summary>A context without a native one behind it: the tests compare references and never call it.</summary>
-	private static SKGraphiteContext NewContext()
+	private static GfxGpuContext NewContext()
 	{
-		var context = (SKGraphiteContext)RuntimeHelpers.GetUninitializedObject(typeof(SKGraphiteContext));
+		var context = (GfxGpuContext)RuntimeHelpers.GetUninitializedObject(typeof(GfxGpuContext));
 		GC.SuppressFinalize(context);
 		return context;
 	}
 
-	private partial class ProbeElement : SKCanvasElement
+	private partial class ProbeElement : GfxCanvasElement
 	{
 		internal Exception? Failure { get; init; }
 
@@ -560,15 +560,15 @@ public class SKCanvasElementTests
 
 		internal Size LastArea { get; private set; }
 
-		internal SKGraphiteRecorder? LastRecorder { get; private set; }
+		internal GfxGpuRecorder? LastRecorder { get; private set; }
 
-		internal SKGraphiteRecorder? CurrentRecorder => GraphiteRecorder;
+		internal GfxGpuRecorder? CurrentRecorder => GraphiteRecorder;
 
-		internal SKGraphiteContext? LastContext { get; private set; }
+		internal GfxGpuContext? LastContext { get; private set; }
 
-		internal SKGraphiteContext? CurrentContext => GraphiteContext;
+		internal GfxGpuContext? CurrentContext => GraphiteContext;
 
-		protected override void RenderOverride(SKCanvas canvas, Size area)
+		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
 			Paints++;
 			LastArea = area;
@@ -579,8 +579,8 @@ public class SKCanvasElementTests
 				throw Failure;
 			}
 
-			using var paint = new SKPaint { Color = SKColors.Red };
-			canvas.DrawRect(new SKRect(0, 0, (float)area.Width, (float)area.Height), paint);
+			using var paint = new GfxPaint { Color = GfxColors.Red };
+			canvas.DrawRect(new GfxRect(0, 0, (float)area.Width, (float)area.Height), paint);
 		}
 	}
 
@@ -588,11 +588,11 @@ public class SKCanvasElementTests
 	/// describes the object it was given, and the contexts here have nothing native behind them to describe.</summary>
 	private sealed partial class NoticeElement : ProbeElement
 	{
-		internal List<SKGraphiteContext> GoneContexts { get; } = new();
+		internal List<GfxGpuContext> GoneContexts { get; } = new();
 
 		internal Action? OnGoingAway { get; set; }
 
-		protected override void OnGraphiteContextGoingAway(SKGraphiteContext context)
+		protected override void OnGraphiteContextGoingAway(GfxGpuContext context)
 		{
 			GoneContexts.Add(context);
 			OnGoingAway?.Invoke();
@@ -605,9 +605,9 @@ public class SKCanvasElementTests
 
 		public string? UnavailableReason => IsAvailable ? null : "The device was lost.";
 
-		public SKGraphiteContext? GraphiteContext { get; set; }
+		public GfxGpuContext? GraphiteContext { get; set; }
 
-		public SKGraphiteRecorder? Recorder { get; set; }
+		public GfxGpuRecorder? Recorder { get; set; }
 
 		public Instance Instance => default;
 
@@ -621,10 +621,10 @@ public class SKCanvasElementTests
 
 		public bool HasUncapturedErrorHandler => false;
 
-		public event Action<SKGraphiteContext>? DeviceGoingAway;
+		public event Action<GfxGpuContext>? DeviceGoingAway;
 
 		internal int Listeners => DeviceGoingAway?.GetInvocationList().Length ?? 0;
 
-		internal void AnnounceGoingAway(SKGraphiteContext context) => DeviceGoingAway?.Invoke(context);
+		internal void AnnounceGoingAway(GfxGpuContext context) => DeviceGoingAway?.Invoke(context);
 	}
 }

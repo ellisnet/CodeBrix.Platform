@@ -20,9 +20,9 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="IVisualPlatform"/> for a plain <see cref="Visual"/>, and the base of the
-/// per-type implementations. It renders the visual and its subtree onto an <see cref="SKCanvas"/>, records the
+/// per-type implementations. It renders the visual and its subtree onto a <see cref="GfxCanvas"/>, records the
 /// visual's own content (and, for large unchanged subtrees, the content of its children) into
-/// <c>SKPicture</c>s that are replayed on later frames, and computes the clip path of native elements.
+/// <c>GfxPicture</c>s that are replayed on later frames, and computes the clip path of native elements.
 /// </summary>
 /// <remarks>
 /// This is the code that lived in <c>Visual.skia.cs</c> before the Composition seam, moved verbatim; the state that
@@ -31,12 +31,12 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// </remarks>
 internal class VisualSkiaPlatform : IVisualPlatform
 {
-	private static readonly ObjectPool<SKPath> _pathPool = new(() => new SKPath());
-	private static readonly SKPath _spareRenderPath = new SKPath();
+	private static readonly ObjectPool<GfxPath> _pathPool = new(() => new GfxPath());
+	private static readonly GfxPath _spareRenderPath = new GfxPath();
 
 	private static readonly IPrivateSessionFactory _factory = new PaintingSession.SessionFactory();
 
-	private static SKPictureRecorder _recorder = new();
+	private static GfxPictureRecorder _recorder = new();
 
 	// Counts the calls of DiscardAllRecordings. A visual whose own number is older drops what it recorded. In a class of
 	// its own: creating a visual reads it, and must not run this class's static initializers, which need the native Skia
@@ -52,15 +52,15 @@ internal class VisualSkiaPlatform : IVisualPlatform
 
 	// The drop-shadow paint, built for the ShadowState instance it was built from.
 	private ShadowState? _shadowOnlyPaintState;
-	private SKPaint? _shadowOnlyPaint;
+	private GfxPaint? _shadowOnlyPaint;
 
 	private const int SK_MaxS32FitsInFloat = 2147483520;
-	// Skia uses SafeEdge = SK_MaxS32FitsInFloat / 2 - 1, but that causes clipping bounds issues in SKCanvasElement when used with LottieVisualSourceBase
+	// Skia uses SafeEdge = SK_MaxS32FitsInFloat / 2 - 1, but that causes clipping bounds issues in GfxCanvasElement when used with LottieVisualSourceBase
 	private const int SafeEdge = SK_MaxS32FitsInFloat / 4 - 1;
 	// if we use float.Min/MaxValue, weird overflows happen and clipping breaks badly.
 	// https://github.com/mono/skia/blob/927041a58f130e0dd0562ba86cb4170989ad39e9/src/core/SkRecorder.cpp#L79
 	// https://github.com/mono/skia/blob/927041a58f130e0dd0562ba86cb4170989ad39e9/src/core/SkRectPriv.h#L38
-	internal static SKRect InfiniteClipRect { get; } = new(-SafeEdge, -SafeEdge, SafeEdge, SafeEdge);
+	internal static GfxRect InfiniteClipRect { get; } = new(-SafeEdge, -SafeEdge, SafeEdge, SafeEdge);
 
 	/// <summary>
 	/// Creates the platform state of <paramref name="owner"/>.
@@ -127,17 +127,17 @@ internal class VisualSkiaPlatform : IVisualPlatform
 	/// <inheritdoc cref="IVisualPlatform.HitTest" />
 	public virtual bool HitTest(Point point) => false;
 
-	private SKPaint GetShadowOnlyPaint(ShadowState shadowState)
+	private GfxPaint GetShadowOnlyPaint(ShadowState shadowState)
 	{
 		if (!ReferenceEquals(_shadowOnlyPaintState, shadowState) || _shadowOnlyPaint is null)
 		{
-			_shadowOnlyPaint = new SKPaint()
+			_shadowOnlyPaint = new GfxPaint()
 			{
-				// Equivalent (I think) to SKImageFilter.CreateDropShadow(Dx, Dy, SigmaX, SigmaY, Color.ToSKColor()) but much much faster
+				// Equivalent (I think) to GfxImageFilter.CreateDropShadow(Dx, Dy, SigmaX, SigmaY, Color.ToGfxColor()) but much much faster
 				// Writing our own shader that does the same (basically takes the alpha value of the given pixel
 				// adjust by (Dx, Dy) and multiplies it by ShadowState.Color and "modulates" it with the original
 				// pixel) did not improve the numbers one bit.
-				ImageFilter = SKImageFilter.CreateOffset(shadowState.Dx, shadowState.Dy, SKImageFilter.CreateCompose(SKImageFilter.CreateBlur(shadowState.SigmaX, shadowState.SigmaY), SKImageFilter.CreateColorFilter(SKColorFilter.CreateBlendMode(shadowState.Color.ToSKColor(), SKBlendMode.Modulate))))
+				ImageFilter = GfxImageFilter.CreateOffset(shadowState.Dx, shadowState.Dy, GfxImageFilter.CreateCompose(GfxImageFilter.CreateBlur(shadowState.SigmaX, shadowState.SigmaY), GfxImageFilter.CreateColorFilter(GfxColorFilter.CreateBlendMode(shadowState.Color.ToGfxColor(), GfxBlendMode.Modulate))))
 			};
 			_shadowOnlyPaintState = shadowState;
 		}
@@ -150,7 +150,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 	/// </summary>
 	/// <param name="canvas">The canvas on which this visual should be rendered.</param>
 	/// <param name="offsetOverride">The offset (from the origin) to render the Visual at. If null, the offset properties on the Visual like <see cref="Visual.Offset"/> and <see cref="Visual.AnchorPoint"/> are used.</param>
-	internal void RenderRootVisual(SKCanvas canvas, Vector2? offsetOverride)
+	internal void RenderRootVisual(GfxCanvas canvas, Vector2? offsetOverride)
 	{
 		var owner = Owner;
 		if (owner is { Opacity: 0 } or { IsVisible: false })
@@ -161,7 +161,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		// Since we're acting as if this visual is a root visual, we undo the parent's TotalMatrix
 		// so that when concatenated with this visual's TotalMatrix, the result is only the transforms
 		// from this visual.
-		// It's important to set the default to canvas.TotalMatrix not SKMatrix.Identity in case there's
+		// It's important to set the default to canvas.TotalMatrix not GfxMatrix.Identity in case there's
 		// an initial global transformation set (e.g. if the renderer sets scaling for dpi or we're rendering from a VisualSurface)
 		var initialTransform = canvas.TotalMatrix.ToMatrix4x4();
 		if (owner.Parent?.TotalMatrix is { } parentTotalMatrix)
@@ -220,14 +220,14 @@ internal class VisualSkiaPlatform : IVisualPlatform
 			owner._flags |= Visual.VisualFlags.PaintDirty;
 		}
 
-		if ((owner._flags & Visual.VisualFlags.ChildrenSKPictureInvalid) == 0)
+		if ((owner._flags & Visual.VisualFlags.ChildrenGfxPictureInvalid) == 0)
 		{
 			owner._framesSinceSubtreeNotChanged++;
 		}
 		else
 		{
 			owner._framesSinceSubtreeNotChanged = 0;
-			owner._flags &= ~Visual.VisualFlags.ChildrenSKPictureInvalid;
+			owner._flags &= ~Visual.VisualFlags.ChildrenGfxPictureInvalid;
 		}
 
 		CreateLocalSession(in parentSession, out var session);
@@ -253,7 +253,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 			}
 			else
 			{
-				var recorder = new SKPictureRecorder();
+				var recorder = new GfxPictureRecorder();
 				var recordingCanvas = recorder.BeginRecording(InfiniteClipRect);
 				// child.Render will reapply the total transform matrix, so we need to invert ours.
 				Matrix4x4.Invert(owner.TotalMatrix, out var rootTransform);
@@ -324,7 +324,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 #endif
 		}
 
-		static void PostPaintingClipStep(VisualSkiaPlatform platform, SKCanvas canvas)
+		static void PostPaintingClipStep(VisualSkiaPlatform platform, GfxCanvas canvas)
 		{
 #if DEBUG
 			canvas.Save();
@@ -364,7 +364,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 			}
 			else
 			{
-				var recorder = new SKPictureRecorder();
+				var recorder = new GfxPictureRecorder();
 				var recordingCanvas = recorder.BeginRecording(InfiniteClipRect);
 				// child.Render will reapply the total transform matrix, so we need to invert ours.
 				Matrix4x4.Invert(visual.TotalMatrix, out var rootTransform);
@@ -385,11 +385,11 @@ internal class VisualSkiaPlatform : IVisualPlatform
 					CodeBrixSkiaApi.sk_canvas_draw_picture(session.Canvas.Handle, picture, null, IntPtr.Zero);
 				}
 
-				// The visual can be set on a ChildrenSKPictureInvalid path after the render has started.
+				// The visual can be set on a ChildrenGfxPictureInvalid path after the render has started.
 				// In such case, we should not cache this picture. Not only it is outdated, it will also lead to a corrupted state,
 				// where subtree rendering is skipped with the cached picture,
-				// and its descendant can't invalidate the cached picture since they area already on a ChildrenSKPictureInvalid path.
-				if ((visual._flags & Visual.VisualFlags.ChildrenSKPictureInvalid) == 0)
+				// and its descendant can't invalidate the cached picture since they area already on a ChildrenGfxPictureInvalid path.
+				if ((visual._flags & Visual.VisualFlags.ChildrenGfxPictureInvalid) == 0)
 				{
 					if (platform._childrenPicture != IntPtr.Zero)
 					{
@@ -406,7 +406,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		}
 	}
 
-	internal void GetNativeViewPathAndZOrder(SKPath clipFromParent, SKPath clipPath, List<Visual> nativeVisualsInZOrder)
+	internal void GetNativeViewPathAndZOrder(GfxPath clipFromParent, GfxPath clipPath, List<Visual> nativeVisualsInZOrder)
 	{
 		var owner = Owner;
 		if (owner is { Opacity: 0 } or { IsVisible: false } || clipFromParent.IsEmpty)
@@ -415,26 +415,26 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		}
 
 		var localClipCombinedByClipFromParent = _pathPool.Allocate();
-		using var rentedArrayDisposable = new DisposableStruct<SKPath>(static path => _pathPool.Free(path), localClipCombinedByClipFromParent);
+		using var rentedArrayDisposable = new DisposableStruct<GfxPath>(static path => _pathPool.Free(path), localClipCombinedByClipFromParent);
 		localClipCombinedByClipFromParent.Reset();
 
 		if (GetPrePaintingClipping(_spareRenderPath))
 		{
-			localClipCombinedByClipFromParent.Op(_spareRenderPath, SKPathOp.Union, localClipCombinedByClipFromParent);
+			localClipCombinedByClipFromParent.Op(_spareRenderPath, GfxPathOp.Union, localClipCombinedByClipFromParent);
 		}
 		else
 		{
-			using var sizeRectBuilder = new SKPathBuilder();
-			sizeRectBuilder.AddRect(new SKRect(0, 0, owner.Size.X, owner.Size.Y));
+			using var sizeRectBuilder = new GfxPathBuilder();
+			sizeRectBuilder.AddRect(new GfxRect(0, 0, owner.Size.X, owner.Size.Y));
 			using var sizeRectPath = sizeRectBuilder.Snapshot();
-			localClipCombinedByClipFromParent.Op(sizeRectPath, SKPathOp.Union, localClipCombinedByClipFromParent);
+			localClipCombinedByClipFromParent.Op(sizeRectPath, GfxPathOp.Union, localClipCombinedByClipFromParent);
 		}
-		localClipCombinedByClipFromParent.Transform(owner.TotalMatrix.ToSKMatrix(), localClipCombinedByClipFromParent);
-		localClipCombinedByClipFromParent.Op(clipFromParent, SKPathOp.Intersect, localClipCombinedByClipFromParent);
+		localClipCombinedByClipFromParent.Transform(owner.TotalMatrix.ToGfxMatrix(), localClipCombinedByClipFromParent);
+		localClipCombinedByClipFromParent.Op(clipFromParent, GfxPathOp.Intersect, localClipCombinedByClipFromParent);
 
 		if (owner.IsNativeHostVisual || owner.CanPaint())
 		{
-			clipPath.Op(localClipCombinedByClipFromParent, owner.IsNativeHostVisual ? SKPathOp.Union : SKPathOp.Difference, clipPath);
+			clipPath.Op(localClipCombinedByClipFromParent, owner.IsNativeHostVisual ? GfxPathOp.Union : GfxPathOp.Difference, clipPath);
 		}
 
 		if (owner.IsNativeHostVisual && !localClipCombinedByClipFromParent.IsEmpty)
@@ -444,8 +444,8 @@ internal class VisualSkiaPlatform : IVisualPlatform
 
 		if (GetPostPaintingClipping() is { } postClip)
 		{
-			postClip.Transform(owner.TotalMatrix.ToSKMatrix(), postClip);
-			localClipCombinedByClipFromParent.Op(postClip, SKPathOp.Intersect, localClipCombinedByClipFromParent);
+			postClip.Transform(owner.TotalMatrix.ToGfxMatrix(), postClip);
+			localClipCombinedByClipFromParent.Op(postClip, GfxPathOp.Intersect, localClipCombinedByClipFromParent);
 		}
 		foreach (var child in owner.GetChildrenInRenderOrder())
 		{
@@ -459,7 +459,7 @@ internal class VisualSkiaPlatform : IVisualPlatform
 	/// <param name="session">The drawing session to use.</param>
 	internal virtual void Paint(in PaintingSession session) { }
 
-	internal virtual bool GetPrePaintingClipping(SKPath dst)
+	internal virtual bool GetPrePaintingClipping(GfxPath dst)
 	{
 		var owner = Owner;
 		// Apply the clipping defined on the element
@@ -468,18 +468,18 @@ internal class VisualSkiaPlatform : IVisualPlatform
 		if (owner.Clip is not null)
 		{
 			dst.Reset();
-			dst.Op(owner.Clip is { } clip ? CompositionClipSkiaPlatform.Of(clip).GetClipPath(owner) : null, SKPathOp.Union, dst);
+			dst.Op(owner.Clip is { } clip ? CompositionClipSkiaPlatform.Of(clip).GetClipPath(owner) : null, GfxPathOp.Union, dst);
 			return true;
 		}
 		return false;
 	}
 
 	/// <summary>This clipping won't affect the visual itself, but its children.</summary>
-	private protected virtual SKPath? GetPostPaintingClipping() => null;
+	private protected virtual GfxPath? GetPostPaintingClipping() => null;
 	/// <summary>This can be overriden if some Visuals can apply the clipping more optimally than generating a path
-	/// and then applying the clip. Specifically, if the clipping is a simple rectangle, creating an SKPath with the
-	/// rectangle might be a lot more overhead than just calling SKCanvas.ClipRect, specifically on WASM.</summary>
-	private protected virtual void ApplyPostPaintingClipping(SKCanvas canvas)
+	/// and then applying the clip. Specifically, if the clipping is a simple rectangle, creating a GfxPath with the
+	/// rectangle might be a lot more overhead than just calling GfxCanvas.ClipRect, specifically on WASM.</summary>
+	private protected virtual void ApplyPostPaintingClipping(GfxCanvas canvas)
 	{
 		if (GetPostPaintingClipping() is { } postClip)
 		{
@@ -517,16 +517,16 @@ internal class VisualSkiaPlatform : IVisualPlatform
 			if (!owner._totalMatrix.isLocalMatrixIdentity)
 			{
 				// this avoids the matrix copying in canvas.SetMatrix()
-				CodeBrixSkiaApi.sk_canvas_set_matrix(canvas.Handle, (SKMatrix44*)&totalMatrix);
+				CodeBrixSkiaApi.sk_canvas_set_matrix(canvas.Handle, (GfxMatrix44*)&totalMatrix);
 			}
 		}
 #if DEBUG
 		else
 		{
 			Debug.Assert(Unsafe.IsNullRef(ref rootTransform)
-				? canvas.TotalMatrix == owner.TotalMatrix.ToSKMatrix()
+				? canvas.TotalMatrix == owner.TotalMatrix.ToGfxMatrix()
 				// Due to the limit precision of doubles, instead of comparing the two matrices directly we compare the Frobenius norm of their difference to zero
-				: CompositionMathHelpers.IsCloseRealZero((canvas.TotalMatrix.ToMatrix4x4() - owner.TotalMatrix * rootTransform).ToSKMatrix().Values.Sum(i => i * i), 1e-5f));
+				: CompositionMathHelpers.IsCloseRealZero((canvas.TotalMatrix.ToMatrix4x4() - owner.TotalMatrix * rootTransform).ToGfxMatrix().Values.Sum(i => i * i), 1e-5f));
 		}
 #endif
 	}

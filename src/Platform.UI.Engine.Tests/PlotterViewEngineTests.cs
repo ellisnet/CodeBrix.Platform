@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 
 /// <summary>
 /// The PlotterView engine (WPE1 C7): PlotHost attaches a CodeBrix.Plotter model to a view, renders it (typefaces from
-/// the platform's font source) onto an SKCanvas, and turns mouse, wheel, key and touch input into controller calls -
+/// the platform's font source) onto a GfxCanvas, and turns mouse, wheel, key and touch input into controller calls -
 /// the tracker (mouse and touch), zoom and reset - with only the engine Core, CodeBrix.Plotter and Skia in the process: no WinUI
 /// assembly loads, and no TextLayout either (the chart's typefaces come straight from the font source).
 /// </summary>
@@ -44,10 +44,10 @@ public class PlotterViewEngineTests
 		//Act: attach and paint
 		host.SetModel(null, model);
 		view.InvalidatePlot(true);
-		using var bitmap = new SKBitmap(width, height);
-		using var canvas = new SKCanvas(bitmap);
-		canvas.Clear(SKColors.Transparent);
-		host.Paint(canvas, new SKSize(width, height));
+		using var bitmap = new GfxBitmap(width, height);
+		using var canvas = new GfxCanvas(bitmap);
+		canvas.Clear(GfxColors.Transparent);
+		host.Paint(canvas, new GfxSize(width, height));
 		canvas.Flush();
 		var firstPixels = bitmap.Pixels;
 		var fullRange = (xAxis.ActualMinimum, xAxis.ActualMaximum);
@@ -56,14 +56,14 @@ public class PlotterViewEngineTests
 		var onPoint = series.Transform(new DataPoint(5, 25));
 		host.MouseDown(PlotterMouseButton.Left, onPoint, 1_000);
 		var trackerShown = host.Tracker;
-		host.Paint(canvas, new SKSize(width, height));
+		host.Paint(canvas, new GfxSize(width, height));
 		host.MouseUp(onPoint);
 		var center = new ScreenPoint(width / 2.0, height / 2.0);
 		host.MouseWheel(center, 120);
-		host.Paint(canvas, new SKSize(width, height));
+		host.Paint(canvas, new GfxSize(width, height));
 		var zoomedRange = (xAxis.ActualMinimum, xAxis.ActualMaximum);
 		host.KeyDown(PlotterKey.A);
-		host.Paint(canvas, new SKSize(width, height));
+		host.Paint(canvas, new GfxSize(width, height));
 		var resetRange = (xAxis.ActualMinimum, xAxis.ActualMaximum);
 		var showsBeforeTouch = view.TrackerShows;
 		host.TouchTracker.Down(1, onPoint).Should().BeTrue(); // the first contact starts the gesture
@@ -148,9 +148,9 @@ public class PlotterViewEngineTests
 		host.IsDarkTheme = true;
 		var dark = (host.TrackerBackground, host.TrackerForeground, host.ZoomRectangleStroke);
 		view.InvalidatePlot(true);
-		using var bitmap = new SKBitmap(200, 150);
-		using var canvas = new SKCanvas(bitmap);
-		host.Paint(canvas, new SKSize(200, 150));
+		using var bitmap = new GfxBitmap(200, 150);
+		using var canvas = new GfxCanvas(bitmap);
+		host.Paint(canvas, new GfxSize(200, 150));
 
 		//Assert
 		light.Should().Be((PlotterColors.Purple, PlotterColors.White, PlotterColors.Black));

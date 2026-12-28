@@ -26,17 +26,17 @@ public static class TestImage
 	/// <returns>The PNG bytes.</returns>
 	public static byte[] EncodePng(Color left, Color right)
 	{
-		using var bitmap = new SKBitmap(PictureWidth, PictureHeight, SKColorType.Rgba8888, SKAlphaType.Premul);
-		using (var canvas = new SKCanvas(bitmap))
+		using var bitmap = new GfxBitmap(PictureWidth, PictureHeight, GfxColorType.Rgba8888, GfxAlphaType.Premul);
+		using (var canvas = new GfxCanvas(bitmap))
 		{
-			using var leftPaint = new SKPaint { Color = ToSkia(left) };
-			using var rightPaint = new SKPaint { Color = ToSkia(right) };
-			canvas.DrawRect(SKRect.Create(0, 0, PictureWidth / 2, PictureHeight), leftPaint);
-			canvas.DrawRect(SKRect.Create(PictureWidth / 2, 0, PictureWidth / 2, PictureHeight), rightPaint);
+			using var leftPaint = new GfxPaint { Color = ToSkia(left) };
+			using var rightPaint = new GfxPaint { Color = ToSkia(right) };
+			canvas.DrawRect(GfxRect.Create(0, 0, PictureWidth / 2, PictureHeight), leftPaint);
+			canvas.DrawRect(GfxRect.Create(PictureWidth / 2, 0, PictureWidth / 2, PictureHeight), rightPaint);
 		}
 
-		using var image = SKImage.FromBitmap(bitmap);
-		using var encoded = image.Encode(SKEncodedImageFormat.Png, 100)
+		using var image = GfxImage.FromBitmap(bitmap);
+		using var encoded = image.Encode(GfxEncodedImageFormat.Png, 100)
 			?? throw new InvalidOperationException("The two-colour picture could not be encoded as a PNG.");
 
 		return encoded.ToArray();
@@ -48,5 +48,5 @@ public static class TestImage
 	/// <returns>A stream over the PNG bytes.</returns>
 	public static Stream OpenPng(Color left, Color right) => new MemoryStream(EncodePng(left, right), false);
 
-	private static SKColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
+	private static GfxColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
 }

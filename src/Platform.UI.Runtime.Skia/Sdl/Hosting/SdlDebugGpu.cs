@@ -42,7 +42,7 @@ internal static unsafe class SdlDebugGpu
 				}
 
 				break;
-			case "probe": // opens a window with an SKCanvasElement that reports the recorder it gets
+			case "probe": // opens a window with a GfxCanvasElement that reports the recorder it gets
 				ShowContent("probe", new RecorderProbe(log));
 				break;
 			case "failframes": // every GPU frame fails from now on
@@ -162,16 +162,16 @@ internal static unsafe class SdlDebugGpu
 	}
 
 	/// <summary>Draws raster images Skia has not seen before, one per frame.</summary>
-	private sealed partial class ImagesProbe(int count, int size) : SKCanvasElement
+	private sealed partial class ImagesProbe(int count, int size) : GfxCanvasElement
 	{
 		private int _drawn;
 
-		protected override void RenderOverride(SKCanvas canvas, Size area)
+		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
-			using var bitmap = new SKBitmap(size, size, SKColorType.Bgra8888, SKAlphaType.Premul);
-			bitmap.Erase(new SKColor((byte)(_drawn * 5), 128, 0));
-			using var image = SKImage.FromBitmap(bitmap);
-			canvas.DrawImage(image, new SKRect(0, 0, 200, 200), SKSamplingOptions.Default);
+			using var bitmap = new GfxBitmap(size, size, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+			bitmap.Erase(new GfxColor((byte)(_drawn * 5), 128, 0));
+			using var image = GfxImage.FromBitmap(bitmap);
+			canvas.DrawImage(image, new GfxRect(0, 0, 200, 200), GfxSamplingOptions.Default);
 			if (++_drawn < count)
 			{
 				DispatcherQueue.TryEnqueue(Invalidate);
@@ -182,15 +182,15 @@ internal static unsafe class SdlDebugGpu
 	/// <summary>
 	/// Draws a raster image and one it put on the GPU itself, and reports whether the recorder it is given is the head's.
 	/// </summary>
-	private sealed partial class RecorderProbe(Action<string> log) : SKCanvasElement
+	private sealed partial class RecorderProbe(Action<string> log) : GfxCanvasElement
 	{
-		private static readonly SKImageInfo _info = new(64, 64, SKColorType.Bgra8888, SKAlphaType.Premul);
+		private static readonly GfxImageInfo _info = new(64, 64, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 
-		private readonly SKImage _raster = Plain(SKColors.Red);
-		private SKGraphiteRecorder? _recorder;
-		private SKImage? _texture;
+		private readonly GfxImage _raster = Plain(GfxColors.Red);
+		private GfxGpuRecorder? _recorder;
+		private GfxImage? _texture;
 
-		protected override void RenderOverride(SKCanvas canvas, Size area)
+		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
 			var recorder = GraphiteRecorder;
 			var heads = SdlDebugHooks.Host.Rendering.Gpu?.Recorder;
@@ -206,22 +206,22 @@ internal static unsafe class SdlDebugGpu
 
 			if (recorder is not null && _texture is null)
 			{
-				using var blue = Plain(SKColors.Blue);
+				using var blue = Plain(GfxColors.Blue);
 				_texture = blue.ToTextureImage(recorder);
 			}
 
-			canvas.DrawImage(_raster, 0, 0, SKSamplingOptions.Default);
+			canvas.DrawImage(_raster, 0, 0, GfxSamplingOptions.Default);
 			if (_texture is not null)
 			{
-				canvas.DrawImage(_texture, 100, 0, SKSamplingOptions.Default);
+				canvas.DrawImage(_texture, 100, 0, GfxSamplingOptions.Default);
 			}
 		}
 
-		private static SKImage Plain(SKColor color)
+		private static GfxImage Plain(GfxColor color)
 		{
-			using var bitmap = new SKBitmap(_info);
+			using var bitmap = new GfxBitmap(_info);
 			bitmap.Erase(color);
-			return SKImage.FromBitmap(bitmap);
+			return GfxImage.FromBitmap(bitmap);
 		}
 	}
 }

@@ -19,16 +19,16 @@ namespace CodeBrix.Platform.UI.WebGpu.Internal;
 internal interface IWebGpuDirectFrameSource
 {
 	/// <summary>
-	/// The latest published frame as an SKImage the head's canvas samples, or null when there is none (or the path
+	/// The latest published frame as a GfxImage the head's canvas samples, or null when there is none (or the path
 	/// has failed). The image is BORROWED and cached by the source - draw it, never dispose it. Called from the paint
 	/// (with the surface's gate held).
 	/// </summary>
 	/// <returns>The image, or null.</returns>
-	SKImage? AcquirePaintImage();
+	GfxImage? AcquirePaintImage();
 
 	/// <summary>An independent raster copy of the latest published frame (the caller owns it), or null. Any thread.</summary>
 	/// <returns>The copy, or null.</returns>
-	SKImage? CaptureFrame();
+	GfxImage? CaptureFrame();
 }
 
 /// <summary>
@@ -311,7 +311,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 	// ------------------------------------------------------------------ paint side (surface gate held)
 
 	/// <inheritdoc/>
-	public SKImage? AcquirePaintImage()
+	public GfxImage? AcquirePaintImage()
 	{
 		lock (_slotsGate)
 		{
@@ -336,7 +336,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 	/// thread, and the slot gate keeps every frame off that texture meanwhile.
 	/// </summary>
 	/// <returns>The copy, or null.</returns>
-	public unsafe SKImage? CaptureFrame()
+	public unsafe GfxImage? CaptureFrame()
 	{
 		lock (_slotsGate)
 		{
@@ -346,7 +346,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 				return null;
 			}
 
-			var copy = new SKBitmap(new SKImageInfo(target.Width, target.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+			var copy = new GfxBitmap(new GfxImageInfo(target.Width, target.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
 			if (!target.ReadPixels(new Span<byte>((void*)copy.GetPixels(), copy.ByteCount), copy.RowBytes))
 			{
 				copy.Dispose();
@@ -354,12 +354,12 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 			}
 
 			copy.SetImmutable();
-			return SKImage.FromBitmap(copy);
+			return GfxImage.FromBitmap(copy);
 		}
 	}
 
 	// _slotsGate held, inside the head's paint. The slot's cached wrapper, made once per texture.
-	private SKImage? EnsureWrapped(Slot slot)
+	private GfxImage? EnsureWrapped(Slot slot)
 	{
 		string reason;
 
@@ -390,7 +390,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 			}
 			else
 			{
-				reason = "SKImage.FromTexture returned null for the frame texture on the head's recorder";
+				reason = "GfxImage.FromTexture returned null for the frame texture on the head's recorder";
 			}
 		}
 
@@ -405,16 +405,16 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 
 	// The wrapper's own reference on the texture is dropped by Skia's release callback - also when Skia refuses the
 	// texture, so the reference makes sure the release happens exactly once either way.
-	private static SKImage? Wrap(WebGpuViewTarget target, SKGraphiteRecorder recorder)
+	private static GfxImage? Wrap(WebGpuViewTarget target, GfxGpuRecorder recorder)
 	{
-		using var backend = SKGraphiteBackendTexture.CreateDawn(target.Texture.Handle);
+		using var backend = GfxGpuBackendTexture.CreateWebGpu(target.Texture.Handle);
 		if (backend is null)
 		{
 			return null;
 		}
 
 		var reference = new WrappedTextureReference(target.Texture);
-		var image = SKImage.FromTexture(recorder, backend, SKColorType.Bgra8888, SKAlphaType.Premul, null, reference.Release);
+		var image = GfxImage.FromTexture(recorder, backend, GfxColorType.Bgra8888, GfxAlphaType.Premul, null, reference.Release);
 		if (image is null)
 		{
 			reference.Release();
@@ -427,7 +427,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 	// texture lives on until Skia's release callback.
 	private void RetireSlot(Slot slot)
 	{
-		SKImage? image;
+		GfxImage? image;
 		WebGpuViewTarget? target;
 		lock (_slotsGate)
 		{
@@ -468,7 +468,7 @@ internal sealed class WebGpuSharedDevicePresenter : WebGpuPresenter, IWebGpuDire
 	private sealed class Slot
 	{
 		public WebGpuViewTarget? Target;
-		public SKImage? Image;
+		public GfxImage? Image;
 	}
 
 	// The wrapper's own reference on a frame texture, released exactly once.

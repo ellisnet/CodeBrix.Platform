@@ -16,8 +16,8 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the clipping code that lived in <c>RectangleClip.skia.cs</c>, moved verbatim.</remarks>
 internal class RectangleClipSkiaPlatform : CompositionClipSkiaPlatform
 {
-	private SKRoundRect? _skRoundRect;
-	private static readonly SKPathBuilder _spareClipPath = new();
+	private GfxRoundRect? _skRoundRect;
+	private static readonly GfxPathBuilder _spareClipPath = new();
 
 	private readonly RectangleClip _owner;
 
@@ -31,7 +31,7 @@ internal class RectangleClipSkiaPlatform : CompositionClipSkiaPlatform
 	}
 
 	// The path returned here is reused, do not cache
-	internal override SKPath GetClipPath(Visual visual)
+	internal override GfxPath GetClipPath(Visual visual)
 	{
 		var path = _spareClipPath;
 		path.AddRoundRect(GetClipRoundedRect(visual));
@@ -39,7 +39,7 @@ internal class RectangleClipSkiaPlatform : CompositionClipSkiaPlatform
 		return path.Detach();
 	}
 
-	private protected override SKRect? GetClipRect(Visual visual)
+	private protected override GfxRect? GetClipRect(Visual visual)
 	{
 		var _topLeftRadius = _owner.TopLeftRadius;
 		var _topRightRadius = _owner.TopRightRadius;
@@ -51,7 +51,7 @@ internal class RectangleClipSkiaPlatform : CompositionClipSkiaPlatform
 			_bottomLeftRadius.X is 0 && _bottomLeftRadius.Y is 0 &&
 			_bottomRightRadius.X is 0 && _bottomRightRadius.Y is 0)
 		{
-			return _owner.GetBounds(visual)?.ToSKRect();
+			return _owner.GetBounds(visual)?.ToGfxRect();
 		}
 		else
 		{
@@ -59,26 +59,26 @@ internal class RectangleClipSkiaPlatform : CompositionClipSkiaPlatform
 		}
 	}
 
-	private protected override SKRoundRect? GetClipRoundedRect(Visual visual)
+	private protected override GfxRoundRect? GetClipRoundedRect(Visual visual)
 	{
 		if (_owner.GetBounds(visual) is { } bounds)
 		{
-			_skRoundRect ??= new SKRoundRect();
+			_skRoundRect ??= new GfxRoundRect();
 
 			var _topLeftRadius = _owner.TopLeftRadius;
 			var _topRightRadius = _owner.TopRightRadius;
 			var _bottomLeftRadius = _owner.BottomLeftRadius;
 			var _bottomRightRadius = _owner.BottomRightRadius;
 
-			Span<SKPoint> radii = stackalloc SKPoint[]
+			Span<GfxPoint> radii = stackalloc GfxPoint[]
 			{
-				new SKPoint(_topLeftRadius.X, _topLeftRadius.Y),
-				new SKPoint(_topRightRadius.X, _topRightRadius.Y),
-				new SKPoint(_bottomRightRadius.X, _bottomRightRadius.Y),
-				new SKPoint(_bottomLeftRadius.X, _bottomLeftRadius.Y),
+				new GfxPoint(_topLeftRadius.X, _topLeftRadius.Y),
+				new GfxPoint(_topRightRadius.X, _topRightRadius.Y),
+				new GfxPoint(_bottomRightRadius.X, _bottomRightRadius.Y),
+				new GfxPoint(_bottomLeftRadius.X, _bottomLeftRadius.Y),
 			};
 
-			_skRoundRect.SetRectRadii(bounds.ToSKRect(), radii);
+			_skRoundRect.SetRectRadii(bounds.ToGfxRect(), radii);
 
 			return _skRoundRect;
 		}

@@ -51,7 +51,7 @@ the .Core project reference; never add it to a head project.
 
 NuGet dependencies (pulled automatically):
   - CodeBrix.Platform.ApacheLicenseForever            the core framework (with the
-                                                      SKCanvasElement the
+                                                      GfxCanvasElement the
                                                       animation is drawn on)
   - CodeBrix.GraphicsCore.ApacheLicenseForever        Skia, with Skottie, the
                                                       Lottie decoder

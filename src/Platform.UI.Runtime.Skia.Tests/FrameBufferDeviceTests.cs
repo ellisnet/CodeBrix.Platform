@@ -263,8 +263,8 @@ public sealed unsafe class FrameBufferDeviceTests : IDisposable
 
 	private static void Draw(FrameBufferDevice device)
 	{
-		using var surface = SKSurface.Create(new SKImageInfo(Width, Height, device.PixelFormat, SKAlphaType.Premul));
-		surface.Canvas.Clear(SKColors.White);
+		using var surface = GfxSurface.Create(new GfxImageInfo(Width, Height, device.PixelFormat, GfxAlphaType.Premul));
+		surface.Canvas.Clear(GfxColors.White);
 		device.VSync();
 		device.Show(surface);
 	}

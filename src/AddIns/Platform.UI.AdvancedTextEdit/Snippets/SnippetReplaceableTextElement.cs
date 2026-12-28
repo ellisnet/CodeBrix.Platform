@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Snippets;
 
 //was previously: ICSharpCode.AvalonEdit/Snippets/SnippetReplaceableTextElement.cs in the
 //AvalonEdit repo (MIT). The ToTextRun override is not ported (see SnippetElement.cs). The nested
-//Renderer draws the geometry-builder output with SKPaint per the port's drawing rules: the
+//Renderer draws the geometry-builder output with GfxPaint per the port's drawing rules: the
 //background fill is LimeGreen at 40% opacity, and the active border is a black 1-DIP stroke
 //(upstream's WPF DashStyles.Dot pen is approximated with a Skia dash effect).
 
@@ -167,7 +167,7 @@ sealed class ReplaceableActiveElement : IReplaceableActiveElement, IWeakEventLis
 	{
 		//was previously: a frozen LimeGreen SolidColorBrush with Opacity 0.4; LimeGreen is
 		//(50, 205, 50), 40% opacity is alpha 102.
-		static readonly SKColor BackgroundColor = new SKColor(50, 205, 50, 102);
+		static readonly GfxColor BackgroundColor = new GfxColor(50, 205, 50, 102);
 
 		//was previously: a frozen black Pen with thickness 1 and DashStyles.Dot.
 		const float ActiveBorderThickness = 1f;
@@ -182,7 +182,7 @@ sealed class ReplaceableActiveElement : IReplaceableActiveElement, IWeakEventLis
 
 		public KnownLayer Layer { get; }
 
-		public void Draw(TextView textView, SKCanvas canvas)
+		public void Draw(TextView textView, GfxCanvas canvas)
 		{
 			ISegment? s = element.Segment;
 			if (s == null)
@@ -193,12 +193,12 @@ sealed class ReplaceableActiveElement : IReplaceableActiveElement, IWeakEventLis
 			if (Layer == KnownLayer.Background)
 			{
 				geoBuilder.AddSegment(textView, s);
-				using SKPath? path = geoBuilder.CreatePath();
+				using GfxPath? path = geoBuilder.CreatePath();
 				if (path != null)
 				{
-					using var fillPaint = new SKPaint {
+					using var fillPaint = new GfxPaint {
 						Color = BackgroundColor,
-						Style = SKPaintStyle.Fill,
+						Style = GfxPaintStyle.Fill,
 						IsAntialias = true,
 					};
 					canvas.DrawPath(path, fillPaint);
@@ -218,13 +218,13 @@ sealed class ReplaceableActiveElement : IReplaceableActiveElement, IWeakEventLis
 							geoBuilder.CloseFigure();
 						}
 					}
-					using SKPath? path = geoBuilder.CreatePath();
+					using GfxPath? path = geoBuilder.CreatePath();
 					if (path != null)
 					{
-						using var dashEffect = SKPathEffect.CreateDash(new float[] { 1f, 2f }, 0);
-						using var borderPaint = new SKPaint {
-							Color = SKColors.Black,
-							Style = SKPaintStyle.Stroke,
+						using var dashEffect = GfxPathEffect.CreateDash(new float[] { 1f, 2f }, 0);
+						using var borderPaint = new GfxPaint {
+							Color = GfxColors.Black,
+							Style = GfxPaintStyle.Stroke,
 							StrokeWidth = ActiveBorderThickness,
 							PathEffect = dashEffect,
 						};

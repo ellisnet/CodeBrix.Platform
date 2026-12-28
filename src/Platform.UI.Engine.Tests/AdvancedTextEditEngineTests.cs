@@ -41,10 +41,10 @@ public class AdvancedTextEditEngineTests
 
 		//Assert: the colours come from the neutral storage (the xshd's "Green", "Red" + bold)
 		var comment = commentLine.Sections.Single(s => s.Color?.Name == "Comment").Color!;
-		comment.Foreground!.GetColorValue().Should().Be(new SKColor(0x00, 0x80, 0x00)); // Colors "green"
+		comment.Foreground!.GetColorValue().Should().Be(new GfxColor(0x00, 0x80, 0x00)); // Colors "green"
 		comment.ToCss().Should().Be("color: #008000; ");
 		var valueType = keywordLine.Sections.Select(s => s.Color!).First(c => c.Name == "ValueTypeKeywords");
-		valueType.Foreground!.GetColorValue().Should().Be(new SKColor(0xFF, 0x00, 0x00));
+		valueType.Foreground!.GetColorValue().Should().Be(new GfxColor(0xFF, 0x00, 0x00));
 		valueType.FontWeightValue.Should().Be((ushort)700);
 		valueType.FontStyleValue.Should().BeNull();
 		valueType.ToCss().Should().Be("color: #ff0000; font-weight: bold; ");

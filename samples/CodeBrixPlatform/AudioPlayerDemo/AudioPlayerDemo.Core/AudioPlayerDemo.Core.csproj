@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
 
     <!-- CodeBrix.Platform packages are now ProjectReferences (see ItemGroups below).
          The remaining PackageReferences here are genuinely external packages. -->
@@ -32,7 +32,7 @@
          packages, so an app that wants them references one and calls ModestSynth.Register() once at
          start-up, BEFORE any instrument is loaded (see App.xaml.cs). The demo's own instrument uses
          neither, so the call is here to show the shape rather than because this demo needs it. -->
-    <PackageReference Include="CodeBrix.Audio.ModestSynth.MitLicenseForever" Version="1.0.340.1438" />
+    <PackageReference Include="CodeBrix.Audio.ModestSynth.MitLicenseForever" Version="1.0.361.211" />
 
     <!-- Fluent symbol font (uno-fluentui-assets.ttf) used by WinUI control glyphs. This was a
          declared dependency of the CodeBrix.Platform.ApacheLicenseForever aggregate package

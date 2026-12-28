@@ -5,9 +5,9 @@ namespace CodeBrix.Platform.UI.UI.Xaml.Media //Was previously: Uno.UI.UI.Xaml.Me
 {
 	internal static class FillRuleExtensions
 	{
-		internal static SKPathFillType ToSkiaFillType(this FillRule fillRule)
+		internal static GfxPathFillType ToSkiaFillType(this FillRule fillRule)
 		{
-			return fillRule == FillRule.EvenOdd ? SKPathFillType.EvenOdd : SKPathFillType.Winding;
+			return fillRule == FillRule.EvenOdd ? GfxPathFillType.EvenOdd : GfxPathFillType.Winding;
 		}
 	}
 }

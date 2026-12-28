@@ -291,15 +291,15 @@ internal static class SdlDataFormats
 			return picture;
 		}
 
-		using var bitmap = SKBitmap.Decode(picture);
+		using var bitmap = GfxBitmap.Decode(picture);
 		if (bitmap is null)
 		{
 			typeof(SdlDataFormats).LogWarn()?.Warn("A picture for the clipboard could not be decoded; it is offered as it is.");
 			return picture;
 		}
 
-		using var image = SKImage.FromBitmap(bitmap);
-		using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+		using var image = GfxImage.FromBitmap(bitmap);
+		using var png = image.Encode(GfxEncodedImageFormat.Png, 100);
 		return png.ToArray();
 	}
 

@@ -12,54 +12,54 @@ namespace Windows.Graphics.Effects.Interop;
 /// </summary>
 internal static class EffectSkiaExtensions
 {
-	public static SKBlendMode ToSkia(this D2D1BlendEffectMode blendMode)
+	public static GfxBlendMode ToSkia(this D2D1BlendEffectMode blendMode)
 	{
 		switch (blendMode)
 		{
 			case D2D1BlendEffectMode.Multiply:
-				return SKBlendMode.Multiply;
+				return GfxBlendMode.Multiply;
 
 			case D2D1BlendEffectMode.Screen:
-				return SKBlendMode.Screen;
+				return GfxBlendMode.Screen;
 
 			case D2D1BlendEffectMode.Darken:
-				return SKBlendMode.Darken;
+				return GfxBlendMode.Darken;
 
 			case D2D1BlendEffectMode.Lighten:
-				return SKBlendMode.Lighten;
+				return GfxBlendMode.Lighten;
 
 			case D2D1BlendEffectMode.ColorBurn:
-				return SKBlendMode.ColorBurn;
+				return GfxBlendMode.ColorBurn;
 
 			case D2D1BlendEffectMode.ColorDodge:
-				return SKBlendMode.ColorDodge;
+				return GfxBlendMode.ColorDodge;
 
 			case D2D1BlendEffectMode.Overlay:
-				return SKBlendMode.Overlay;
+				return GfxBlendMode.Overlay;
 
 			case D2D1BlendEffectMode.SoftLight:
-				return SKBlendMode.SoftLight;
+				return GfxBlendMode.SoftLight;
 
 			case D2D1BlendEffectMode.HardLight:
-				return SKBlendMode.HardLight;
+				return GfxBlendMode.HardLight;
 
 			case D2D1BlendEffectMode.Difference:
-				return SKBlendMode.Difference;
+				return GfxBlendMode.Difference;
 
 			case D2D1BlendEffectMode.Exclusion:
-				return SKBlendMode.Exclusion;
+				return GfxBlendMode.Exclusion;
 
 			case D2D1BlendEffectMode.Hue:
-				return SKBlendMode.Hue;
+				return GfxBlendMode.Hue;
 
 			case D2D1BlendEffectMode.Saturation:
-				return SKBlendMode.Saturation;
+				return GfxBlendMode.Saturation;
 
 			case D2D1BlendEffectMode.Color:
-				return SKBlendMode.Color;
+				return GfxBlendMode.Color;
 
 			case D2D1BlendEffectMode.Luminosity:
-				return SKBlendMode.Luminosity;
+				return GfxBlendMode.Luminosity;
 
 			// Unsupported modes
 			case D2D1BlendEffectMode.LinearBurn:
@@ -73,68 +73,68 @@ internal static class EffectSkiaExtensions
 			case D2D1BlendEffectMode.Subtract:
 			case D2D1BlendEffectMode.Division:
 			default:
-				return (SKBlendMode)0xFF;
+				return (GfxBlendMode)0xFF;
 		}
 	}
 
-	public static SKBlendMode ToSkia(this D2D1CompositeMode compositeMode)
+	public static GfxBlendMode ToSkia(this D2D1CompositeMode compositeMode)
 	{
 		switch (compositeMode)
 		{
 			case D2D1CompositeMode.SourceOver:
-				return SKBlendMode.SrcOver;
+				return GfxBlendMode.SrcOver;
 
 			case D2D1CompositeMode.DestinationOver:
-				return SKBlendMode.DstOver;
+				return GfxBlendMode.DstOver;
 
 			case D2D1CompositeMode.SourceIn:
-				return SKBlendMode.SrcIn;
+				return GfxBlendMode.SrcIn;
 
 			case D2D1CompositeMode.DestinationIn:
-				return SKBlendMode.DstIn;
+				return GfxBlendMode.DstIn;
 
 			case D2D1CompositeMode.SourceOut:
-				return SKBlendMode.SrcOut;
+				return GfxBlendMode.SrcOut;
 
 			case D2D1CompositeMode.DestinationOut:
-				return SKBlendMode.DstOut;
+				return GfxBlendMode.DstOut;
 
 			case D2D1CompositeMode.SourceAtop:
-				return SKBlendMode.SrcATop;
+				return GfxBlendMode.SrcATop;
 
 			case D2D1CompositeMode.DestinationAtop:
-				return SKBlendMode.DstATop;
+				return GfxBlendMode.DstATop;
 
 			case D2D1CompositeMode.Xor:
 			case D2D1CompositeMode.MaskInvert: // As of 10.0.25941.1000, this is the same as Xor
-				return SKBlendMode.Xor;
+				return GfxBlendMode.Xor;
 
 			case D2D1CompositeMode.Add:
-				return SKBlendMode.Plus;
+				return GfxBlendMode.Plus;
 
 			case D2D1CompositeMode.Copy:
-				return SKBlendMode.Src;
+				return GfxBlendMode.Src;
 
 			default:
-				return (SKBlendMode)0xFF;
+				return (GfxBlendMode)0xFF;
 		}
 	}
 
-	public static SKShaderTileMode ToSkia(this D2D1BorderEdgeMode mode)
+	public static GfxShaderTileMode ToSkia(this D2D1BorderEdgeMode mode)
 	{
 		switch (mode)
 		{
 			case D2D1BorderEdgeMode.Clamp:
-				return SKShaderTileMode.Clamp;
+				return GfxShaderTileMode.Clamp;
 
 			case D2D1BorderEdgeMode.Wrap:
-				return SKShaderTileMode.Repeat;
+				return GfxShaderTileMode.Repeat;
 
 			case D2D1BorderEdgeMode.Mirror:
-				return SKShaderTileMode.Mirror;
+				return GfxShaderTileMode.Mirror;
 
 			default:
-				return SKShaderTileMode.Clamp;
+				return GfxShaderTileMode.Clamp;
 		}
 	}
 }

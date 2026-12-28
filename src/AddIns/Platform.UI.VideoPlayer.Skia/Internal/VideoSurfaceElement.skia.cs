@@ -23,11 +23,11 @@ internal interface IVideoLiveSource
 	/// <param name="area">The element's size.</param>
 	/// <param name="stretch">How to fit the picture into it.</param>
 	/// <returns>True when a picture was drawn.</returns>
-	bool PaintLive(SKCanvas canvas, Size area, Stretch stretch);
+	bool PaintLive(GfxCanvas canvas, Size area, Stretch stretch);
 
 	/// <summary>An independent processor copy of the picture on screen (the caller owns it), or null. UI thread.</summary>
 	/// <returns>The copy, or null.</returns>
-	SKImage? CaptureLiveFrame();
+	GfxImage? CaptureLiveFrame();
 }
 
 /// <summary>
@@ -62,8 +62,8 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	private readonly object _frameGate = new();
 	private readonly DispatcherTimer _resizeSettleTimer;
 
-	private SKCanvasVisualBase? _canvasVisual;
-	private SKImage? _frame;
+	private GfxCanvasVisualBase? _canvasVisual;
+	private GfxImage? _frame;
 	private IVideoLiveSource? _live;
 	private Stretch _stretch = Stretch.Uniform;
 	private bool _isResizing;
@@ -84,13 +84,13 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 
 	private protected override ContainerVisual CreateElementVisual()
 	{
-		if (ApiExtensibility.CreateInstance<SKCanvasVisualBaseFactory>(this, out var factory))
+		if (ApiExtensibility.CreateInstance<GfxCanvasVisualBaseFactory>(this, out var factory))
 		{
-			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((SKCanvas)o, size), _compositor);
+			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((GfxCanvas)o, size), _compositor);
 		}
 
 		throw new InvalidOperationException(
-			$"Failed to create an instance of {nameof(SKCanvasVisualBase)} - the video player requires a Skia composition target.");
+			$"Failed to create an instance of {nameof(GfxCanvasVisualBase)} - the video player requires a Skia composition target.");
 	}
 
 	internal override bool IsViewHit() => true;
@@ -118,9 +118,9 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// is disposed).
 	/// </summary>
 	/// <param name="frame">The picture to show from now on.</param>
-	internal void PresentFrame(SKImage frame)
+	internal void PresentFrame(GfxImage frame)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -144,7 +144,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// <param name="source">Composes the frame inside the paint. Not owned here.</param>
 	internal void PresentLive(IVideoLiveSource source)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -177,7 +177,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// </summary>
 	internal void ClearFrame()
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -200,7 +200,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// replaced. On the graphics path it waits for the device to read the picture back, and must be
 	/// called on the user-interface thread. This is the screenshot hook.
 	/// </remarks>
-	internal SKImage? CapturePresentedFrame()
+	internal GfxImage? CapturePresentedFrame()
 	{
 		lock (_frameGate)
 		{
@@ -214,8 +214,8 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 				return null;
 			}
 
-			var info = new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
-			var copy = new SKBitmap(info);
+			var info = new GfxImageInfo(frame.Width, frame.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+			var copy = new GfxBitmap(info);
 			if (!frame.ReadPixels(info, copy.GetPixels(), copy.RowBytes, 0, 0))
 			{
 				copy.Dispose();
@@ -223,7 +223,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 			}
 
 			copy.SetImmutable();
-			return SKImage.FromBitmap(copy);
+			return GfxImage.FromBitmap(copy);
 		}
 	}
 
@@ -254,7 +254,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// <summary>Paints the current picture (the visual's render callback).</summary>
 	/// <param name="canvas">The canvas to draw on.</param>
 	/// <param name="area">The element's size.</param>
-	internal void PaintFrame(SKCanvas canvas, Size area)
+	internal void PaintFrame(GfxCanvas canvas, Size area)
 	{
 		lock (_frameGate)
 		{
@@ -265,7 +265,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 			if (_live is { } live)
 			{
 				canvas.Save();
-				canvas.ClipRect(new SKRect(0, 0, (float)area.Width, (float)area.Height));
+				canvas.ClipRect(new GfxRect(0, 0, (float)area.Width, (float)area.Height));
 				live.PaintLive(canvas, area, _stretch);
 				canvas.Restore();
 				return;
@@ -275,9 +275,9 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 			{
 				var dest = ComputeDestinationRect(frame.Width, frame.Height, area, _stretch);
 				canvas.Save();
-				canvas.ClipRect(new SKRect(0, 0, (float)area.Width, (float)area.Height));
-				canvas.Clear(SKColors.Black);
-				canvas.DrawImage(frame, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+				canvas.ClipRect(new GfxRect(0, 0, (float)area.Width, (float)area.Height));
+				canvas.Clear(GfxColors.Black);
+				canvas.DrawImage(frame, dest, new GfxSamplingOptions(GfxFilterMode.Linear, GfxMipmapMode.None));
 				canvas.Restore();
 				return;
 			}
@@ -304,14 +304,14 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 	/// MediaPlayer host has: None keeps the pixel size, Fill takes the whole area, Uniform fits
 	/// inside it and UniformToFill covers it (the caller clips).
 	/// </remarks>
-	internal static SKRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
+	internal static GfxRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
 	{
 		var areaWidth = (float)area.Width;
 		var areaHeight = (float)area.Height;
 
 		if (frameWidth <= 0 || frameHeight <= 0)
 		{
-			return new SKRect(0, 0, areaWidth, areaHeight);
+			return new GfxRect(0, 0, areaWidth, areaHeight);
 		}
 
 		float scaleX = areaWidth / frameWidth;
@@ -327,7 +327,7 @@ internal sealed class VideoSurfaceElement : FrameworkElement
 
 		var left = (areaWidth - width) / 2;
 		var top = (areaHeight - height) / 2;
-		return new SKRect(left, top, left + width, top + height);
+		return new GfxRect(left, top, left + width, top + height);
 
 		(float, float) Scaled(float scale) => (frameWidth * scale, frameHeight * scale);
 	}

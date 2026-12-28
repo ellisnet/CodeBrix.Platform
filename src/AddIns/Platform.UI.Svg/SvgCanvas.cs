@@ -10,18 +10,18 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using SKMatrix = CodeBrix.GraphicsCore.Skia.SKMatrix;
-using SKRect = CodeBrix.GraphicsCore.Skia.SKRect;
+using GfxMatrix = CodeBrix.GraphicsCore.Skia.GfxMatrix;
+using GfxRect = CodeBrix.GraphicsCore.Skia.GfxRect;
 using CodeBrix.Platform.UI.Graphics;
 
 //was previously: the base class was chosen per platform - Graphics2DSK's SKCanvasElement on Skia (__SKIA__), an
 //SKXamlCanvas or SKSwapChainPanel elsewhere. Since the Core/Skia split this element is platform-neutral and draws on
-//the framework's Skia-canvas host seam (SKCanvasHostElement, which behaves as SKCanvasElement does and is link-compiled
+//the framework's Skia-canvas host seam (GfxCanvasHostElement, which behaves as GfxCanvasElement does and is link-compiled
 //into this assembly); the platform supplies the canvas behind it.
 
 namespace CodeBrix.Platform.UI.Svg; //Was previously: Uno.UI.Svg
 
-internal partial class SvgCanvas : SKCanvasHostElement
+internal partial class SvgCanvas : GfxCanvasHostElement
 {
 	private readonly SvgImageSource _svgImageSource;
 	private readonly SvgProvider _svgProvider;
@@ -100,18 +100,18 @@ internal partial class SvgCanvas : SKCanvasHostElement
 		return finalSize;
 	}
 
-	protected override void OnPaint(SKCanvas canvas, Size area)
+	protected override void OnPaint(GfxCanvas canvas, Size area)
 	{
 		Draw(canvas, (float)area.Width, (float)area.Height);
 	}
 
-	private void Draw(SKCanvas canvas, float width, float height)
+	private void Draw(GfxCanvas canvas, float width, float height)
 	{
 		if (_svgImageSource.UseRasterized && _svgProvider.SkBitmap is { } bitmap)
 		{
-			var sourceRect = new SKRect(0, 0, bitmap.Width, bitmap.Height);
-			var destRect = new SKRect(0, 0, width, height);
-			canvas.DrawBitmap(bitmap, sourceRect, destRect, SKSamplingOptions.Default);
+			var sourceRect = new GfxRect(0, 0, bitmap.Width, bitmap.Height);
+			var destRect = new GfxRect(0, 0, width, height);
+			canvas.DrawBitmap(bitmap, sourceRect, destRect, GfxSamplingOptions.Default);
 		}
 		else if (_svgProvider.SkSvg?.Picture is { } picture)
 		{
@@ -119,17 +119,17 @@ internal partial class SvgCanvas : SKCanvasHostElement
 			canvas.DrawPicture(picture, in svgScaleMatrix);
 		}
 	}
-	private SKMatrix CreateScaleMatrix()
+	private GfxMatrix CreateScaleMatrix()
 	{
 		if (_lastArrangeSize == default)
 		{
-			return SKMatrix.Identity;
+			return GfxMatrix.Identity;
 		}
 
-		SKMatrix scaleMatrix = default;
+		GfxMatrix scaleMatrix = default;
 		if (_svgProvider.SkSvg?.Picture?.CullRect is { } rect)
 		{
-			scaleMatrix = SKMatrix.CreateScale((float)_lastArrangeSize.Width / rect.Width, (float)_lastArrangeSize.Height / rect.Height);
+			scaleMatrix = GfxMatrix.CreateScale((float)_lastArrangeSize.Width / rect.Width, (float)_lastArrangeSize.Height / rect.Height);
 		}
 
 		return scaleMatrix;

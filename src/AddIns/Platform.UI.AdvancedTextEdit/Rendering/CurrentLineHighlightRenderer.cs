@@ -9,7 +9,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 
 //was previously: ICSharpCode.AvalonEdit/Rendering/CurrentLineHighlightRenderer.cs in the
 //AvalonEdit repo (MIT). The WPF BorderPen became a BorderBrush + BorderThickness pair, and Draw
-//fills/strokes the BackgroundGeometryBuilder's SKPath with SKPaints on the text view's SKCanvas
+//fills/strokes the BackgroundGeometryBuilder's GfxPath with GfxPaints on the text view's GfxCanvas
 //instead of drawing a Geometry through a DrawingContext.
 
 sealed class CurrentLineHighlightRenderer : IBackgroundRenderer
@@ -75,7 +75,7 @@ sealed class CurrentLineHighlightRenderer : IBackgroundRenderer
 		this.line = 0;
 	}
 
-	public void Draw(TextView textView, SKCanvas canvas)
+	public void Draw(TextView textView, GfxCanvas canvas)
 	{
 		if (!this.textView.Options.HighlightCurrentLine)
 			return;
@@ -90,29 +90,29 @@ sealed class CurrentLineHighlightRenderer : IBackgroundRenderer
 
 		builder.AddRectangle(textView, new Rect(0, linePosY, textView.ActualWidth, visualLine.Height));
 
-		using SKPath? geometry = builder.CreatePath();
+		using GfxPath? geometry = builder.CreatePath();
 		if (geometry == null)
 			return;
 
-		SKColor? backgroundColor = VisualLineElementTextRunProperties.GetSolidColor(this.BackgroundBrush);
+		GfxColor? backgroundColor = VisualLineElementTextRunProperties.GetSolidColor(this.BackgroundBrush);
 		if (backgroundColor != null)
 		{
-			using var fillPaint = new SKPaint
+			using var fillPaint = new GfxPaint
 			{
 				Color = backgroundColor.Value,
-				Style = SKPaintStyle.Fill,
+				Style = GfxPaintStyle.Fill,
 				IsAntialias = true,
 			};
 			canvas.DrawPath(geometry, fillPaint);
 		}
 
-		SKColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(this.BorderBrush);
+		GfxColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(this.BorderBrush);
 		if (borderColor != null && this.BorderThickness > 0)
 		{
-			using var strokePaint = new SKPaint
+			using var strokePaint = new GfxPaint
 			{
 				Color = borderColor.Value,
-				Style = SKPaintStyle.Stroke,
+				Style = GfxPaintStyle.Stroke,
 				StrokeWidth = (float)this.BorderThickness,
 				IsAntialias = true,
 			};

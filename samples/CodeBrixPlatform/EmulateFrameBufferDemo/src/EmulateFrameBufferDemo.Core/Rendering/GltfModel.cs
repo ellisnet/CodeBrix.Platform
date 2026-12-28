@@ -165,14 +165,14 @@ public sealed class GltfModel
         if (image is not { } content || content.Content.IsEmpty)
             return (null, 0, 0);
 
-        using var data = SKData.CreateCopy(content.Content.ToArray());
-        using var bitmap = SKBitmap.Decode(data);
+        using var data = GfxData.CreateCopy(content.Content.ToArray());
+        using var bitmap = GfxBitmap.Decode(data);
         if (bitmap == null)
             return (null, 0, 0);
 
-        var info = new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        using var converted = new SKBitmap(info);
-        if (!bitmap.CopyTo(converted, SKColorType.Rgba8888))
+        var info = new GfxImageInfo(bitmap.Width, bitmap.Height, GfxColorType.Rgba8888, GfxAlphaType.Unpremul);
+        using var converted = new GfxBitmap(info);
+        if (!bitmap.CopyTo(converted, GfxColorType.Rgba8888))
             return (null, 0, 0);
 
         return (converted.Bytes, converted.Width, converted.Height);

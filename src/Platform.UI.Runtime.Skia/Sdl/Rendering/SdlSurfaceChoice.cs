@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 /// <param name="AlphaMode">How the window is blended with what is behind it.</param>
 /// <param name="PresentMode">How frames reach the screen.</param>
 /// <param name="Usage">What the window's textures can be used for.</param>
-internal readonly record struct SdlSurfaceChoice(TextureFormat Format, SKColorType ColorType, CompositeAlphaMode AlphaMode, PresentMode PresentMode, TextureUsage Usage)
+internal readonly record struct SdlSurfaceChoice(TextureFormat Format, GfxColorType ColorType, CompositeAlphaMode AlphaMode, PresentMode PresentMode, TextureUsage Usage)
 {
 	/// <summary>
 	/// Whether effects that read what is already drawn (a backdrop filter, <c>AcrylicBrush</c>) and a read-back work on the
@@ -34,15 +34,15 @@ internal readonly record struct SdlSurfaceChoice(TextureFormat Format, SKColorTy
 		TextureUsage usages,
 		bool isWayland)
 	{
-		SKColorType colorType;
+		GfxColorType colorType;
 		TextureFormat format;
 		if (formats.Contains(TextureFormat.BGRA8Unorm))
 		{
-			(format, colorType) = (TextureFormat.BGRA8Unorm, SKColorType.Bgra8888);
+			(format, colorType) = (TextureFormat.BGRA8Unorm, GfxColorType.Bgra8888);
 		}
 		else if (formats.Contains(TextureFormat.RGBA8Unorm))
 		{
-			(format, colorType) = (TextureFormat.RGBA8Unorm, SKColorType.Rgba8888);
+			(format, colorType) = (TextureFormat.RGBA8Unorm, GfxColorType.Rgba8888);
 		}
 		else
 		{

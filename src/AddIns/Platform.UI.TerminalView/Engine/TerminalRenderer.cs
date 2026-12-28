@@ -15,8 +15,8 @@ namespace CodeBrix.Platform.UI.TerminalView.Engine;
 
 /// <summary>
 /// The terminal ENGINE (WPE1 C6): owns a CodeBrix.Terminal terminal and its selection, the font and the colour
-/// palette, the cursor blink phase and the pointer selection gestures, and paints the cell grid onto an
-/// <see cref="SKCanvas"/>. It names no XAML type: a host (TerminalControl on CodeBrix.Platform, a CodeBrix.Mobile
+/// palette, the cursor blink phase and the pointer selection gestures, and paints the cell grid onto a
+/// <see cref="GfxCanvas"/>. It names no XAML type: a host (TerminalControl on CodeBrix.Platform, a CodeBrix.Mobile
 /// view) supplies the surface, the timers, the thread marshalling and the input events, and repaints when
 /// <see cref="InvalidateRequested"/> is raised.
 /// </summary>
@@ -44,7 +44,7 @@ internal sealed class TerminalRenderer
 	private double _lastPointerY;
 	private long _lastClickTick;
 	private (int Column, int Row) _lastClickCell = (-1, -1);
-	private SKRect _lastCaretRect;
+	private GfxRect _lastCaretRect;
 	private bool _isLastCaretRectKnown;
 
 	/// <summary>Creates the engine with an 80x25 terminal (a host resizes it with <see cref="FitToSize"/>).</summary>
@@ -104,13 +104,13 @@ internal sealed class TerminalRenderer
 	internal bool ApplicationCursor => _terminal.ApplicationCursor;
 
 	/// <summary>The translucent overlay painted over selected cells.</summary>
-	internal SKColor SelectionColor { get; set; } = new(0x4d, 0x8b, 0xd8, 0x66);
+	internal GfxColor SelectionColor { get; set; } = new(0x4d, 0x8b, 0xd8, 0x66);
 
 	/// <summary>The default text colour.</summary>
-	internal SKColor ForegroundColor { get; set; } = new(0xff, 0xff, 0xff);
+	internal GfxColor ForegroundColor { get; set; } = new(0xff, 0xff, 0xff);
 
 	/// <summary>The terminal background.</summary>
-	internal SKColor BackgroundColor { get; set; } = new(0x00, 0x00, 0x00);
+	internal GfxColor BackgroundColor { get; set; } = new(0x00, 0x00, 0x00);
 
 	/// <summary>Whether the host has keyboard focus: a focused terminal shows a blinking block cursor, else a hollow one.</summary>
 	internal bool IsFocused { get; set; }
@@ -410,7 +410,7 @@ internal sealed class TerminalRenderer
 	/// <summary>Paints the grid, the selection and the cursor.</summary>
 	/// <param name="canvas">The canvas, scaled so one unit is one DIP.</param>
 	/// <param name="size">The paintable size in DIPs.</param>
-	internal void Paint(SKCanvas canvas, SKSize size)
+	internal void Paint(GfxCanvas canvas, GfxSize size)
 	{
 		canvas.Clear(BackgroundColor);
 
@@ -433,21 +433,21 @@ internal sealed class TerminalRenderer
 	/// <summary>
 	/// The cursor cell's rectangle in the surface's DIPs (the coordinates <see cref="Paint"/> draws in): column x cell
 	/// width, viewport row (the cursor's buffer line less the scroll offset) x cell height, one cell in size - the
-	/// block the cursor is painted as. <see cref="SKRect.Empty"/> when the cursor is hidden (DECTCEM) or its line is
+	/// block the cursor is painted as. <see cref="GfxRect.Empty"/> when the cursor is hidden (DECTCEM) or its line is
 	/// scrolled out of the viewport.
 	/// </summary>
 	/// <returns>The caret rectangle, or an empty rectangle when there is no visible caret.</returns>
-	internal SKRect GetCaretRect()
+	internal GfxRect GetCaretRect()
 	{
-		if (_terminal.CursorHidden) { return SKRect.Empty; }
+		if (_terminal.CursorHidden) { return GfxRect.Empty; }
 
 		var buffer = _terminal.Buffer;
 		var screenRow = buffer.YBase + buffer.Y - buffer.YDisp;
-		if (screenRow < 0 || screenRow >= _terminal.Rows) { return SKRect.Empty; }
+		if (screenRow < 0 || screenRow >= _terminal.Rows) { return GfxRect.Empty; }
 
 		//The same cell DrawCursor paints
 		var cell = Metrics;
-		return SKRect.Create(buffer.X * cell.Width, screenRow * cell.Height, cell.Width, cell.Height);
+		return GfxRect.Create(buffer.X * cell.Width, screenRow * cell.Height, cell.Width, cell.Height);
 	}
 
 	private void RequestInvalidate() => InvalidateRequested?.Invoke();
@@ -481,11 +481,11 @@ internal sealed class TerminalRenderer
 		_lastDragCell = cell;
 	}
 
-	private void DrawSelection(SKCanvas canvas, TerminalBuffer buffer, CellMetrics cell)
+	private void DrawSelection(GfxCanvas canvas, TerminalBuffer buffer, CellMetrics cell)
 	{
 		var start = _selection.Start;
 		var end = _selection.End;
-		using var paint = new SKPaint { Color = SelectionColor };
+		using var paint = new GfxPaint { Color = SelectionColor };
 
 		for (var row = 0; row < _terminal.Rows; row++)
 		{
@@ -498,7 +498,7 @@ internal sealed class TerminalRenderer
 		}
 	}
 
-	private void DrawLine(SKCanvas canvas, List<TextRunSegment> segments,
+	private void DrawLine(GfxCanvas canvas, List<TextRunSegment> segments,
 		float top, CellMetrics cell)
 	{
 		foreach (var segment in segments)
@@ -509,7 +509,7 @@ internal sealed class TerminalRenderer
 
 			if (style.HasVisibleBackground(BackgroundColor))
 			{
-				using var backPaint = new SKPaint { Color = style.Background };
+				using var backPaint = new GfxPaint { Color = style.Background };
 				canvas.DrawRect(left, top, width, cell.Height, backPaint);
 			}
 
@@ -524,13 +524,13 @@ internal sealed class TerminalRenderer
 				};
 
 				using var layout = TextLayoutEngine.Layout([descriptor]);
-				using var textPaint = new SKPaint { Color = style.Foreground, IsAntialias = true };
-				layout.Draw(canvas, new SKPoint(left, top), textPaint);
+				using var textPaint = new GfxPaint { Color = style.Foreground, IsAntialias = true };
+				layout.Draw(canvas, new GfxPoint(left, top), textPaint);
 			}
 
 			if (style.Underline || style.CrossedOut)
 			{
-				using var linePaint = new SKPaint
+				using var linePaint = new GfxPaint
 				{
 					Color = style.Foreground,
 					StrokeWidth = Math.Max(1f, _fontSize / 14f)
@@ -551,7 +551,7 @@ internal sealed class TerminalRenderer
 		}
 	}
 
-	private void DrawCursor(SKCanvas canvas, TerminalBuffer buffer, CellMetrics cell)
+	private void DrawCursor(GfxCanvas canvas, TerminalBuffer buffer, CellMetrics cell)
 	{
 		if (_terminal.CursorHidden) { return; }
 
@@ -564,10 +564,10 @@ internal sealed class TerminalRenderer
 		if (!IsFocused)
 		{
 			//Steady hollow cursor while unfocused
-			using var stroke = new SKPaint
+			using var stroke = new GfxPaint
 			{
 				Color = ForegroundColor,
-				Style = SKPaintStyle.Stroke,
+				Style = GfxPaintStyle.Stroke,
 				StrokeWidth = 1f
 			};
 			canvas.DrawRect(left + 0.5f, top + 0.5f, cell.Width - 1f, cell.Height - 1f, stroke);
@@ -576,7 +576,7 @@ internal sealed class TerminalRenderer
 
 		if (!IsBlinkOn) { return; }
 
-		using var fill = new SKPaint { Color = ForegroundColor };
+		using var fill = new GfxPaint { Color = ForegroundColor };
 		canvas.DrawRect(left, top, cell.Width, cell.Height, fill);
 
 		//Repaint the character under the block in the background color
@@ -591,8 +591,8 @@ internal sealed class TerminalRenderer
 					Color = BackgroundColor
 				};
 				using var layout = TextLayoutEngine.Layout([descriptor]);
-				using var paint = new SKPaint { Color = BackgroundColor, IsAntialias = true };
-				layout.Draw(canvas, new SKPoint(left, top), paint);
+				using var paint = new GfxPaint { Color = BackgroundColor, IsAntialias = true };
+				layout.Draw(canvas, new GfxPoint(left, top), paint);
 			}
 		}
 	}

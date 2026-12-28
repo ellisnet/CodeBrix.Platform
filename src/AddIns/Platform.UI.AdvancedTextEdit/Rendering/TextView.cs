@@ -1119,20 +1119,20 @@ public partial class TextView : Panel, ITextEditorComponent, IWeakEventListener
 	//background geometry, with 3-pixel rounded corners), the Layer children's OnRender (per-layer
 	//renderers) and TextLayer (the visual-line visuals). One pass paints everything in layer
 	//order; element backgrounds are flat rectangles drawn by VisualLine.Draw.
-	void RenderCanvasPaint(SKCanvas canvas, SKSize size)
+	void RenderCanvasPaint(GfxCanvas canvas, GfxSize size)
 	{
 		var lines = visibleVisualLines;
 		if (lines == null)
 			return; // not measured yet (or lines invalidated); the pending measure will repaint
 
-		canvas.ClipRect(SKRect.Create(0, 0, size.Width, size.Height));
+		canvas.ClipRect(GfxRect.Create(0, 0, size.Width, size.Height));
 
 		RenderBackground(canvas, KnownLayer.Background);
 		RenderBackground(canvas, KnownLayer.Selection);
 		RenderBackground(canvas, KnownLayer.Text);
 		foreach (VisualLine visualLine in lines)
 		{
-			visualLine.Draw(canvas, new SKPoint(
+			visualLine.Draw(canvas, new GfxPoint(
 				(float)-scrollOffsetX,
 				(float)(visualLine.VisualTop - scrollOffsetY)));
 		}
@@ -1143,7 +1143,7 @@ public partial class TextView : Panel, ITextEditorComponent, IWeakEventListener
 	/// Draws all background renderers registered for the specified layer onto the canvas of the
 	/// current paint pass.
 	/// </summary>
-	internal void RenderBackground(SKCanvas canvas, KnownLayer layer)
+	internal void RenderBackground(GfxCanvas canvas, KnownLayer layer)
 	{
 		foreach (IBackgroundRenderer bg in backgroundRenderers)
 		{

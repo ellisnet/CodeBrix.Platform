@@ -54,12 +54,12 @@ internal static class InlineTextEngineExtensions
 	/// </summary>
 	/// <param name="inline">The inline.</param>
 	/// <returns>The height above the baseline.</returns>
-	internal static float GetAboveBaselineHeight(this Inline inline) => -inline.GetFontInfo().SKFontMetrics.Ascent;
+	internal static float GetAboveBaselineHeight(this Inline inline) => -inline.GetFontInfo().GfxFontMetrics.Ascent;
 
 	/// <summary>
 	/// Returns the height of the font of <paramref name="inline"/> below the baseline.
 	/// </summary>
 	/// <param name="inline">The inline.</param>
 	/// <returns>The height below the baseline.</returns>
-	internal static float GetBelowBaselineHeight(this Inline inline) => inline.GetFontInfo().SKFontMetrics.Descent;
+	internal static float GetBelowBaselineHeight(this Inline inline) => inline.GetFontInfo().GfxFontMetrics.Descent;
 }

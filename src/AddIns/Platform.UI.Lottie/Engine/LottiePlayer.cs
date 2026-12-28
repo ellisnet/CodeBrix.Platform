@@ -49,7 +49,7 @@ internal sealed record LottiePlayState(double FromProgress, double ToProgress, b
 /// <summary>
 /// The Lottie ENGINE (WPE1 C9; decision D-M7: our own player over Skottie): holds a Skottie animation and its play
 /// state (segment, loop, pause, progress), advances its frame time from a stopwatch, and renders the current frame onto
-/// an <see cref="SKCanvas"/>. The frames are driven by an <see cref="ITickSource"/> the host supplies (one per Play, as
+/// a <see cref="GfxCanvas"/>. The frames are driven by an <see cref="ITickSource"/> the host supplies (one per Play, as
 /// the source classes always created a new dispatcher timer there). Names no XAML type: the host (LottieVisualSourceBase
 /// on CodeBrix.Platform, a CodeBrix.Mobile view) supplies the surface, repaints on <see cref="InvalidateRequested"/>,
 /// mirrors <see cref="IsPlayingChanged"/> and runs <see cref="Stop"/>'s work on its UI thread.
@@ -207,7 +207,7 @@ internal sealed class LottiePlayer
 	/// <param name="stretch">How the animation is scaled into the area.</param>
 	/// <param name="playbackRate">The playback speed factor.</param>
 	/// <param name="clearColor">When set, the canvas is saved, cleared to this colour, and restored afterwards.</param>
-	internal void Render(SKCanvas canvas, SKSize localSize, LottieStretch stretch, double playbackRate, SKColor? clearColor)
+	internal void Render(GfxCanvas canvas, GfxSize localSize, LottieStretch stretch, double playbackRate, GfxColor? clearColor)
 	{
 		lock (_gate)
 		{
@@ -244,7 +244,7 @@ internal sealed class LottiePlayer
 			canvas.Translate((float)x, (float)y);
 			canvas.Scale((float)(scaledWidth / animation.Size.Width), (float)(scaledHeight / animation.Size.Height));
 
-			animation.Render(canvas, new SKRect(0, 0, animation.Size.Width, animation.Size.Height));
+			animation.Render(canvas, new GfxRect(0, 0, animation.Size.Width, animation.Size.Height));
 
 			if (clearColor is not null)
 			{

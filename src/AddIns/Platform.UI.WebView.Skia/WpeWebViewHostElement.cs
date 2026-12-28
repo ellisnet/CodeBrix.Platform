@@ -17,15 +17,15 @@ namespace CodeBrix.Platform.UI.WebView.Skia.Linux;
 internal sealed class WpeWebViewHostElement : FrameworkElement
 {
 	private readonly Compositor _compositor;
-	private SKCanvasVisualBase? _canvasVisual;
-	private SKImage? _frame;
+	private GfxCanvasVisualBase? _canvasVisual;
+	private GfxImage? _frame;
 	private readonly object _frameGate = new();
 
 	/// <summary>
 	/// The colour behind the web content - the same colour the engine paints behind the page - shown where no
 	/// frame covers the area. Set on the UI thread.
 	/// </summary>
-	internal SKColor BackgroundColor { get; set; } = SKColors.White;
+	internal GfxColor BackgroundColor { get; set; } = GfxColors.White;
 
 	/// <param name="compositor">
 	/// The shared compositor, obtained from an existing visual (the hosting ContentPresenter's)
@@ -39,12 +39,12 @@ internal sealed class WpeWebViewHostElement : FrameworkElement
 
 	private protected override ContainerVisual CreateElementVisual()
 	{
-		if (ApiExtensibility.CreateInstance<SKCanvasVisualBaseFactory>(this, out var factory))
+		if (ApiExtensibility.CreateInstance<GfxCanvasVisualBaseFactory>(this, out var factory))
 		{
-			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((SKCanvas)o, size), _compositor);
+			return _canvasVisual = factory.CreateInstance((o, size) => PaintFrame((GfxCanvas)o, size), _compositor);
 		}
 
-		throw new InvalidOperationException($"Failed to create an instance of {nameof(SKCanvasVisualBase)} - the WPE WebView requires a Skia composition target.");
+		throw new InvalidOperationException($"Failed to create an instance of {nameof(GfxCanvasVisualBase)} - the WPE WebView requires a Skia composition target.");
 	}
 
 	internal override bool IsViewHit() => true;
@@ -53,9 +53,9 @@ internal sealed class WpeWebViewHostElement : FrameworkElement
 	/// Publishes a new web-content frame and requests a repaint. May be called from any thread;
 	/// ownership of <paramref name="frame"/> transfers to this element (the previous frame is disposed).
 	/// </summary>
-	internal void PresentFrame(SKImage frame)
+	internal void PresentFrame(GfxImage frame)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -69,16 +69,16 @@ internal sealed class WpeWebViewHostElement : FrameworkElement
 	/// Where a frame of <paramref name="frameWidth"/> x <paramref name="frameHeight"/> device pixels is drawn, in the
 	/// element's coordinates: at the top-left, at its own size (device pixels divided by the display scale).
 	/// </summary>
-	internal static SKRect GetFrameDestination(int frameWidth, int frameHeight, float scale)
+	internal static GfxRect GetFrameDestination(int frameWidth, int frameHeight, float scale)
 		=> new(0, 0, frameWidth / scale, frameHeight / scale);
 
-	private void PaintFrame(SKCanvas canvas, Size area)
+	private void PaintFrame(GfxCanvas canvas, Size area)
 	{
-		SKImage? frame;
+		GfxImage? frame;
 		lock (_frameGate)
 		{
 			frame = _frame;
-			// Keep the reference alive while drawing: SKImage disposal only happens in
+			// Keep the reference alive while drawing: GfxImage disposal only happens in
 			// PresentFrame under the same gate, so drawing inside the lock is the simple,
 			// safe option (the draw is a fast blit of an already-rasterized image).
 			if (frame is not null)
@@ -89,9 +89,9 @@ internal sealed class WpeWebViewHostElement : FrameworkElement
 				// web view's background colour behind any part of the area it does not cover.
 				var scale = XamlRoot?.RasterizationScale is > 0 and var s ? (float)s : 1f;
 				canvas.Save();
-				canvas.ClipRect(new SKRect(0, 0, (float)area.Width, (float)area.Height));
+				canvas.ClipRect(new GfxRect(0, 0, (float)area.Width, (float)area.Height));
 				canvas.Clear(BackgroundColor);
-				canvas.DrawImage(frame, GetFrameDestination(frame.Width, frame.Height, scale), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+				canvas.DrawImage(frame, GetFrameDestination(frame.Width, frame.Height, scale), new GfxSamplingOptions(GfxFilterMode.Linear, GfxMipmapMode.None));
 				canvas.Restore();
 			}
 		}

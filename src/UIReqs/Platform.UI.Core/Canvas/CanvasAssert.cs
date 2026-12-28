@@ -119,7 +119,7 @@ public static partial class CanvasAssert
 	/// <param name="region">The region to measure.</param>
 	/// <param name="color">The ink colour, when there is any ink.</param>
 	/// <returns><c>true</c> when the region holds ink.</returns>
-	public static bool TryInkColor(Region region, out SKColor color)
+	public static bool TryInkColor(Region region, out GfxColor color)
 	{
 		ArgumentNullException.ThrowIfNull(region);
 
@@ -425,7 +425,7 @@ public static partial class CanvasAssert
 	private static string Percent(double fraction) => string.Create(CultureInfo.InvariantCulture,
 		$"{fraction * 100:0.00}%");
 
-	private static (SKColor First, SKColor Middle, SKColor Last) SampleAlong(Region region, GradientAxis axis)
+	private static (GfxColor First, GfxColor Middle, GfxColor Last) SampleAlong(Region region, GradientAxis axis)
 	{
 		var bounds = region.Bounds;
 		if (axis == GradientAxis.Horizontal)

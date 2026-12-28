@@ -54,7 +54,7 @@ internal readonly partial struct UnicodeText
 
 		// Set only on the host-free TextRunSpec path (where Foreground can never exist); it lets
 		// DrawToCanvas paint individual runs in their own colour. Null everywhere else.
-		public SKColor? SpecColor { get; }
+		public GfxColor? SpecColor { get; }
 
 		/// <summary>
 		/// Builds a copy from a host-free <see cref="TextRunSpec"/>. The XAML inline and foreground brush (members of the
@@ -294,7 +294,7 @@ internal readonly partial struct UnicodeText
 					{
 						(var codepoint, codepointLength) = GetCodepointAt(inline.Text, startInInline + i);
 						FontDetails newFontDetails;
-						if (!inline.FontDetails.SKFont.ContainsGlyph(codepoint))
+						if (!inline.FontDetails.GfxFont.ContainsGlyph(codepoint))
 						{
 							newFontDetails = FontDetailsCache.GetFallbackFont(codepoint, (float)inline.FontSize, inline.FontWeight, inline.FontStretch, inline.FontStyle) ?? inline.FontDetails;
 						}
@@ -664,7 +664,7 @@ internal readonly partial struct UnicodeText
 			{
 				(var codepoint, codepointLength) = GetCodepointAt(inline.Text, i);
 				FontDetails newFontDetails;
-				if (!inline.FontDetails.SKFont.ContainsGlyph(codepoint))
+				if (!inline.FontDetails.GfxFont.ContainsGlyph(codepoint))
 				{
 					newFontDetails = FontDetailsCache.GetFallbackFont(codepoint, (float)inline.FontSize, inline.FontWeight, inline.FontStretch, inline.FontStyle) ?? inline.FontDetails;
 				}
@@ -1184,25 +1184,25 @@ internal readonly partial struct UnicodeText
 		}
 	}
 
-	// This method assumes that the FontDetails with the biggest LineHeight is also the one with the biggest SKFontMetrics.Top.
+	// This method assumes that the FontDetails with the biggest LineHeight is also the one with the biggest GfxFontMetrics.Top.
 	// If that assumption is wrong, we will need an additional lazy parameter for the latter.
 	private static (float lineHeight, float baselineOffset) GetLineHeightAndBaselineOffset(EngineLineStackingStrategy lineStackingStrategy, float lineHeight, FontDetails fontDetailsWithMaxHeightInLine, bool isFirstLine, bool isLastLine)
 	{
 		if (lineStackingStrategy is EngineLineStackingStrategy.MaxHeight || !(lineHeight > 0))
 		{
-			return (Math.Max(lineHeight, fontDetailsWithMaxHeightInLine.LineHeight), -fontDetailsWithMaxHeightInLine.SKFontMetrics.Ascent);
+			return (Math.Max(lineHeight, fontDetailsWithMaxHeightInLine.LineHeight), -fontDetailsWithMaxHeightInLine.GfxFontMetrics.Ascent);
 		}
 		else if (lineStackingStrategy is EngineLineStackingStrategy.BaselineToBaseline)
 		{
 			if (isFirstLine)
 			{
-				return (Math.Min(fontDetailsWithMaxHeightInLine.LineHeight, Math.Max(-fontDetailsWithMaxHeightInLine.SKFontMetrics.Ascent, lineHeight)), -fontDetailsWithMaxHeightInLine.SKFontMetrics.Ascent);
+				return (Math.Min(fontDetailsWithMaxHeightInLine.LineHeight, Math.Max(-fontDetailsWithMaxHeightInLine.GfxFontMetrics.Ascent, lineHeight)), -fontDetailsWithMaxHeightInLine.GfxFontMetrics.Ascent);
 			}
 			else
 			{
 				if (isLastLine)
 				{
-					return (lineHeight + fontDetailsWithMaxHeightInLine.SKFontMetrics.Descent, lineHeight);
+					return (lineHeight + fontDetailsWithMaxHeightInLine.GfxFontMetrics.Descent, lineHeight);
 				}
 				else
 				{
@@ -1212,7 +1212,7 @@ internal readonly partial struct UnicodeText
 		}
 		else if (lineStackingStrategy is EngineLineStackingStrategy.BlockLineHeight)
 		{
-			return (lineHeight, lineHeight - fontDetailsWithMaxHeightInLine.SKFontMetrics.Descent);
+			return (lineHeight, lineHeight - fontDetailsWithMaxHeightInLine.GfxFontMetrics.Descent);
 		}
 		else
 		{

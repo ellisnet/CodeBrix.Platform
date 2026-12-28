@@ -22,8 +22,8 @@ public class CompositorNativeSkiaTests
 	public void When_The_Compositor_Calls_Skia_Directly_Then_The_Calls_Work_On_Objects_Of_The_Drawing_Api()
 	{
 		//Arrange
-		using var recorder = new SKPictureRecorder();
-		recorder.BeginRecording(new SKRect(0, 0, 10, 10)).Clear(SKColors.Red);
+		using var recorder = new GfxPictureRecorder();
+		recorder.BeginRecording(new GfxRect(0, 0, 10, 10)).Clear(GfxColors.Red);
 
 		//Act
 		var picture = (IntPtr)InvokeNativeApi("sk_picture_recorder_end_recording", recorder.Handle)!;

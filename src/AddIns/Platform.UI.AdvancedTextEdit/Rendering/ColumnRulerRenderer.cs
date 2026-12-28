@@ -9,8 +9,8 @@ using Windows.Foundation;
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 
 //was previously: ICSharpCode.AvalonEdit/Rendering/ColumnRulerRenderer.cs in the AvalonEdit repo
-//(MIT). The WPF Pen became a brush + thickness pair drawn with an SKPaint, and Draw paints onto
-//the text view's SKCanvas instead of a DrawingContext; the column math and the pixel alignment
+//(MIT). The WPF Pen became a brush + thickness pair drawn with a GfxPaint, and Draw paints onto
+//the text view's GfxCanvas instead of a DrawingContext; the column math and the pixel alignment
 //are unchanged.
 
 /// <summary>
@@ -59,11 +59,11 @@ sealed class ColumnRulerRenderer : IBackgroundRenderer
 		}
 	}
 
-	public void Draw(TextView textView, SKCanvas canvas)
+	public void Draw(TextView textView, GfxCanvas canvas)
 	{
 		if (column < 1)
 			return;
-		SKColor? color = VisualLineElementTextRunProperties.GetSolidColor(brush);
+		GfxColor? color = VisualLineElementTextRunProperties.GetSolidColor(brush);
 		if (color == null || thickness <= 0)
 			return;
 		double offset = textView.WideSpaceWidth * column;
@@ -73,10 +73,10 @@ sealed class ColumnRulerRenderer : IBackgroundRenderer
 		float startY = 0;
 		float endY = (float)Math.Max(textView.DocumentHeight, textView.ActualHeight);
 
-		using var paint = new SKPaint
+		using var paint = new GfxPaint
 		{
 			Color = color.Value,
-			Style = SKPaintStyle.Stroke,
+			Style = GfxPaintStyle.Stroke,
 			StrokeWidth = (float)thickness,
 		};
 		canvas.DrawLine((float)markerXPos, startY, (float)markerXPos, endY, paint);

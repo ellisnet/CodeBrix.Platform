@@ -18,7 +18,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the painting code that lived in <c>CompositionSurfaceBrush.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatform
 {
-	private static readonly SKPaint _tempPaint = new();
+	private static readonly GfxPaint _tempPaint = new();
 
 	private readonly CompositionSurfaceBrush _owner;
 
@@ -37,13 +37,13 @@ internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatfor
 	/// <inheritdoc />
 	public override Vector2? Size => _owner.Surface switch
 	{
-		PlatformCompositionSurface scs when CompositionSurfaceSkiaPlatform.Of(scs).Image is SKImage img => new(img.Width, img.Height),
+		PlatformCompositionSurface scs when CompositionSurfaceSkiaPlatform.Of(scs).Image is GfxImage img => new(img.Width, img.Height),
 		CompositionVisualSurface visualSurface => CompositionVisualSurfaceSkiaPlatform.GetSize(visualSurface),
-		IPlatformCompositionSurfaceProvider { PlatformCompositionSurface: PlatformCompositionSurface pscs } when CompositionSurfaceSkiaPlatform.Of(pscs).Image is SKImage img => new(img.Width, img.Height),
+		IPlatformCompositionSurfaceProvider { PlatformCompositionSurface: PlatformCompositionSurface pscs } when CompositionSurfaceSkiaPlatform.Of(pscs).Image is GfxImage img => new(img.Width, img.Height),
 		_ => null
 	};
 
-	private Rect GetArrangedImageRect(Size sourceSize, SKRect targetRect)
+	private Rect GetArrangedImageRect(Size sourceSize, GfxRect targetRect)
 	{
 		var size = GetArrangedImageSize(sourceSize, targetRect.Size.ToSize());
 
@@ -96,7 +96,7 @@ internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatfor
 	public override bool CanPaint() => TryGetPlatformCompositionSurface(_owner.Surface, out _) || _owner.Surface is CompositionVisualSurface;
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		if (bounds.IsEmpty)
 		{
@@ -140,8 +140,8 @@ internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatfor
 			_tempPaint.IsAntialias = true;
 			if (_owner.MonochromeTint is { } tint)
 			{
-				var color = tint.ToSKColor();
-				_tempPaint.ColorFilter = SKColorFilter.CreateBlendMode(color.WithAlpha((byte)(color.Alpha * opacity)), SKBlendMode.SrcIn);
+				var color = tint.ToGfxColor();
+				_tempPaint.ColorFilter = GfxColorFilter.CreateBlendMode(color.WithAlpha((byte)(color.Alpha * opacity)), GfxBlendMode.SrcIn);
 			}
 			else
 			{
@@ -149,7 +149,7 @@ internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatfor
 			}
 
 			canvas.Save();
-			canvas.Concat(matrix.ToSKMatrix());
+			canvas.Concat(matrix.ToGfxMatrix());
 			// Ideally, we would use a CatmullRom sampler when upscaling (i.e. bounds.Size > scs.Image.Size) and
 			// a Lanczos sampler when downscaling. However, profiling shows that CatmullRom chokes when the
 			// drawing are (i.e. bounds) is large and the improvement over linear sampling is almost imperceptible.
@@ -157,7 +157,7 @@ internal class CompositionSurfaceBrushSkiaPlatform : CompositionBrushSkiaPlatfor
 			// the downscaling ratio is too big. Linear filtering with mipmapping is mostly okay but in the most
 			// extreme cases with tons of images it's quite a bit slower than a linear filter without improving
 			// the output that much.
-			canvas.DrawImage(CompositionSurfaceSkiaPlatform.Of(scs).Image!, 0, 0, new SKSamplingOptions(SKFilterMode.Linear), _tempPaint);
+			canvas.DrawImage(CompositionSurfaceSkiaPlatform.Of(scs).Image!, 0, 0, new GfxSamplingOptions(GfxFilterMode.Linear), _tempPaint);
 			canvas.Restore();
 		}
 	}

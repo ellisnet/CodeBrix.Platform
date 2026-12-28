@@ -77,7 +77,7 @@ published together at one version.
   CodeBrix.Platform.ApacheLicenseForever                          [REQUIRED]
       THE core UI framework: the WinUI / Microsoft.UI.Xaml control set, the
       XAML runtime and source generator, layout, data binding, dispatching,
-      windowing, storage/pickers/clipboard APIs, SKCanvasElement (custom Skia
+      windowing, storage/pickers/clipboard APIs, GfxCanvasElement (custom Skia
       drawing), the Toolkit helpers and the logging glue. Self-contained (it
       folds in the Foundation, WinRT, Dispatching, Toolkit and logging-adapter
       assemblies).
@@ -115,16 +115,18 @@ License: Apache-2.0 (every package above).
 NuGet dependencies (by id, all automatic): the head packages depend on
 CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever and
 CodeBrix.Platform.ApacheLicenseForever. The core package and the Skia runtime
-depend on CodeBrix.GraphicsCore.ApacheLicenseForever (Skia, HarfBuzz and
-WebGPU), which depends on CodeBrix.Sdl3.ZlibLicenseForever (windows). The
-native libraries arrive with the head: each head package depends on the
-CodeBrix.GraphicsCore platform packages of its operating system, and
-CodeBrix.Sdl3 carries its own. Standard Microsoft.Extensions.* packages are
-used as-is.
+depend on CodeBrix.GraphicsCore.ApacheLicenseForever (the API of Skia, HarfBuzz
+and WebGPU, without a native library), and the Skia runtime also on
+CodeBrix.Sdl3.ZlibLicenseForever (windows). The native libraries arrive with
+the head: each head package depends on the CodeBrix.GraphicsCore platform
+packages of its operating system, and CodeBrix.Sdl3 carries its own. So the
+head package is all a head project references: do not add GraphicsCore packages
+to an application. Standard Microsoft.Extensions.* packages are used as-is.
 
 A project that uses Skia types but has no head - a unit-test project of a
-library, for example - gets no native library that way. Add the platform
-packages to it yourself, one per system the tests run on:
+library, for example - gets no native library that way: the first Skia call then
+throws a GraphicsCoreNativeLibraryException that names the package to add. Add
+the platform packages to it yourself, one per system the tests run on:
 CodeBrix.GraphicsCore.LinuxX64.ApacheLicenseForever, .LinuxArm64, .LinuxRiscv64,
 .WindowsX64, .WindowsArm64, .MacOSArm64, .MacOSX64.
 
@@ -289,8 +291,8 @@ CodeBrix.Platform-specific entry points:
                                                    // .Use...() methods, HostRenderer, LinuxHostBuilder,
                                                    // LinuxVideoDriver, WindowsHostBuilder,
                                                    // DirectGpuRenderingMode
-    using CodeBrix.Platform.UI.Graphics;           // SKCanvasElement (custom Skia drawing)
-    using CodeBrix.GraphicsCore.Skia;              // SKCanvas, SKPaint, SKImage, ... (the framework's Skia)
+    using CodeBrix.Platform.UI.Graphics;           // GfxCanvasElement (custom Skia drawing)
+    using CodeBrix.GraphicsCore.Skia;              // GfxCanvas, GfxPaint, GfxImage, ... (the framework's Skia)
     using CodeBrix.Platform.UI.Runtime.Skia;       // MacOSHostBuilder, FramebufferHostBuilder,
                                                    // FilePickerOptions, FolderPickerOptions,
                                                    // SoftwareKeyboardOptions, SoftwareKeyHeight,
@@ -845,8 +847,8 @@ head's own device (RenderPath DirectVulkan, DirectD3D12 or DirectMetal, after
 the API that device runs on); without it, or while the head draws in software,
 RenderPath is Readback. It may change or be removed.
 
-For drawing of your own on the head's GPU, see CUSTOM SKIA DRAWING: an
-SKCanvasElement is on the GPU whenever its window is, and hands out the Graphite
+For drawing of your own on the head's GPU, see CUSTOM SKIA DRAWING: a
+GfxCanvasElement is on the GPU whenever its window is, and hands out the Graphite
 recorder and context of the frame. The head's WebGPU device itself is not
 public; an application that wants to write WebGPU code uses the WebGpu add-in.
 
@@ -1594,23 +1596,23 @@ implemented on the Skia heads and how the framework expects it to be used.
         var version = new Version((int)(v >> 48), (int)((v >> 32) & 0xFFFF),
             (int)((v >> 16) & 0xFFFF), (int)(v & 0xFFFF));
 
-CUSTOM SKIA DRAWING: SKCanvasElement
-------------------------------------
-SKCanvasElement is the way to draw with Skia in a page. It is part of the core
+CUSTOM SKIA DRAWING: GfxCanvasElement
+-------------------------------------
+GfxCanvasElement is the way to draw with Skia in a page. It is part of the core
 package: no add-in, nothing to add to a head, and the Skia types come with it
 (CodeBrix.GraphicsCore.ApacheLicenseForever). Derive from it, draw the current
 state in RenderOverride, and call Invalidate() when the picture should change.
 
     // namespace CodeBrix.Platform.UI.Graphics
-    public abstract partial class SKCanvasElement : FrameworkElement
+    public abstract partial class GfxCanvasElement : FrameworkElement
     {
-        protected SKCanvasElement();
+        protected GfxCanvasElement();
         public static bool IsSupportedOnCurrentPlatform();
         public void Invalidate();
-        protected abstract void RenderOverride(SKCanvas canvas, Size area);
-        protected SKGraphiteRecorder? GraphiteRecorder { get; }
-        protected SKGraphiteContext? GraphiteContext { get; }
-        protected virtual void OnGraphiteContextGoingAway(SKGraphiteContext context);
+        protected abstract void RenderOverride(GfxCanvas canvas, Size area);
+        protected GfxGpuRecorder? GraphiteRecorder { get; }
+        protected GfxGpuContext? GraphiteContext { get; }
+        protected virtual void OnGraphiteContextGoingAway(GfxGpuContext context);
     }
 
 The framework hands RenderOverride the canvas of the frame being composed.
@@ -1659,26 +1661,26 @@ Complete example. SignalScope.cs, in the .Core project:
 
     namespace MyApp.Views;
 
-    public sealed partial class SignalScope : SKCanvasElement
+    public sealed partial class SignalScope : GfxCanvasElement
     {
         // Reused from frame to frame; never allocate paints in RenderOverride.
-        private readonly SKPaint _background = new() { Color = new SKColor(0x10, 0x14, 0x1C) };
-        private readonly SKPaint _trace = new()
+        private readonly GfxPaint _background = new() { Color = new GfxColor(0x10, 0x14, 0x1C) };
+        private readonly GfxPaint _trace = new()
         {
-            Color = SKColors.LimeGreen, StrokeWidth = 2,
-            Style = SKPaintStyle.Stroke, IsAntialias = true
+            Color = GfxColors.LimeGreen, StrokeWidth = 2,
+            Style = GfxPaintStyle.Stroke, IsAntialias = true
         };
-        private readonly SKPaint _dot = new() { Color = SKColors.OrangeRed, IsAntialias = true };
-        private SKPath _path = new();
+        private readonly GfxPaint _dot = new() { Color = GfxColors.OrangeRed, IsAntialias = true };
+        private GfxPath _path = new();
         private float[] _samples = Array.Empty<float>();   // values in -1..1
-        private SKPoint _marker = new(-100, -100);
+        private GfxPoint _marker = new(-100, -100);
 
         public SignalScope()
         {
             PointerPressed += (s, e) =>
             {
                 var p = e.GetCurrentPoint(this).Position;   // same units as the drawing
-                _marker = new SKPoint((float)p.X, (float)p.Y);
+                _marker = new GfxPoint((float)p.X, (float)p.Y);
                 Invalidate();
             };
         }
@@ -1689,7 +1691,7 @@ Complete example. SignalScope.cs, in the .Core project:
             Invalidate();
         }
 
-        protected override void RenderOverride(SKCanvas canvas, Size area)
+        protected override void RenderOverride(GfxCanvas canvas, Size area)
         {
             var w = (float)area.Width;
             var h = (float)area.Height;
@@ -1697,7 +1699,7 @@ Complete example. SignalScope.cs, in the .Core project:
 
             if (_samples.Length > 1)
             {
-                using var builder = new SKPathBuilder();
+                using var builder = new GfxPathBuilder();
                 for (var i = 0; i < _samples.Length; i++)
                 {
                     var x = i * w / (_samples.Length - 1);
@@ -1723,7 +1725,7 @@ a bounded size (a star row, or Height/MinHeight); at 0 x 0 nothing is drawn:
 For animation, set the new state from a DispatcherQueueTimer
 (DispatcherQueue.CreateTimer()) and call Invalidate() once per tick.
 
-IMAGES ON THE GPU: GraphiteRecorder. An ordinary (raster) SKImage draws
+IMAGES ON THE GPU: GraphiteRecorder. An ordinary (raster) GfxImage draws
 everywhere; when the window is on the GPU the framework uploads it and keeps it
 there for a while. An element that keeps many images, or one that changes
 often, can keep the GPU copy itself. GraphiteRecorder is the recorder of the
@@ -1732,11 +1734,11 @@ null when the window is drawn by the software renderer. The recorder CAN CHANGE:
 after a lost GPU the window has a new one, or none. An image made with one
 recorder cannot be drawn with another, so remember which recorder made it:
 
-    private readonly SKImage _photo;            // the raster image
-    private SKImage _onGpu;                     // its copy on the GPU, or null
-    private SKGraphiteRecorder _madeWith;
+    private readonly GfxImage _photo;           // the raster image
+    private GfxImage _onGpu;                    // its copy on the GPU, or null
+    private GfxGpuRecorder _madeWith;
 
-    protected override void RenderOverride(SKCanvas canvas, Size area)
+    protected override void RenderOverride(GfxCanvas canvas, Size area)
     {
         var recorder = GraphiteRecorder;
         if (!ReferenceEquals(recorder, _madeWith))
@@ -1746,14 +1748,14 @@ recorder cannot be drawn with another, so remember which recorder made it:
             _madeWith = recorder;
         }
 
-        canvas.DrawImage(_onGpu ?? _photo, 0, 0, SKSamplingOptions.Default);
+        canvas.DrawImage(_onGpu ?? _photo, 0, 0, GfxSamplingOptions.Default);
     }
 
 The framework owns the recorder: never dispose it and never call Snap() on it.
 
 PICTURES OF YOUR OWN ON THE GPU: GraphiteContext. For code that composes a
 picture of its own on the window's GPU and then draws it here: a video
-presenter, for example, that takes an SKGraphiteContext. Such code makes its own
+presenter, for example, that takes a GfxGpuContext. Such code makes its own
 recorder with CreateRecorder, records, and inserts and submits its recording on
 this context. The rules are the recorder's: read it inside RenderOverride, it is
 null outside and on the software renderer, and it is a different object after a
@@ -1773,7 +1775,7 @@ and returns when it HAS stopped. This one shows video with a presenter that
 composes on its own thread (GraphicsCoreVideoPresenter, from the package
 CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever):
 
-    public sealed partial class VideoCanvas : SKCanvasElement
+    public sealed partial class VideoCanvas : GfxCanvasElement
     {
         private readonly GraphicsCoreVideoPresenter _presenter =
             new() { ComposeOffThread = true };
@@ -1786,17 +1788,17 @@ CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever):
 
         public GraphicsCoreVideoPresenter Presenter => _presenter;
 
-        protected override void RenderOverride(SKCanvas canvas, Size area)
+        protected override void RenderOverride(GfxCanvas canvas, Size area)
         {
             if (!ReferenceEquals(_presenter.GraphicsContext, GraphiteContext))
             {
                 _presenter.UseGpu(GraphiteContext);     // null: the processor
             }
 
-            _presenter.Draw(canvas, new SKRect(0, 0, (float)area.Width, (float)area.Height));
+            _presenter.Draw(canvas, new GfxRect(0, 0, (float)area.Width, (float)area.Height));
         }
 
-        protected override void OnGraphiteContextGoingAway(SKGraphiteContext context)
+        protected override void OnGraphiteContextGoingAway(GfxGpuContext context)
         {
             if (ReferenceEquals(_presenter.GraphicsContext, context))
             {
@@ -1821,21 +1823,21 @@ CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever):
     frame buffer head, has no device to lose and is not called.
 
 FOR LIBRARIES that draw with Skia - a chart, an editor, a widget set: offer a
-subclass of SKCanvasElement and draw on the canvas it is handed. The drawing is
+subclass of GfxCanvasElement and draw on the canvas it is handed. The drawing is
 then on the GPU when the window is. Drawing into a bitmap of your own and
 showing that is always on the CPU and costs a copy per repaint.
 
 Performance and pitfalls:
-  - Keep SKPaint, SKFont, SKImage and shaped text (SKTextBlob) in fields.
+  - Keep GfxPaint, GfxFont, GfxImage and shaped text (GfxTextBlob) in fields.
   - Invalidate only when the state changed; for high-rate data once per timer
     tick, not once per sample. Calling Invalidate() inside RenderOverride is a
     continuous animation.
   - The clip protects correctness, not cost: skip what lies outside area.
-  - Render a large static backdrop into an SKImage once and draw that.
+  - Render a large static backdrop into a GfxImage once and draw that.
   - Other surfaces: SKXamlCanvas (SkiaSharp.Views package) is for applications
     that need SkiaSharp itself; GLCanvasElement (Graphics3DGL) is raw OpenGL,
-    WebGpuRenderView (WebGpu) is WebGPU. For an image or a file, use an
-    SKSurface or SKBitmap of your own, or RenderTargetBitmap for a XAML
+    WebGpuRenderView (WebGpu) is WebGPU. For an image or a file, use a
+    GfxSurface or GfxBitmap of your own, or RenderTargetBitmap for a XAML
     snapshot.
 
 TOOLKIT TYPES FOLDED INTO THE CORE PACKAGE
@@ -2585,7 +2587,7 @@ PERFORMANCE TIPS
     (default: the display's refresh rate). A kiosk dashboard that updates once
     a second, or a battery-powered device, does not need 60 frames per second.
     An application in which nothing moves draws nothing, on every head.
-  - CUSTOM SKIA DRAWING: use SKCanvasElement, which draws straight into the
+  - CUSTOM SKIA DRAWING: use GfxCanvasElement, which draws straight into the
     frame. Drawing into a bitmap and showing that costs a full copy per paint
     and never uses the GPU.
   - GPU-CONTENT ADD-INS: try UseDirectGpuRenderingMode() - add-ins that support
@@ -2655,9 +2657,10 @@ COMMON PITFALLS TO AVOID
     only on X11) or forces X11 with VideoDriver(LinuxVideoDriver.X11).
 
 11. DO NOT mix two Skia libraries. The framework's Skia is
-    CodeBrix.GraphicsCore.Skia. SkiaSharp has types of the same names that are
-    DIFFERENT types, and only the SkiaSharp.Views package takes them. Nothing
-    in the framework needs a SkiaSharp or HarfBuzz package.
+    CodeBrix.GraphicsCore.Skia, whose types start with Gfx: GfxCanvas, GfxPaint.
+    SkiaSharp's types start with SK (SKCanvas, SKPaint); nothing converts one
+    into the other, and only the SkiaSharp.Views package takes them. Nothing in
+    the framework needs a SkiaSharp or HarfBuzz package.
 
 12. DO NOT show a ContentDialog without setting XamlRoot, and DO NOT keep two
     on screen at once - re-showing a dialog that is already showing throws
@@ -2871,14 +2874,27 @@ exist nowhere else in this guide: they are the old ones.
    constant must ask at run time.
 
 5. SKIA. The framework, and every add-in but one, uses the Skia of
-   CodeBrix.GraphicsCore. Type and member names are the same; namespaces and
-   packages differ. Replace whole words, in this order:
+   CodeBrix.GraphicsCore. Members, overloads and enum values are the same;
+   namespaces, type names and packages differ. Replace the namespaces, whole
+   words only, in this order:
 
     SkiaSharp.Skottie                    ->  CodeBrix.GraphicsCore.Skottie
     SkiaSharp.HarfBuzz, HarfBuzzSharp    ->  CodeBrix.GraphicsCore.HarfBuzz
     SkiaSharp                            ->  CodeBrix.GraphicsCore.Skia
 
-   and in the project files:
+   then the names, where the first rule that fits wins:
+
+    SKGraphite... types                  ->  GfxGpu...    SKGraphiteRecorder -> GfxGpuRecorder
+    SK... types                          ->  Gfx...       SKCanvas -> GfxCanvas
+    Skia... types                        ->  GfxSkia...   SkiaExtensions -> GfxSkiaExtensions
+    SK inside a method name              ->  Gfx          ToSKColor -> ToGfxColor
+
+   Lottie's Animation and HarfBuzz's Buffer, Face, Font and Blob keep their
+   names. Rename type names, not every word that starts with SK: SKSL is not
+   one. The complete rules are in CodeBrix.GraphicsCore's AGENT-README (inside
+   its package), SWITCHING FROM SKIASHARP. The framework's own conversions
+   (Microsoft.UI.Composition.SkiaExtensions) follow the last rule: ToGfxColor,
+   ToGfxRect, ToGfxPoint, ToGfxMatrix. In the project files:
 
     SkiaSharp, SkiaSharp.*, HarfBuzzSharp, HarfBuzzSharp.*, and their
     NativeAssets packages                ->  remove (GraphicsCore comes with the core)
@@ -2898,25 +2914,25 @@ exist nowhere else in this guide: they are the old ones.
    effect: delete it.
 
    A page that used SKXamlCanvas for its own drawing is better moved to
-   SKCanvasElement. The differences: you override RenderOverride instead of
+   GfxCanvasElement. The differences: you override RenderOverride instead of
    handling PaintSurface; units are device-independent pixels, as with
    IgnorePixelScaling = true; Invalidate() asks for the next frame instead of
    painting at once; and the canvas is the window's own, so an opening Clear
    becomes a DrawRect of the background, or goes.
 
-6. SKCanvasElement is in the core package. Remove the
-   CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever reference (the package is
-   retired) and change the namespace CodeBrix.Platform.WinUI.Graphics2DSK to
-   CodeBrix.Platform.UI.Graphics. New: GraphiteRecorder, GraphiteContext and
-   OnGraphiteContextGoingAway.
+6. SKCanvasElement is now GfxCanvasElement, in the core package. Rename it in
+   C# and in XAML, remove the CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever
+   reference (the package is retired) and change the namespace
+   CodeBrix.Platform.WinUI.Graphics2DSK to CodeBrix.Platform.UI.Graphics. New:
+   GraphiteRecorder, GraphiteContext and OnGraphiteContextGoingAway.
 
 7. OPENGL (Graphics3DGL add-in; the package id is unchanged). The namespace
    CodeBrix.Platform.WinUI.Graphics3DGL is CodeBrix.Platform.UI.Graphics3DGL.
    Skia on OpenGL is gone: for SkiaGLCanvasElement, SkiaGLPaintSurfaceEventArgs,
-   SkiaGpuContext and OffscreenGLContext.CreateGrContext() use SKCanvasElement,
+   SkiaGpuContext and OffscreenGLContext.CreateGrContext() use GfxCanvasElement,
    which draws on the GPU by itself; where a library took a GRContext, its
-   GraphicsCore version takes an SKGraphiteContext (GraphiteContext) or an
-   SKGraphiteRecorder (GraphiteRecorder). GLCanvasElement is unchanged.
+   GraphicsCore version takes a GfxGpuContext (GraphiteContext) or a
+   GfxGpuRecorder (GraphiteRecorder). GLCanvasElement is unchanged.
 
 8. WEBGPU (WebGpu add-in). Every WebGPU and Skia type in its API is
    CodeBrix.GraphicsCore's. WebGpuRenderView.DeviceOptions is a
@@ -2926,21 +2942,21 @@ exist nowhere else in this guide: they are the old ones.
    DirectD3D12. CodeBrix.GraphicsCore has an enum WebGpuRenderPath of its own:
    alias one of them where both namespaces are imported.
 
-9. GPU SEAM FOR ADD-INS. INativeGpuDeviceProvider is gone. Use SKCanvasElement
+9. GPU SEAM FOR ADD-INS. INativeGpuDeviceProvider is gone. Use GfxCanvasElement
    with GraphiteRecorder or GraphiteContext, or the WebGpu add-in.
 
 10. VIDEO (VideoPlayer add-in; the package id is unchanged). IVideoLayer and
     VideoComposingEventArgs moved from CodeBrix.Platform.UI.VideoPlayer.Skia to
     CodeBrix.VideoPlayback.GraphicsCore.Composition: code that names one of them
-    adds that "using"; a lambda on Composing only needs a rebuild. SKCanvas and
-    SKImage in the API are CodeBrix.GraphicsCore.Skia's (see 5). The package no
+    adds that "using"; a lambda on Composing only needs a rebuild. GfxCanvas and
+    GfxImage in the API are CodeBrix.GraphicsCore.Skia's (see 5). The package no
     longer brings Graphics3DGL along: an application that also uses
     GLCanvasElement references that add-in itself. New: ComposeOffThread. On the
     graphics path the picture is composed on a thread of the player's own by
     default; false composes it on the UI thread, inside the window's paint. An
     application needs to change nothing for it.
 
-11. TESTS. A test that decodes PlayTest screenshots with SKBitmap uses
+11. TESTS. A test that decodes PlayTest screenshots with GfxBitmap uses
     CodeBrix.GraphicsCore.Skia for it. A test project without a head references
     the GraphicsCore platform packages (see INSTALLATION).
 
@@ -2991,7 +3007,7 @@ a macOS and a frame buffer head:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/EmulateFrameBufferDemo
         FrameBuffer head configured with Orientation(..., isPreferredOrientation)
         and AutoRotationEnabled; runs in the CodeBrix.Develop emulator; draws
-        with an SKCanvasElement subclass (Linux and frame buffer heads;
+        with a GfxCanvasElement subclass (Linux and frame buffer heads;
         consumes the framework from NuGet packages)
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/FileFolderDialogDemo
         file/folder pickers on every head
@@ -3099,7 +3115,7 @@ Per-head knobs:
     All:     .AfterInit(Action), .RestrictToEmbeddedFonts(), .UseDirectGpuRenderingMode() (experimental);
              env: CODEBRIX_DISPLAY_SCALE_OVERRIDE
 
-Custom drawing:   class X : SKCanvasElement { protected override void RenderOverride(SKCanvas canvas, Size area) }
+Custom drawing:   class X : GfxCanvasElement { protected override void RenderOverride(GfxCanvas canvas, Size area) }
                   (CodeBrix.Platform.UI.Graphics + CodeBrix.GraphicsCore.Skia); Invalidate() to repaint
 
 Framework-wide:   CodeBrix.Platform.UI.FeatureConfiguration.{Font, Rendering, TextBox, ScrollViewer, Popup, ...}

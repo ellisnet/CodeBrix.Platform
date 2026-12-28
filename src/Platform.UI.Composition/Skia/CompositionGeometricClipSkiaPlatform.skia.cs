@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the clipping code that lived in <c>CompositionGeometricClip.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionGeometricClipSkiaPlatform : CompositionClipSkiaPlatform
 {
-	private static readonly SKPath _spareTransformedPath = new();
+	private static readonly GfxPath _spareTransformedPath = new();
 
 	private readonly CompositionGeometricClip _owner;
 
@@ -26,7 +26,7 @@ internal class CompositionGeometricClipSkiaPlatform : CompositionClipSkiaPlatfor
 		_owner = owner;
 	}
 
-	internal override SKPath? GetClipPath(Visual visual)
+	internal override GfxPath? GetClipPath(Visual visual)
 	{
 		if (_owner.Geometry is { } Geometry)
 		{
@@ -40,7 +40,7 @@ internal class CompositionGeometricClipSkiaPlatform : CompositionClipSkiaPlatfor
 				{
 					var transformedPath = _spareTransformedPath;
 					transformedPath.Reset();
-					path.Transform(TransformMatrix.ToSKMatrix(), transformedPath);
+					path.Transform(TransformMatrix.ToGfxMatrix(), transformedPath);
 					path = transformedPath;
 				}
 

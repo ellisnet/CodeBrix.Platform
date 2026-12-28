@@ -876,7 +876,7 @@ public sealed class TerminalViewSteps
 		return Color.FromArgb(0xFF, color.Red, color.Green, color.Blue);
 	}
 
-	private static SKColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
+	private static GfxColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
 
 	private static TerminalControlElement TerminalOf(string name) =>
 		ElementRegistry.Resolve(name) as TerminalControlElement

@@ -18,7 +18,7 @@ public sealed class GlyphOutline : IDisposable
 {
 	private bool _disposed;
 
-	internal GlyphOutline(ushort glyphId, SKPath? path, SKPoint origin, float advance, SKFont font)
+	internal GlyphOutline(ushort glyphId, GfxPath? path, GfxPoint origin, float advance, GfxFont font)
 	{
 		GlyphId = glyphId;
 		Path = path;
@@ -37,10 +37,10 @@ public sealed class GlyphOutline : IDisposable
 	/// Glyphs with nothing to draw - a space, or a bitmap or colour emoji - yield an empty path.
 	/// Translate by <see cref="Origin"/> to place it.
 	/// </remarks>
-	public SKPath? Path { get; }
+	public GfxPath? Path { get; }
 
 	/// <summary>The glyph origin - baseline left - in layout coordinates.</summary>
-	public SKPoint Origin { get; }
+	public GfxPoint Origin { get; }
 
 	/// <summary>The glyph's horizontal advance, in layout coordinates.</summary>
 	public float Advance { get; }
@@ -53,7 +53,7 @@ public sealed class GlyphOutline : IDisposable
 	/// for a character, the engine falls back to another face for that stretch of text. The font is
 	/// owned by the engine's font cache and must not be disposed.
 	/// </remarks>
-	public SKFont Font { get; }
+	public GfxFont Font { get; }
 
 	/// <summary>Disposes the outline path.</summary>
 	public void Dispose()

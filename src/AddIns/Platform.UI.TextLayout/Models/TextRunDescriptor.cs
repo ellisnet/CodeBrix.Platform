@@ -85,14 +85,14 @@ public sealed class TextRunDescriptor
 
 	/// <summary>
 	/// The colour to paint this run's glyphs with when the layout is drawn, or null to use the
-	/// colour of the paint passed to <see cref="TextLayoutResult.Draw(CodeBrix.GraphicsCore.Skia.SKCanvas, CodeBrix.GraphicsCore.Skia.SKPoint, CodeBrix.GraphicsCore.Skia.SKPaint)"/>.
+	/// colour of the paint passed to <see cref="TextLayoutResult.Draw(CodeBrix.GraphicsCore.Skia.GfxCanvas, CodeBrix.GraphicsCore.Skia.GfxPoint, CodeBrix.GraphicsCore.Skia.GfxPaint)"/>.
 	/// </summary>
 	/// <remarks>
 	/// Set with an object initializer: <c>new TextRunDescriptor("if", fontSize: 13f) { Color = new
-	/// SKColor(0x56, 0x9C, 0xD6) }</c>. Colour affects drawing only - never measurement, shaping,
+	/// GfxColor(0x56, 0x9C, 0xD6) }</c>. Colour affects drawing only - never measurement, shaping,
 	/// or hit-testing - so mixing coloured and uncoloured runs is free.
 	/// </remarks>
-	public SKColor? Color { get; init; }
+	public GfxColor? Color { get; init; }
 
 	/// <summary>
 	/// Creates a run using the common bold/italic shorthand instead of the full weight and slant.

@@ -9,35 +9,35 @@ using Windows.Foundation;
 namespace CodeBrix.Platform.UI.Graphics;
 
 /// <summary>
-/// The element half of the Skia-canvas host seam (see <see cref="SKCanvasHost"/>, which also says how an add-in's Core
-/// assembly compiles these files): a <see cref="FrameworkElement"/> whose content is drawn with an
-/// <see cref="SKCanvas"/> by <see cref="OnPaint"/>. It owns its drawing surface (the platform's canvas visual, created
+/// The element half of the Skia-canvas host seam (see <see cref="GfxCanvasHost"/>, which also says how an add-in's Core
+/// assembly compiles these files): a <see cref="FrameworkElement"/> whose content is drawn with a
+/// <see cref="GfxCanvas"/> by <see cref="OnPaint"/>. It owns its drawing surface (the platform's canvas visual, created
 /// with the element), reports the paint area's size to every paint and the display scale through
 /// <see cref="CanvasScale"/>, and repaints on <see cref="Invalidate"/>.
 /// </summary>
 /// <remarks>
-/// It behaves as the public SKCanvasElement does - the same visual, the same hit testing, the same "not supported"
+/// It behaves as the public GfxCanvasElement does - the same visual, the same hit testing, the same "not supported"
 /// check - for an add-in's Core assembly, which cannot derive from that one: it lives in the framework's Skia assembly.
 /// </remarks>
-internal abstract partial class SKCanvasHostElement : FrameworkElement
+internal abstract partial class GfxCanvasHostElement : FrameworkElement
 {
-	private SKCanvasVisualBase? _canvasVisual;
+	private GfxCanvasVisualBase? _canvasVisual;
 
 	/// <summary>
 	/// Creates the element.
 	/// </summary>
 	/// <exception cref="PlatformNotSupportedException">The platform registered no Skia canvas visual.</exception>
-	protected SKCanvasHostElement()
+	protected GfxCanvasHostElement()
 	{
-		if (!SKCanvasHost.IsSupported)
+		if (!GfxCanvasHost.IsSupported)
 		{
 			throw new PlatformNotSupportedException(
-				$"This platform does not support {nameof(SKCanvasHostElement)}: no {nameof(SKCanvasVisualBaseFactory)} is registered.");
+				$"This platform does not support {nameof(GfxCanvasHostElement)}: no {nameof(GfxCanvasVisualBaseFactory)} is registered.");
 		}
 	}
 
 	private protected override ContainerVisual CreateElementVisual() =>
-		_canvasVisual = SKCanvasHost.CreateVisual(this, OnPaint);
+		_canvasVisual = GfxCanvasHost.CreateVisual(this, OnPaint);
 
 	internal override bool IsViewHit() => true;
 
@@ -58,5 +58,5 @@ internal abstract partial class SKCanvasHostElement : FrameworkElement
 	/// <param name="canvas">The canvas, with the origin at the element's top-left corner, clipped to the element's size
 	/// and scaled so that one canvas unit is one device-independent pixel.</param>
 	/// <param name="area">The size of the area to draw, in device-independent pixels.</param>
-	protected abstract void OnPaint(SKCanvas canvas, Size area);
+	protected abstract void OnPaint(GfxCanvas canvas, Size area);
 }

@@ -38,7 +38,7 @@
 		{ "name": "CodeBrix.WebGpu.*" },
 		{ "name": "CodeBrix.Platform.SkiaSharp.Views", "allowedIn": [ "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" ] },
 		{ "name": "CodeBrix.Platform.SkiaSharp.Views.*", "allowedIn": [ "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" ] },
-		// The retired Graphics2DSK package: SKCanvasElement is in the core package.
+		// The retired Graphics2DSK package: GfxCanvasElement is in the core package.
 		{ "name": "CodeBrix.Platform.Graphics2DSK.*" }
 	],
 
@@ -130,7 +130,7 @@
 				"CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever"
 			],
 			// CodeBrix.GraphicsCore is declared here because the assemblies of this package use it and
-			// SKCanvasElement names its types in its public API. Its natives come with the platform HEAD
+			// GfxCanvasElement names its types in its public API. Its natives come with the platform HEAD
 			// package (Runtime.Skia.Linux / .Windows / .MacOS / .FrameBuffer), each of which declares the
 			// GraphicsCore platform packages of its operating system.
 			"allowedMissingDependencies": []

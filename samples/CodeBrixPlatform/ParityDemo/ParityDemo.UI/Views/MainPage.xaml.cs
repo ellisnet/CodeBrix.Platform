@@ -645,14 +645,14 @@ public sealed partial class MainPage : Page
         package.SetHtmlFormat("<html><body><b>parity</b> clipboard</body></html>");
 
         // A small generated PNG (red 8x8) exercises the image path without asset plumbing.
-        using (var bitmap = new SKBitmap(8, 8))
+        using (var bitmap = new GfxBitmap(8, 8))
         {
-            using (var canvas = new SKCanvas(bitmap))
+            using (var canvas = new GfxCanvas(bitmap))
             {
-                canvas.Clear(SKColors.Red);
+                canvas.Clear(GfxColors.Red);
             }
-            using var image = SKImage.FromBitmap(bitmap);
-            using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+            using var image = GfxImage.FromBitmap(bitmap);
+            using var png = image.Encode(GfxEncodedImageFormat.Png, 100);
             var stream = new MemoryStream(png.ToArray());
             package.SetBitmap(RandomAccessStreamReference.CreateFromStream(stream.AsRandomAccessStream()));
         }
@@ -700,7 +700,7 @@ public sealed partial class MainPage : Page
             if (view.AvailableFormats.Contains("image/png"))
             {
                 var pngBytes = await view.GetDataAsync("image/png") as byte[];
-                using var decoded = pngBytes != null ? SKBitmap.Decode(pngBytes) : null;
+                using var decoded = pngBytes != null ? GfxBitmap.Decode(pngBytes) : null;
                 Log($"  image/png: {pngBytes?.Length.ToString() ?? "?"} bytes, decodes to {decoded?.Width}x{decoded?.Height}");
             }
             if (view.Contains(StandardDataFormats.StorageItems))
@@ -748,7 +748,7 @@ public sealed partial class MainPage : Page
             Check("clip-html-roundtrip", html != null && html.Contains("<b>parity</b>"), $"got {htmlBytes?.Length.ToString() ?? "null"} bytes");
 
             var pngBytes = formats.Contains("image/png") ? await view.GetDataAsync("image/png") as byte[] : null;
-            using (var decoded = pngBytes != null ? SKBitmap.Decode(pngBytes) : null)
+            using (var decoded = pngBytes != null ? GfxBitmap.Decode(pngBytes) : null)
             {
                 Check("clip-png-roundtrip", decoded is { Width: 8, Height: 8 },
                     $"{pngBytes?.Length.ToString() ?? "null"} bytes -> {decoded?.Width}x{decoded?.Height}");

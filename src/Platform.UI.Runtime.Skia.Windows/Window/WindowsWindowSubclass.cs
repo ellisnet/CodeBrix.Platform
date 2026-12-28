@@ -56,7 +56,7 @@ internal sealed unsafe partial class WindowsWindowSubclass
 	internal HWND Hwnd { get; }
 
 	/// <summary>The outline of what native elements may cover, in raw pixels, as of the last frame.</summary>
-	internal SKPath NativeElementClip { get; } = new();
+	internal GfxPath NativeElementClip { get; } = new();
 
 	private AppWindow AppWindow => Window.Window!.AppWindow;
 
@@ -174,7 +174,7 @@ internal sealed unsafe partial class WindowsWindowSubclass
 
 	/// <summary>Takes the clip path of a frame that was just presented.</summary>
 	/// <param name="clip">The path. It belongs to the framework.</param>
-	internal void OnNativeElementClip(SKPath clip)
+	internal void OnNativeElementClip(GfxPath clip)
 	{
 		if (NativeElementClipChanged is null)
 		{
@@ -182,7 +182,7 @@ internal sealed unsafe partial class WindowsWindowSubclass
 		}
 
 		NativeElementClip.Reset();
-		_ = clip.Op(clip, SKPathOp.Union, NativeElementClip);
+		_ = clip.Op(clip, GfxPathOp.Union, NativeElementClip);
 		NativeElementClipChanged.Invoke();
 	}
 

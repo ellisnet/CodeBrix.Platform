@@ -38,7 +38,7 @@ internal static class SkiaPlatformBootstrap
 			ApiExtensibility.Register(typeof(IRenderCanvasPlatform), _ => canvas);
 
 			//(The chart's typefaces need no contract here: the Core's engine takes them from the platform's font source,
-			//  IFontSourcePlatform<SKTypeface>, which the framework's own bootstrap registers - WPE1 C5/C7.)
+			//  IFontSourcePlatform<GfxTypeface>, which the framework's own bootstrap registers - WPE1 C5/C7.)
 
 			_registered = true;
 		}

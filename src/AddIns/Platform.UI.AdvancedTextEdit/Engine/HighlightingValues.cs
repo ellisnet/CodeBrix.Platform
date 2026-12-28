@@ -10,12 +10,12 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Engine;
 /// <summary>
 /// The highlighting ENGINE's value conversions (WPE1 C8): the invariant strings of .xshd files (colours, font weights,
 /// font styles) to and from the neutral storage the highlighting types keep since the adapters change - colours as
-/// <see cref="SKColor"/>, weights as the numeric weight, styles as <see cref="TextFontStyle"/> (the same values as the
+/// <see cref="GfxColor"/>, weights as the numeric weight, styles as <see cref="TextFontStyle"/> (the same values as the
 /// WinUI FontStyle). Names no XAML or WinRT type, so an xshd definition loads without the XAML object model.
 /// </summary>
 /// <remarks>
 /// <see cref="ParseColor"/> is the framework's Colors.Parse (Microsoft.UI.Colors, src/Platform.UI/UI/Colors.cs) ported
-/// verbatim onto <see cref="SKColor"/>: same accepted forms, same named colours, same exceptions and messages - keep the
+/// verbatim onto <see cref="GfxColor"/>: same accepted forms, same named colours, same exceptions and messages - keep the
 /// two in step.
 /// </remarks>
 internal static class HighlightingValues
@@ -23,7 +23,7 @@ internal static class HighlightingValues
 	/// <summary>Formats a colour the way Windows.UI.Color.ToString() does: "#AARRGGBB", upper-case hex.</summary>
 	/// <param name="color">The colour.</param>
 	/// <returns>The string.</returns>
-	internal static string ToColorString(SKColor color) =>
+	internal static string ToColorString(GfxColor color) =>
 		string.Format(null, "#{0:X2}{1:X2}{2:X2}{3:X2}", color.Alpha, color.Red, color.Green, color.Blue);
 
 	/// <summary>
@@ -145,7 +145,7 @@ internal static class HighlightingValues
 	/// </summary>
 	/// <param name="colorCode">The string.</param>
 	/// <returns>The colour.</returns>
-	internal static SKColor ParseColor(string colorCode)
+	internal static GfxColor ParseColor(string colorCode)
 	{
 		if (!string.IsNullOrEmpty(colorCode))
 		{
@@ -301,7 +301,7 @@ internal static class HighlightingValues
 					_ => throw new InvalidOperationException($"The color {colorCode} is unknown")
 				};
 
-				return new SKColor(color);
+				return new GfxColor(color);
 			}
 		}
 		else
@@ -318,7 +318,7 @@ internal static class HighlightingValues
 	/// </summary>
 	/// <param name="colorCode"></param>
 	/// <returns></returns>
-	private static SKColor FromARGB(string colorCode)
+	private static GfxColor FromARGB(string colorCode)
 	{
 		byte a, r, b, g;
 		int offset;
@@ -375,7 +375,7 @@ internal static class HighlightingValues
 			throw new ArgumentException($"Cannot parse color '{colorCode}'.");
 		}
 
-		return new SKColor(r, g, b, a);
+		return new GfxColor(r, g, b, a);
 	}
 
 	private static byte ToByte(char c)

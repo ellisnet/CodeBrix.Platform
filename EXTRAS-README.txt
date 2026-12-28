@@ -157,7 +157,7 @@ and an offscreen WebView (address bar, "Wikipedia Home"), plus a sketch pad
 
 Demonstrates: package-shaped consumption; the FrameBuffer builder's
 Orientation(..., isPreferredOrientation: true) and AutoRotationEnabled
-options; an SKCanvasElement subclass (Rendering/SketchCanvas.cs) that draws with
+options; a GfxCanvasElement subclass (Rendering/SketchCanvas.cs) that draws with
 CodeBrix.Imaging.Drawing.GraphicsCore; the Graphics3DGL and WebView add-ins
 together on one page.
 

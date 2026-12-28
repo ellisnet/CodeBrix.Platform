@@ -112,18 +112,18 @@ namespace UIReqsFrameCompare
 		/// <summary>
 		/// Decodes a PNG into straight-alpha RGBA8888, or returns null when it cannot be decoded.
 		/// </summary>
-		public static SKBitmap? Decode(string path)
+		public static GfxBitmap? Decode(string path)
 		{
-			using var codec = SKCodec.Create(path);
+			using var codec = GfxCodec.Create(path);
 			if (codec is null)
 			{
 				return null;
 			}
 
-			var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-			var bitmap = new SKBitmap(info);
+			var info = new GfxImageInfo(codec.Info.Width, codec.Info.Height, GfxColorType.Rgba8888, GfxAlphaType.Unpremul);
+			var bitmap = new GfxBitmap(info);
 			var decodeResult = codec.GetPixels(info, bitmap.GetPixels());
-			if (decodeResult != SKCodecResult.Success)
+			if (decodeResult != GfxCodecResult.Success)
 			{
 				bitmap.Dispose();
 				return null;
@@ -135,11 +135,11 @@ namespace UIReqsFrameCompare
 		/// <summary>
 		/// Encodes <paramref name="bitmap"/> as a PNG file at <paramref name="path"/>, creating its folder.
 		/// </summary>
-		public static void SavePng(SKBitmap bitmap, string path)
+		public static void SavePng(GfxBitmap bitmap, string path)
 		{
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-			using var image = SKImage.FromBitmap(bitmap);
-			using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+			using var image = GfxImage.FromBitmap(bitmap);
+			using var data = image.Encode(GfxEncodedImageFormat.Png, 100);
 			using var stream = File.Create(path);
 			data.SaveTo(stream);
 		}
@@ -173,7 +173,7 @@ namespace UIReqsFrameCompare
 			var basePixels = MemoryMarshal.Cast<byte, uint>(baseline.GetPixelSpan());
 			var currentPixels = MemoryMarshal.Cast<byte, uint>(current.GetPixelSpan());
 
-			using var diff = new SKBitmap(new SKImageInfo(width, current.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+			using var diff = new GfxBitmap(new GfxImageInfo(width, current.Height, GfxColorType.Rgba8888, GfxAlphaType.Unpremul));
 			var diffBytes = diff.GetPixelSpan();
 			var currentBytes = current.GetPixelSpan();
 

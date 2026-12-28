@@ -12,41 +12,41 @@ namespace CodeBrix.Platform.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="IGraphicsImagingPlatform"/>: a <see cref="SoftwareBitmap"/> is backed by
-/// an <see cref="SKBitmap"/>, and <see cref="BitmapEncoder"/> encodes through <see cref="SKBitmap.Encode(SKEncodedImageFormat, int)"/>.
+/// a <see cref="GfxBitmap"/>, and <see cref="BitmapEncoder"/> encodes through <see cref="GfxBitmap.Encode(GfxEncodedImageFormat, int)"/>.
 /// </summary>
 internal sealed class GraphicsImagingSkiaPlatform : IGraphicsImagingPlatform
 {
-	private static readonly Dictionary<Guid, SKEncodedImageFormat> _encoderMap =
-		new Dictionary<Guid, SKEncodedImageFormat>()
+	private static readonly Dictionary<Guid, GfxEncodedImageFormat> _encoderMap =
+		new Dictionary<Guid, GfxEncodedImageFormat>()
 		{
-			{BitmapEncoder.BmpEncoderId, SKEncodedImageFormat.Bmp},
-			{BitmapEncoder.GifEncoderId, SKEncodedImageFormat.Gif},
-			{BitmapEncoder.JpegEncoderId, SKEncodedImageFormat.Jpeg},
-			{BitmapEncoder.PngEncoderId, SKEncodedImageFormat.Png},
-			{BitmapEncoder.HeifEncoderId, SKEncodedImageFormat.Heif},
+			{BitmapEncoder.BmpEncoderId, GfxEncodedImageFormat.Bmp},
+			{BitmapEncoder.GifEncoderId, GfxEncodedImageFormat.Gif},
+			{BitmapEncoder.JpegEncoderId, GfxEncodedImageFormat.Jpeg},
+			{BitmapEncoder.PngEncoderId, GfxEncodedImageFormat.Png},
+			{BitmapEncoder.HeifEncoderId, GfxEncodedImageFormat.Heif},
 		};
 
 	/// <inheritdoc />
 	public object CreateBitmap(BitmapPixelFormat format, int width, int height)
 	{
-		var info = new SKImageInfo(width, height, ToSKColorType(format));
-		return new SKBitmap(info);
+		var info = new GfxImageInfo(width, height, ToGfxColorType(format));
+		return new GfxBitmap(info);
 	}
 
 	/// <inheritdoc />
 	public object CreateBitmap(BitmapPixelFormat format, int width, int height, BitmapAlphaMode alphaMode)
 	{
-		var info = new SKImageInfo(width, height, ToSKColorType(format), ToSKAlphaType(alphaMode));
-		return new SKBitmap(info);
+		var info = new GfxImageInfo(width, height, ToGfxColorType(format), ToGfxAlphaType(alphaMode));
+		return new GfxBitmap(info);
 	}
 
 	/// <inheritdoc />
 	public object CreateBitmapFromPixels(byte[] pixels, BitmapPixelFormat format, BitmapAlphaMode alphaMode, int width, int height)
 	{
-		var info = new SKImageInfo(width, height, ToSKColorType(format), ToSKAlphaType(alphaMode));
+		var info = new GfxImageInfo(width, height, ToGfxColorType(format), ToGfxAlphaType(alphaMode));
 
 		// create an empty bitmap
-		var destination = new SKBitmap();
+		var destination = new GfxBitmap();
 
 		// pin the managed array so that the GC doesn't move it
 		var gcHandle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
@@ -70,30 +70,30 @@ internal sealed class GraphicsImagingSkiaPlatform : IGraphicsImagingPlatform
 	}
 
 	/// <inheritdoc />
-	public BitmapPixelFormat GetPixelFormat(object bitmap) => ToBitmapPixelFormat(((SKBitmap)bitmap).ColorType);
+	public BitmapPixelFormat GetPixelFormat(object bitmap) => ToBitmapPixelFormat(((GfxBitmap)bitmap).ColorType);
 
 	/// <inheritdoc />
-	public BitmapAlphaMode GetAlphaMode(object bitmap) => ToBitmapAlphaMode(((SKBitmap)bitmap).AlphaType);
+	public BitmapAlphaMode GetAlphaMode(object bitmap) => ToBitmapAlphaMode(((GfxBitmap)bitmap).AlphaType);
 
 	/// <inheritdoc />
-	public int GetPixelWidth(object bitmap) => ((SKBitmap)bitmap).Width;
+	public int GetPixelWidth(object bitmap) => ((GfxBitmap)bitmap).Width;
 
 	/// <inheritdoc />
-	public int GetPixelHeight(object bitmap) => ((SKBitmap)bitmap).Height;
+	public int GetPixelHeight(object bitmap) => ((GfxBitmap)bitmap).Height;
 
 	/// <inheritdoc />
 	public void CopyPixels(object source, object destination)
 	{
-		using var canvas = new SKCanvas((SKBitmap)destination);
-		canvas.DrawBitmap((SKBitmap)source, new SKPoint(0, 0), SKSamplingOptions.Default);
+		using var canvas = new GfxCanvas((GfxBitmap)destination);
+		canvas.DrawBitmap((GfxBitmap)source, new GfxPoint(0, 0), GfxSamplingOptions.Default);
 		canvas.Flush();
 	}
 
 	/// <inheritdoc />
-	public object CopyBitmap(object source) => ((SKBitmap)source).Copy();
+	public object CopyBitmap(object source) => ((GfxBitmap)source).Copy();
 
 	/// <inheritdoc />
-	public void DisposeBitmap(object bitmap) => ((SKBitmap)bitmap).Dispose();
+	public void DisposeBitmap(object bitmap) => ((GfxBitmap)bitmap).Dispose();
 
 	/// <inheritdoc />
 	public bool IsEncoderSupported(Guid encoderId) => _encoderMap.ContainsKey(encoderId);
@@ -101,51 +101,51 @@ internal sealed class GraphicsImagingSkiaPlatform : IGraphicsImagingPlatform
 	/// <inheritdoc />
 	public void Encode(object bitmap, Guid encoderId, IRandomAccessStream destination)
 	{
-		using var data = ((SKBitmap)bitmap)?.Encode(_encoderMap[encoderId], 100);
+		using var data = ((GfxBitmap)bitmap)?.Encode(_encoderMap[encoderId], 100);
 		data?.SaveTo(destination.AsStream());
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static SKColorType ToSKColorType(BitmapPixelFormat format) =>
+	private static GfxColorType ToGfxColorType(BitmapPixelFormat format) =>
 		format switch
 		{
-			BitmapPixelFormat.Unknown => SKColorType.Unknown,
-			BitmapPixelFormat.Rgba16 => SKColorType.Rgba16161616,
-			BitmapPixelFormat.Rgba8 => SKColorType.Rgba8888,
-			BitmapPixelFormat.Gray8 => SKColorType.Gray8,
-			BitmapPixelFormat.Bgra8 => SKColorType.Bgra8888,
+			BitmapPixelFormat.Unknown => GfxColorType.Unknown,
+			BitmapPixelFormat.Rgba16 => GfxColorType.Rgba16161616,
+			BitmapPixelFormat.Rgba8 => GfxColorType.Rgba8888,
+			BitmapPixelFormat.Gray8 => GfxColorType.Gray8,
+			BitmapPixelFormat.Bgra8 => GfxColorType.Bgra8888,
 			_ => throw new NotSupportedException(nameof(format))
 		};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static BitmapPixelFormat ToBitmapPixelFormat(SKColorType format) =>
+	private static BitmapPixelFormat ToBitmapPixelFormat(GfxColorType format) =>
 		format switch
 		{
-			SKColorType.Unknown => BitmapPixelFormat.Unknown,
-			SKColorType.Rgba16161616 => BitmapPixelFormat.Rgba16,
-			SKColorType.Rgba8888 => BitmapPixelFormat.Rgba8,
-			SKColorType.Gray8 => BitmapPixelFormat.Gray8,
-			SKColorType.Bgra8888 => BitmapPixelFormat.Bgra8,
+			GfxColorType.Unknown => BitmapPixelFormat.Unknown,
+			GfxColorType.Rgba16161616 => BitmapPixelFormat.Rgba16,
+			GfxColorType.Rgba8888 => BitmapPixelFormat.Rgba8,
+			GfxColorType.Gray8 => BitmapPixelFormat.Gray8,
+			GfxColorType.Bgra8888 => BitmapPixelFormat.Bgra8,
 			_ => throw new NotSupportedException(nameof(format))
 		};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static SKAlphaType ToSKAlphaType(BitmapAlphaMode alpha) =>
+	private static GfxAlphaType ToGfxAlphaType(BitmapAlphaMode alpha) =>
 		alpha switch
 		{
-			BitmapAlphaMode.Ignore => SKAlphaType.Opaque,
-			BitmapAlphaMode.Straight => SKAlphaType.Unpremul,
-			BitmapAlphaMode.Premultiplied => SKAlphaType.Premul,
+			BitmapAlphaMode.Ignore => GfxAlphaType.Opaque,
+			BitmapAlphaMode.Straight => GfxAlphaType.Unpremul,
+			BitmapAlphaMode.Premultiplied => GfxAlphaType.Premul,
 			_ => throw new NotSupportedException(nameof(alpha))
 		};
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static BitmapAlphaMode ToBitmapAlphaMode(SKAlphaType alpha) =>
+	private static BitmapAlphaMode ToBitmapAlphaMode(GfxAlphaType alpha) =>
 		alpha switch
 		{
-			SKAlphaType.Opaque => BitmapAlphaMode.Ignore,
-			SKAlphaType.Unpremul => BitmapAlphaMode.Straight,
-			SKAlphaType.Premul => BitmapAlphaMode.Premultiplied,
+			GfxAlphaType.Opaque => BitmapAlphaMode.Ignore,
+			GfxAlphaType.Unpremul => BitmapAlphaMode.Straight,
+			GfxAlphaType.Premul => BitmapAlphaMode.Premultiplied,
 			_ => throw new NotSupportedException(nameof(alpha))
 		};
 }

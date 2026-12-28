@@ -119,7 +119,7 @@ internal interface ISdlPlatform
 	/// </summary>
 	/// <param name="window">The window.</param>
 	/// <param name="clip">The clip path. It belongs to the framework.</param>
-	void ApplyNativeElementClip(SdlWindow window, SKPath clip) { }
+	void ApplyNativeElementClip(SdlWindow window, GfxPath clip) { }
 
 	/// <summary>
 	/// The X11 connection a GPU renderer makes a window's surface with. It must not be SDL's own: the graphics driver

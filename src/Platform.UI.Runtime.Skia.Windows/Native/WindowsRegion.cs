@@ -20,7 +20,7 @@ internal sealed unsafe class WindowsRegion : IDisposable
 	/// <param name="path">The outline, in raw pixels.</param>
 	/// <param name="hwnd">A window on the screen the region is for.</param>
 	/// <returns>The region, or null (and an error in the log) when it cannot be made.</returns>
-	internal static WindowsRegion? Create(SKPath path, HWND hwnd)
+	internal static WindowsRegion? Create(GfxPath path, HWND hwnd)
 	{
 		GpPath* outline = null;
 		GpRegion* region = null;
@@ -28,7 +28,7 @@ internal sealed unsafe class WindowsRegion : IDisposable
 		try
 		{
 			// The clip path the framework gives is never inverted on this head.
-			var mode = path.FillType is SKPathFillType.Winding ? FillMode.FillModeWinding : FillMode.FillModeAlternate;
+			var mode = path.FillType is GfxPathFillType.Winding ? FillMode.FillModeWinding : FillMode.FillModeAlternate;
 			if (!Check(PInvoke.GdipCreatePath(mode, &outline), nameof(PInvoke.GdipCreatePath))
 				|| !AddPath(outline, path)
 				|| !Check(PInvoke.GdipCreateRegionPath(outline, &region), nameof(PInvoke.GdipCreateRegionPath))
@@ -85,15 +85,15 @@ internal sealed unsafe class WindowsRegion : IDisposable
 		}
 	}
 
-	private static bool AddPath(GpPath* outline, SKPath path)
+	private static bool AddPath(GpPath* outline, GfxPath path)
 	{
 		using var iterator = path.CreateIterator(forceClose: true);
-		Span<SKPoint> points = stackalloc SKPoint[4];
+		Span<GfxPoint> points = stackalloc GfxPoint[4];
 		while (true)
 		{
 			switch (iterator.Next(points))
 			{
-				case SKPathVerb.Move:
+				case GfxPathVerb.Move:
 					// The next segment names its own start; without this it would be joined to the last figure.
 					if (!Check(PInvoke.GdipStartPathFigure(outline), nameof(PInvoke.GdipStartPathFigure)))
 					{
@@ -101,35 +101,35 @@ internal sealed unsafe class WindowsRegion : IDisposable
 					}
 
 					break;
-				case SKPathVerb.Line:
+				case GfxPathVerb.Line:
 					if (!Check(PInvoke.GdipAddPathLine(outline, points[0].X, points[0].Y, points[1].X, points[1].Y), nameof(PInvoke.GdipAddPathLine)))
 					{
 						return false;
 					}
 
 					break;
-				case SKPathVerb.Quad:
+				case GfxPathVerb.Quad:
 					if (!AddQuad(outline, points[0], points[1], points[2]))
 					{
 						return false;
 					}
 
 					break;
-				case SKPathVerb.Conic:
+				case GfxPathVerb.Conic:
 					if (!AddConic(outline, points[0], points[1], points[2], iterator.ConicWeight()))
 					{
 						return false;
 					}
 
 					break;
-				case SKPathVerb.Cubic:
+				case GfxPathVerb.Cubic:
 					if (!AddCubic(outline, points[0], points[1], points[2], points[3]))
 					{
 						return false;
 					}
 
 					break;
-				case SKPathVerb.Close:
+				case GfxPathVerb.Close:
 					if (!Check(PInvoke.GdipClosePathFigure(outline), nameof(PInvoke.GdipClosePathFigure)))
 					{
 						return false;
@@ -142,12 +142,12 @@ internal sealed unsafe class WindowsRegion : IDisposable
 		}
 	}
 
-	private static bool AddConic(GpPath* outline, SKPoint start, SKPoint control, SKPoint end, float weight)
+	private static bool AddConic(GpPath* outline, GfxPoint start, GfxPoint control, GfxPoint end, float weight)
 	{
 		// Two quadratic curves are enough for a quarter of an ellipse, which is what a weight below 1 stands for here.
 		var power = weight < 1 ? 1 : 5;
-		var points = new SKPoint[(2 << power) + 1];
-		var count = SKPath.ConvertConicToQuads(start, control, end, weight, points, power);
+		var points = new GfxPoint[(2 << power) + 1];
+		var count = GfxPath.ConvertConicToQuads(start, control, end, weight, points, power);
 
 		// Neighbouring curves share a point.
 		for (var i = 0; i < count; i++)
@@ -161,15 +161,15 @@ internal sealed unsafe class WindowsRegion : IDisposable
 		return true;
 	}
 
-	private static bool AddQuad(GpPath* outline, SKPoint start, SKPoint control, SKPoint end)
+	private static bool AddQuad(GpPath* outline, GfxPoint start, GfxPoint control, GfxPoint end)
 	{
 		// The control points of the same curve as a cubic one: two thirds of the way from each end.
 		return AddCubic(outline, start, TowardsControl(start), TowardsControl(end), end);
 
-		SKPoint TowardsControl(SKPoint point) => new(point.X + ((control.X - point.X) * 2 / 3), point.Y + ((control.Y - point.Y) * 2 / 3));
+		GfxPoint TowardsControl(GfxPoint point) => new(point.X + ((control.X - point.X) * 2 / 3), point.Y + ((control.Y - point.Y) * 2 / 3));
 	}
 
-	private static bool AddCubic(GpPath* outline, SKPoint start, SKPoint control1, SKPoint control2, SKPoint end)
+	private static bool AddCubic(GpPath* outline, GfxPoint start, GfxPoint control1, GfxPoint control2, GfxPoint end)
 		=> Check(PInvoke.GdipAddPathBezier(outline, start.X, start.Y, control1.X, control1.Y, control2.X, control2.Y, end.X, end.Y), nameof(PInvoke.GdipAddPathBezier));
 
 	private static bool Check(Status status, string function)

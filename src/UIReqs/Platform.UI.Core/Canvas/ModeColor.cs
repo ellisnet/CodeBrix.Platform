@@ -20,7 +20,7 @@ public sealed class ModeColor
 
 	/// <summary>Counts one (already composited) pixel.</summary>
 	/// <param name="color">The pixel's colour.</param>
-	public void Add(SKColor color)
+	public void Add(GfxColor color)
 	{
 		var bucket = (uint) ColorMatch.Quantize(color);
 		_bucketCounts.TryGetValue(bucket, out var count);
@@ -44,7 +44,7 @@ public sealed class ModeColor
 	/// <param name="color">The representative colour.</param>
 	/// <param name="count">How many pixels fell into the winning bucket.</param>
 	/// <returns><see langword="false"/> when no pixel was counted.</returns>
-	public bool TryGetMode(out SKColor color, out int count)
+	public bool TryGetMode(out GfxColor color, out int count)
 	{
 		var bestBucket = 0u;
 		count = 0;
@@ -76,7 +76,7 @@ public sealed class ModeColor
 			}
 		}
 
-		color = new SKColor(best);
+		color = new GfxColor(best);
 		return true;
 	}
 }

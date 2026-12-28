@@ -15,12 +15,12 @@ namespace CodeBrix.Platform.UI.Engine.Tests;
 /// through Skia's own font manager: the text engine in CodeBrix.Platform.UI.TextLayout.Core then runs exactly as a
 /// CodeBrix.Mobile app would run it, with no framework assembly in the process to supply the application's fonts.
 /// </summary>
-internal sealed class TestFontSourcePlatform : IFontSourcePlatform<SKTypeface>
+internal sealed class TestFontSourcePlatform : IFontSourcePlatform<GfxTypeface>
 {
 	private static readonly object _gate = new();
 	private static TestFontSourcePlatform? _instance;
 
-	private readonly Dictionary<(string Family, ushort Weight, int Stretch, int Style), Task<SKTypeface?>> _cache = new();
+	private readonly Dictionary<(string Family, ushort Weight, int Stretch, int Style), Task<GfxTypeface?>> _cache = new();
 	private int _typefaceRequests;
 
 	/// <summary>Registers one font source for the process (as a platform bootstrap would) and returns it.</summary>
@@ -32,7 +32,7 @@ internal sealed class TestFontSourcePlatform : IFontSourcePlatform<SKTypeface>
 			if (_instance is null)
 			{
 				var source = new TestFontSourcePlatform();
-				ApiExtensibility.Register(typeof(IFontSourcePlatform<SKTypeface>), _ => source);
+				ApiExtensibility.Register(typeof(IFontSourcePlatform<GfxTypeface>), _ => source);
 				_instance = source;
 			}
 
@@ -51,7 +51,7 @@ internal sealed class TestFontSourcePlatform : IFontSourcePlatform<SKTypeface>
 
 	public IReadOnlyList<string>? FallbackFontFamilies => null;
 
-	public Task<SKTypeface?> GetTypefaceAsync(string familyName, ushort weight, int stretch, int style)
+	public Task<GfxTypeface?> GetTypefaceAsync(string familyName, ushort weight, int stretch, int style)
 	{
 		Interlocked.Increment(ref _typefaceRequests);
 		lock (_cache)
@@ -59,15 +59,15 @@ internal sealed class TestFontSourcePlatform : IFontSourcePlatform<SKTypeface>
 			var key = (familyName, weight, stretch, style);
 			if (!_cache.TryGetValue(key, out var task))
 			{
-				var slant = style switch { 1 => SKFontStyleSlant.Oblique, 2 => SKFontStyleSlant.Italic, _ => SKFontStyleSlant.Upright };
-				var width = stretch == 0 ? SKFontStyleWidth.Normal : (SKFontStyleWidth)stretch;
-				_cache[key] = task = Task.FromResult<SKTypeface?>(
-					SKTypeface.FromFamilyName(familyName, (SKFontStyleWeight)weight, width, slant));
+				var slant = style switch { 1 => GfxFontStyleSlant.Oblique, 2 => GfxFontStyleSlant.Italic, _ => GfxFontStyleSlant.Upright };
+				var width = stretch == 0 ? GfxFontStyleWidth.Normal : (GfxFontStyleWidth)stretch;
+				_cache[key] = task = Task.FromResult<GfxTypeface?>(
+					GfxTypeface.FromFamilyName(familyName, (GfxFontStyleWeight)weight, width, slant));
 			}
 
 			return task;
 		}
 	}
 
-	public SKTypeface? GetLoadedEmbeddedDefaultTypeface(ushort weight, int stretch, int style) => null;
+	public GfxTypeface? GetLoadedEmbeddedDefaultTypeface(ushort weight, int stretch, int style) => null;
 }

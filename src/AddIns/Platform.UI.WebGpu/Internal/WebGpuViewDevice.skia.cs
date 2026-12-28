@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading;
 using CodeBrix.GraphicsCore.WebGpu.Native;
 using Wgpu = CodeBrix.GraphicsCore.WebGpu.Native.WebGpu;
 
@@ -19,6 +20,7 @@ internal sealed unsafe class WebGpuViewDevice : IWebGpuDeviceSource, IDisposable
 	private readonly ConcurrentQueue<string> _uncapturedErrors;
 	private readonly WebGpuDevice? _owned;
 	private readonly IWebGpuDeviceSource? _shared;
+	private volatile bool _isLost;
 	private bool _disposed;
 
 	private WebGpuViewDevice(WebGpuDevice owned, ConcurrentQueue<string> uncapturedErrors)
@@ -63,6 +65,18 @@ internal sealed unsafe class WebGpuViewDevice : IWebGpuDeviceSource, IDisposable
 	/// <summary>True until the device is disposed.</summary>
 	internal bool IsAvailable => !_disposed;
 
+	/// <summary>
+	/// True once a device of the view's own was lost, for whatever reason but this object's own release. Any thread. Always
+	/// false for the head's device, whose loss the head reports.
+	/// </summary>
+	internal bool IsLost => _isLost;
+
+	/// <summary>
+	/// Called when <see cref="IsLost"/> becomes true, on the thread that found the loss, while the engine holds locks of its
+	/// own: never call WebGPU in it.
+	/// </summary>
+	internal Action? Lost { get; set; }
+
 	/// <summary>True for a device of the view's own, false for the head's.</summary>
 	internal bool IsOwned => _owned is not null;
 
@@ -99,6 +113,8 @@ internal sealed unsafe class WebGpuViewDevice : IWebGpuDeviceSource, IDisposable
 		var errors = new ConcurrentQueue<string>();
 		var uncaptured = options?.UncapturedError;
 		var lost = options?.DeviceLost;
+		WebGpuViewDevice? view = null;
+		var isLost = false;
 
 		// A copy: the application's object is never changed, and neither callback of ours leaks into it. Without
 		// options no power preference is named, so a machine with two GPUs keeps the one the platform prefers.
@@ -117,17 +133,38 @@ internal sealed unsafe class WebGpuViewDevice : IWebGpuDeviceSource, IDisposable
 			},
 			DeviceLost = (lostReason, message) =>
 			{
-				// Destroyed is this object's own Dispose, not a fault.
-				if (lostReason != DeviceLostReason.Destroyed)
+				// Releasing the device in this object's Dispose reports Destroyed: not a loss. While this object is in
+				// use, Destroyed means that somebody else destroyed the device under the view.
+				if (lostReason != DeviceLostReason.Destroyed || view is not { IsAvailable: false })
 				{
 					errors.Enqueue("the device was lost (" + lostReason + "): " + message);
+					Volatile.Write(ref isLost, true);
+					Volatile.Read(ref view)?.OnLost();
 				}
 
 				lost?.Invoke(lostReason, message);
 			},
 		};
 
-		return WebGpuDevice.TryCreate(effective, out var device, out reason) ? new WebGpuViewDevice(device, errors) : null;
+		if (!WebGpuDevice.TryCreate(effective, out var device, out reason))
+		{
+			return null;
+		}
+
+		var created = new WebGpuViewDevice(device, errors);
+		Volatile.Write(ref view, created);
+		if (Volatile.Read(ref isLost))
+		{
+			created.OnLost(); // lost before the callback knew this object
+		}
+
+		return created;
+	}
+
+	private void OnLost()
+	{
+		_isLost = true;
+		Lost?.Invoke();
 	}
 
 	/// <summary>Uses a device somebody else owns: the head's. Its errors are the owner's to hear.</summary>
@@ -170,6 +207,7 @@ internal sealed unsafe class WebGpuViewDevice : IWebGpuDeviceSource, IDisposable
 		}
 
 		_disposed = true;
+		Lost = null;
 		if (_shared is not null)
 		{
 			Wgpu.QueueRelease(Queue);

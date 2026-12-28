@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Created by <see cref="IGeometryPlatform.CreatePathBuilder"/>, one per opened stream geometry context. The Skia
-/// implementation records into an <c>SKPathBuilder</c> (<c>CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform</c>).
+/// implementation records into a <c>GfxPathBuilder</c> (<c>CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform</c>).
 /// </para>
 /// </remarks>
 internal interface IGeometryPathBuilder

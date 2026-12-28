@@ -126,7 +126,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Documents //Wa
 
 			Run run = new() { Text = "a\uE700" };
 			var symbolsFont = FontDetailsCache.GetFont(symbolsFontFamily, (float)run.FontSize, run.FontWeight, run.FontStretch, run.FontStyle).details;
-			if (!symbolsFont.SKFont.ContainsGlyph(PrivateUseCodepoint) || run.GetFontInfo().SKFont.ContainsGlyph(PrivateUseCodepoint))
+			if (!symbolsFont.GfxFont.ContainsGlyph(PrivateUseCodepoint) || run.GetFontInfo().GfxFont.ContainsGlyph(PrivateUseCodepoint))
 			{
 				Assert.Inconclusive("The symbols font must have U+E700 and the run's own font must not.");
 			}
@@ -137,7 +137,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Documents //Wa
 			Assert.AreEqual("\uE700", segments[1].Text.ToString());
 			Assert.IsNull(segments[0].FallbackFont);
 			Assert.IsNotNull(segments[1].FallbackFont);
-			Assert.AreSame(symbolsFont.SKFont.Typeface, segments[1].FallbackFont.SKFont.Typeface);
+			Assert.AreSame(symbolsFont.GfxFont.Typeface, segments[1].FallbackFont.GfxFont.Typeface);
 		}
 
 		private static string GetText(ExpectedSegment[] expectedSegments) => string.Concat(expectedSegments.Select(s => s.Text));

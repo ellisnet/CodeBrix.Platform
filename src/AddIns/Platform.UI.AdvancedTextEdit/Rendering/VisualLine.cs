@@ -19,7 +19,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 //element's layout-text contribution (recording LayoutStart/LayoutLength as the visual-column <->
 //layout-index mapping table), runs TextLayoutEngine.Layout once, and exposes the wrapped engine
 //rows as TextLineLayout objects in place of WPF TextLines. The VisualLineDrawingVisual/Render()
-//pair collapsed into Draw(SKCanvas, SKPoint), which paints element backgrounds, the layout (per-run
+//pair collapsed into Draw(GfxCanvas, GfxPoint), which paints element backgrounds, the layout (per-run
 //colors baked), and underline/strikethrough decorations. The end-of-line marker is appended by
 //Format() as a trailing run ('¶', or '¤' for an unrecognized delimiter) instead of being produced
 //by the WPF text source; paragraph base direction is locked left-to-right in this version.
@@ -51,7 +51,7 @@ public sealed class VisualLine
 	int elementLayoutLength;
 	int eolLayoutStart;
 	int eolLayoutLength;
-	SKColor defaultTextColor = SKColors.Black;
+	GfxColor defaultTextColor = GfxColors.Black;
 
 	/// <summary>
 	/// Gets the document to which this VisualLine belongs.
@@ -345,13 +345,13 @@ public sealed class VisualLine
 			{
 				eolLayoutLength = marker.Length;
 				builder.Append(marker);
-				SKColor markerColor = VisualLineElementTextRunProperties.GetSolidColor(textView.NonPrintableCharacterBrush)
-					?? new SKColor(128, 128, 128, 200);
+				GfxColor markerColor = VisualLineElementTextRunProperties.GetSolidColor(textView.NonPrintableCharacterBrush)
+					?? new GfxColor(128, 128, 128, 200);
 				runs.Add(CreateRunFromGlobalProperties(global, marker, markerColor));
 			}
 		}
 
-		defaultTextColor = VisualLineElementTextRunProperties.GetSolidColor(global.ForegroundBrush) ?? SKColors.Black;
+		defaultTextColor = VisualLineElementTextRunProperties.GetSolidColor(global.ForegroundBrush) ?? GfxColors.Black;
 
 		if (runs.Count == 0)
 		{
@@ -371,7 +371,7 @@ public sealed class VisualLine
 		BuildRows();
 	}
 
-	static TextRunDescriptor CreateRunFromGlobalProperties(GlobalTextRunProperties global, string text, SKColor? color)
+	static TextRunDescriptor CreateRunFromGlobalProperties(GlobalTextRunProperties global, string text, GfxColor? color)
 	{
 		return new TextRunDescriptor(
 			text,
@@ -672,7 +672,7 @@ public sealed class VisualLine
 			return 0;
 		int index = GetLayoutIndex(Math.Max(visualColumn, 0));
 		index = Math.Clamp(index, row.LayoutStart, row.LayoutStart + row.LayoutLength);
-		SKRect rect = layout.GetCaretRect(index);
+		GfxRect rect = layout.GetCaretRect(index);
 		double mid = (rect.Top + rect.Bottom) / 2;
 		if (mid < row.Top - Epsilon || mid >= row.Top + row.Height + Epsilon)
 		{
@@ -730,7 +730,7 @@ public sealed class VisualLine
 		var layout = layoutResult;
 		if (layout == null || textLine.LayoutLength == 0)
 			return textLine.FirstVisualColumn;
-		int index = layout.GetNearestIndexAt(new SKPoint((float)xPos, (float)(textLine.Top + textLine.Height / 2)));
+		int index = layout.GetNearestIndexAt(new GfxPoint((float)xPos, (float)(textLine.Top + textLine.Height / 2)));
 		if (index < 0)
 			index = textLine.LayoutStart;
 		index = Math.Clamp(index, textLine.LayoutStart, textLine.LayoutStart + textLine.LayoutLength);
@@ -819,7 +819,7 @@ public sealed class VisualLine
 		var layout = layoutResult;
 		if (layout == null || textLine.LayoutLength == 0)
 			return textLine.FirstVisualColumn;
-		var hitPoint = new SKPoint((float)point.X, (float)(textLine.Top + textLine.Height / 2));
+		var hitPoint = new GfxPoint((float)point.X, (float)(textLine.Top + textLine.Height / 2));
 		int index = layout.GetIndexAt(hitPoint);
 		if (index < 0)
 			index = layout.GetNearestIndexAt(hitPoint);
@@ -1009,7 +1009,7 @@ public sealed class VisualLine
 	/// <paramref name="origin"/>: element backgrounds first, then the text (per-run colors baked
 	/// into the layout), then underline/strikethrough decorations.
 	/// </summary>
-	internal void Draw(SKCanvas canvas, SKPoint origin)
+	internal void Draw(GfxCanvas canvas, GfxPoint origin)
 	{
 		if (canvas == null)
 			throw new ArgumentNullException(nameof(canvas));
@@ -1022,19 +1022,19 @@ public sealed class VisualLine
 		{
 			if (element.LayoutLength == 0)
 				continue;
-			SKColor? background = VisualLineElementTextRunProperties.GetSolidColor(element.BackgroundBrush)
+			GfxColor? background = VisualLineElementTextRunProperties.GetSolidColor(element.BackgroundBrush)
 				?? VisualLineElementTextRunProperties.GetSolidColor(element.TextRunProperties?.BackgroundBrush);
 			if (background == null)
 				continue;
-			using var backgroundPaint = new SKPaint { Color = background.Value, Style = SKPaintStyle.Fill };
-			foreach (SKRect r in layout.GetSelectionRects(element.LayoutStart, element.LayoutLength))
+			using var backgroundPaint = new GfxPaint { Color = background.Value, Style = GfxPaintStyle.Fill };
+			foreach (GfxRect r in layout.GetSelectionRects(element.LayoutStart, element.LayoutLength))
 			{
-				canvas.DrawRect(SKRect.Create(origin.X + r.Left, origin.Y + r.Top, r.Width, r.Height), backgroundPaint);
+				canvas.DrawRect(GfxRect.Create(origin.X + r.Left, origin.Y + r.Top, r.Width, r.Height), backgroundPaint);
 			}
 		}
 
 		// (b) the text itself.
-		using (var textPaint = new SKPaint { Color = defaultTextColor, IsAntialias = true })
+		using (var textPaint = new GfxPaint { Color = defaultTextColor, IsAntialias = true })
 		{
 			layout.Draw(canvas, origin, textPaint);
 		}
@@ -1047,10 +1047,10 @@ public sealed class VisualLine
 				continue;
 			if (!properties.Underline && !properties.Strikethrough)
 				continue;
-			SKColor color = properties.ForegroundColor ?? defaultTextColor;
+			GfxColor color = properties.ForegroundColor ?? defaultTextColor;
 			float thickness = Math.Max(1f, (float)(properties.FontSize / 16.0));
-			using var decorationPaint = new SKPaint { Color = color, Style = SKPaintStyle.Fill };
-			foreach (SKRect r in layout.GetSelectionRects(element.LayoutStart, element.LayoutLength))
+			using var decorationPaint = new GfxPaint { Color = color, Style = GfxPaintStyle.Fill };
+			foreach (GfxRect r in layout.GetSelectionRects(element.LayoutStart, element.LayoutLength))
 			{
 				TextLineLayout? row = FindRowForLayoutY((r.Top + r.Bottom) / 2);
 				if (row == null)
@@ -1058,12 +1058,12 @@ public sealed class VisualLine
 				if (properties.Underline)
 				{
 					float y = origin.Y + (float)(row.Top + row.Baseline) + thickness;
-					canvas.DrawRect(SKRect.Create(origin.X + r.Left, y, r.Width, thickness), decorationPaint);
+					canvas.DrawRect(GfxRect.Create(origin.X + r.Left, y, r.Width, thickness), decorationPaint);
 				}
 				if (properties.Strikethrough)
 				{
 					float y = origin.Y + (float)(row.Top + row.Baseline - properties.FontSize * 0.3);
-					canvas.DrawRect(SKRect.Create(origin.X + r.Left, y, r.Width, thickness), decorationPaint);
+					canvas.DrawRect(GfxRect.Create(origin.X + r.Left, y, r.Width, thickness), decorationPaint);
 				}
 			}
 		}
@@ -1087,7 +1087,7 @@ public sealed class VisualLine
 		if (layout == null || row.LayoutLength == 0)
 			return 0;
 		double width = 0;
-		foreach (SKRect r in layout.GetSelectionRects(row.LayoutStart, row.LayoutLength))
+		foreach (GfxRect r in layout.GetSelectionRects(row.LayoutStart, row.LayoutLength))
 		{
 			double mid = (r.Top + r.Bottom) / 2;
 			if (mid < row.Top - Epsilon || mid >= row.Top + row.Height + Epsilon)

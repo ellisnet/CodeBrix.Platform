@@ -200,16 +200,16 @@ REPOSITORY LAYOUT
       It is the only add-in that uses SkiaSharp, and nothing may reference it. It needs one
       internal of the framework: Platform.UWP grants it the direct access to a PixelBuffer's
       memory (the public API only copies).
-      CANVAS HOST: SKCanvasElement (src/Platform.UI/Graphics/SKCanvasElement.skia.cs, public, in
-      the framework's Skia assembly) is built on an internal seam beside it, SKCanvasHost and
-      SKCanvasHostElement (an SKCanvas-typed paint over the framework's SKCanvasVisualBase).
+      CANVAS HOST: GfxCanvasElement (src/Platform.UI/Graphics/GfxCanvasElement.skia.cs, public, in
+      the framework's Skia assembly) is built on an internal seam beside it, GfxCanvasHost and
+      GfxCanvasHostElement (a GfxCanvas-typed paint over the framework's GfxCanvasVisualBase).
       Svg.Core and Lottie.Core need the seam too, and a Core may not reference a Skia assembly,
       so the seam's files are LINK-COMPILED into both, internal in each - like the text engine in
       TextLayout.Core. Platform.UI.Composition's Core grants the two Cores for it.
       Svg: Core = SvgProvider and SvgCanvas (on the seam); the Skia assembly is the
       [assembly: ApiExtension] registration of SvgProvider. Lottie: Core = the sources, the
       provider and the Skottie playback; the Skia assembly is the canvas supply
-      (ILottieCanvasPlatform, an SKCanvasElement).
+      (ILottieCanvasPlatform, a GfxCanvasElement).
       TextLayout: Core BY WHOLE (CodeBrix.Platform.UI.TextLayout.Core.dll, no Skia assembly):
       the code API plus its own copy of the text engine. The engine is ONE source
       (src/Platform.UI/UI/Xaml/Documents: UnicodeText*, TextFormatting/FontDetails*,
@@ -217,13 +217,13 @@ REPOSITORY LAYOUT
       assembly AND link-compiled into TextLayout.Core (see its csproj); those files must name no
       XAML/WinRT type (the XAML-typed partials UnicodeText.Inlines, FontDetailsCache.Xaml and
       TextEngineXamlConversions are framework-only). The only platform input is the font
-      source, CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform<SKTypeface> (Skia:
+      source, CodeBrix.Platform.Foundation.Contracts.IFontSourcePlatform<GfxTypeface> (Skia:
       FontSourceSkiaPlatform, one typeface cache for both copies). TextLayout.Core references
       only Foundation(.Logging).Core, CodeBrix.GraphicsCore (Skia and HarfBuzz) and ICU.
-      AdvancedTextEdit, TerminalView, PlotterView: Core = the control and all its drawing on an
-      SKCanvas; the Skia assembly is the canvas supply (IRenderCanvasPlatform: the add-in's
+      AdvancedTextEdit, TerminalView, PlotterView: Core = the control and all its drawing on a
+      GfxCanvas; the Skia assembly is the canvas supply (IRenderCanvasPlatform: the add-in's
       software RenderCanvas, unchanged). PlotterView's typefaces come straight from the
-      platform's font source (IFontSourcePlatform<SKTypeface>, the text engine's typeface
+      platform's font source (IFontSourcePlatform<GfxTypeface>, the text engine's typeface
       cache), so its package does NOT depend on the TextLayout package.
       Graphics3DGL: Core = GLCanvasElement (CodeBrix.Platform.UI.Graphics3DGL.Core.dll, over
       the managed CodeBrix.Platform.OpenGL binding, whose GL type its API names); the Skia
@@ -321,9 +321,10 @@ AFTER A CodeBrix.GraphicsCore BUMP check what the compiler cannot:
     refcnt_safe_unref, rrect_set_rect_radii, textblob_builder_alloc_run_pos,
     textblob_builder_make and textblob_unref. Check that the new native library
     still exports each name (nm -D) with the same parameters in GraphicsCore's
-    own declarations, and run Platform.UI.Headless.Tests, whose
-    CompositorNativeSkiaTests call two of them and prove that the compositor
-    resolves the very library the drawing API loaded (never a second copy).
+    own declarations (its CodeBrix.GraphicsCore.Desktop project), and run
+    Platform.UI.Headless.Tests, whose CompositorNativeSkiaTests call two of them
+    and prove that the compositor resolves the very library the drawing API
+    loaded (never a second copy).
 Then run the framework suites and the Core UIReqs pair.
 
 ROSLYN STAYS AT 5.9.0 IN WHAT SHIPS. Platform.UI.SourceGenerators,
@@ -404,7 +405,7 @@ Microsoft.Testing.Platform per global.json):
         (runtime tests hosted in a real Skia head; the .WinUI.csproj variant
         is Windows-only and excluded from the Linux solution)
     src/Platform.UI.Headless.Tests/Platform.UI.Headless.Tests.csproj
-        (the framework with its Skia assemblies and no head: layout, SKCanvasElement
+        (the framework with its Skia assemblies and no head: layout, GfxCanvasElement
         with its recorder and context against a stand-in GPU head, the compositor's
         direct native calls)
     src/Platform.UI.Runtime.Skia.Tests/Platform.UI.Runtime.Skia.Tests.csproj
@@ -476,7 +477,16 @@ Microsoft.Testing.Platform per global.json):
     Graphite context on the software WebGPU adapter. They wrap the frame textures
     on that head's recorder and play a recorded picture onto a GPU surface - the
     head's paint in miniature -, replace and lose the device, and force a failure
-    at each step to prove the Readback fallback. Platform.UI's Skia
+    at each step to prove the Readback fallback. WebGpuDeviceLossGpuTests loses
+    the device for real, the two ways the engine reports a loss: as a fault
+    (wgpuDeviceForceLoss, a native export the C# binding does not have) and as
+    destroyed (DeviceDestroy) - between frames, inside one, with a read-back in
+    flight, in DeviceReady. WebGpuOnDemandLossGpuTests counts the Render events
+    of an OnDemand view: exactly one of its own after a loss, none otherwise. The
+    view asks for that frame in its PAINT (WebGpuRenderView.Paint ->
+    WebGpuRenderEngine.TryRequestFrameAfterLoss), so a hidden or unloaded view
+    does not; the device-lost callback only asks for a repaint. Two UIReqs
+    scenarios prove that in a real visual tree. Platform.UI's Skia
     AssemblyInfo grants this suite (and the WebGpu UIReqs pair) for that.
 
     A host-free add-in suite that builds XAML objects must run its
@@ -626,7 +636,7 @@ pair, under src/UIReqs/Platform.UI.AddIn.<Name>/ and .../<Name>.Portrait/,
 with the assembly and namespace CodeBrix.Platform.UI.AddIn.<Name>.UIReqs
 (AppSettings has no UI and MSAL is not packed from this repository, so they have
 none; the Graphics2DSK pair keeps its old name and tests the framework's own
-SKCanvasElement). All these projects
+GfxCanvasElement). All these projects
 sit in the "UI Requirements/AddIns" folder of CodeBrix.Platform.Linux.slnx and
 run from the same solution-wide command as the core pair.
 
@@ -1233,7 +1243,7 @@ TRIMMING
     so a new finding fails the build and is fixed at source). NOT marked yet:
     AppSettings.Core (reflection-based JSON over the open Get<T>/Set(object)
     API - a public-surface decision) and Svg.Core (CodeBrix.GraphicsCore.Svg's
-    SKSvg.Load is RequiresUnreferencedCode - fixed in that repository). The
+    GfxSvg.Load is RequiresUnreferencedCode - fixed in that repository). The
     reason stands in a comment in each csproj.
   - Embedded linker descriptors: ILLink honors both ILLink.Descriptors.xml and
     the legacy resource name <AssemblyName>.xml (verified with the .NET 10
@@ -1502,7 +1512,7 @@ For add-ins that produce GPU content; none of the seams names an add-in.
     a consumer with a thread of its own on the device, as the VideoPlayer add-in
     has by default; destroying a device under such a thread ends the process. New
     code that destroys a device announces it first.
-  - THE PUBLIC PART is three protected members of SKCanvasElement:
+  - THE PUBLIC PART is three protected members of GfxCanvasElement:
     GraphiteRecorder and GraphiteContext, null outside RenderOverride and on the
     software renderer, and OnGraphiteContextGoingAway, which passes
     DeviceGoingAway on to a loaded element whose class overrides it (for code

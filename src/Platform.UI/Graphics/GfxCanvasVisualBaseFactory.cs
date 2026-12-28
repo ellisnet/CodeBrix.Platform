@@ -4,7 +4,7 @@ using Microsoft.UI.Composition;
 
 namespace CodeBrix.Platform.UI.Graphics; //Was previously: Uno.UI.Graphics
 
-internal interface SKCanvasVisualBaseFactory
+internal interface GfxCanvasVisualBaseFactory
 {
-	SKCanvasVisualBase CreateInstance(Action<object, Size> renderCallback, Compositor compositor);
+	GfxCanvasVisualBase CreateInstance(Action<object, Size> renderCallback, Compositor compositor);
 }

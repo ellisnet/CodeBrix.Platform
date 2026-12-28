@@ -61,15 +61,15 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(64, 48);
-		_engine.ClearColor = new SKColor(200, 30, 40);
+		_engine.ClearColor = new GfxColor(200, 30, 40);
 
 		//Act
 		RenderOne(drawTriangle: false);
 
 		//Assert
 		_host.PictureSize.Should().Be((64, 48));
-		_host.PixelAt(3, 3).Should().Be(new SKColor(200, 30, 40));
-		_host.PixelAt(60, 44).Should().Be(new SKColor(200, 30, 40));
+		_host.PixelAt(3, 3).Should().Be(new GfxColor(200, 30, 40));
+		_host.PixelAt(60, 44).Should().Be(new GfxColor(200, 30, 40));
 		_host.Presented.Should().Be(1);
 	}
 
@@ -119,14 +119,14 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(80, 80);
-		_engine.ClearColor = SKColors.Black;
+		_engine.ClearColor = GfxColors.Black;
 
 		//Act
 		RenderOne(drawTriangle: true);
 
 		//Assert
-		_host.PixelAt(40, 45).Should().Be(new SKColor(0, 255, 0));
-		_host.PixelAt(2, 2).Should().Be(SKColors.Black);
+		_host.PixelAt(40, 45).Should().Be(new GfxColor(0, 255, 0));
+		_host.PixelAt(2, 2).Should().Be(GfxColors.Black);
 	}
 
 	[Fact]
@@ -135,7 +135,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(8, 8);
-		_engine.ClearColor = SKColors.Transparent;
+		_engine.ClearColor = GfxColors.Transparent;
 
 		//Act
 		RenderOne(drawTriangle: false);
@@ -221,7 +221,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		_engine.Frame.FrameIndex.Should().Be(0L);
 		((IWebGpuDeviceSource)_engine).Device.IsNull.Should().BeFalse();
 		firstDevice.IsNull.Should().BeFalse();
-		_host.PixelAt(8, 9).Should().Be(new SKColor(0, 255, 0));
+		_host.PixelAt(8, 9).Should().Be(new GfxColor(0, 255, 0));
 	}
 
 	[Fact]
@@ -258,7 +258,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		workerThread.Should().NotBe(testThread);
 		_host.Presented.Should().Be(5);
 		_host.EventThreads.Should().AllSatisfy(id => id.Should().Be(workerThread)); // DeviceReady came on the worker
-		_host.PixelAt(16, 18).Should().Be(new SKColor(0, 255, 0));
+		_host.PixelAt(16, 18).Should().Be(new GfxColor(0, 255, 0));
 	}
 
 	[Fact]
@@ -316,10 +316,10 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(32, 32);
-		_engine.ClearColor = SKColors.Blue;
+		_engine.ClearColor = GfxColors.Blue;
 		RenderOne(drawTriangle: false);
 		using var wrongFormat = new TrianglePipeline(((IWebGpuDeviceSource)_engine).Device, TextureFormat.RGBA8Unorm);
-		_engine.ClearColor = SKColors.Red;
+		_engine.ClearColor = GfxColors.Red;
 
 		//Act
 		_engine.OpenFrame(wait: true).Should().Be(WebGpuFrameOutcome.Rendered);
@@ -329,9 +329,9 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Assert
 		end.Should().Throw<WebGpuValidationException>();
 		_engine.Frame.IsOpen.Should().BeFalse();
-		_host.PixelAt(16, 16).Should().Be(SKColors.Blue);
+		_host.PixelAt(16, 16).Should().Be(GfxColors.Blue);
 		RenderOne(drawTriangle: false);
-		_host.PixelAt(16, 16).Should().Be(SKColors.Red);
+		_host.PixelAt(16, 16).Should().Be(GfxColors.Red);
 	}
 
 	[Fact]
@@ -403,7 +403,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(48, 48);
-		_engine.ClearColor = SKColors.Black;
+		_engine.ClearColor = GfxColors.Black;
 		var view = _engine.ViewHandoff;
 		var results = new string[3];
 		Exception? failure = null;
@@ -452,8 +452,8 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		failure.Should().BeNull();
 		results.Should().AllSatisfy(r => r.Should().StartWith("48x48 v1 device:True procs:"));
 		_host.Presented.Should().Be(3);
-		_host.PixelAt(24, 26).Should().Be(new SKColor(0, 255, 0));
-		_host.PixelAt(1, 1).Should().Be(SKColors.Black);
+		_host.PixelAt(24, 26).Should().Be(new GfxColor(0, 255, 0));
+		_host.PixelAt(1, 1).Should().Be(GfxColors.Black);
 	}
 
 	[Fact]
@@ -548,7 +548,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(32, 32);
-		_engine.ClearColor = SKColors.Black;
+		_engine.ClearColor = GfxColors.Black;
 		RenderOne(drawTriangle: false);
 		var firstDevice = ((IWebGpuDeviceSource)_engine).Device;
 		var view = _engine.ViewHandoff;
@@ -569,7 +569,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		_engine.DeviceInfo.Should().NotBeNull();
 		(view->Device == deviceHandoff).Should().BeTrue();          // the hand-off never moves...
 		deviceHandoff->Device.Should().Be(((IWebGpuDeviceSource)_engine).Device); // ...and names the new device
-		_host.PixelAt(16, 18).Should().Be(new SKColor(0, 255, 0));
+		_host.PixelAt(16, 18).Should().Be(new GfxColor(0, 255, 0));
 	}
 
 	[Fact]
@@ -744,20 +744,20 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(16, 16);
-		_engine.ClearColor = SKColors.Red;
+		_engine.ClearColor = GfxColors.Red;
 		RenderOne(drawTriangle: false);
 		using var recording = _host.RecordLatestPicture()!;
 
 		//Act
-		foreach (var colour in new[] { SKColors.Lime, SKColors.Blue, SKColors.Yellow, SKColors.Blue })
+		foreach (var colour in new[] { GfxColors.Lime, GfxColors.Blue, GfxColors.Yellow, GfxColors.Blue })
 		{
 			_engine.ClearColor = colour;
 			RenderOne(drawTriangle: false);
 		}
 
 		//Assert
-		Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(SKColors.Red);
-		_host.PixelAt(8, 8).Should().Be(SKColors.Blue);
+		Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(GfxColors.Red);
+		_host.PixelAt(8, 8).Should().Be(GfxColors.Blue);
 	}
 
 	[Fact]
@@ -769,13 +769,13 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		//Arrange
 		TestGpu.RequireAdapter();
 		AttachAt(16, 16);
-		_engine.ClearColor = SKColors.Red;
+		_engine.ClearColor = GfxColors.Red;
 		RenderOne(drawTriangle: false);
 		using var recording = _host.RecordLatestPicture()!;
 
 		//Act
 		_engine.SetPixelSize(40, 30);
-		_engine.ClearColor = SKColors.Blue;
+		_engine.ClearColor = GfxColors.Blue;
 		RenderOne(drawTriangle: false);
 		RenderOne(drawTriangle: false);
 		_engine.Detach();
@@ -783,7 +783,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		GC.WaitForPendingFinalizers();
 
 		//Assert
-		Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(SKColors.Red);
+		Replay(recording, 16, 16).GetPixel(8, 8).Should().Be(GfxColors.Red);
 	}
 
 	[Fact]
@@ -805,13 +805,13 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 
 	// ------------------------------------------------------------------ the Continuous driver's deferred read-back
 
-	private static readonly SKColor[] FrameColours =
+	private static readonly GfxColor[] FrameColours =
 	{
 		new(200, 0, 0), new(0, 200, 0), new(0, 0, 200), new(200, 200, 0), new(0, 200, 200), new(200, 0, 200),
 	};
 
 	// One frame cleared to its own colour, ended as the Continuous driver ends it (deferred) or as every other one does.
-	private void RenderColour(SKColor colour, bool deferred)
+	private void RenderColour(GfxColor colour, bool deferred)
 	{
 		_engine.ClearColor = colour;
 		_engine.OpenFrame(wait: true).Should().Be(WebGpuFrameOutcome.Rendered);
@@ -1064,11 +1064,11 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		return clock.Elapsed.TotalMilliseconds / 120;
 	}
 
-	private static SKBitmap Replay(SKPicture recording, int width, int height)
+	private static GfxBitmap Replay(GfxPicture recording, int width, int height)
 	{
-		var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
-		using var canvas = new SKCanvas(bitmap);
-		canvas.Clear(SKColors.Transparent);
+		var bitmap = new GfxBitmap(new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul));
+		using var canvas = new GfxCanvas(bitmap);
+		canvas.Clear(GfxColors.Transparent);
 		canvas.DrawPicture(recording);
 		return bitmap;
 	}

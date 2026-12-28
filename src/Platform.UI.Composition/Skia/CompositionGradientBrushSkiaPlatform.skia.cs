@@ -13,12 +13,12 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// <remarks>This is the painting code that lived in <c>CompositionGradientBrush.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatform
 {
-	private static readonly SKPaint _tempPaint = new();
+	private static readonly GfxPaint _tempPaint = new();
 	private bool _isColorStopsValid;
 
-	private SKColor[]? _colors;
+	private GfxColor[]? _colors;
 	private float[]? _colorPositions;
-	private SKShaderTileMode _tileMode;
+	private GfxShaderTileMode _tileMode;
 
 	private readonly CompositionGradientBrush _owner;
 
@@ -31,15 +31,15 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 		_owner = owner;
 	}
 
-	private protected SKColor[]? Colors => _colors;
+	private protected GfxColor[]? Colors => _colors;
 	private protected float[]? ColorPositions => _colorPositions;
-	private protected SKShaderTileMode TileMode => _tileMode;
+	private protected GfxShaderTileMode TileMode => _tileMode;
 
 	/// <inheritdoc />
 	public override bool CanPaint() => true;
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		if (!_isColorStopsValid)
 		{
@@ -54,9 +54,9 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 		canvas.DrawRect(bounds, _tempPaint);
 	}
 
-	private protected virtual (SKShader? shader, SKColor color) GetPaintingParameters(SKRect bounds) => (null, SKColors.Transparent);
+	private protected virtual (GfxShader? shader, GfxColor color) GetPaintingParameters(GfxRect bounds) => (null, GfxColors.Transparent);
 
-	private protected SKMatrix CreateTransformMatrix(SKRect bounds)
+	private protected GfxMatrix CreateTransformMatrix(GfxRect bounds)
 	{
 		var CenterPoint = _owner.CenterPoint;
 		var Scale = _owner.Scale;
@@ -65,44 +65,44 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 		var TransformMatrix = _owner.TransformMatrix;
 		var RelativeTransformMatrix = _owner.RelativeTransformMatrix;
 
-		var transform = SKMatrix.Identity;
+		var transform = GfxMatrix.Identity;
 
 		// Translate to origin
 		if (CenterPoint != Vector2.Zero)
 		{
-			transform = SKMatrix.CreateTranslation(-CenterPoint.X, -CenterPoint.Y);
+			transform = GfxMatrix.CreateTranslation(-CenterPoint.X, -CenterPoint.Y);
 		}
 
 		// Scaling
 		if (Scale != Vector2.One)
 		{
-			transform = transform.PostConcat(SKMatrix.CreateScale(Scale.X, Scale.Y));
+			transform = transform.PostConcat(GfxMatrix.CreateScale(Scale.X, Scale.Y));
 		}
 
 		// Rotating
 		if (RotationAngle != 0)
 		{
-			transform = transform.PostConcat(SKMatrix.CreateRotation(RotationAngle));
+			transform = transform.PostConcat(GfxMatrix.CreateRotation(RotationAngle));
 		}
 
 		// Translating
 		if (Offset != Vector2.Zero)
 		{
-			transform = transform.PostConcat(SKMatrix.CreateTranslation(Offset.X, Offset.Y));
+			transform = transform.PostConcat(GfxMatrix.CreateTranslation(Offset.X, Offset.Y));
 		}
 
 		// Translate back
 		if (CenterPoint != Vector2.Zero)
 		{
-			transform = transform.PostConcat(SKMatrix.CreateTranslation(CenterPoint.X, CenterPoint.Y));
+			transform = transform.PostConcat(GfxMatrix.CreateTranslation(CenterPoint.X, CenterPoint.Y));
 		}
 
 		if (!TransformMatrix.IsIdentity)
 		{
-			transform = transform.PostConcat(TransformMatrix.ToSKMatrix());
+			transform = transform.PostConcat(TransformMatrix.ToGfxMatrix());
 		}
 
-		var relativeTransform = RelativeTransformMatrix.IsIdentity ? SKMatrix.Identity : RelativeTransformMatrix.ToSKMatrix();
+		var relativeTransform = RelativeTransformMatrix.IsIdentity ? GfxMatrix.Identity : RelativeTransformMatrix.ToGfxMatrix();
 		if (!relativeTransform.IsIdentity)
 		{
 			relativeTransform.TransX *= bounds.Width;
@@ -122,7 +122,7 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 
 		if (colors == null || colors.Length != stopCount)
 		{
-			colors = new SKColor[stopCount];
+			colors = new GfxColor[stopCount];
 			colorPositions = new float[stopCount];
 		}
 
@@ -130,7 +130,7 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 		{
 			var gradientStop = colorStops[i];
 
-			colors[i] = gradientStop.Color.ToSKColor();
+			colors[i] = gradientStop.Color.ToGfxColor();
 			colorPositions![i] = gradientStop.Offset;
 		}
 
@@ -155,18 +155,18 @@ internal class CompositionGradientBrushSkiaPlatform : CompositionBrushSkiaPlatfo
 
 	private void OnExtendModeChanged(CompositionGradientExtendMode extendMode)
 	{
-		SKShaderTileMode tileMode;
+		GfxShaderTileMode tileMode;
 		switch (extendMode)
 		{
 			default:
 			case CompositionGradientExtendMode.Clamp:
-				tileMode = SKShaderTileMode.Clamp;
+				tileMode = GfxShaderTileMode.Clamp;
 				break;
 			case CompositionGradientExtendMode.Mirror:
-				tileMode = SKShaderTileMode.Mirror;
+				tileMode = GfxShaderTileMode.Mirror;
 				break;
 			case CompositionGradientExtendMode.Wrap:
-				tileMode = SKShaderTileMode.Repeat;
+				tileMode = GfxShaderTileMode.Repeat;
 				break;
 		}
 

@@ -6,8 +6,8 @@ namespace CodeBrix.Platform.Contracts;
 
 /// <summary>
 /// The platform's pixel store and image encoders behind <see cref="SoftwareBitmap"/> and
-/// <see cref="BitmapEncoder"/>. A bitmap crosses this contract as an opaque platform object (on Skia, an
-/// <c>SKBitmap</c>) that <see cref="SoftwareBitmap"/> holds and never looks into.
+/// <see cref="BitmapEncoder"/>. A bitmap crosses this contract as an opaque platform object (on Skia, a
+/// <c>GfxBitmap</c>) that <see cref="SoftwareBitmap"/> holds and never looks into.
 /// </summary>
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.

@@ -220,7 +220,7 @@ public sealed class TextLayoutSteps
 	[Given("the layout origin is {int}, {int}")]
 	[When("the layout origin is {int}, {int}")]
 	public async Task Given_the_layout_origin_is(int x, int y) =>
-		await OnTheSurfaceAsync(surface => surface.Origin = new SKPoint(x, y)).ConfigureAwait(false);
+		await OnTheSurfaceAsync(surface => surface.Origin = new GfxPoint(x, y)).ConfigureAwait(false);
 
 	/// <summary>Says which stretch of the text the selection rectangles cover.</summary>
 	/// <param name="start">The first text index of the range.</param>
@@ -252,7 +252,7 @@ public sealed class TextLayoutSteps
 	[When("the layout size is remembered as {string}")]
 	public async Task When_the_layout_size_is_remembered_as(string name)
 	{
-		var size = SKSize.Empty;
+		var size = GfxSize.Empty;
 		await TestTargetFixture.RunOnUIThreadAsync(() => size = TheLayout().Size).ConfigureAwait(false);
 		_scenarioContext[SizeKey + name] = size;
 	}
@@ -560,8 +560,8 @@ public sealed class TextLayoutSteps
 	private Task<Region> RegionAsync(string elementName, string frameName = ScenarioFrames.CurrentFrameName) =>
 		ScenarioFrames.RegionAsync(_scenarioContext, elementName, frameName);
 
-	private SKSize Remembered(string name) =>
-		_scenarioContext.TryGetValue(SizeKey + name, out var stored) && stored is SKSize size
+	private GfxSize Remembered(string name) =>
+		_scenarioContext.TryGetValue(SizeKey + name, out var stored) && stored is GfxSize size
 			? size
 			: throw new InvalidOperationException(
 				$"The scenario never remembered a layout as \"{name}\". A scenario remembers one with "
@@ -662,17 +662,17 @@ public sealed class TextLayoutSteps
 
 	private static async Task<DeviceRect> LayoutBoxAsync(string name) =>
 		await DeviceRectangleAsync(name, layout =>
-			new SKRect(0f, 0f, layout.Size.Width, layout.Size.Height)).ConfigureAwait(false);
+			new GfxRect(0f, 0f, layout.Size.Width, layout.Size.Height)).ConfigureAwait(false);
 
 	/// <summary>
 	/// Turns a rectangle in the layout's own coordinates into one in the frame's, by way of the
 	/// canvas's place in the visual tree and the origin the layout was painted at.
 	/// </summary>
-	private static async Task<DeviceRect> DeviceRectangleAsync(string name, Func<TextLayoutResult, SKRect> read)
+	private static async Task<DeviceRect> DeviceRectangleAsync(string name, Func<TextLayoutResult, GfxRect> read)
 	{
 		var canvas = await DeviceRect.OfAsync(ElementRegistry.Resolve(name), inset: 0).ConfigureAwait(false);
-		var rectangle = SKRect.Empty;
-		var origin = SKPoint.Empty;
+		var rectangle = GfxRect.Empty;
+		var origin = GfxPoint.Empty;
 		await TestTargetFixture.RunOnUIThreadAsync(() =>
 		{
 			origin = TheSurface().Origin;
@@ -688,11 +688,11 @@ public sealed class TextLayoutSteps
 		return new DeviceRect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top)).Intersect(canvas);
 	}
 
-	private async Task<SKPoint> ProbeAsync(string name, bool beyond)
+	private async Task<GfxPoint> ProbeAsync(string name, bool beyond)
 	{
 		var canvas = await DeviceRect.OfAsync(ElementRegistry.Resolve(name), inset: 0).ConfigureAwait(false);
 		var ink = (await RegionAsync(name).ConfigureAwait(false)).InkBounds();
-		var origin = SKPoint.Empty;
+		var origin = GfxPoint.Empty;
 		var middle = 0f;
 		await TestTargetFixture.RunOnUIThreadAsync(() =>
 		{
@@ -706,10 +706,10 @@ public sealed class TextLayoutSteps
 			? ink.Right + BeyondTheInk
 			: ink.X + 1;
 
-		return new SKPoint(x - canvas.X - origin.X, middle);
+		return new GfxPoint(x - canvas.X - origin.X, middle);
 	}
 
-	private static SKRect Union(IReadOnlyList<SKRect> rectangles)
+	private static GfxRect Union(IReadOnlyList<GfxRect> rectangles)
 	{
 		if (rectangles.Count == 0)
 		{
@@ -721,7 +721,7 @@ public sealed class TextLayoutSteps
 		var union = rectangles[0];
 		for (var index = 1; index < rectangles.Count; index++)
 		{
-			union = SKRect.Union(union, rectangles[index]);
+			union = GfxRect.Union(union, rectangles[index]);
 		}
 
 		return union;
@@ -740,7 +740,7 @@ public sealed class TextLayoutSteps
 
 	private static string Number(double value) => string.Create(CultureInfo.InvariantCulture, $"{value:0.##}");
 
-	private static string Point(SKPoint point) => string.Create(CultureInfo.InvariantCulture,
+	private static string Point(GfxPoint point) => string.Create(CultureInfo.InvariantCulture,
 		$"({point.X:0.##},{point.Y:0.##})");
 
 	private static TextFontWeight ReadWeight(string value) => string.IsNullOrWhiteSpace(value)

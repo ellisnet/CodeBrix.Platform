@@ -12,7 +12,7 @@ using CodeBrix.Platform.UI.AdvancedTextEdit.Rendering;
 namespace CodeBrix.Platform.UI.AdvancedTextEdit.Search;
 
 //was previously: ICSharpCode.AvalonEdit/Search/SearchResultBackgroundRenderer.cs in the AvalonEdit
-//repo (MIT). Draw paints the geometry-builder output (rounded outline path) with SKPaint per the
+//repo (MIT). Draw paints the geometry-builder output (rounded outline path) with GfxPaint per the
 //port's drawing rules, and the WPF MarkerPen became the MarkerBorderBrush/MarkerBorderThickness
 //pair.
 
@@ -47,7 +47,7 @@ sealed class SearchResultBackgroundRenderer : IBackgroundRenderer
 
 	public double MarkerCornerRadius { get; set; }
 
-	public void Draw(TextView textView, SKCanvas canvas)
+	public void Draw(TextView textView, GfxCanvas canvas)
 	{
 		if (textView == null)
 			throw new ArgumentNullException(nameof(textView));
@@ -64,8 +64,8 @@ sealed class SearchResultBackgroundRenderer : IBackgroundRenderer
 		int viewStart = visualLines.First().FirstDocumentLine.Offset;
 		int viewEnd = visualLines.Last().LastDocumentLine.EndOffset;
 
-		SKColor? markerColor = VisualLineElementTextRunProperties.GetSolidColor(MarkerBrush);
-		SKColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(MarkerBorderBrush);
+		GfxColor? markerColor = VisualLineElementTextRunProperties.GetSolidColor(MarkerBrush);
+		GfxColor? borderColor = VisualLineElementTextRunProperties.GetSolidColor(MarkerBorderBrush);
 		double borderThickness = borderColor != null ? MarkerBorderThickness : 0;
 		if (markerColor == null && (borderColor == null || borderThickness <= 0))
 			return;
@@ -78,23 +78,23 @@ sealed class SearchResultBackgroundRenderer : IBackgroundRenderer
 			geoBuilder.BorderThickness = borderThickness;
 			geoBuilder.CornerRadius = markerCornerRadius;
 			geoBuilder.AddSegment(textView, result);
-			using SKPath? path = geoBuilder.CreatePath();
+			using GfxPath? path = geoBuilder.CreatePath();
 			if (path == null)
 				continue;
 			if (markerColor != null)
 			{
-				using var fillPaint = new SKPaint {
+				using var fillPaint = new GfxPaint {
 					Color = markerColor.Value,
-					Style = SKPaintStyle.Fill,
+					Style = GfxPaintStyle.Fill,
 					IsAntialias = true,
 				};
 				canvas.DrawPath(path, fillPaint);
 			}
 			if (borderColor != null && borderThickness > 0)
 			{
-				using var borderPaint = new SKPaint {
+				using var borderPaint = new GfxPaint {
 					Color = borderColor.Value,
-					Style = SKPaintStyle.Stroke,
+					Style = GfxPaintStyle.Stroke,
 					StrokeWidth = (float)borderThickness,
 					IsAntialias = true,
 				};

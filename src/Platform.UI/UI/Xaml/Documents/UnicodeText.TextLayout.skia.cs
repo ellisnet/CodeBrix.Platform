@@ -70,7 +70,7 @@ internal readonly partial struct UnicodeText
 
 	/// <summary>The distance from the given line's top edge down to its baseline.</summary>
 	internal float GetLineBaselineOffset(int lineIndex) =>
-		lineIndex >= 0 && lineIndex < _lines.Count ? _lines[lineIndex].baselineOffset : -_defaultFontDetails.SKFontMetrics.Ascent;
+		lineIndex >= 0 && lineIndex < _lines.Count ? _lines[lineIndex].baselineOffset : -_defaultFontDetails.GfxFontMetrics.Ascent;
 
 	/// <summary>The text index at which the given line starts, or 0 when the line does not exist.</summary>
 	internal int GetLineStartInText(int lineIndex) =>
@@ -155,7 +155,7 @@ internal readonly partial struct UnicodeText
 	/// Every positioned glyph in the layout, in visual order, each with its outline.
 	/// </summary>
 	/// <remarks>
-	/// The caller owns the returned <see cref="SKPath"/> instances and must dispose them. Use
+	/// The caller owns the returned <see cref="GfxPath"/> instances and must dispose them. Use
 	/// <see cref="GetOutlinePath"/> instead when a single combined path is wanted - it manages the
 	/// per-glyph paths itself.
 	/// </remarks>
@@ -164,7 +164,7 @@ internal readonly partial struct UnicodeText
 		var outlines = new List<TextGlyphOutline>();
 		foreach (var (glyphId, origin, advance, fontDetails) in EnumeratePositionedGlyphs())
 		{
-			outlines.Add(new TextGlyphOutline(glyphId, fontDetails.SKFont.GetGlyphPath(glyphId), origin, advance, fontDetails.SKFont));
+			outlines.Add(new TextGlyphOutline(glyphId, fontDetails.GfxFont.GetGlyphPath(glyphId), origin, advance, fontDetails.GfxFont));
 		}
 
 		return outlines;
@@ -177,29 +177,29 @@ internal readonly partial struct UnicodeText
 	/// This is what a consumer fills and/or strokes to render outlined text. Glyphs with no outline
 	/// contribute nothing. The caller owns the returned path.
 	/// </remarks>
-	internal SKPath GetOutlinePath()
+	internal GfxPath GetOutlinePath()
 	{
-		using var builder = new SKPathBuilder();
+		using var builder = new GfxPathBuilder();
 		foreach (var (glyphId, origin, _, fontDetails) in EnumeratePositionedGlyphs())
 		{
-			using var glyphPath = fontDetails.SKFont.GetGlyphPath(glyphId);
+			using var glyphPath = fontDetails.GfxFont.GetGlyphPath(glyphId);
 			if (glyphPath is null || glyphPath.PointCount == 0)
 			{
 				continue;
 			}
 
-			var translation = SKMatrix.CreateTranslation(origin.X, origin.Y);
-			using var positioned = new SKPath();
+			var translation = GfxMatrix.CreateTranslation(origin.X, origin.Y);
+			using var positioned = new GfxPath();
 			// The 'in' overload is required: the by-value Transform overloads are obsolete in current Skia.
 			glyphPath.Transform(in translation, positioned);
-			builder.AddPath(positioned, SKPathAddMode.Append);
+			builder.AddPath(positioned, GfxPathAddMode.Append);
 		}
 
 		return builder.Snapshot();
 	}
 
 	/// <summary>
-	/// Paints the layout into an arbitrary <see cref="SKCanvas"/>.
+	/// Paints the layout into an arbitrary <see cref="GfxCanvas"/>.
 	/// </summary>
 	/// <param name="canvas">The destination canvas.</param>
 	/// <param name="origin">Where the layout's top-left corner lands on the canvas.</param>
@@ -210,12 +210,12 @@ internal readonly partial struct UnicodeText
 	/// overload exists so a consumer can paint into any canvas - an offscreen surface, a document
 	/// layer, a bitmap - with no visual tree involved.
 	/// </remarks>
-	internal void DrawToCanvas(SKCanvas canvas, SKPoint origin, SKPaint paint)
+	internal void DrawToCanvas(GfxCanvas canvas, GfxPoint origin, GfxPaint paint)
 	{
 		// Runs whose source TextRunSpec carries a colour are painted with a clone of the caller's
 		// paint so every other paint attribute (anti-aliasing, blend mode, ...) is preserved. The
 		// clone is created lazily: a layout with no per-run colours never allocates it.
-		SKPaint? runColorPaint = null;
+		GfxPaint? runColorPaint = null;
 		try
 		{
 			foreach (var line in _lines)
@@ -223,20 +223,20 @@ internal readonly partial struct UnicodeText
 				var currentLineX = line.xAlignmentOffset;
 				foreach (var run in line.runs)
 				{
-					using var textBlobBuilder = new SKTextBlobBuilder();
+					using var textBlobBuilder = new GfxTextBlobBuilder();
 					var glyphs = new ushort[run.glyphs.Length];
-					var positions = new SKPoint[run.glyphs.Length];
+					var positions = new GfxPoint[run.glyphs.Length];
 					var (textScaleX, textScaleY) = run.fontDetails.TextScale;
 					for (var i = 0; i < run.glyphs.Length; i++)
 					{
 						var glyph = run.glyphs[i];
 						glyphs[i] = (ushort)glyph.info.Codepoint;
-						positions[i] = new SKPoint(
+						positions[i] = new GfxPoint(
 							glyph.xPosInRun + glyph.position.GlyphPosition.XOffset * textScaleX,
 							line.y + glyph.position.GlyphPosition.YOffset * textScaleY);
 					}
 
-					textBlobBuilder.AddPositionedRun(glyphs, run.fontDetails.SKFont, positions);
+					textBlobBuilder.AddPositionedRun(glyphs, run.fontDetails.GfxFont, positions);
 					using var blob = textBlobBuilder.Build();
 					if (blob is not null)
 					{
@@ -269,7 +269,7 @@ internal readonly partial struct UnicodeText
 	/// alignment offset, plus its run's offset within the line, plus its own offset within the run,
 	/// plus the shaper's per-glyph offset; vertically it sits on the line's baseline.
 	/// </remarks>
-	private IEnumerable<(ushort glyphId, SKPoint origin, float advance, FontDetails fontDetails)> EnumeratePositionedGlyphs()
+	private IEnumerable<(ushort glyphId, GfxPoint origin, float advance, FontDetails fontDetails)> EnumeratePositionedGlyphs()
 	{
 		foreach (var line in _lines)
 		{
@@ -280,7 +280,7 @@ internal readonly partial struct UnicodeText
 				var (textScaleX, textScaleY) = run.fontDetails.TextScale;
 				foreach (var glyph in run.glyphs)
 				{
-					var origin = new SKPoint(
+					var origin = new GfxPoint(
 						runX + glyph.xPosInRun + glyph.position.GlyphPosition.XOffset * textScaleX,
 						baselineY + glyph.position.GlyphPosition.YOffset * textScaleY);
 					yield return ((ushort)glyph.info.Codepoint, origin, GlyphWidth(glyph.position, run.fontDetails), run.fontDetails);

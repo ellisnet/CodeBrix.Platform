@@ -38,8 +38,8 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 	//was previously: the render surface was chosen per platform at compile time - a Graphics2DSK SKCanvasElement
 	//subclass on Skia (__SKIA__), an SKSwapChainPanel (USE_HARDWARE_ACCELERATION, defined when not __SKIA__) or an
 	//SKXamlCanvas elsewhere. Since the Core/Skia split the platform supplies it through ILottieCanvasPlatform (on Skia:
-	//Skia/LottieCanvasSkiaPlatform.skia.cs, the same SKCanvasElement subclass), and the frame is drawn here through the
-	//SKCanvas-typed callback of the Skia-canvas host seam (SKCanvasHost.ToPlatformCallback).
+	//Skia/LottieCanvasSkiaPlatform.skia.cs, the same GfxCanvasElement subclass), and the frame is drawn here through the
+	//GfxCanvas-typed callback of the Skia-canvas host seam (GfxCanvasHost.ToPlatformCallback).
 	//WPE1 C9: the play state, the frame clock, the frame timer and the rendering moved into the WinUI-free engine
 	//(Engine/LottiePlayer, driven by an Engine/ITickSource - here Internal/DispatcherQueueTickSource); this source
 	//wraps it and keeps the XAML half (the player, its dependency properties, the render surface, the JSON loading).
@@ -225,7 +225,7 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 		{
 			ClearRenderSurface();
 
-			return CanvasPlatform.CreateRenderSurface(_renderCallback ??= SKCanvasHost.ToPlatformCallback(OnRenderOverride));
+			return CanvasPlatform.CreateRenderSurface(_renderCallback ??= GfxCanvasHost.ToPlatformCallback(OnRenderOverride));
 		}
 
 		private void ClearRenderSurface()
@@ -234,12 +234,12 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 			//owned by the surface, which the player drops in SetAnimation).
 		}
 
-		private void OnRenderOverride(SKCanvas canvas, Size area)
+		private void OnRenderOverride(GfxCanvas canvas, Size area)
 		{
-			Render(canvas, new SKSize((float)area.Width, (float)area.Height), saveRestoreAndCleanCanvas: false);
+			Render(canvas, new GfxSize((float)area.Width, (float)area.Height), saveRestoreAndCleanCanvas: false);
 		}
 
-		private void Render(SKCanvas canvas, SKSize localSize, bool saveRestoreAndCleanCanvas)
+		private void Render(GfxCanvas canvas, GfxSize localSize, bool saveRestoreAndCleanCanvas)
 		{
 			if (_player is not { } player || _engine is not { } engine)
 			{
@@ -256,14 +256,14 @@ namespace Microsoft.Toolkit.Uwp.UI.Lottie
 				saveRestoreAndCleanCanvas ? GetBackgroundColor() : null);
 		}
 
-		private SKColor GetBackgroundColor()
+		private GfxColor GetBackgroundColor()
 		{
 			if (_player?.Background is SolidColorBrush sb)
 			{
-				return new SKColor(alpha: sb.ColorWithOpacity.A, red: sb.ColorWithOpacity.R, green: sb.ColorWithOpacity.G, blue: sb.ColorWithOpacity.B);
+				return new GfxColor(alpha: sb.ColorWithOpacity.A, red: sb.ColorWithOpacity.R, green: sb.ColorWithOpacity.G, blue: sb.ColorWithOpacity.B);
 			}
 
-			return SKColors.Transparent;
+			return GfxColors.Transparent;
 		}
 
 		public void Play(double fromProgress, double toProgress, bool looped) => Engine.Play(fromProgress, toProgress, looped);

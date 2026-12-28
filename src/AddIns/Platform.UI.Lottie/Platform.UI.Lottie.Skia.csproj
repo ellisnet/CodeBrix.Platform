@@ -2,7 +2,7 @@
 	<!--
 	CodeBrix.Platform.UI.Lottie: since the Core/Skia split, only the canvas supply (the *.skia.cs files: the Skia
 	implementation of the add-in's ILottieCanvasPlatform contract, which draws each frame on the framework's
-	SKCanvasElement, composited by its Skia renderer) and the package. The sources, the provider and the
+	GfxCanvasElement, composited by its Skia renderer) and the package. The sources, the provider and the
 	Skottie playback are in CodeBrix.Platform.UI.Lottie.Core (Platform.UI.Lottie.Core.csproj), which the package carries
 	beside this assembly (build/nuget/Platform.UI.Lottie.nuspec).
 	-->

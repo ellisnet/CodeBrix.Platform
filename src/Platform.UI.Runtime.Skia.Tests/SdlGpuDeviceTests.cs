@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Tests;
 /// </summary>
 public sealed class SdlGpuDeviceTests : IDisposable
 {
-	private static readonly SKImageInfo _info = new(16, 16, SKColorType.Bgra8888, SKAlphaType.Premul);
+	private static readonly GfxImageInfo _info = new(16, 16, GfxColorType.Bgra8888, GfxAlphaType.Premul);
 
 	private readonly SdlGpuDevice _gpu = Create();
 
@@ -22,15 +22,15 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	public void raster_images_are_uploaded_once_and_drawn()
 	{
 		//Arrange
-		using var image = Plain(SKColors.Red);
+		using var image = Plain(GfxColors.Red);
 
 		//Act
-		var first = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
-		var second = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
+		var first = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
+		var second = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
 
 		//Assert
-		first.Should().Be(SKColors.Red);
-		second.Should().Be(SKColors.Red);
+		first.Should().Be(GfxColors.Red);
+		second.Should().Be(GfxColors.Red);
 		_gpu.Images.Bytes.Should().Be(16 * 16 * 4);
 	}
 
@@ -38,34 +38,34 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	public void an_image_is_uploaded_again_after_a_flush()
 	{
 		//Arrange
-		using var image = Plain(SKColors.Blue);
-		Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
+		using var image = Plain(GfxColors.Blue);
+		Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
 
 		//Act
 		_gpu.CleanUp(dropImages: true);
-		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
+		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
 
 		//Assert
 		_gpu.Images.FlushCount.Should().Be(1);
-		color.Should().Be(SKColors.Blue);
+		color.Should().Be(GfxColors.Blue);
 	}
 
 	[Fact]
 	public void abandoned_work_does_not_leave_images_without_content()
 	{
 		//Arrange
-		using var image = Plain(SKColors.Lime);
-		using (var surface = SKSurface.Create(_gpu.Recorder, _info))
+		using var image = Plain(GfxColors.Lime);
+		using (var surface = GfxSurface.Create(_gpu.Recorder, _info))
 		{
-			surface.Canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
+			surface.Canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default);
 		}
 
 		//Act
 		_gpu.Abandon();
-		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
+		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
 
 		//Assert
-		color.Should().Be(SKColors.Lime);
+		color.Should().Be(GfxColors.Lime);
 	}
 
 	/// <summary>
@@ -80,11 +80,11 @@ public sealed class SdlGpuDeviceTests : IDisposable
 		var wrong = 0;
 		for (var i = 0; i < 300; i++)
 		{
-			var expected = new SKColor((byte)i, (byte)(i * 7), 40);
-			using var recorder = new SKPictureRecorder();
+			var expected = new GfxColor((byte)i, (byte)(i * 7), 40);
+			using var recorder = new GfxPictureRecorder();
 			using (var image = Plain(expected))
 			{
-				recorder.BeginRecording(new SKRect(0, 0, 16, 16)).DrawImage(image, 0, 0, SKSamplingOptions.Default);
+				recorder.BeginRecording(new GfxRect(0, 0, 16, 16)).DrawImage(image, 0, 0, GfxSamplingOptions.Default);
 			}
 
 			using var picture = recorder.EndRecording();
@@ -99,24 +99,24 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	public void a_picture_with_an_image_of_an_earlier_device_can_still_be_let_go()
 	{
 		//Arrange
-		SKPicture picture;
+		GfxPicture picture;
 		using (var earlier = Create())
 		{
-			using var raster = Plain(SKColors.Red);
+			using var raster = Plain(GfxColors.Red);
 			using var texture = raster.ToTextureImage(earlier.Recorder);
-			using var recorder = new SKPictureRecorder();
-			recorder.BeginRecording(new SKRect(0, 0, 16, 16)).DrawImage(texture, 0, 0, SKSamplingOptions.Default);
+			using var recorder = new GfxPictureRecorder();
+			recorder.BeginRecording(new GfxRect(0, 0, 16, 16)).DrawImage(texture, 0, 0, GfxSamplingOptions.Default);
 			picture = recorder.EndRecording();
-			Draw(earlier, canvas => canvas.DrawPicture(picture)).Should().Be(SKColors.Red);
+			Draw(earlier, canvas => canvas.DrawPicture(picture)).Should().Be(GfxColors.Red);
 		}
 
 		//Act
 		picture.Dispose();
-		using var image = Plain(SKColors.Blue);
-		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default));
+		using var image = Plain(GfxColors.Blue);
+		var color = Draw(_gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default));
 
 		//Assert
-		color.Should().Be(SKColors.Blue);
+		color.Should().Be(GfxColors.Blue);
 	}
 
 	[Fact]
@@ -143,14 +143,14 @@ public sealed class SdlGpuDeviceTests : IDisposable
 		//Arrange
 		var said = 0;
 		var couldBeUsed = false;
-		SKGraphiteContext? named = null;
+		GfxGpuContext? named = null;
 		SdlGpuDevice? gpu = null;
 		gpu = SdlGpuDevice.TryCreateWithoutWindow(static () => { }, out var reason, context =>
 		{
 			said++;
 			named = context;
-			using var image = Plain(SKColors.Red);
-			couldBeUsed = gpu!.IsUsable && Draw(gpu, canvas => canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default)) == SKColors.Red;
+			using var image = Plain(GfxColors.Red);
+			couldBeUsed = gpu!.IsUsable && Draw(gpu, canvas => canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default)) == GfxColors.Red;
 		});
 		gpu.Should().NotBeNull(reason);
 		var expected = gpu!.Graphite;
@@ -185,27 +185,27 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	private static SdlGpuDevice Create()
 		=> SdlGpuDevice.TryCreateWithoutWindow(static () => { }, out var reason) ?? throw new InvalidOperationException(reason);
 
-	private static SKImage Plain(SKColor color)
+	private static GfxImage Plain(GfxColor color)
 	{
-		using var bitmap = new SKBitmap(_info);
+		using var bitmap = new GfxBitmap(_info);
 		bitmap.Erase(color);
-		return SKImage.FromBitmap(bitmap);
+		return GfxImage.FromBitmap(bitmap);
 	}
 
 	/// <summary>Draws into a texture and reads the pixel in the middle back.</summary>
-	private static SKColor Draw(SdlGpuDevice gpu, Action<SKCanvas> draw)
+	private static GfxColor Draw(SdlGpuDevice gpu, Action<GfxCanvas> draw)
 	{
-		using var surface = SKSurface.Create(gpu.Recorder, _info);
-		surface.Canvas.Clear(SKColors.Transparent);
+		using var surface = GfxSurface.Create(gpu.Recorder, _info);
+		surface.Canvas.Clear(GfxColors.Transparent);
 		draw(surface.Canvas);
 
-		var color = SKColors.Empty;
+		var color = GfxColors.Empty;
 		gpu.Submit(
-			() => gpu.Graphite.RequestReadPixels(surface, _info, new SKRectI(0, 0, 16, 16), result =>
+			() => gpu.Graphite.RequestReadPixels(surface, _info, new GfxRectI(0, 0, 16, 16), result =>
 			{
 				var offset = (8 * result!.GetPlaneRowBytes(0)) + (8 * 4);
 				var pixels = result.GetPlaneData(0);
-				color = new SKColor(pixels[offset + 2], pixels[offset + 1], pixels[offset], pixels[offset + 3]);
+				color = new GfxColor(pixels[offset + 2], pixels[offset + 1], pixels[offset], pixels[offset + 3]);
 			}),
 			wait: true);
 		return color;

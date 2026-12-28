@@ -31,7 +31,7 @@ project with your renderer needs `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>`.
 | `FrameDriver` | When a frame runs | Thread |
 |---|---|---|
 | `Continuous` (default) | At `TargetFrameRate` (60; 0 = as fast as possible). A late frame is never caught up - no backlog. `IsPaused` stops it. | UI thread |
-| `OnDemand` | Once per `Invalidate()` (calls coalesce), plus on load and on resize. | UI thread |
+| `OnDemand` | Once per `Invalidate()` (calls coalesce), plus on load, on resize and after the device was lost. | UI thread |
 | `Manual` | Whenever you call `BeginFrame()` / `EndFrame()`. | Any one thread at a time - yours |
 
 ## Events or a renderer class

@@ -32,22 +32,22 @@ public class SdlWindowRulesTests
 	public void an_opaque_background_stays_as_it_is()
 	{
 		//Act
-		var color = SdlWindow.OverWhite(new SKColor(10, 20, 30));
+		var color = SdlWindow.OverWhite(new GfxColor(10, 20, 30));
 
 		//Assert
-		color.Should().Be(new SKColor(10, 20, 30, 255));
+		color.Should().Be(new GfxColor(10, 20, 30, 255));
 	}
 
 	[Fact]
 	public void a_translucent_background_lies_on_white()
 	{
 		//Act
-		var transparent = SdlWindow.OverWhite(new SKColor(10, 20, 30, 0));
-		var half = SdlWindow.OverWhite(new SKColor(0, 0, 0, 128));
+		var transparent = SdlWindow.OverWhite(new GfxColor(10, 20, 30, 0));
+		var half = SdlWindow.OverWhite(new GfxColor(0, 0, 0, 128));
 
 		//Assert
-		transparent.Should().Be(SKColors.White);
-		half.Should().Be(new SKColor(127, 127, 127, 255));
+		transparent.Should().Be(GfxColors.White);
+		half.Should().Be(new GfxColor(127, 127, 127, 255));
 	}
 
 	[Theory]

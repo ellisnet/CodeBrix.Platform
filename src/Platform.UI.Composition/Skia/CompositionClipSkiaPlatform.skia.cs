@@ -10,8 +10,8 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 
 /// <summary>
 /// The Skia implementation of <see cref="ICompositionClipPlatform"/> for a clip that clips nothing (the base
-/// <see cref="CompositionClip"/>), and the base of the per-type implementations: it applies the clip to an
-/// <see cref="SKCanvas"/> as a rectangle, a rounded rectangle or a path, whichever the clip can provide first.
+/// <see cref="CompositionClip"/>), and the base of the per-type implementations: it applies the clip to a
+/// <see cref="GfxCanvas"/> as a rectangle, a rounded rectangle or a path, whichever the clip can provide first.
 /// </summary>
 /// <remarks>This is the clipping code that lived in <c>CompositionClip.skia.cs</c>, moved verbatim.</remarks>
 internal class CompositionClipSkiaPlatform : ICompositionClipPlatform
@@ -43,17 +43,17 @@ internal class CompositionClipSkiaPlatform : ICompositionClipPlatform
 		return Unsafe.As<CompositionClipSkiaPlatform>(platform);
 	}
 
-	internal virtual SKPath? GetClipPath(Visual visual) => null;
+	internal virtual GfxPath? GetClipPath(Visual visual) => null;
 	/// <summary>
 	/// Optionally overridable if the clip path can be provided as a rounded rect.
 	/// </summary>
-	private protected virtual SKRoundRect? GetClipRoundedRect(Visual visual) => null;
+	private protected virtual GfxRoundRect? GetClipRoundedRect(Visual visual) => null;
 	/// <summary>
 	/// Optionally overridable if the clip path can be provided as a rect.
 	/// </summary>
-	private protected virtual SKRect? GetClipRect(Visual visual) => null;
+	private protected virtual GfxRect? GetClipRect(Visual visual) => null;
 
-	internal void ApplyClip(Visual visual, SKCanvas canvas)
+	internal void ApplyClip(Visual visual, GfxCanvas canvas)
 	{
 		if (GetClipRect(visual) is { } clipRect)
 		{

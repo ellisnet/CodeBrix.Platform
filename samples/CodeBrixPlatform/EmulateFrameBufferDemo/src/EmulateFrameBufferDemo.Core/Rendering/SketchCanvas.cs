@@ -8,15 +8,15 @@ namespace EmulateFrameBufferDemo.Rendering;
 
 /// <summary>
 /// The drawing pane: shows a CodeBrix.Imaging.Drawing session through the
-/// framework's <see cref="SKCanvasElement"/>, which draws straight on the window.
+/// framework's <see cref="GfxCanvasElement"/>, which draws straight on the window.
 /// </summary>
-public sealed class SketchCanvas : SKCanvasElement
+public sealed class SketchCanvas : GfxCanvasElement
 {
     /// <summary>The drawing to show. Call Invalidate after changing it.</summary>
     public DrawingSession? Drawing { get; set; }
 
     /// <inheritdoc/>
-    protected override void RenderOverride(SKCanvas canvas, Size area)
+    protected override void RenderOverride(GfxCanvas canvas, Size area)
     {
         if (Drawing is not { } drawing)
             return;
@@ -25,7 +25,7 @@ public sealed class SketchCanvas : SKCanvasElement
         // bitmap of the size it is told, so tell it the size in screen pixels:
         // the strokes stay sharp on a scaled display.
         var scale = XamlRoot?.RasterizationScale ?? 1.0;
-        var info = new SKImageInfo(
+        var info = new GfxImageInfo(
             Math.Max(1, (int) Math.Round(area.Width * scale)),
             Math.Max(1, (int) Math.Round(area.Height * scale)));
 

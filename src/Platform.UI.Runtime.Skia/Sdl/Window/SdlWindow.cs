@@ -397,7 +397,7 @@ internal sealed unsafe partial class SdlWindow : NativeWindowWrapperBase, IXamlR
 	}
 
 	// Can run on any thread.
-	private SKBitmap? DecodeIcon(string iconPath)
+	private GfxBitmap? DecodeIcon(string iconPath)
 	{
 		if (!File.Exists(iconPath))
 		{
@@ -407,11 +407,11 @@ internal sealed unsafe partial class SdlWindow : NativeWindowWrapperBase, IXamlR
 
 		try
 		{
-			using var codec = SKCodec.Create(iconPath);
+			using var codec = GfxCodec.Create(iconPath);
 			if (codec is not null)
 			{
-				var bitmap = new SKBitmap(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-				if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) == SKCodecResult.Success)
+				var bitmap = new GfxBitmap(codec.Info.Width, codec.Info.Height, GfxColorType.Rgba8888, GfxAlphaType.Unpremul);
+				if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) == GfxCodecResult.Success)
 				{
 					return bitmap;
 				}
@@ -429,7 +429,7 @@ internal sealed unsafe partial class SdlWindow : NativeWindowWrapperBase, IXamlR
 		return null;
 	}
 
-	private void ApplyIcon(SKBitmap icon)
+	private void ApplyIcon(GfxBitmap icon)
 	{
 		if (IsClosed)
 		{

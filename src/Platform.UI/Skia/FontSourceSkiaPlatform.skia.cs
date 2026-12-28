@@ -13,7 +13,7 @@ using Microsoft.UI.Xaml.Documents.TextFormatting;
 using Windows.Storage;
 using Windows.Storage.Helpers;
 using Windows.UI.Text;
-using SKFontStyleWidth = CodeBrix.GraphicsCore.Skia.SKFontStyleWidth;
+using GfxFontStyleWidth = CodeBrix.GraphicsCore.Skia.GfxFontStyleWidth;
 
 namespace CodeBrix.Platform.UI.Skia;
 
@@ -30,18 +30,18 @@ namespace CodeBrix.Platform.UI.Skia;
 /// and a chart. The framework's copy uses <see cref="Instance"/> directly; the platform bootstrap registers the same
 /// instance for the TextLayout copy.
 /// </remarks>
-internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
+internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<GfxTypeface>
 {
 	/// <summary>The process-wide font source.</summary>
 	internal static FontSourceSkiaPlatform Instance { get; } = new();
 
 	private readonly record struct FontEntry(
 		string Name,
-		SKFontStyleWeight Weight,
-		SKFontStyleWidth Width,
-		SKFontStyleSlant Slant);
+		GfxFontStyleWeight Weight,
+		GfxFontStyleWidth Width,
+		GfxFontStyleSlant Slant);
 
-	private static readonly Dictionary<FontEntry, Task<SKTypeface?>> _fontCache = new();
+	private static readonly Dictionary<FontEntry, Task<GfxTypeface?>> _fontCache = new();
 	private static readonly object _fontCacheGate = new();
 
 	private FontSourceSkiaPlatform()
@@ -61,7 +61,7 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 	public IReadOnlyList<string>? FallbackFontFamilies => FeatureConfiguration.Font.FallbackFontFamilies;
 
 	/// <inheritdoc />
-	public Task<SKTypeface?> GetTypefaceAsync(string familyName, ushort weight, int stretch, int style)
+	public Task<GfxTypeface?> GetTypefaceAsync(string familyName, ushort weight, int stretch, int style)
 	{
 		var (fontWeight, fontStretch, fontStyle) = (new FontWeight(weight), (FontStretch)stretch, (FontStyle)style);
 		var key = new FontEntry(familyName, fontWeight.ToSkiaWeight(), fontStretch.ToSkiaWidth(), fontStyle.ToSkiaSlant());
@@ -77,11 +77,11 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 	}
 
 	/// <inheritdoc />
-	public SKTypeface? GetLoadedEmbeddedDefaultTypeface(ushort weight, int stretch, int style) =>
+	public GfxTypeface? GetLoadedEmbeddedDefaultTypeface(ushort weight, int stretch, int style) =>
 		GetLoadedEmbeddedDefaultTypeface(new FontWeight(weight), (FontStretch)stretch, (FontStyle)style);
 
 	//Moved verbatim from FontDetailsCache (Documents/TextFormatting/FontDetailsCache.skia.cs) at the text-engine split.
-	private static async Task<SKTypeface?> LoadTypefaceFromApplicationUriAsync(Uri uri, FontWeight weight, FontStyle style, FontStretch stretch)
+	private static async Task<GfxTypeface?> LoadTypefaceFromApplicationUriAsync(Uri uri, FontWeight weight, FontStyle style, FontStretch stretch)
 	{
 		try
 		{
@@ -110,7 +110,7 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 		try
 		{
 			using var stream = await AppDataUriEvaluator.ToStream(uri, CancellationToken.None);
-			return SKTypeface.FromStream(stream);
+			return GfxTypeface.FromStream(stream);
 		}
 		catch (Exception e)
 		{
@@ -120,7 +120,7 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 	}
 
 	//Moved verbatim from FontDetailsCache at the text-engine split.
-	private static Task<SKTypeface?> GetFontInternal(
+	private static Task<GfxTypeface?> GetFontInternal(
 		string name,
 		FontWeight weight,
 		FontStretch stretch,
@@ -147,12 +147,12 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 			// against here. The application's own default font stands in — the same thing
 			// a device carrying only the application's fonts would fall back to.
 			return GetEmbeddedDefaultTypefaceTask(weight, stretch, style)
-				?? Task.FromResult<SKTypeface?>(null);
+				?? Task.FromResult<GfxTypeface?>(null);
 		}
 		else
 		{
 			// FromFontFamilyName may return null: https://github.com/mono/SkiaSharp/issues/1058
-			return Task.FromResult<SKTypeface?>(SKTypeface.FromFamilyName(name, skWeight, skWidth, skSlant));
+			return Task.FromResult<GfxTypeface?>(GfxTypeface.FromFamilyName(name, skWeight, skWidth, skSlant));
 		}
 	}
 
@@ -165,7 +165,7 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 	/// falls through for that one measure pass; the continuation in the caller replaces
 	/// what was measured once the real typeface arrives.
 	/// </summary>
-	private static SKTypeface? GetLoadedEmbeddedDefaultTypeface(
+	private static GfxTypeface? GetLoadedEmbeddedDefaultTypeface(
 		FontWeight weight,
 		FontStretch stretch,
 		FontStyle style)
@@ -186,7 +186,7 @@ internal sealed class FontSourceSkiaPlatform : IFontSourcePlatform<SKTypeface>
 	/// — the built-in "Segoe UI" — which under font isolation is unresolvable by
 	/// definition, and never recurses for that same reason.
 	/// </summary>
-	private static Task<SKTypeface?>? GetEmbeddedDefaultTypefaceTask(
+	private static Task<GfxTypeface?>? GetEmbeddedDefaultTypefaceTask(
 		FontWeight weight,
 		FontStretch stretch,
 		FontStyle style)

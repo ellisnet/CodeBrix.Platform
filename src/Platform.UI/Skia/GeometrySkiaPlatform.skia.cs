@@ -15,7 +15,7 @@ using Windows.Graphics;
 namespace CodeBrix.Platform.UI.Skia;
 
 /// <summary>
-/// The Skia implementation of <see cref="IGeometryPlatform"/>: builds an <see cref="SKPath"/> per geometry and hands
+/// The Skia implementation of <see cref="IGeometryPlatform"/>: builds a <see cref="GfxPath"/> per geometry and hands
 /// it out in a <see cref="SkiaGeometrySource2D"/>.
 /// </summary>
 internal sealed class GeometrySkiaPlatform : IGeometryPlatform
@@ -24,17 +24,17 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 	public IGeometryPathBuilder CreatePathBuilder() => new PathBuilder();
 
 	/// <inheritdoc />
-	public IGeometrySource2D CreateGeometrySource(Geometry geometry) => new SkiaGeometrySource2D(new SKPath(GetSKPath(geometry)));
+	public IGeometrySource2D CreateGeometrySource(Geometry geometry) => new SkiaGeometrySource2D(new GfxPath(GetGfxPath(geometry)));
 
 	/// <inheritdoc />
 	public IGeometrySource2D? CreateFilledGeometrySource(Geometry geometry)
-		=> GetFilledSKPath(geometry) is { } filledPath ? new SkiaGeometrySource2D(filledPath) : null;
+		=> GetFilledGfxPath(geometry) is { } filledPath ? new SkiaGeometrySource2D(filledPath) : null;
 
 	/// <inheritdoc />
 	public IGeometrySource2D CreateEllipse(Rect renderingArea)
 	{
-		using var path = new SKPathBuilder();
-		path.AddOval(new SKRect((float)renderingArea.X, (float)renderingArea.Y, (float)renderingArea.Right, (float)renderingArea.Bottom));
+		using var path = new GfxPathBuilder();
+		path.AddOval(new GfxRect((float)renderingArea.X, (float)renderingArea.Y, (float)renderingArea.Right, (float)renderingArea.Bottom));
 		var geometry = new SkiaGeometrySource2D(path.Snapshot());
 
 		return geometry;
@@ -57,18 +57,18 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 	public Rect GetTightBounds(IGeometrySource2D geometry) => ((SkiaGeometrySource2D)geometry).TightBounds.ToRect();
 
 	/// <summary>
-	/// Returns the <see cref="SKPath"/> of <paramref name="geometry"/>. For a <see cref="StreamGeometry"/> this is the
+	/// Returns the <see cref="GfxPath"/> of <paramref name="geometry"/>. For a <see cref="StreamGeometry"/> this is the
 	/// path the geometry holds (with its fill type updated), not a copy.
 	/// </summary>
 	/// <param name="geometry">The geometry.</param>
 	/// <returns>The path.</returns>
 	/// <exception cref="NotSupportedException">The geometry is of a kind that has no Skia path.</exception>
-	internal static SKPath GetSKPath(Geometry geometry)
+	internal static GfxPath GetGfxPath(Geometry geometry)
 		=> geometry switch
 		{
-			StreamGeometry streamGeometry => GetSKPath(streamGeometry),
-			PathGeometry pathGeometry => GetSKPath(pathGeometry, false),
-			GeometryGroup geometryGroup => GetSKPath(geometryGroup),
+			StreamGeometry streamGeometry => GetGfxPath(streamGeometry),
+			PathGeometry pathGeometry => GetGfxPath(pathGeometry, false),
+			GeometryGroup geometryGroup => GetGfxPath(geometryGroup),
 			LineGeometry lineGeometry => CompositionGeometrySkiaPlatform.BuildLineGeometry(lineGeometry.StartPoint.ToVector2(), lineGeometry.EndPoint.ToVector2()),
 			RectangleGeometry rectangleGeometry => CompositionGeometrySkiaPlatform.BuildRectangleGeometry(offset: new Vector2((float)rectangleGeometry.Rect.X, (float)rectangleGeometry.Rect.Y), size: new Vector2((float)rectangleGeometry.Rect.Width, (float)rectangleGeometry.Rect.Height)),
 			EllipseGeometry ellipseGeometry => CompositionGeometrySkiaPlatform.BuildEllipseGeometry(ellipseGeometry.Center.ToVector2(), new Vector2((float)ellipseGeometry.RadiusX, (float)ellipseGeometry.RadiusY)),
@@ -81,23 +81,23 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 	/// <remarks>
 	/// Note: Try not to depend on this. See the note in <see cref="CompositionSpriteShape.FillGeometry"/>
 	/// </remarks>
-	private static SKPath? GetFilledSKPath(Geometry geometry)
-		=> geometry is PathGeometry pathGeometry ? GetSKPath(pathGeometry, true) : null;
+	private static GfxPath? GetFilledGfxPath(Geometry geometry)
+		=> geometry is PathGeometry pathGeometry ? GetGfxPath(pathGeometry, true) : null;
 
-	private static SKPath GetSKPath(StreamGeometry streamGeometry)
+	private static GfxPath GetGfxPath(StreamGeometry streamGeometry)
 	{
-		var bezierPath = (SKPath)streamGeometry.PlatformPath;
+		var bezierPath = (GfxPath)streamGeometry.PlatformPath;
 		bezierPath.FillType = streamGeometry.FillRule.ToSkiaFillType();
 		return bezierPath;
 	}
 
-	private static SKPath GetSKPath(GeometryGroup geometryGroup)
+	private static GfxPath GetGfxPath(GeometryGroup geometryGroup)
 	{
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 
 		foreach (var geometry in geometryGroup.Children)
 		{
-			var geometryPath = GetSKPath(geometry);
+			var geometryPath = GetGfxPath(geometry);
 			path.AddPath(geometryPath);
 		}
 
@@ -105,9 +105,9 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 		return path.Snapshot();
 	}
 
-	private static SKPath GetSKPath(PathGeometry pathGeometry, bool skipUnfilled)
+	private static GfxPath GetGfxPath(PathGeometry pathGeometry, bool skipUnfilled)
 	{
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 
 		foreach (PathFigure figure in pathGeometry.Figures)
 		{
@@ -142,8 +142,8 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 					path.ArcTo(
 						 (float)arcSegment.Size.Width, (float)arcSegment.Size.Height,
 						 (float)arcSegment.RotationAngle,
-						 arcSegment.IsLargeArc ? CodeBrix.GraphicsCore.Skia.SKPathArcSize.Large : CodeBrix.GraphicsCore.Skia.SKPathArcSize.Small,
-						 (arcSegment.SweepDirection == SweepDirection.Clockwise ? CodeBrix.GraphicsCore.Skia.SKPathDirection.Clockwise : CodeBrix.GraphicsCore.Skia.SKPathDirection.CounterClockwise),
+						 arcSegment.IsLargeArc ? CodeBrix.GraphicsCore.Skia.GfxPathArcSize.Large : CodeBrix.GraphicsCore.Skia.GfxPathArcSize.Small,
+						 (arcSegment.SweepDirection == SweepDirection.Clockwise ? CodeBrix.GraphicsCore.Skia.GfxPathDirection.Clockwise : CodeBrix.GraphicsCore.Skia.GfxPathDirection.CounterClockwise),
 						 (float)arcSegment.Point.X, (float)arcSegment.Point.Y);
 				}
 			}
@@ -160,13 +160,13 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 	}
 
 	/// <summary>
-	/// Records the commands of a stream geometry context into an <see cref="SKPathBuilder"/>.
+	/// Records the commands of a stream geometry context into a <see cref="GfxPathBuilder"/>.
 	/// </summary>
 	private sealed class PathBuilder : IGeometryPathBuilder
 	{
-		private readonly SKPathBuilder bezierPath = new SKPathBuilder();
+		private readonly GfxPathBuilder bezierPath = new GfxPathBuilder();
 
-		public void MoveTo(Point startPoint) => bezierPath.MoveTo(new CodeBrix.GraphicsCore.Skia.SKPoint((float)startPoint.X, (float)startPoint.Y));
+		public void MoveTo(Point startPoint) => bezierPath.MoveTo(new CodeBrix.GraphicsCore.Skia.GfxPoint((float)startPoint.X, (float)startPoint.Y));
 
 		public void LineTo(Point point) => bezierPath.LineTo((float)point.X, (float)point.Y);
 
@@ -178,7 +178,7 @@ internal sealed class GeometrySkiaPlatform : IGeometryPlatform
 
 		public void ArcTo(Rect circle, double startAngle, double sweepAngle)
 			=> bezierPath.ArcTo(
-				new CodeBrix.GraphicsCore.Skia.SKRect((float)circle.Left, (float)circle.Top, (float)circle.Right, (float)circle.Bottom),
+				new CodeBrix.GraphicsCore.Skia.GfxRect((float)circle.Left, (float)circle.Top, (float)circle.Right, (float)circle.Bottom),
 				(float)startAngle,
 				(float)sweepAngle,
 				false

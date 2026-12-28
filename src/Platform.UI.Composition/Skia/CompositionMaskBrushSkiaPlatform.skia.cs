@@ -26,7 +26,7 @@ internal class CompositionMaskBrushSkiaPlatform : CompositionBrushSkiaPlatform
 	public override bool RequiresRepaintOnEveryFrame => _owner.Source is not null && _owner.Mask is not null && (_owner.Source.RequiresRepaintOnEveryFrame || _owner.Mask.RequiresRepaintOnEveryFrame);
 
 	/// <inheritdoc />
-	internal override void Paint(SKCanvas canvas, float opacity, SKRect bounds)
+	internal override void Paint(GfxCanvas canvas, float opacity, GfxRect bounds)
 	{
 		if (_owner.Source is not { } source || _owner.Mask is not { } mask)
 		{
@@ -34,18 +34,18 @@ internal class CompositionMaskBrushSkiaPlatform : CompositionBrushSkiaPlatform
 		}
 		_spareResultPaint.Reset();
 		_spareResultPaint.IsAntialias = true;
-		_spareResultPaint.BlendMode = SKBlendMode.SrcOver;
+		_spareResultPaint.BlendMode = GfxBlendMode.SrcOver;
 		_spareResultPaint2.Reset();
 		_spareResultPaint2.IsAntialias = true;
-		_spareResultPaint2.BlendMode = SKBlendMode.DstIn;
+		_spareResultPaint2.BlendMode = GfxBlendMode.DstIn;
 		// The first SaveLayer call along with DrawColor(Transparent) basically create a clean secondary drawing surface
-		// but without having to call SKSurface.Create and having to deal with all the details like HWA.
-		canvas.SaveLayer(new SKCanvasSaveLayerRec { Paint = _spareResultPaint });
+		// but without having to call GfxSurface.Create and having to deal with all the details like HWA.
+		canvas.SaveLayer(new GfxCanvasSaveLayerRec { Paint = _spareResultPaint });
 		canvas.ClipRect(bounds, antialias: true);
-		canvas.DrawColor(SKColors.Transparent);
+		canvas.DrawColor(GfxColors.Transparent);
 		Of(source).Paint(canvas, opacity, bounds);
-		// The second SaveLayer call with SKBlendMode.DstIn creates the masking effect
-		canvas.SaveLayer(new SKCanvasSaveLayerRec { Paint = _spareResultPaint2 });
+		// The second SaveLayer call with GfxBlendMode.DstIn creates the masking effect
+		canvas.SaveLayer(new GfxCanvasSaveLayerRec { Paint = _spareResultPaint2 });
 		Of(mask).Paint(canvas, opacity, bounds);
 		canvas.Restore();
 		canvas.Restore();
@@ -54,6 +54,6 @@ internal class CompositionMaskBrushSkiaPlatform : CompositionBrushSkiaPlatform
 	/// <inheritdoc />
 	public override bool CanPaint() => (_owner.Source?.CanPaint() ?? false) || (_owner.Mask?.CanPaint() ?? false);
 
-	private static readonly SKPaint _spareResultPaint = new SKPaint();
-	private static readonly SKPaint _spareResultPaint2 = new SKPaint();
+	private static readonly GfxPaint _spareResultPaint = new GfxPaint();
+	private static readonly GfxPaint _spareResultPaint2 = new GfxPaint();
 }

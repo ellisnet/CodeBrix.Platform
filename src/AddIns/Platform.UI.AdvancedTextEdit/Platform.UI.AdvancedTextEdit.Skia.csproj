@@ -42,8 +42,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- CodeBrix.GraphicsCore supplies the geometry and drawing types on the public surface (SKCanvas in
-		     background renderers and the render pass, SKRect/SKPoint in layout geometry). Its version
+		<!-- CodeBrix.GraphicsCore supplies the geometry and drawing types on the public surface (GfxCanvas in
+		     background renderers and the render pass, GfxRect/GfxPoint in layout geometry). Its version
 		     comes from the PackageReference Update entry in src/Directory.Build.targets, so it can
 		     never disagree with the family-wide pin. -->
 		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />

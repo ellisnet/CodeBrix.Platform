@@ -3,7 +3,7 @@ using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.GraphicsCore.Skia;
 
-internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInternal>
+internal struct CodeBrixGfxRunBufferInternal : IEquatable<CodeBrixGfxRunBufferInternal>
 {
 	public unsafe void* glyphs;
 
@@ -13,7 +13,7 @@ internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInte
 
 	public unsafe void* clusters;
 
-	public unsafe readonly bool Equals(CodeBrixSKRunBufferInternal obj)
+	public unsafe readonly bool Equals(CodeBrixGfxRunBufferInternal obj)
 	{
 		if (glyphs == obj.glyphs && pos == obj.pos && utf8text == obj.utf8text)
 		{
@@ -25,7 +25,7 @@ internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInte
 
 	public override readonly bool Equals(object obj)
 	{
-		if (obj is CodeBrixSKRunBufferInternal obj2)
+		if (obj is CodeBrixGfxRunBufferInternal obj2)
 		{
 			return Equals(obj2);
 		}
@@ -33,12 +33,12 @@ internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInte
 		return false;
 	}
 
-	public static bool operator ==(CodeBrixSKRunBufferInternal left, CodeBrixSKRunBufferInternal right)
+	public static bool operator ==(CodeBrixGfxRunBufferInternal left, CodeBrixGfxRunBufferInternal right)
 	{
 		return left.Equals(right);
 	}
 
-	public static bool operator !=(CodeBrixSKRunBufferInternal left, CodeBrixSKRunBufferInternal right)
+	public static bool operator !=(CodeBrixGfxRunBufferInternal left, CodeBrixGfxRunBufferInternal right)
 	{
 		return !left.Equals(right);
 	}
@@ -53,9 +53,9 @@ internal struct CodeBrixSKRunBufferInternal : IEquatable<CodeBrixSKRunBufferInte
 		return hashCode.ToHashCode();
 	}
 
-	public unsafe Span<SKPoint> GetPositionSpan(int size)
+	public unsafe Span<GfxPoint> GetPositionSpan(int size)
 	{
-		return new Span<SKPoint>(pos, (pos != null) ? size : 0);
+		return new Span<GfxPoint>(pos, (pos != null) ? size : 0);
 	}
 
 	public unsafe Span<ushort> GetGlyphSpan(int size)

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
-	CodeBrix.Platform.UI.TerminalView.Core: the terminal control (TerminalControl) and its grid drawing on an
-	SKCanvas, the input mapping, the selection geometry and the text runs laid out through the TextLayout add-in's
+	CodeBrix.Platform.UI.TerminalView.Core: the terminal control (TerminalControl) and its grid drawing on a
+	GfxCanvas, the input mapping, the selection geometry and the text runs laid out through the TextLayout add-in's
 	Core - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7), CodeBrix.Terminal, the
 	RobotoMono font package, the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The
 	element that supplies the canvas is the platform contract Contracts/IRenderCanvasPlatform.cs; the Skia project in

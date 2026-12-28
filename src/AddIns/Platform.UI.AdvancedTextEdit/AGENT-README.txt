@@ -35,7 +35,7 @@ types were renamed: TextEditor -> AdvancedTextEdit, TextEditorOptions ->
 AdvancedTextEditOptions, AvalonEditCommands -> AdvancedTextEditCommands. WPF
 command routing became the editor's own EditorCommand/KeyBinding system, the
 completion "windows" became in-app popups, and rendering targets the Skia API
-of CodeBrix.GraphicsCore (IBackgroundRenderer draws on an SKCanvas). Do NOT
+of CodeBrix.GraphicsCore (IBackgroundRenderer draws on a GfxCanvas). Do NOT
 use upstream namespaces or write upstream signatures from memory - they differ
 in the places listed below.
 
@@ -482,24 +482,24 @@ plus Brush? BackgroundBrush on the element itself.
     Editor.TextArea.TextView.LineTransformers.Add(new TodoColorizer());
 
 IBackgroundRenderer: KnownLayer Layer { get; } and
-void Draw(TextView textView, SKCanvas canvas). KnownLayer is Background |
+void Draw(TextView textView, GfxCanvas canvas). KnownLayer is Background |
 Selection | Text | Caret (drawn in that order). The canvas is in
 device-independent pixels; use BackgroundGeometryBuilder to turn segments into
 geometry: static IEnumerable<Rect> GetRectsForSegment(TextView, ISegment,
 bool extendToFullWidthAtLineEnd = false), or an instance with
 AddSegment(TextView, ISegment) / AddRectangle(TextView, Rect), CornerRadius,
-BorderThickness, AlignToWholePixels, then IReadOnlyList<SKRect> CreateRectangles()
-or SKPath? CreatePath().
+BorderThickness, AlignToWholePixels, then IReadOnlyList<GfxRect> CreateRectangles()
+or GfxPath? CreatePath().
 
     sealed class LineMarker : IBackgroundRenderer
     {
         public int LineNumber { get; set; } = 3;
         public KnownLayer Layer => KnownLayer.Background;
-        public void Draw(TextView textView, SKCanvas canvas)
+        public void Draw(TextView textView, GfxCanvas canvas)
         {
             if (textView.Document == null || LineNumber > textView.Document.LineCount) return;
             DocumentLine line = textView.Document.GetLineByNumber(LineNumber);
-            using var paint = new SKPaint { Color = new SKColor(255, 235, 59, 90) };
+            using var paint = new GfxPaint { Color = new GfxColor(255, 235, 59, 90) };
             foreach (Rect r in BackgroundGeometryBuilder.GetRectsForSegment(textView, line, true))
                 canvas.DrawRect((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height, paint);
         }
@@ -1195,7 +1195,7 @@ QUICK REFERENCE CARD
     new DocumentHighlighter(doc, definition).HighlightLine(n).ToHtml()
     // rendering hooks (Editor.TextArea.TextView)
     tv.LineTransformers.Add(new MyColorizer());     // : DocumentColorizingTransformer
-    tv.BackgroundRenderers.Add(new MyRenderer());   // : IBackgroundRenderer (Layer, Draw(tv, SKCanvas))
+    tv.BackgroundRenderers.Add(new MyRenderer());   // : IBackgroundRenderer (Layer, Draw(tv, GfxCanvas))
     tv.ElementGenerators.Add(new MyGenerator());    // : VisualLineElementGenerator
     tv.Redraw(); tv.InvalidateLayer(KnownLayer.Background); tv.CurrentLineBackground = brush;
     // completion / insight

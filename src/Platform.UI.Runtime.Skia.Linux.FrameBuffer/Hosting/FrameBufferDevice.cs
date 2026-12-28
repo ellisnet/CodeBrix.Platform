@@ -54,7 +54,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 		/// <summary>
 		/// Pixel format information
 		/// </summary>
-		public SKColorType PixelFormat =>
+		public GfxColorType PixelFormat =>
 			_screenInfo.bits_per_pixel switch
 			{
 				// 32 bits
@@ -78,8 +78,8 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 				//		  transp.msb_right = 0
 				32 => _screenInfo.blue.offset switch
 				{
-					0 => SKColorType.Bgra8888,
-					16 => SKColorType.Rgba8888,
+					0 => GfxColorType.Bgra8888,
+					16 => GfxColorType.Rgba8888,
 					_ => throw new NotSupportedException($"Framebuffer configuration with blue offset of {_screenInfo.blue.offset} is not yet supported")
 				},
 
@@ -104,7 +104,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 				//	  transp.msb_right = 0
 
 				16 => _screenInfo.red.offset == 11
-					? SKColorType.Rgb565
+					? GfxColorType.Rgb565
 					: throw new NotSupportedException($"RGB555 is not supported by CodeBrix Platform"),
 
 				_ => throw new NotSupportedException($"{_screenInfo.bits_per_pixel} bpp framebuffer is not supported"),
@@ -264,7 +264,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 		/// Copies a picture of the screen's size into the visible part of the device's memory.
 		/// </summary>
 		/// <param name="surface">The picture</param>
-		public void Show(SKSurface surface)
+		public void Show(GfxSurface surface)
 		{
 			if (_fd <= 0)
 			{
@@ -273,7 +273,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia //Was previously: Uno.UI.Runtime.Ski
 
 			UpdateVisiblePart();
 			surface.ReadPixels(
-				new SKImageInfo((int)ScreenSize.Width, (int)ScreenSize.Height, PixelFormat, SKAlphaType.Premul),
+				new GfxImageInfo((int)ScreenSize.Width, (int)ScreenSize.Height, PixelFormat, GfxAlphaType.Premul),
 				new IntPtr(_mappedAddress + GetVisibleStart(_fixedInfo, _screenInfo)),
 				RowBytes,
 				0,

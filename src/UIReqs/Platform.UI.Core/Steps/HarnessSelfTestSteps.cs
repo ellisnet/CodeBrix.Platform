@@ -26,7 +26,7 @@ public sealed class HarnessSelfTestSteps
 	{
 		foreach (var (count, color) in new List<(int, string)> { (firstCount, first), (thenCount, then) })
 		{
-			var parsed = SKColor.Parse(color);
+			var parsed = GfxColor.Parse(color);
 			for (var i = 0; i < count; i++)
 			{
 				_mode.Add(parsed);
@@ -40,7 +40,7 @@ public sealed class HarnessSelfTestSteps
 	public void ThenTheColourIs(string expected)
 	{
 		_mode.TryGetMode(out var color, out _).Should().BeTrue();
-		ColorMatch.Describe(color).Should().Be(ColorMatch.Describe(SKColor.Parse(expected)));
+		ColorMatch.Describe(color).Should().Be(ColorMatch.Describe(GfxColor.Parse(expected)));
 	}
 
 	/// <summary>Asserts how many pixels fell into the reported colour's bucket.</summary>

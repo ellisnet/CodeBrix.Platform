@@ -15,7 +15,7 @@ namespace CodeBrix.Platform.UI.Lottie.Contracts;
 /// Resolved once, into a static field (<c>LottieVisualSourceBase.CanvasPlatform</c>), through
 /// <see cref="PlatformContract.Resolve{TContract}"/>. Platform (Skia):
 /// <c>CodeBrix.Platform.UI.Lottie.Skia.LottieCanvasSkiaPlatform</c> in CodeBrix.Platform.UI.Lottie, which supplies the
-/// framework's SKCanvasElement (CodeBrix.Platform.UI.Graphics), composited by its Skia renderer.
+/// framework's GfxCanvasElement (CodeBrix.Platform.UI.Graphics), composited by its Skia renderer.
 /// </para>
 /// </remarks>
 internal interface ILottieCanvasPlatform
@@ -23,8 +23,8 @@ internal interface ILottieCanvasPlatform
 	/// <summary>
 	/// Creates the element that shows the animation.
 	/// </summary>
-	/// <param name="render">Draws one frame: the platform's drawing canvas (on every current platform an SKCanvas,
-	/// passed as an object - see CodeBrix.Platform.UI.Graphics.SKCanvasHost) and the size of the area to draw in
+	/// <param name="render">Draws one frame: the platform's drawing canvas (on every current platform a GfxCanvas,
+	/// passed as an object - see CodeBrix.Platform.UI.Graphics.GfxCanvasHost) and the size of the area to draw in
 	/// device-independent pixels.</param>
 	/// <returns>The element, to be added to the player.</returns>
 	UIElement CreateRenderSurface(Action<object, Size> render);

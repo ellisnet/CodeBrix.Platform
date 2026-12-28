@@ -15,9 +15,9 @@ reports the geometry an editor or a renderer needs:
   - cluster-correct hit-testing, strict (-1 outside) or nearest
   - selection rectangles for a range (a list, because one logical range can
     be visually discontiguous across lines and bidi boundaries)
-  - per-glyph or combined outline SKPaths, for stroked / outlined text -
+  - per-glyph or combined outline GfxPaths, for stroked / outlined text -
     which a filled text blob cannot give you
-It draws into ANY SKCanvas: an offscreen surface, a document layer, a
+It draws into ANY GfxCanvas: an offscreen surface, a document layer, a
 bitmap, a window.
 
 This is a FACADE over the very same engine that lays out every TextBlock in
@@ -77,9 +77,9 @@ sit in the UI project.
 KEY NAMESPACES / USINGS
 =======================
     using CodeBrix.Platform.UI.TextLayout;   // everything in this package
-    using CodeBrix.GraphicsCore.Skia;        // SKCanvas, SKPaint, SKPoint,
-                                             // SKRect, SKSize, SKPath, SKFont,
-                                             // SKColor
+    using CodeBrix.GraphicsCore.Skia;        // GfxCanvas, GfxPaint, GfxPoint,
+                                             // GfxRect, GfxSize, GfxPath, GfxFont,
+                                             // GfxColor
 
 There is exactly one public namespace. Nothing under it is a XAML type, and
 no Microsoft.UI.Xaml using is needed to consume it.
@@ -165,9 +165,9 @@ line breaks come from the text.
     public TextFontStyle Style { get; }
     public TextFontStretch Stretch { get; }
     public TextDirection Direction { get; }
-    public SKColor? Color { get; init; }
+    public GfxColor? Color { get; init; }
         The color to paint THIS run's glyphs with when the layout is drawn,
-        or null to use the color of the SKPaint passed to Draw. Set with an
+        or null to use the color of the GfxPaint passed to Draw. Set with an
         object initializer. Color affects drawing only - never measurement,
         shaping or hit-testing - so mixing colored and uncolored runs is
         free.
@@ -212,28 +212,28 @@ glyph index. That distinction matters wherever shaping is not one-to-one
 (ligatures, combining marks, anything that forms a cluster).
 
     public string Text { get; }                  // every run's text, concatenated
-    public SKSize Size { get; }                  // measured size
+    public GfxSize Size { get; }                 // measured size
     public int LineCount { get; }
     public float LineHeight { get; }             // height of the first line, or
                                                  // the default font's line height
                                                  // when there is no text
     public bool IsBaseDirectionRightToLeft { get; }
 
-    public SKRect GetCaretRect(int textIndex, float caretThickness = 1f)
+    public GfxRect GetCaretRect(int textIndex, float caretThickness = 1f)
         The caret rectangle for a text index from 0 to Text.Length
         INCLUSIVE, caretThickness wide, in layout coordinates. Throws
         ArgumentOutOfRangeException outside that range. Advances leftwards
         in right-to-left text.
 
-    public SKRect GetRectForIndex(int textIndex)
+    public GfxRect GetRectForIndex(int textIndex)
         The rectangle covering the CLUSTER at a text index (0..Length
         inclusive). A combining mark shares its base character's cluster.
 
-    public int GetIndexAt(SKPoint point)
+    public int GetIndexAt(GfxPoint point)
         The text index at a point in layout coordinates, or -1 when the
         point falls outside the text.
 
-    public int GetNearestIndexAt(SKPoint point)
+    public int GetNearestIndexAt(GfxPoint point)
         The nearest text index, clamped into the text instead of -1. This
         is what a drag-selection wants: a point above, below or beside the
         text still resolves to the closest caret position.
@@ -247,13 +247,13 @@ glyph index. That distinction matters wherever shaping is not one-to-one
         the slice of Text it covers. Combine with GetLineAt to walk a layout
         line by line.
 
-    public IReadOnlyList<SKRect> GetSelectionRects(int start, int length)
+    public IReadOnlyList<GfxRect> GetSelectionRects(int start, int length)
         One rectangle per contiguous visual segment covering the range;
         empty for an empty range. A range that runs past the end is
         clamped. Never a single bounding box: a range spans lines, and
         within a line a bidi boundary splits it.
 
-    public SKPath GetOutlinePath()
+    public GfxPath GetOutlinePath()
         One path combining every glyph outline, already positioned in
         layout coordinates. THE CALLER OWNS IT - dispose it. Fill it, stroke
         it, or both (outlined text). Empty for empty text.
@@ -264,15 +264,15 @@ glyph index. That distinction matters wherever shaping is not one-to-one
         text GetOutlinePath is cheaper; use this for per-glyph effects,
         animation, or hit-testing an outline.
 
-    public void Draw(SKCanvas canvas, SKPoint origin, SKPaint paint)
+    public void Draw(GfxCanvas canvas, GfxPoint origin, GfxPaint paint)
         Paints filled glyphs via text blobs (the fast path) with the
         layout's top-left corner at origin. paint's color is used for runs
         that set no Color of their own. Throws ArgumentNullException for a
         null canvas or paint. For stroked / outlined text use
         GetOutlinePath and draw the path yourself.
 
-    public void Draw(SKCanvas canvas, SKPaint paint)
-        Draw at the canvas origin (SKPoint.Empty).
+    public void Draw(GfxCanvas canvas, GfxPaint paint)
+        Draw at the canvas origin (GfxPoint.Empty).
 
     public void Dispose()
         Currently a no-op: the layout holds no unmanaged resources of its
@@ -306,13 +306,13 @@ GlyphOutline
     public sealed class GlyphOutline : IDisposable
     {
         public ushort GlyphId { get; }   // glyph id within Font
-        public SKPath? Path { get; }     // outline at the ORIGIN, not at Origin;
+        public GfxPath? Path { get; }    // outline at the ORIGIN, not at Origin;
                                          // translate by Origin to place it.
                                          // Empty for glyphs with nothing to draw
                                          // (a space, a bitmap or color emoji)
-        public SKPoint Origin { get; }   // baseline-left, layout coordinates
+        public GfxPoint Origin { get; }  // baseline-left, layout coordinates
         public float Advance { get; }    // horizontal advance
-        public SKFont Font { get; }      // engine-owned - do NOT dispose. Can
+        public GfxFont Font { get; }     // engine-owned - do NOT dispose. Can
                                          // differ glyph to glyph after fallback
         public void Dispose();           // disposes Path
     }
@@ -342,18 +342,18 @@ COMPLETE EXAMPLES
 
     using var layout = TextLayoutEngine.Layout("Hello, world", "sans-serif", 24f);
 
-    SKRect caret = layout.GetCaretRect(3);                      // before 'l'
-    int index    = layout.GetIndexAt(new SKPoint(x, y));        // -1 outside
-    int nearest  = layout.GetNearestIndexAt(new SKPoint(x, y)); // never -1
-    IReadOnlyList<SKRect> selection = layout.GetSelectionRects(0, 5);
+    GfxRect caret = layout.GetCaretRect(3);                     // before 'l'
+    int index    = layout.GetIndexAt(new GfxPoint(x, y));       // -1 outside
+    int nearest  = layout.GetNearestIndexAt(new GfxPoint(x, y)); // never -1
+    IReadOnlyList<GfxRect> selection = layout.GetSelectionRects(0, 5);
 
-    using var textPaint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-    using var selPaint  = new SKPaint { Color = new SKColor(0x33, 0x66, 0xcc, 0x59) };
+    using var textPaint = new GfxPaint { Color = GfxColors.Black, IsAntialias = true };
+    using var selPaint  = new GfxPaint { Color = new GfxColor(0x33, 0x66, 0xcc, 0x59) };
 
     canvas.Save();
     canvas.Translate(10, 10);                       // layout origin
     foreach (var r in selection) canvas.DrawRect(r, selPaint);
-    layout.Draw(canvas, SKPoint.Empty, textPaint);
+    layout.Draw(canvas, GfxPoint.Empty, textPaint);
     canvas.DrawRect(caret, textPaint);
     canvas.Restore();
 
@@ -361,11 +361,11 @@ COMPLETE EXAMPLES
 --------------------------------------------------------
     var runs = new[]
     {
-        new TextRunDescriptor("if ", "monospace", 13f) { Color = new SKColor(0x56, 0x9C, 0xD6) },
+        new TextRunDescriptor("if ", "monospace", 13f) { Color = new GfxColor(0x56, 0x9C, 0xD6) },
         TextRunDescriptor.Create("(ready)", "monospace", 13f, bold: true),
         new TextRunDescriptor(" // launch", "monospace", 13f,
                               TextFontWeight.Normal, TextFontStyle.Italic)
-            { Color = new SKColor(0x6A, 0x99, 0x55) },
+            { Color = new GfxColor(0x6A, 0x99, 0x55) },
     };
     var options = new TextLayoutOptions
     {
@@ -376,18 +376,18 @@ COMPLETE EXAMPLES
     using var layout = TextLayoutEngine.Layout(runs, options);
 
     // layout.Text == "if (ready) // launch"; indices address that string
-    using var paint = new SKPaint { Color = SKColors.White, IsAntialias = true };
-    layout.Draw(canvas, new SKPoint(20, 20), paint);   // uncolored runs use White
+    using var paint = new GfxPaint { Color = GfxColors.White, IsAntialias = true };
+    layout.Draw(canvas, new GfxPoint(20, 20), paint);  // uncolored runs use White
 
 3. Outlined text (fill + stroke) and per-glyph work
 ---------------------------------------------------
     using var layout = TextLayoutEngine.Layout("OUTLINE", "sans-serif", 72f);
 
-    using var fill   = new SKPaint { Color = SKColors.White, IsAntialias = true };
-    using var stroke = new SKPaint
+    using var fill   = new GfxPaint { Color = GfxColors.White, IsAntialias = true };
+    using var stroke = new GfxPaint
     {
-        Color = SKColors.Black, IsAntialias = true,
-        Style = SKPaintStyle.Stroke, StrokeWidth = 3f, StrokeJoin = SKStrokeJoin.Round,
+        Color = GfxColors.Black, IsAntialias = true,
+        Style = GfxPaintStyle.Stroke, StrokeWidth = 3f, StrokeJoin = GfxStrokeJoin.Round,
     };
 
     // One combined, already-positioned path: the cheap way to outline text
@@ -424,7 +424,7 @@ COMPLETE EXAMPLES
     using var layout = TextLayoutEngine.Layout(longText, "sans-serif", 14f,
         new TextLayoutOptions { MaxWidth = 300f });
 
-    using var rule = new SKPaint { Color = SKColors.Gray, StrokeWidth = 1f };
+    using var rule = new GfxPaint { Color = GfxColors.Gray, StrokeWidth = 1f };
     for (var i = 0; i < layout.LineCount; i++)
     {
         TextLineMetrics m = layout.GetLineMetrics(i);
@@ -449,14 +449,14 @@ COMPLETE EXAMPLES
 6. Render to a PNG with no application at all
 ---------------------------------------------
     using var layout = TextLayoutEngine.Layout("Headless", "sans-serif", 48f);
-    var info = new SKImageInfo((int)Math.Ceiling(layout.Size.Width) + 20,
+    var info = new GfxImageInfo((int)Math.Ceiling(layout.Size.Width) + 20,
                                (int)Math.Ceiling(layout.Size.Height) + 20);
-    using var surface = SKSurface.Create(info);
-    surface.Canvas.Clear(SKColors.White);
-    using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-    layout.Draw(surface.Canvas, new SKPoint(10, 10), paint);
+    using var surface = GfxSurface.Create(info);
+    surface.Canvas.Clear(GfxColors.White);
+    using var paint = new GfxPaint { Color = GfxColors.Black, IsAntialias = true };
+    layout.Draw(surface.Canvas, new GfxPoint(10, 10), paint);
     using var image = surface.Snapshot();
-    using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+    using var data = image.Encode(GfxEncodedImageFormat.Png, 100);
     using var file = File.Create("headless.png");
     data.SaveTo(file);
 
@@ -510,7 +510,7 @@ PERFORMANCE TIPS
     change. An editor keeps one result per line (with MaxWidth = null) and
     re-lays out only the edited line.
   - Draw() uses text blobs - the fast path. Outlines build paths: cache the
-    SKPath from GetOutlinePath for text that is drawn repeatedly, and
+    GfxPath from GetOutlinePath for text that is drawn repeatedly, and
     prefer it over GetGlyphOutlines (one path versus one object and one
     path per glyph) unless glyphs really are handled individually.
   - Color on a run costs nothing at layout time; use it instead of
@@ -651,7 +651,7 @@ QUICK REFERENCE CARD
 
     TextRunDescriptor(text, fontFamily = null, fontSize = 12f,
                       weight = Normal, style = Normal, stretch = Normal,
-                      direction = Auto) { Color = SKColor? }
+                      direction = Auto) { Color = GfxColor? }
     TextRunDescriptor.Create(text, fontFamily, fontSize, bold, italic)
 
     TextLayoutOptions { float? MaxWidth; int MaxLines; TextAlign Alignment;
@@ -659,18 +659,18 @@ QUICK REFERENCE CARD
 
     TextLayoutResult (using var ...)
       Text, Size, LineCount, LineHeight, IsBaseDirectionRightToLeft
-      GetCaretRect(int, float = 1f) -> SKRect        0..Length inclusive
-      GetRectForIndex(int) -> SKRect                 cluster rect
-      GetIndexAt(SKPoint) -> int                     -1 outside
-      GetNearestIndexAt(SKPoint) -> int              clamped
+      GetCaretRect(int, float = 1f) -> GfxRect       0..Length inclusive
+      GetRectForIndex(int) -> GfxRect                cluster rect
+      GetIndexAt(GfxPoint) -> int                    -1 outside
+      GetNearestIndexAt(GfxPoint) -> int             clamped
       GetLineAt(int) -> TextLineInfo                 (Start, Length, LineIndex,
                                                       IsFirstLine, IsLastLine)
       GetLineMetrics(int line) -> TextLineMetrics    (Start, Length, Top,
                                                       Height, BaselineOffset)
-      GetSelectionRects(int start, int length) -> IReadOnlyList<SKRect>
-      GetOutlinePath() -> SKPath                     caller disposes
+      GetSelectionRects(int start, int length) -> IReadOnlyList<GfxRect>
+      GetOutlinePath() -> GfxPath                    caller disposes
       GetGlyphOutlines() -> IReadOnlyList<GlyphOutline>   caller disposes each
-      Draw(SKCanvas, SKPoint origin, SKPaint) / Draw(SKCanvas, SKPaint)
+      Draw(GfxCanvas, GfxPoint origin, GfxPaint) / Draw(GfxCanvas, GfxPaint)
 
     GlyphOutline { GlyphId, Path (at origin), Origin, Advance, Font (not yours) }
 

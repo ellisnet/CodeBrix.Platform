@@ -27,13 +27,13 @@ namespace CodeBrix.Platform.UI.WebGpu.Internal;
 /// </remarks>
 internal sealed class WebGpuFrameSurface
 {
-	private static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+	private static readonly GfxSamplingOptions Sampling = new(GfxFilterMode.Linear, GfxMipmapMode.None);
 
 	private readonly object _frameGate = new();
 	private readonly Action _requestRepaint;
-	private readonly Action<SKCanvas, SKSize>? _overlay;
+	private readonly Action<GfxCanvas, GfxSize>? _overlay;
 
-	private SKImage? _frame;
+	private GfxImage? _frame;
 	private IWebGpuDirectFrameSource? _direct;
 	private volatile bool _isResizing;
 	private long _framesPresented;
@@ -41,7 +41,7 @@ internal sealed class WebGpuFrameSurface
 	/// <summary>Creates the surface.</summary>
 	/// <param name="requestRepaint">Asks the head for a repaint; callable from any thread (the view marshals it).</param>
 	/// <param name="overlay">Draws the overlay over the frame on the paint thread, or null.</param>
-	internal WebGpuFrameSurface(Action requestRepaint, Action<SKCanvas, SKSize>? overlay)
+	internal WebGpuFrameSurface(Action requestRepaint, Action<GfxCanvas, GfxSize>? overlay)
 	{
 		_requestRepaint = requestRepaint ?? throw new ArgumentNullException(nameof(requestRepaint));
 		_overlay = overlay;
@@ -77,9 +77,9 @@ internal sealed class WebGpuFrameSurface
 	/// here (the previous picture is disposed).
 	/// </summary>
 	/// <param name="frame">The picture to show from now on.</param>
-	internal void Present(SKImage frame)
+	internal void Present(GfxImage frame)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -104,7 +104,7 @@ internal sealed class WebGpuFrameSurface
 	/// <param name="source">The direct path's frame source.</param>
 	internal void PresentDirect(IWebGpuDirectFrameSource source)
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -127,7 +127,7 @@ internal sealed class WebGpuFrameSurface
 	/// </summary>
 	internal void ClearFrame()
 	{
-		SKImage? previous;
+		GfxImage? previous;
 		lock (_frameGate)
 		{
 			previous = _frame;
@@ -144,7 +144,7 @@ internal sealed class WebGpuFrameSurface
 	/// from any thread: taken under the gate the present path uses.
 	/// </summary>
 	/// <returns>The copy, or null.</returns>
-	internal SKImage? CaptureFrame()
+	internal GfxImage? CaptureFrame()
 	{
 		lock (_frameGate)
 		{
@@ -158,8 +158,8 @@ internal sealed class WebGpuFrameSurface
 				return null;
 			}
 
-			var info = new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
-			var copy = new SKBitmap(info);
+			var info = new GfxImageInfo(frame.Width, frame.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+			var copy = new GfxBitmap(info);
 			if (!frame.ReadPixels(info, copy.GetPixels(), copy.RowBytes, 0, 0))
 			{
 				copy.Dispose();
@@ -167,7 +167,7 @@ internal sealed class WebGpuFrameSurface
 			}
 
 			copy.SetImmutable();
-			return SKImage.FromBitmap(copy);
+			return GfxImage.FromBitmap(copy);
 		}
 	}
 
@@ -177,14 +177,14 @@ internal sealed class WebGpuFrameSurface
 	/// </summary>
 	/// <param name="canvas">The canvas, clipped to the area and scaled to the rasterization scale by the head.</param>
 	/// <param name="area">The area in effective pixels.</param>
-	internal void Paint(SKCanvas canvas, Size area)
+	internal void Paint(GfxCanvas canvas, Size area)
 	{
 		var width = (float)area.Width;
 		var height = (float)area.Height;
 		var save = canvas.Save();
 		try
 		{
-			canvas.ClipRect(new SKRect(0, 0, width, height));
+			canvas.ClipRect(new GfxRect(0, 0, width, height));
 
 			lock (_frameGate)
 			{
@@ -201,7 +201,7 @@ internal sealed class WebGpuFrameSurface
 				}
 			}
 
-			_overlay?.Invoke(canvas, new SKSize(width, height));
+			_overlay?.Invoke(canvas, new GfxSize(width, height));
 		}
 		finally
 		{
@@ -220,14 +220,14 @@ internal sealed class WebGpuFrameSurface
 	/// <param name="area">The area available.</param>
 	/// <param name="stretch">How to fit.</param>
 	/// <returns>The destination rectangle.</returns>
-	internal static SKRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
+	internal static GfxRect ComputeDestinationRect(int frameWidth, int frameHeight, Size area, Stretch stretch)
 	{
 		var areaWidth = (float)area.Width;
 		var areaHeight = (float)area.Height;
 
 		if (frameWidth <= 0 || frameHeight <= 0)
 		{
-			return new SKRect(0, 0, areaWidth, areaHeight);
+			return new GfxRect(0, 0, areaWidth, areaHeight);
 		}
 
 		var scaleX = areaWidth / frameWidth;
@@ -243,7 +243,7 @@ internal sealed class WebGpuFrameSurface
 
 		var left = (areaWidth - width) / 2;
 		var top = (areaHeight - height) / 2;
-		return new SKRect(left, top, left + width, top + height);
+		return new GfxRect(left, top, left + width, top + height);
 
 		(float, float) Scaled(float scale) => (frameWidth * scale, frameHeight * scale);
 	}

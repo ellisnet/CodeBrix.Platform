@@ -51,7 +51,7 @@ internal sealed unsafe class WpeWebView
 	private bool _suppressNextNavigationCompleted;
 
 	// Raised on the WPE thread.
-	public event Action<SKImage>? FrameArrived;
+	public event Action<GfxImage>? FrameArrived;
 
 	// Raised on the WPE thread when the engine asks whether a navigation may go ahead, BEFORE it
 	// commits to it. The arguments are the URI being asked about and the engine's decision, which
@@ -206,9 +206,9 @@ internal sealed unsafe class WpeWebView
 
 					if (data != IntPtr.Zero && width > 0 && height > 0)
 					{
-						var alphaType = format == LibWaylandServer.WlShmFormatXrgb8888 ? SKAlphaType.Opaque : SKAlphaType.Premul;
-						var info = new SKImageInfo(width, height, SKColorType.Bgra8888, alphaType);
-						var image = SKImage.FromPixelCopy(info, data, stride);
+						var alphaType = format == LibWaylandServer.WlShmFormatXrgb8888 ? GfxAlphaType.Opaque : GfxAlphaType.Premul;
+						var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, alphaType);
+						var image = GfxImage.FromPixelCopy(info, data, stride);
 						if (image is not null)
 						{
 							self.FrameArrived?.Invoke(image);
@@ -604,7 +604,7 @@ internal sealed unsafe class WpeWebView
 	/// Sets the colour the engine paints behind the page - every pixel of a frame the document does not paint
 	/// itself. Opaque only: the frames come back as XRGB, so a transparent background would read as black.
 	/// </summary>
-	public void SetBackgroundColor(SKColor color) => WpeThread.Post(() =>
+	public void SetBackgroundColor(GfxColor color) => WpeThread.Post(() =>
 	{
 		if (_webView == IntPtr.Zero)
 		{

@@ -15,18 +15,18 @@ namespace WebGpuDemo.Rendering;
 public sealed class HudOverlay : IDisposable
 {
     /// <summary>The panel's fill (opaque, so the tests can find it).</summary>
-    public static readonly SKColor PanelColor = new(16, 20, 28);
+    public static readonly GfxColor PanelColor = new(16, 20, 28);
 
     /// <summary>The panel's edge colour.</summary>
-    public static readonly SKColor EdgeColor = new(255, 200, 87);
+    public static readonly GfxColor EdgeColor = new(255, 200, 87);
 
     /// <summary>The panel's place and size in the view, in effective pixels.</summary>
-    public static readonly SKRect PanelBounds = new(12, 12, 332, 76);
+    public static readonly GfxRect PanelBounds = new(12, 12, 332, 76);
 
-    private readonly SKPaint _fill = new() { Color = PanelColor, IsAntialias = true };
-    private readonly SKPaint _edge = new() { Color = EdgeColor, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
-    private readonly SKPaint _ink = new() { Color = SKColors.White, IsAntialias = true };
-    private readonly SKFont _font = new(SKTypeface.Default, 16);
+    private readonly GfxPaint _fill = new() { Color = PanelColor, IsAntialias = true };
+    private readonly GfxPaint _edge = new() { Color = EdgeColor, IsAntialias = true, Style = GfxPaintStyle.Stroke, StrokeWidth = 2 };
+    private readonly GfxPaint _ink = new() { Color = GfxColors.White, IsAntialias = true };
+    private readonly GfxFont _font = new(GfxTypeface.Default, 16);
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private long _windowStart;
     private int _framesInWindow;
@@ -82,12 +82,12 @@ public sealed class HudOverlay : IDisposable
 
     /// <summary>Draws the panel (the head's paint: Skia only).</summary>
     /// <param name="canvas">The overlay canvas.</param>
-    public void Draw(SKCanvas canvas)
+    public void Draw(GfxCanvas canvas)
     {
         canvas.DrawRoundRect(PanelBounds, 8, 8, _fill);
         canvas.DrawRoundRect(PanelBounds, 8, 8, _edge);
-        canvas.DrawText(_line1, PanelBounds.Left + 14, PanelBounds.Top + 26, SKTextAlign.Left, _font, _ink);
-        canvas.DrawText(_line2, PanelBounds.Left + 14, PanelBounds.Top + 50, SKTextAlign.Left, _font, _ink);
+        canvas.DrawText(_line1, PanelBounds.Left + 14, PanelBounds.Top + 26, GfxTextAlign.Left, _font, _ink);
+        canvas.DrawText(_line2, PanelBounds.Left + 14, PanelBounds.Top + 50, GfxTextAlign.Left, _font, _ink);
     }
 
     /// <summary>Releases the paints.</summary>

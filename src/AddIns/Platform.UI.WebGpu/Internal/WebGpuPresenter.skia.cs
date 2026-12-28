@@ -93,6 +93,12 @@ internal abstract class WebGpuPresenter : IDisposable
 	/// <summary>True when <see cref="FailureReason"/> is the head's device going away or being replaced, not a fault of the path.</summary>
 	internal virtual bool HeadDeviceGone => false;
 
+	/// <summary>
+	/// True when the device the frames run on is gone - lost, or given up by the head - and only a new frame, on another
+	/// device, can bring a picture. Any thread.
+	/// </summary>
+	internal bool DeviceGone => Device.IsLost || HeadDeviceGone;
+
 	/// <summary>Releases the targets, then the device.</summary>
 	public abstract void Dispose();
 }

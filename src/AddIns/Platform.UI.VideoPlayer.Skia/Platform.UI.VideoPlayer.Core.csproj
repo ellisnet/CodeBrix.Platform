@@ -7,7 +7,7 @@
 	The VideoPlayer element itself is in the Skia project in this folder (Platform.UI.VideoPlayer.Skia.csproj, assembly
 	CodeBrix.Platform.UI.VideoPlayer.Skia), next to CodeBrix.VideoPlayback decoding and presentation: its public API is
 	made of CodeBrix.VideoPlayback types (CaptionTrack, Chapter, VideoRenderPath, IVideoFrameEffect, IVideoLayer...)
-	and Skia types (CapturePresentedFrame() : SKImage). That
+	and Skia types (CapturePresentedFrame() : GfxImage). That
 	project carries the package, with this assembly inside it.
 	-->
 	<PropertyGroup>

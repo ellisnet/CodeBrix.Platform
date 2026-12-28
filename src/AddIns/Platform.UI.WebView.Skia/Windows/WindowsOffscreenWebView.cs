@@ -181,7 +181,7 @@ internal sealed class WindowsOffscreenWebView : ICleanableNativeWebView, ISuppor
                 if (bounds == _controller.Bounds)
                 {
                     stream.Position = 0;
-                    var frame = SKImage.FromEncodedData(stream) ?? throw new InvalidOperationException("Edge returned an invalid preview image.");
+                    var frame = GfxImage.FromEncodedData(stream) ?? throw new InvalidOperationException("Edge returned an invalid preview image.");
                     _element.PresentFrame(frame);
                 }
             }

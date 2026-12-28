@@ -16,15 +16,15 @@ namespace Microsoft.UI.Xaml.Documents;
 
 internal readonly struct ParsedText : IParsedText
 {
-	private static readonly SKPaint _spareDrawPaint = new();
+	private static readonly GfxPaint _spareDrawPaint = new();
 	// This is safe as a static field.
 	// 1) It's only accessed from UI thread.
-	// 2) Once we call SKTextBlobBuilder.Build(), the instance is reset to its initial state.
+	// 2) Once we call GfxTextBlobBuilder.Build(), the instance is reset to its initial state.
 	// See https://api.skia.org/classSkTextBlobBuilder.html#abf5e20208fd5656981191a3778ee5fef:
 	// > Resets SkTextBlobBuilder to its initial empty state, allowing it to be reused to build a new set of runs.
 	// The reset to the initial state happens here:
 	// https://github.com/google/skia/blob/d29cc3fe182f6e8a8539004a6a4ee8251677a6fd/src/core/SkTextBlob.cpp#L652-L656
-	private static readonly SKTextBlobBuilder _textBlobBuilder = new();
+	private static readonly GfxTextBlobBuilder _textBlobBuilder = new();
 
 	public static readonly object InitialSelection = new SelectionDetails(0, 0, 0, 0);
 	public static readonly ParsedText Empty = new([], [], Size.Empty, TextAlignment.Left, TextWrapping.NoWrap, 20, FlowDirection.LeftToRight);
@@ -348,7 +348,7 @@ internal readonly struct ParsedText : IParsedText
 			// empty, so caret is at the beginning
 			if (caret is not null)
 			{
-				var caretRect = new SKRect(0, 0, caret.Value.thickness, _defaultLineHeight);
+				var caretRect = new GfxRect(0, 0, caret.Value.thickness, _defaultLineHeight);
 				CompositionBrushSkiaPlatform.Of(caret.Value.brush).Paint(session.Canvas, session.Opacity, caretRect);
 			}
 
@@ -400,7 +400,7 @@ internal readonly struct ParsedText : IParsedText
 				if (inline.Foreground is SolidColorBrush scb)
 				{
 					var scbColor = scb.Color;
-					paint.Color = new SKColor(
+					paint.Color = new GfxColor(
 						red: scbColor.R,
 						green: scbColor.G,
 						blue: scbColor.B,
@@ -409,7 +409,7 @@ internal readonly struct ParsedText : IParsedText
 				else if (inline.Foreground is GradientBrush gb)
 				{
 					var gbColor = gb.FallbackColorWithOpacity;
-					paint.Color = new SKColor(
+					paint.Color = new GfxColor(
 						red: gbColor.R,
 						green: gbColor.G,
 						blue: gbColor.B,
@@ -418,7 +418,7 @@ internal readonly struct ParsedText : IParsedText
 				else if (inline.Foreground is XamlCompositionBrushBase xcbb)
 				{
 					var gbColor = xcbb.FallbackColorWithOpacity;
-					paint.Color = new SKColor(
+					paint.Color = new GfxColor(
 						red: gbColor.R,
 						green: gbColor.G,
 						blue: gbColor.B,
@@ -428,7 +428,7 @@ internal readonly struct ParsedText : IParsedText
 				// TODO: Consider using a stackalloc for small values of GlyphsLength.
 				// Note that using a stackalloc will require refactoring this code to a separate method to avoid having a stackalloc in a loop.
 				var glyphs = ArrayPool<ushort>.Shared.Rent(segmentSpan.GlyphsLength);
-				var positions = ArrayPool<SKPoint>.Shared.Rent(segmentSpan.GlyphsLength);
+				var positions = ArrayPool<GfxPoint>.Shared.Rent(segmentSpan.GlyphsLength);
 
 				// The pool can rent us arrays of size larger than the requested size.
 				// So, we pass these spans around to make sure nothing tries to read beyond the correct size.
@@ -447,7 +447,7 @@ internal readonly struct ParsedText : IParsedText
 						}
 
 						glyphsSpan[i] = glyphInfo.GlyphId;
-						positionsSpan[i] = new SKPoint(x + glyphInfo.OffsetX - segmentSpan.CharacterSpacing, glyphInfo.OffsetY);
+						positionsSpan[i] = new GfxPoint(x + glyphInfo.OffsetX - segmentSpan.CharacterSpacing, glyphInfo.OffsetY);
 						x += glyphInfo.AdvanceX;
 					}
 				}
@@ -476,7 +476,7 @@ internal readonly struct ParsedText : IParsedText
 							}
 
 							glyphsSpan[j] = glyphInfo.GlyphId;
-							positionsSpan[j] = new SKPoint(x + glyphInfo.OffsetX, glyphInfo.OffsetY);
+							positionsSpan[j] = new GfxPoint(x + glyphInfo.OffsetX, glyphInfo.OffsetY);
 							x += glyphInfo.AdvanceX;
 						}
 					}
@@ -507,7 +507,7 @@ internal readonly struct ParsedText : IParsedText
 
 				if ((decorations & allDecorations) != 0)
 				{
-					var metrics = fontInfo.SKFontMetrics;
+					var metrics = fontInfo.GfxFontMetrics;
 					float width = s == line.RenderOrderedSegmentSpans.Count - 1 ? segmentSpan.WidthWithoutTrailingSpaces : segmentSpan.Width;
 
 					// We don't need to see where selection starts and ends in this case, as the decoration color doesn't
@@ -523,7 +523,7 @@ internal readonly struct ParsedText : IParsedText
 					if ((decorations & TextDecorations.Strikethrough) != 0)
 					{
 						// TODO: what should default thickness/position be if metrics does not contain it?
-						float yPos = y + baselineOffsetY + (metrics.StrikeoutPosition ?? fontInfo.SKFontSize / -2);
+						float yPos = y + baselineOffsetY + (metrics.StrikeoutPosition ?? fontInfo.GfxFontSize / -2);
 						DrawDecoration(canvas, xBeforeGlyphOffsets, yPos, width, metrics.StrikeoutThickness ?? 1, paint);
 					}
 				}
@@ -537,12 +537,12 @@ internal readonly struct ParsedText : IParsedText
 				x += justifySpaceOffset * segmentSpan.TrailingSpaces;
 				characterCountSoFar += segmentSpan.FullGlyphsLength + (SpanEndsInNewLine(segmentSpan) ? segment.LineBreakLength : 0);
 
-				ArrayPool<SKPoint>.Shared.Return(positions);
+				ArrayPool<GfxPoint>.Shared.Return(positions);
 				ArrayPool<ushort>.Shared.Return(glyphs);
 			}
 		}
 
-		static void DrawDecoration(SKCanvas canvas, float x, float y, float width, float thickness, SKPaint paint)
+		static void DrawDecoration(GfxCanvas canvas, float x, float y, float width, float thickness, GfxPaint paint)
 		{
 			paint.StrokeWidth = thickness;
 			paint.IsStroke = true;
@@ -737,8 +737,8 @@ internal readonly struct ParsedText : IParsedText
 	#endregion
 
 	private void HandleSelection(SelectionDetails selection, int lineIndex,
-		int characterCountSoFar, Span<SKPoint> positions, float x, float justifySpaceOffset,
-		RenderSegmentSpan segmentSpan, Segment segment, FontDetails fontInfo, float y, RenderLine line, SKCanvas canvas,
+		int characterCountSoFar, Span<GfxPoint> positions, float x, float justifySpaceOffset,
+		RenderSegmentSpan segmentSpan, Segment segment, FontDetails fontInfo, float y, RenderLine line, GfxCanvas canvas,
 		CompositionBrush brush, float opacity)
 	{
 		if (selection is { } bg && bg.StartLine <= lineIndex && lineIndex <= bg.EndLine)
@@ -785,22 +785,22 @@ internal readonly struct ParsedText : IParsedText
 				var newLineIncludedInSelection = SpanEndsInNewLine(segmentSpan) && bg.EndIndex - spanStartingIndex > positions.Length;
 				if (selectionNotEmpty && newLineIncludedInSelection)
 				{
-					// fontInfo.SKFontSize / 3 is a heuristic width of a selected \r, which normally doesn't have a width
-					right += (segment.LineBreakAfter ? fontInfo.SKFontSize / 3 : 0);
+					// fontInfo.GfxFontSize / 3 is a heuristic width of a selected \r, which normally doesn't have a width
+					right += (segment.LineBreakAfter ? fontInfo.GfxFontSize / 3 : 0);
 				}
 			}
 
 			if (Math.Abs(left - right) > 0.01)
 			{
-				var rect = new SKRect(left, y - line.Height, right, y);
+				var rect = new GfxRect(left, y - line.Height, right, y);
 				CompositionBrushSkiaPlatform.Of(brush).Paint(canvas, opacity, rect);
 			}
 		}
 	}
 
 	private void RenderText(SelectionDetails? selection, int lineIndex, int characterCountSoFar,
-		RenderSegmentSpan segmentSpan, FontDetails fontInfo, Span<SKPoint> positions, Span<ushort> glyphs,
-		SKCanvas canvas, float y, SKPaint paint)
+		RenderSegmentSpan segmentSpan, FontDetails fontInfo, Span<GfxPoint> positions, Span<ushort> glyphs,
+		GfxCanvas canvas, float y, GfxPaint paint)
 	{
 		if (selection is not { } bg || bg.StartLine > lineIndex || lineIndex > bg.EndLine)
 		{
@@ -867,7 +867,7 @@ internal readonly struct ParsedText : IParsedText
 			if (endOfSelection - startOfSelection > 0) // selection
 			{
 				var color = paint.Color;
-				paint.Color = new SKColor(255, 255, 255, 255); // selection is always white
+				paint.Color = new GfxColor(255, 255, 255, 255); // selection is always white
 				DrawText(
 					fontInfo,
 					positions.Slice(startOfSelection, endOfSelection - startOfSelection),
@@ -890,10 +890,10 @@ internal readonly struct ParsedText : IParsedText
 			}
 		}
 
-		static void DrawText(FontDetails fontInfo, Span<SKPoint> positions, Span<ushort> glyphs,
-			SKCanvas canvas, float y, SKPaint paint)
+		static void DrawText(FontDetails fontInfo, Span<GfxPoint> positions, Span<ushort> glyphs,
+			GfxCanvas canvas, float y, GfxPaint paint)
 		{
-			_textBlobBuilder.AddPositionedRun(glyphs, fontInfo.SKFont, positions);
+			_textBlobBuilder.AddPositionedRun(glyphs, fontInfo.GfxFont, positions);
 			// Roughly equivalent to:
 			//   using var textBlob = _textBlobBuilder.Build();
 			//   canvas.DrawText(textBlob, 0f, y, paint);
@@ -903,9 +903,9 @@ internal readonly struct ParsedText : IParsedText
 		}
 	}
 
-	private void HandleCaret(int caretIndex, float caretThickness, SKCanvas canvas,
+	private void HandleCaret(int caretIndex, float caretThickness, GfxCanvas canvas,
 		CompositionBrush caretBrush, float opacity, int characterCountSoFar, RenderSegmentSpan segmentSpan,
-		Span<SKPoint> positions, float x, float justifySpaceOffset, float y, RenderLine line)
+		Span<GfxPoint> positions, float x, float justifySpaceOffset, float y, RenderLine line)
 	{
 		var spanStartingIndex = characterCountSoFar;
 		{
@@ -948,7 +948,7 @@ internal readonly struct ParsedText : IParsedText
 			}
 			if (caretLocation != float.MinValue)
 			{
-				var caretRect = new SKRect(caretLocation, y - line.Height, caretLocation + caretThickness, y);
+				var caretRect = new GfxRect(caretLocation, y - line.Height, caretLocation + caretThickness, y);
 				CompositionBrushSkiaPlatform.Of(caretBrush).Paint(canvas, opacity, caretRect);
 			}
 		}

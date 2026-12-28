@@ -10,8 +10,8 @@ namespace Microsoft.UI.Composition;
 
 internal sealed class GifFrameProvider : IFrameProvider
 {
-	private readonly SKImage[] _images;
-	private readonly SKCodecFrameInfo[]? _frameInfos;
+	private readonly GfxImage[] _images;
+	private readonly GfxCodecFrameInfo[]? _frameInfos;
 	private readonly Timer? _timer;
 	private readonly Stopwatch? _stopwatch;
 	private readonly long _totalDuration;
@@ -26,7 +26,7 @@ internal sealed class GifFrameProvider : IFrameProvider
 	// So, if ImageFrameProvider holds onto onFrameChanged, the PlatformCompositionSurface is never GC'ed.
 	// That's why we make it a WeakReference.
 	// Note that PlatformCompositionSurface keeps an unused private field storing onFrameChanged so that it's not GC'ed early.
-	internal GifFrameProvider(SKImage[] images, SKCodecFrameInfo[] frameInfos, long totalDuration, Action onFrameChanged)
+	internal GifFrameProvider(GfxImage[] images, GfxCodecFrameInfo[] frameInfos, long totalDuration, Action onFrameChanged)
 	{
 		_images = images;
 		_frameInfos = frameInfos;
@@ -46,7 +46,7 @@ internal sealed class GifFrameProvider : IFrameProvider
 		_timer = new Timer(OnTimerCallback, null, dueTime: _frameInfos![0].Duration, period: Timeout.Infinite);
 	}
 
-	public SKImage? CurrentImage => _images[_currentFrame];
+	public GfxImage? CurrentImage => _images[_currentFrame];
 
 	private int GetCurrentFrameIndex()
 	{

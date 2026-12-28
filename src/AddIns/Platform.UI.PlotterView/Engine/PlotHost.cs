@@ -13,7 +13,7 @@ namespace CodeBrix.Platform.UI.PlotterView.Engine;
 
 /// <summary>
 /// The chart ENGINE (WPE1 C7): hosts a CodeBrix.Plotter <see cref="PlotModel"/> for a view - attaches the model, renders
-/// it (and the tracker box and zoom rectangle) onto an <see cref="SKCanvas"/> through the Plotter's
+/// it (and the tracker box and zoom rectangle) onto a <see cref="GfxCanvas"/> through the Plotter's
 /// <see cref="SkiaRenderContext"/>, resolves the chart typefaces from the application's own fonts (the platform's font
 /// source; <see cref="PlotFontFamily"/> is the font family parameter), keeps the tracker/zoom/cursor state, and turns
 /// input (mouse, touch through <see cref="TouchGestureTracker"/>, click counting through <see cref="ClickCounter"/>,
@@ -269,7 +269,7 @@ internal sealed class PlotHost
 	/// <summary>Paints the model, the zoom rectangle and the tracker.</summary>
 	/// <param name="canvas">The canvas, scaled so one unit is one DIP (and already cleared by the host).</param>
 	/// <param name="size">The paintable size in DIPs.</param>
-	internal void Paint(SKCanvas canvas, SKSize size)
+	internal void Paint(GfxCanvas canvas, GfxSize size)
 	{
 		bool update;
 		bool updateData;
@@ -307,7 +307,7 @@ internal sealed class PlotHost
 
 			if (model.Background.IsVisible())
 			{
-				canvas.Clear(ToSKColor(model.Background));
+				canvas.Clear(ToGfxColor(model.Background));
 			}
 
 			plotModel.Render(context, clientRect);
@@ -538,6 +538,6 @@ internal sealed class PlotHost
 			PlotterVerticalAlignment.Top);
 	}
 
-	private static SKColor ToSKColor(PlotterColor color) =>
-		new SKColor(color.R, color.G, color.B, color.A);
+	private static GfxColor ToGfxColor(PlotterColor color) =>
+		new GfxColor(color.R, color.G, color.B, color.A);
 }

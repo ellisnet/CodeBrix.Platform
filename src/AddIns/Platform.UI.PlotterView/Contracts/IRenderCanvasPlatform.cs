@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.PlotterView.Contracts;
 /// Resolved once, into a static field (<c>Internal.RenderCanvasSupply</c>), through
 /// <see cref="PlatformContract.Resolve{TContract}"/>. Platform (Skia):
 /// <c>CodeBrix.Platform.UI.PlotterView.Skia.RenderCanvasSkiaPlatform</c> in CodeBrix.Platform.UI.PlotterView, which supplies the add-in's software RenderCanvas (a pinned
-/// staging buffer drawn through an SKSurface and presented through a WriteableBitmap).
+/// staging buffer drawn through a GfxSurface and presented through a WriteableBitmap).
 /// </para>
 /// </remarks>
 internal interface IRenderCanvasPlatform
@@ -32,7 +32,7 @@ internal interface IRenderCanvasPlatform
 	/// Adds a paint handler to an element <see cref="CreateRenderCanvas"/> created.
 	/// </summary>
 	/// <param name="renderCanvas">The element.</param>
-	/// <param name="paint">Draws the content: the platform's drawing canvas (on every current platform an SKCanvas,
+	/// <param name="paint">Draws the content: the platform's drawing canvas (on every current platform a GfxCanvas,
 	/// passed as an object), already scaled so that one canvas unit is one device-independent pixel, and the paintable
 	/// size in device-independent pixels.</param>
 	void AddPaintHandler(FrameworkElement renderCanvas, Action<object, Size> paint);

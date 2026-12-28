@@ -63,7 +63,7 @@
 		     the CodeBrix.Platform family, so this reference is versioned here (not family-locked); bump deliberately.
 		     The control needs SkiaRenderContext.TypefaceResolver, through which it routes ALL chart text
 		     to the application's own fonts (the family's no-system-font-fallback rule). -->
-		<PackageReference Include="CodeBrix.Plotter.GraphicsCore.MitLicenseForever" Version="1.0.355.1300" />
+		<PackageReference Include="CodeBrix.Plotter.GraphicsCore.MitLicenseForever" Version="1.0.361.447" />
 	</ItemGroup>
 
 	<ItemGroup>

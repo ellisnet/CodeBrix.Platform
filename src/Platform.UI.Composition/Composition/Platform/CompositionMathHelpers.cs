@@ -16,7 +16,7 @@ internal static class CompositionMathHelpers
 
 	/// <summary>
 	/// Returns the 2D affine part of <paramref name="m"/> (the same conversion as the public
-	/// <c>SkiaExtensions.ToMatrix3x2</c>, which is Skia-only). Called with static syntax on purpose, so it never
+	/// <c>GfxSkiaExtensions.ToMatrix3x2</c>, which is Skia-only). Called with static syntax on purpose, so it never
 	/// competes with that extension method.
 	/// </summary>
 	/// <param name="m">The 3D matrix.</param>

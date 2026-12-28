@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Support;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
+using CodeBrix.Platform.UI.TestHeads;
 using CodeBrix.Platform.UI.WebGpu;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -260,6 +261,22 @@ public sealed class WebGpuSteps
 		reached.Should().BeTrue("\"{0}\" must have had {1} devices; the scenario recorded [{2}]",
 			name, count, string.Join(", ", EventRecorder.Recorded));
 		EventRecorder.Count(name, "DeviceReady").Should().Be(count);
+	}
+
+	/// <summary>
+	/// Makes the view lose its device between two frames (from the UI thread), after remembering its frame count: by a
+	/// fault, as a driver loses one, or because other code destroyed it.
+	/// </summary>
+	/// <param name="name">The Gherkin name of the view.</param>
+	/// <param name="kind">Fault or Destroyed.</param>
+	/// <returns>A task that completes once the UI thread is idle again.</returns>
+	[When("the device of {string} is lost by {string}")]
+	public async Task When_the_device_of_is_lost_by(string name, string kind)
+	{
+		var view = ViewOf(name);
+		Given_the_frame_count_of_is_remembered(name);
+		await TestTargetFixture.RunOnUIThreadAsync(
+			() => DeviceLoss.Cause(view.Device, GherkinValue.ToEnum<DeviceLossKind>(kind))).ConfigureAwait(false);
 	}
 
 	// ------------------------------------------------------------ the visual tree

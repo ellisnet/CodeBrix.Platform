@@ -22,9 +22,9 @@ using Windows.Graphics.Display;
 namespace CodeBrix.Platform.UI.Skia;
 
 /// <summary>
-/// The Skia implementation of <see cref="IImagingPlatform"/>: decodes with <see cref="SKCodec"/> and
-/// <see cref="SKImage"/>, renders elements into an <see cref="SKSurface"/>, and keeps decoded images as
-/// <see cref="SKImage"/>s inside the composition surfaces.
+/// The Skia implementation of <see cref="IImagingPlatform"/>: decodes with <see cref="GfxCodec"/> and
+/// <see cref="GfxImage"/>, renders elements into a <see cref="GfxSurface"/>, and keeps decoded images as
+/// <see cref="GfxImage"/>s inside the composition surfaces.
 /// </summary>
 internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 {
@@ -41,7 +41,7 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 
 		if (decodedBufferObject.GetPropertyAsString("error") is { } errorMessage)
 		{
-			typeof(ImageSourceHelpers).LogError()?.Error($"Failed to load image with the browser Canvas API. Falling back to SKCodec-based loading/decoding: {errorMessage}");
+			typeof(ImageSourceHelpers).LogError()?.Error($"Failed to load image with the browser Canvas API. Falling back to GfxCodec-based loading/decoding: {errorMessage}");
 			return null;
 		}
 		else
@@ -61,19 +61,19 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 
 	private static unsafe ImageData FromBrowserPixels(byte[]? bytes, int width, int height)
 	{
-		SKImage image;
+		GfxImage image;
 		var gcHandle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
 		fixed (void* ptr = bytes)
 		{
 			try
 			{
-				image = SKImage.FromPixels(new SKPixmap(new SKImageInfo(width, height, SKColorType.Rgba8888), new IntPtr(ptr)), static (_, gcHandle) =>
+				image = GfxImage.FromPixels(new GfxPixmap(new GfxImageInfo(width, height, GfxColorType.Rgba8888), new IntPtr(ptr)), static (_, gcHandle) =>
 				{
 					((GCHandle)gcHandle).Free();
 				}, gcHandle);
 				if (image == null)
 				{
-					throw new InvalidOperationException($"{nameof(SKImage)}.{nameof(SKImage.FromPixels)} returned null.");
+					throw new InvalidOperationException($"{nameof(GfxImage)}.{nameof(GfxImage.FromPixels)} returned null.");
 				}
 				return ImageData.FromCompositionSurface(CreateSurface(image));
 			}
@@ -88,7 +88,7 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 	/// <inheritdoc />
 	public (int Width, int Height) GetEncodedImageSize(Stream stream)
 	{
-		using var codec = SKCodec.Create(stream);
+		using var codec = GfxCodec.Create(stream);
 		var info = codec.Info;
 		return (info.Width, info.Height);
 	}
@@ -96,12 +96,12 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 	/// <inheritdoc />
 	public unsafe void DecodeToBgra8(Stream encodedImage, Span<byte> destination, int rowBytes)
 	{
-		using var img = SKImage.FromEncodedData(encodedImage);
+		using var img = GfxImage.FromEncodedData(encodedImage);
 		var info = img.Info;
 
 		fixed (byte* data = &MemoryMarshal.GetReference(destination))
 		{
-			img.ReadPixels(info.WithColorType(SKColorType.Bgra8888), (nint)data, rowBytes);
+			img.ReadPixels(info.WithColorType(GfxColorType.Bgra8888), (nint)data, rowBytes);
 		}
 	}
 
@@ -113,8 +113,8 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 			// Note: We use the FromPixelCopy which will create a clone of the buffer, so we are ready to be re-used to render another UIElement.
 			// (It's needed also if we swapped the buffer since we are not maintaining a ref on the swappedBuffer)
 			var bytesPerRow = width * _bytesPerPixel;
-			var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-			var image = SKImage.FromPixelCopy(info, pixels, bytesPerRow);
+			var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+			var image = GfxImage.FromPixelCopy(info, pixels, bytesPerRow);
 
 			return ImageData.FromCompositionSurface(CreateSurface(image));
 		}
@@ -151,22 +151,22 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 			// Note: RenderTargetBitmap returns images with the current DPI (a 50x50 Border rendered on WinUI will return a 75x75 image)
 			var dpi = element.XamlRoot?.VisualTree.RootScale.GetEffectiveRasterizationScale() ?? DisplayInformation.GetForCurrentView()?.RawPixelsPerViewPixel ?? 1;
 			var (width, height) = ((int)(renderSize.Width * dpi), (int)(renderSize.Height * dpi));
-			var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
-			using var surface = SKSurface.Create(info);
+			var info = new GfxImageInfo(width, height, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+			using var surface = GfxSurface.Create(info);
 			//Ensure Clear
 			var canvas = surface.Canvas;
-			canvas.Clear(SKColors.Transparent);
+			canvas.Clear(GfxColors.Transparent);
 			canvas.Scale((float)dpi);
 			VisualSkiaPlatform.Of(visual).RenderRootVisual(canvas, offsetOverride: Vector2.Zero);
 
 			var img = surface.Snapshot();
 
-			var bitmap = img.ToSKBitmap();
+			var bitmap = img.ToGfxBitmap();
 			if (scaledSize.HasValue)
 			{
 				var scaledBitmap = bitmap.Resize(
-					new SKImageInfo((int)scaledSize.Value.Width, (int)scaledSize.Value.Height, SKColorType.Bgra8888, SKAlphaType.Premul),
-					new SKSamplingOptions(SKCubicResampler.CatmullRom));
+					new GfxImageInfo((int)scaledSize.Value.Width, (int)scaledSize.Value.Height, GfxColorType.Bgra8888, GfxAlphaType.Premul),
+					new GfxSamplingOptions(GfxCubicResampler.CatmullRom));
 				bitmap.Dispose();
 				bitmap = scaledBitmap;
 				(width, height) = (bitmap.Width, bitmap.Height);
@@ -192,40 +192,40 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 	/// <inheritdoc />
 	public unsafe PlatformCompositionSurface? CreateSurfaceFromPicture(object svgPicture, Size sourceSize)
 	{
-		if (svgPicture is not SKPicture picture)
+		if (svgPicture is not GfxPicture picture)
 		{
 			return null;
 		}
 
-		_fromPictureMethod ??= typeof(SKImage).GetMethod(
+		_fromPictureMethod ??= typeof(GfxImage).GetMethod(
 			"FromPicture",
 			BindingFlags.NonPublic | BindingFlags.Static,
 			new[] {
-				typeof(SKPicture),
-				typeof(SKSizeI),
-				typeof(SKMatrix).MakePointerType(),
-				typeof(SKPaint),
+				typeof(GfxPicture),
+				typeof(GfxSizeI),
+				typeof(GfxMatrix).MakePointerType(),
+				typeof(GfxPaint),
 				typeof(bool),
-				typeof(SKColorSpace),
-				typeof(SKSurfaceProperties) });
+				typeof(GfxColorSpace),
+				typeof(GfxSurfaceProperties) });
 
 		if (_fromPictureMethod is null)
 		{
-			throw new InvalidOperationException("Unable to find the 'FromPicture' method on SKImage");
+			throw new InvalidOperationException("Unable to find the 'FromPicture' method on GfxImage");
 		}
 
-		var matrix = SKMatrix.Identity;
+		var matrix = GfxMatrix.Identity;
 
-		var skImage = (SKImage)_fromPictureMethod.Invoke(
+		var skImage = (GfxImage)_fromPictureMethod.Invoke(
 			null,
 			[
 				picture,
-				new SKSizeI((int)sourceSize.Width, (int)sourceSize.Height),
-				Pointer.Box(&matrix, typeof(SKMatrix*)),
-				new SKPaint(),
+				new GfxSizeI((int)sourceSize.Width, (int)sourceSize.Height),
+				Pointer.Box(&matrix, typeof(GfxMatrix*)),
+				new GfxPaint(),
 				false,
-				SKColorSpace.CreateSrgb(),
-				new SKSurfaceProperties(SKPixelGeometry.Unknown)
+				GfxColorSpace.CreateSrgb(),
+				new GfxSurfaceProperties(GfxPixelGeometry.Unknown)
 		])!;
 
 		return CreateSurface(skImage);
@@ -249,7 +249,7 @@ internal sealed partial class ImagingSkiaPlatform : IImagingPlatform
 	/// <inheritdoc />
 	public void DisposeImage(PlatformCompositionSurface surface) => CompositionSurfaceSkiaPlatform.Of(surface).Image?.Dispose();
 
-	private static PlatformCompositionSurface CreateSurface(SKImage image)
+	private static PlatformCompositionSurface CreateSurface(GfxImage image)
 	{
 		var surface = new PlatformCompositionSurface();
 		CompositionSurfaceSkiaPlatform.Of(surface).SetImage(image);

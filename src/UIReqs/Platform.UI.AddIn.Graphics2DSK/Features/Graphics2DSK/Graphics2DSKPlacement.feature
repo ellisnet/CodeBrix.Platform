@@ -1,6 +1,6 @@
 @needs-graphics2dsk
 Feature: Graphics2DSK placement
-	An SKCanvasElement is an ordinary element of the tree that happens to paint itself with
+	A GfxCanvasElement is an ordinary element of the tree that happens to paint itself with
 	Skia. Its drawing starts at its own top left wherever the layout puts it, it cannot
 	reach outside the area it was given, and everything the tree does to an element - a container
 	that clips it, an Opacity, a RenderTransform - happens to the drawing too. The canvas it is

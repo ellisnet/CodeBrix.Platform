@@ -13,8 +13,8 @@ using Windows.Graphics.Interop.Direct2D;
 namespace CodeBrix.Platform.UI.Composition.Skia;
 
 /// <summary>
-/// The Skia implementation of <see cref="ICompositionGeometryPlatform"/>: every composition geometry is an
-/// <see cref="SKPath"/> in a <see cref="SkiaGeometrySource2D"/>. The static builders are also used directly by the
+/// The Skia implementation of <see cref="ICompositionGeometryPlatform"/>: every composition geometry is a
+/// <see cref="GfxPath"/> in a <see cref="SkiaGeometrySource2D"/>. The static builders are also used directly by the
 /// Skia shape and geometry code of Platform.UI (through the <c>CompositionGeometry</c> shims).
 /// </summary>
 /// <remarks>This is the geometry code that lived in <c>CompositionGeometry.skia.cs</c> and
@@ -65,35 +65,35 @@ internal sealed class CompositionGeometrySkiaPlatform : ICompositionGeometryPlat
 	/// </summary>
 	private const double CIRCLE_BEZIER_KAPPA = 0.552284749830793398402251632279597438092895833835930764235;
 
-	internal static SKPath BuildLineGeometry(Vector2 start, Vector2 end)
+	internal static GfxPath BuildLineGeometry(Vector2 start, Vector2 end)
 	{
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 
-		path.MoveTo(start.ToSKPoint());
-		path.LineTo(end.ToSKPoint());
+		path.MoveTo(start.ToGfxPoint());
+		path.LineTo(end.ToGfxPoint());
 
 		return path.Snapshot();
 	}
 
-	internal static SKPath BuildRectangleGeometry(Vector2 offset, Vector2 size)
+	internal static GfxPath BuildRectangleGeometry(Vector2 offset, Vector2 size)
 	{
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 
 		// Top left
-		path.MoveTo(new SKPoint(offset.X, offset.Y));
+		path.MoveTo(new GfxPoint(offset.X, offset.Y));
 		// Top right
-		path.RLineTo(new SKPoint(size.X, 0));
+		path.RLineTo(new GfxPoint(size.X, 0));
 		// Bottom right
-		path.RLineTo(new SKPoint(0, size.Y));
+		path.RLineTo(new GfxPoint(0, size.Y));
 		// Bottom left
-		path.RLineTo(new SKPoint(-size.X, 0));
+		path.RLineTo(new GfxPoint(-size.X, 0));
 		// Top left
 		path.Close();
 
 		return path.Snapshot();
 	}
 
-	internal static SKPath BuildRoundedRectangleGeometry(Vector2 offset, Vector2 size, Vector2 cornerRadius)
+	internal static GfxPath BuildRoundedRectangleGeometry(Vector2 offset, Vector2 size, Vector2 cornerRadius)
 	{
 		float radiusX = Clamp(cornerRadius.X, 0, size.X * 0.5f);
 		float radiusY = Clamp(cornerRadius.Y, 0, size.Y * 0.5f);
@@ -101,57 +101,57 @@ internal sealed class CompositionGeometrySkiaPlatform : ICompositionGeometryPlat
 		float bezierX = (float)((1.0 - CIRCLE_BEZIER_KAPPA) * radiusX);
 		float bezierY = (float)((1.0 - CIRCLE_BEZIER_KAPPA) * radiusY);
 
-		using var path = new SKPathBuilder();
-		var lastPoint = new SKPoint(offset.X + radiusX, offset.Y);
+		using var path = new GfxPathBuilder();
+		var lastPoint = new GfxPoint(offset.X + radiusX, offset.Y);
 
 		path.MoveTo(lastPoint);
 		// Top line
-		path.LineTo(lastPoint + new SKPoint(size.X - 2 * radiusX, 0));
-		lastPoint += new SKPoint(size.X - 2 * radiusX, 0);
+		path.LineTo(lastPoint + new GfxPoint(size.X - 2 * radiusX, 0));
+		lastPoint += new GfxPoint(size.X - 2 * radiusX, 0);
 		// Top-right Arc
 		path.CubicTo(
-			lastPoint + new SKPoint(radiusX - bezierX, 0),   // 1st control point
-			lastPoint + new SKPoint(radiusX, bezierY),       // 2nd control point
-			lastPoint + new SKPoint(radiusX, radiusY));      // End point
-		lastPoint += new SKPoint(radiusX, radiusY);
+			lastPoint + new GfxPoint(radiusX - bezierX, 0),   // 1st control point
+			lastPoint + new GfxPoint(radiusX, bezierY),       // 2nd control point
+			lastPoint + new GfxPoint(radiusX, radiusY));      // End point
+		lastPoint += new GfxPoint(radiusX, radiusY);
 
 		// Right line
-		path.LineTo(lastPoint + new SKPoint(0, size.Y - 2 * radiusY));
-		lastPoint += new SKPoint(0, size.Y - 2 * radiusY);
+		path.LineTo(lastPoint + new GfxPoint(0, size.Y - 2 * radiusY));
+		lastPoint += new GfxPoint(0, size.Y - 2 * radiusY);
 		// Bottom-right Arc
 		path.CubicTo(
-			lastPoint + new SKPoint(0, bezierY),             // 1st control point
-			lastPoint + new SKPoint(-bezierX, radiusY),      // 2nd control point
-			lastPoint + new SKPoint(-radiusX, radiusY));     // End point
-		lastPoint += new SKPoint(-radiusX, radiusY);
+			lastPoint + new GfxPoint(0, bezierY),             // 1st control point
+			lastPoint + new GfxPoint(-bezierX, radiusY),      // 2nd control point
+			lastPoint + new GfxPoint(-radiusX, radiusY));     // End point
+		lastPoint += new GfxPoint(-radiusX, radiusY);
 
 		// Bottom line
-		path.LineTo(lastPoint + new SKPoint(-(size.X - 2 * radiusX), 0));
-		lastPoint = lastPoint + new SKPoint(-(size.X - 2 * radiusX), 0);
+		path.LineTo(lastPoint + new GfxPoint(-(size.X - 2 * radiusX), 0));
+		lastPoint = lastPoint + new GfxPoint(-(size.X - 2 * radiusX), 0);
 		// Bottom-left Arc
 		path.CubicTo(
-			lastPoint + new SKPoint(-radiusX + bezierX, 0),  // 1st control point
-			lastPoint + new SKPoint(-radiusX, -bezierY),     // 2nd control point
-			lastPoint + new SKPoint(-radiusX, -radiusY));    // End point
-		lastPoint += new SKPoint(-radiusX, -radiusY);
+			lastPoint + new GfxPoint(-radiusX + bezierX, 0),  // 1st control point
+			lastPoint + new GfxPoint(-radiusX, -bezierY),     // 2nd control point
+			lastPoint + new GfxPoint(-radiusX, -radiusY));    // End point
+		lastPoint += new GfxPoint(-radiusX, -radiusY);
 
 		// Left line
-		path.LineTo(lastPoint + new SKPoint(0, -(size.Y - 2 * radiusY)));
-		lastPoint += new SKPoint(0, -(size.Y - 2 * radiusY));
+		path.LineTo(lastPoint + new GfxPoint(0, -(size.Y - 2 * radiusY)));
+		lastPoint += new GfxPoint(0, -(size.Y - 2 * radiusY));
 		// Top-left Arc
 		path.CubicTo(
-			lastPoint + new SKPoint(0, -radiusY + bezierY),  // 1st control point
-			lastPoint + new SKPoint(bezierX, -radiusY),      // 2nd control point
-			lastPoint + new SKPoint(radiusX, -radiusY));     // End point
+			lastPoint + new GfxPoint(0, -radiusY + bezierY),  // 1st control point
+			lastPoint + new GfxPoint(bezierX, -radiusY),      // 2nd control point
+			lastPoint + new GfxPoint(radiusX, -radiusY));     // End point
 
 		path.Close();
 
 		return path.Snapshot();
 	}
 
-	internal static SKPath BuildEllipseGeometry(Vector2 center, Vector2 radius)
+	internal static GfxPath BuildEllipseGeometry(Vector2 center, Vector2 radius)
 	{
-		SKRect rect = SKRect.Create(center.X - radius.X, center.Y - radius.Y, radius.X * 2, radius.Y * 2);
+		GfxRect rect = GfxRect.Create(center.X - radius.X, center.Y - radius.Y, radius.X * 2, radius.Y * 2);
 
 		float bezierX = (float)((1.0 - CIRCLE_BEZIER_KAPPA) * radius.X);
 		float bezierY = (float)((1.0 - CIRCLE_BEZIER_KAPPA) * radius.Y);
@@ -162,32 +162,32 @@ internal sealed class CompositionGeometrySkiaPlatform : ICompositionGeometryPlat
 		// - WPF starts with bottom right ellipse arc.
 		// - TODO: Verify UWP behavior
 
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 
-		path.MoveTo(new SKPoint(rect.Right, rect.Top + radius.Y));
+		path.MoveTo(new GfxPoint(rect.Right, rect.Top + radius.Y));
 		// Bottom-right Arc
 		path.CubicTo(
-			new SKPoint(rect.Right, rect.Bottom - bezierY),  // 1st control point
-			new SKPoint(rect.Right - bezierX, rect.Bottom),  // 2nd control point
-			new SKPoint(rect.Right - radius.X, rect.Bottom)); // End point
+			new GfxPoint(rect.Right, rect.Bottom - bezierY),  // 1st control point
+			new GfxPoint(rect.Right - bezierX, rect.Bottom),  // 2nd control point
+			new GfxPoint(rect.Right - radius.X, rect.Bottom)); // End point
 
 		// Bottom-left Arc
 		path.CubicTo(
-			new SKPoint(rect.Left + bezierX, rect.Bottom),      // 1st control point
-			new SKPoint(rect.Left, rect.Bottom - bezierY),      // 2nd control point
-			new SKPoint(rect.Left, rect.Bottom - radius.Y));     // End point
+			new GfxPoint(rect.Left + bezierX, rect.Bottom),      // 1st control point
+			new GfxPoint(rect.Left, rect.Bottom - bezierY),      // 2nd control point
+			new GfxPoint(rect.Left, rect.Bottom - radius.Y));     // End point
 
 		// Top-left Arc
 		path.CubicTo(
-			new SKPoint(rect.Left, rect.Top + bezierY),           // 1st control point
-			new SKPoint(rect.Left + bezierX, rect.Top),           // 2nd control point
-			new SKPoint(rect.Left + radius.X, rect.Top));          // End point
+			new GfxPoint(rect.Left, rect.Top + bezierY),           // 1st control point
+			new GfxPoint(rect.Left + bezierX, rect.Top),           // 2nd control point
+			new GfxPoint(rect.Left + radius.X, rect.Top));          // End point
 
 		// Top-right Arc
 		path.CubicTo(
-			new SKPoint(rect.Right - bezierX, rect.Top),       // 1st control point
-			new SKPoint(rect.Right, rect.Top + bezierY),       // 2nd control point
-			new SKPoint(rect.Right, rect.Top + radius.Y));      // End point
+			new GfxPoint(rect.Right - bezierX, rect.Top),       // 1st control point
+			new GfxPoint(rect.Right, rect.Top + bezierY),       // 2nd control point
+			new GfxPoint(rect.Right, rect.Top + radius.Y));      // End point
 
 		path.Close();
 
@@ -201,7 +201,7 @@ internal sealed class CompositionGeometrySkiaPlatform : ICompositionGeometryPlat
 
 	private static SkiaGeometrySource2D InternalBuildPathGeometry(List<CompositionPathCommand> commands)
 	{
-		using var path = new SKPathBuilder();
+		using var path = new GfxPathBuilder();
 		foreach (var command in commands)
 		{
 			switch (command.Type)

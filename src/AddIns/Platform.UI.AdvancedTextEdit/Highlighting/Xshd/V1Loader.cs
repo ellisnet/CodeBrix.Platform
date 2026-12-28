@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Highlighting.Xshd;
 //was previously: ICSharpCode.AvalonEdit/Highlighting/Xshd/V1Loader.cs in the AvalonEdit repo (MIT).
 //Color/FontWeight/FontStyle parsing now targets the Windows.UI / Windows.UI.Text types
 //(FontWeights/FontStyle statics and V2Loader's Convert* helpers instead of the WPF converters).
-//WPE1 C8: the parsed values are the neutral storage (numeric weight, TextFontStyle, SKColor brushes),
+//WPE1 C8: the parsed values are the neutral storage (numeric weight, TextFontStyle, GfxColor brushes),
 //so a V1 file loads without the XAML object model; the values are the same (Bold = 700, Normal = 400).
 //Nullability adaptation: a missing &lt;Begin&gt; element inside a &lt;Span&gt; now throws
 //HighlightingDefinitionInvalidException instead of a NullReferenceException (it is rejected by
@@ -158,7 +158,7 @@ sealed class V1Loader
 			int r = Int32.Parse(c.Substring(1 + offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 			int g = Int32.Parse(c.Substring(3 + offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 			int b = Int32.Parse(c.Substring(5 + offset, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-			return new SimpleHighlightingBrush(new SKColor((byte)r, (byte)g, (byte)b, (byte)a));
+			return new SimpleHighlightingBrush(new GfxColor((byte)r, (byte)g, (byte)b, (byte)a));
 		}
 		else if (c.StartsWith("SystemColors.", StringComparison.Ordinal))
 		{

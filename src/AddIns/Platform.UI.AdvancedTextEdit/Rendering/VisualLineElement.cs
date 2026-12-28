@@ -135,7 +135,7 @@ public abstract class VisualLineElement
 	/// itself be null, deferring to the view's default text color at draw time).
 	/// </param>
 	/// <exception cref="InvalidOperationException">The element's text run properties are not assigned yet.</exception>
-	protected TextRunDescriptor CreateTextRunDescriptor(string text, SKColor? colorOverride)
+	protected TextRunDescriptor CreateTextRunDescriptor(string text, GfxColor? colorOverride)
 	{
 		if (text == null)
 			throw new ArgumentNullException(nameof(text));

@@ -22,7 +22,7 @@ public sealed partial class ImageUniformToFillView : UserControl
     {
         InitializeComponent();
 
-        var png = EncodeTwoColourPng(SKColors.Red, SKColors.Blue);
+        var png = EncodeTwoColourPng(GfxColors.Red, GfxColors.Blue);
         UniformToFillImage.Source = Decode(png);
         UniformImage.Source = Decode(png);
         FillImage.Source = Decode(png);
@@ -42,19 +42,19 @@ public sealed partial class ImageUniformToFillView : UserControl
         return picture;
     }
 
-    private static byte[] EncodeTwoColourPng(SKColor left, SKColor right)
+    private static byte[] EncodeTwoColourPng(GfxColor left, GfxColor right)
     {
-        using var bitmap = new SKBitmap(PictureWidth, PictureHeight, SKColorType.Rgba8888, SKAlphaType.Premul);
-        using (var canvas = new SKCanvas(bitmap))
+        using var bitmap = new GfxBitmap(PictureWidth, PictureHeight, GfxColorType.Rgba8888, GfxAlphaType.Premul);
+        using (var canvas = new GfxCanvas(bitmap))
         {
-            using var leftPaint = new SKPaint { Color = left };
-            using var rightPaint = new SKPaint { Color = right };
-            canvas.DrawRect(SKRect.Create(0, 0, PictureWidth / 2, PictureHeight), leftPaint);
-            canvas.DrawRect(SKRect.Create(PictureWidth / 2, 0, PictureWidth / 2, PictureHeight), rightPaint);
+            using var leftPaint = new GfxPaint { Color = left };
+            using var rightPaint = new GfxPaint { Color = right };
+            canvas.DrawRect(GfxRect.Create(0, 0, PictureWidth / 2, PictureHeight), leftPaint);
+            canvas.DrawRect(GfxRect.Create(PictureWidth / 2, 0, PictureWidth / 2, PictureHeight), rightPaint);
         }
 
-        using var image = SKImage.FromBitmap(bitmap);
-        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100)
+        using var image = GfxImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(GfxEncodedImageFormat.Png, 100)
             ?? throw new InvalidOperationException("The two-colour picture could not be encoded as a PNG.");
 
         return encoded.ToArray();

@@ -49,13 +49,13 @@ internal interface IHeadGraphiteDevice : IWebGpuDeviceSource
 	string? UnavailableReason { get; }
 
 	/// <summary>The Graphite context the head submits its frames with.</summary>
-	SKGraphiteContext? GraphiteContext { get; }
+	GfxGpuContext? GraphiteContext { get; }
 
 	/// <summary>
 	/// The recorder of the canvas the compositor draws the window on. It is created with an image provider, so raster
 	/// images draw on it too.
 	/// </summary>
-	SKGraphiteRecorder? Recorder { get; }
+	GfxGpuRecorder? Recorder { get; }
 
 	/// <summary>
 	/// Raised before the head gives up or destroys a GPU device, with the Graphite context of that device: after a loss,
@@ -75,5 +75,5 @@ internal interface IHeadGraphiteDevice : IWebGpuDeviceSource
 	/// the context with the one in use. The device the window has afterwards is asked for as ever, at the next paint.
 	/// </para>
 	/// </remarks>
-	event Action<SKGraphiteContext>? DeviceGoingAway;
+	event Action<GfxGpuContext>? DeviceGoingAway;
 }

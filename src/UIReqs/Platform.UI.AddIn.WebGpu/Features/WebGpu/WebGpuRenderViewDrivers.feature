@@ -1,9 +1,10 @@
 @needs-webgpu
 Feature: WebGpuRenderView frame drivers and lifetime
 	Three drivers decide when a WebGpuRenderView renders: Continuous (the default) renders frame after frame at its
-	target rate, OnDemand renders one frame per Invalidate, and Manual renders only when the application opens a frame
-	itself - from any thread. A view that leaves the visual tree gives its device up (DeviceLost) and a view that comes
-	back gets a new one (DeviceReady) and renders again, with nothing for the application to do.
+	target rate, OnDemand renders one frame per Invalidate (and one by itself after its device was lost), and Manual
+	renders only when the application opens a frame itself - from any thread. A view that leaves the visual tree gives its
+	device up (DeviceLost) and a view that comes back gets a new one (DeviceReady) and renders again, with nothing for the
+	application to do.
 
 	Deliberately out of scope: the exact rate (a fact about the machine) and pausing, which the add-in's own suite
 	covers.
@@ -41,3 +42,36 @@ Scenario: A view taken out of the tree and put back renders again
 	When "view" is put back into its layout
 	Then "view" has had 2 devices within 8000 milliseconds
 	And the region of "view" shows at least 99 percent "#FF0000" within 8000 milliseconds
+
+Scenario Outline: An OnDemand view whose device is lost renders one frame by itself on a new device
+	Given the application shows a Grid named "cell" 320 by 240
+	And the layout "cell" holds a WebGpuRenderView named "view" with:
+		| Property    | Value    |
+		| FrameDriver | OnDemand |
+		| ClearColor  | #FF0000  |
+	And "view" has rendered 1 frames within 8000 milliseconds
+	Then the region of "view" shows at least 99 percent "#FF0000" within 8000 milliseconds
+	When the device of "view" is lost by "<kind>"
+	Then "view" renders exactly 1 more frame within 3000 milliseconds
+	And "view" has had 2 devices within 1000 milliseconds
+	And the region of "view" shows at least 99 percent "#FF0000" within 3000 milliseconds
+
+	Examples:
+		| kind      |
+		| Fault     |
+		| Destroyed |
+
+Scenario: A hidden OnDemand view whose device is lost renders its frame when it is shown again
+	Given the application shows a Grid named "cell" 320 by 240
+	And the layout "cell" holds a WebGpuRenderView named "view" with:
+		| Property    | Value    |
+		| FrameDriver | OnDemand |
+		| ClearColor  | #FF0000  |
+	And "view" has rendered 1 frames within 8000 milliseconds
+	When the Visibility of "view" is set to "Collapsed"
+	And the device of "view" is lost by "Fault"
+	Then "view" renders no new frame for 500 milliseconds
+	When the Visibility of "view" is set to "Visible"
+	Then "view" renders exactly 1 more frame within 3000 milliseconds
+	And "view" has had 2 devices within 1000 milliseconds
+	And the region of "view" shows at least 99 percent "#FF0000" within 3000 milliseconds

@@ -20,8 +20,8 @@ using CodeBrix.GraphicsCore.Svg;
 using CodeBrix.GraphicsCore.Svg.Model;
 using CodeBrix.Platform.UI.Xaml.Media;
 using CodeBrix.GraphicsCore.Skia;
-using SKCanvas = CodeBrix.GraphicsCore.Skia.SKCanvas;
-using SKMatrix = CodeBrix.GraphicsCore.Skia.SKMatrix;
+using GfxCanvas = CodeBrix.GraphicsCore.Skia.GfxCanvas;
+using GfxMatrix = CodeBrix.GraphicsCore.Skia.GfxMatrix;
 #else
 #pragma warning disable CS0067
 #endif
@@ -112,8 +112,8 @@ public partial class SvgProvider : ISvgProvider
 	private readonly SvgImageSource _owner;
 	private readonly CompositeDisposable _disposables = new();
 
-	private SKSvg? _skSvg;
-	private SKBitmap? _skBitmap;
+	private GfxSvg? _skSvg;
+	private GfxBitmap? _skBitmap;
 #endif
 
 	public SvgProvider(object owner)
@@ -140,9 +140,9 @@ public partial class SvgProvider : ISvgProvider
 #if !__NETSTD_REFERENCE__
 	internal event EventHandler? SourceUpdated;
 
-	internal SKSvg? SkSvg => _skSvg;
+	internal GfxSvg? SkSvg => _skSvg;
 
-	internal SKBitmap? SkBitmap => _skBitmap;
+	internal GfxBitmap? SkBitmap => _skBitmap;
 #endif
 
 	public bool IsParsed
@@ -260,7 +260,7 @@ public partial class SvgProvider : ISvgProvider
 	}
 
 #if !__NETSTD_REFERENCE__
-	private Task<SKSvg?> LoadSvgAsync(byte[] svgBytes)
+	private Task<GfxSvg?> LoadSvgAsync(byte[] svgBytes)
 	{
 		//Read on the calling thread: the parse itself runs on the thread pool, and the CSS belongs
 		//to the source rather than to that thread.
@@ -269,7 +269,7 @@ public partial class SvgProvider : ISvgProvider
 
 		return Task.Run(() =>
 		{
-			var skSvg = new SKSvg();
+			var skSvg = new GfxSvg();
 			try
 			{
 				using var memoryStream = new MemoryStream(svgBytes);
@@ -300,16 +300,16 @@ public partial class SvgProvider : ISvgProvider
 			_skSvg is not null &&
 			(_skBitmap is null || _skBitmap.Width != desiredPhysicalWidth || _skBitmap.Height != desiredPhysicalHeight))
 		{
-			var bitmap = new SKBitmap(desiredPhysicalWidth, desiredPhysicalHeight);
-			using SKCanvas canvas = new SKCanvas(bitmap);
+			var bitmap = new GfxBitmap(desiredPhysicalWidth, desiredPhysicalHeight);
+			using GfxCanvas canvas = new GfxCanvas(bitmap);
 
-			SKMatrix scaleMatrix = default;
+			GfxMatrix scaleMatrix = default;
 			if (_skSvg.Picture?.CullRect is { } rect)
 			{
-				scaleMatrix = SKMatrix.CreateScale(bitmap.Width / rect.Width, bitmap.Height / rect.Height);
+				scaleMatrix = GfxMatrix.CreateScale(bitmap.Width / rect.Width, bitmap.Height / rect.Height);
 			}
 
-			canvas.Clear(SKColors.Transparent);
+			canvas.Clear(GfxColors.Transparent);
 			canvas.DrawPicture(_skSvg.Picture, in scaleMatrix);
 			_skBitmap = bitmap;
 			changed = true;

@@ -53,11 +53,11 @@ public sealed class Region
 	/// <param name="x">The column, relative to the region.</param>
 	/// <param name="y">The row, relative to the region.</param>
 	/// <returns>The pixel's colour.</returns>
-	public SKColor this[int x, int y] => _frame.GetPixel(Bounds.X + x, Bounds.Y + y);
+	public GfxColor this[int x, int y] => _frame.GetPixel(Bounds.X + x, Bounds.Y + y);
 
 	/// <summary>Every pixel of the region, row by row.</summary>
 	/// <returns>The pixels.</returns>
-	public IEnumerable<SKColor> Pixels()
+	public IEnumerable<GfxColor> Pixels()
 	{
 		for (var y = Bounds.Y; y < Bounds.Bottom; y++)
 		{

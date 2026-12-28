@@ -121,10 +121,10 @@ public static partial class CanvasAssert
 		}
 	}
 
-	private static SKColor MostCommonColor(Region region)
+	private static GfxColor MostCommonColor(Region region)
 	{
-		var counts = new Dictionary<SKColor, int>();
-		var best = default(SKColor);
+		var counts = new Dictionary<GfxColor, int>();
+		var best = default(GfxColor);
 		var bestCount = -1;
 		foreach (var pixel in region.Pixels())
 		{
@@ -140,7 +140,7 @@ public static partial class CanvasAssert
 		return best;
 	}
 
-	private static bool IsWithinTolerance(SKColor pixel, SKColor surface) =>
+	private static bool IsWithinTolerance(GfxColor pixel, GfxColor surface) =>
 		Math.Abs(pixel.Red - surface.Red) <= OpaqueChannelTolerance
 		&& Math.Abs(pixel.Green - surface.Green) <= OpaqueChannelTolerance
 		&& Math.Abs(pixel.Blue - surface.Blue) <= OpaqueChannelTolerance;

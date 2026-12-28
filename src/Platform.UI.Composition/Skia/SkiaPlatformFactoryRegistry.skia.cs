@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.UI.Composition.Skia;
 /// Maps an owner type (a visual, brush, clip or shape type) to the factory of its Skia platform state. Factories are
 /// registered per type by the assembly's <see cref="SkiaPlatformBootstrap"/>; an owner whose own type has no
 /// factory gets the factory of its nearest registered base type (so a Skia-only subclass defined elsewhere, for
-/// example an SKCanvas visual deriving from <c>ContainerVisual</c>, gets the container's). The resolution is done once
+/// example a GfxCanvas visual deriving from <c>ContainerVisual</c>, gets the container's). The resolution is done once
 /// per concrete type and cached, so creating platform state is a lock-free dictionary read plus one constructor call.
 /// </summary>
 /// <typeparam name="TOwner">The owner base type.</typeparam>

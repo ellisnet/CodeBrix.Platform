@@ -57,5 +57,5 @@ internal interface ITextLayoutPlatform
 		float lineHeight,
 		TextAlign alignment,
 		bool wrap,
-		out SKSize desiredSize);
+		out GfxSize desiredSize);
 }

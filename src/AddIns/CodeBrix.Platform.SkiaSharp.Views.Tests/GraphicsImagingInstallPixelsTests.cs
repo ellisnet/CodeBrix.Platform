@@ -10,7 +10,7 @@ namespace CodeBrix.Platform.SkiaSharp.Views.Tests;
 
 /// <summary>
 /// Fence for the WPA1 FIXLIST entry on the WinRT surface's Skia imaging platform (CreateBitmapFromPixels): when
-/// SKBitmap.InstallPixels refuses the pixels, the pinned array is released (Skia runs the release proc on failure) and
+/// GfxBitmap.InstallPixels refuses the pixels, the pinned array is released (Skia runs the release proc on failure) and
 /// the empty bitmap is disposed; the platform returns null.
 /// </summary>
 public class GraphicsImagingInstallPixelsTests
@@ -22,10 +22,10 @@ public class GraphicsImagingInstallPixelsTests
 		var pixels = new byte[16];
 		var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
 		var released = false;
-		using var bitmap = new SKBitmap();
+		using var bitmap = new GfxBitmap();
 
 		//Act: an image info Skia refuses (negative width)
-		var success = bitmap.InstallPixels(new SKImageInfo(-1, 1, SKColorType.Bgra8888, SKAlphaType.Premul),
+		var success = bitmap.InstallPixels(new GfxImageInfo(-1, 1, GfxColorType.Bgra8888, GfxAlphaType.Premul),
 			handle.AddrOfPinnedObject(), 4, (address, context) =>
 			{
 				released = true;
@@ -51,7 +51,7 @@ public class GraphicsImagingInstallPixelsTests
 
 		//Assert
 		result.Should().BeNull();
-		valid.Should().BeOfType<SKBitmap>();
-		((SKBitmap)valid!).Dispose();
+		valid.Should().BeOfType<GfxBitmap>();
+		((GfxBitmap)valid!).Dispose();
 	}
 }

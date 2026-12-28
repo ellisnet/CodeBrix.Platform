@@ -11,7 +11,7 @@ namespace CodeBrix.Platform.UI.Runtime.Skia.Sdl;
 internal sealed class GpuImages(long budgetBytes = GpuImageBudget.DefaultBytes) : IDisposable
 {
 	private readonly GpuImageBudget _budget = new(budgetBytes);
-	private SKGraphiteImageCache _cache = new();
+	private GfxGpuImageCache _cache = new();
 
 	/// <summary>How often the images were dropped.</summary>
 	internal int FlushCount { get; private set; }
@@ -24,7 +24,7 @@ internal sealed class GpuImages(long budgetBytes = GpuImageBudget.DefaultBytes) 
 	/// <param name="image">The raster image.</param>
 	/// <param name="isMipmapped">Whether the smaller versions are needed too.</param>
 	/// <returns>The image on the GPU, or null; Skia then leaves it out.</returns>
-	internal SKImage Provide(SKGraphiteRecorder recorder, SKImage image, bool isMipmapped)
+	internal GfxImage Provide(GfxGpuRecorder recorder, GfxImage image, bool isMipmapped)
 	{
 		try
 		{
@@ -60,7 +60,7 @@ internal sealed class GpuImages(long budgetBytes = GpuImageBudget.DefaultBytes) 
 	internal void Flush()
 	{
 		var old = _cache;
-		_cache = new SKGraphiteImageCache();
+		_cache = new GfxGpuImageCache();
 		old.Dispose();
 		FlushCount++;
 		this.LogDebug()?.Debug($"Dropped the images on the GPU, about {_budget.Bytes / (1024 * 1024)} MB.");

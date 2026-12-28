@@ -180,9 +180,9 @@ The rest is framework-facing; listed so an agent recognises it.
     public bool IsParsed { get; }              // a picture is loaded
     public Size SourceSize { get; }            // picture bounds (width, height);
                                                // default(Size) before load
-    public UIElement GetCanvas();              // the SKCanvasElement-based
+    public UIElement GetCanvas();              // the GfxCanvasElement-based
                                                // drawing surface for one owner
-    public object TryGetLoadedDataAsPictureAsync();   // the SKPicture, or null
+    public object TryGetLoadedDataAsPictureAsync();   // the GfxPicture, or null
     public Task<bool> TryLoadSvgDataAsync(byte[] svgBytes);   // parse; raises the
                                                // owner's Opened / OpenFailed
     public void Unload();                      // dispose the picture and any
