@@ -27,7 +27,6 @@ $scopeVariables = [ordered]@{
     RequireNativeIos     = $false
     RequireNativeWasm    = $false
     SkiaScreenshots      = $false
-    TemplateTestsRequired = $false
     ScreenshotsRequired  = $false
 }
 
@@ -39,7 +38,6 @@ $patterns = @{
     RequireNativeIos     = [regex]'(?i)^.*\.(ios|tvos|uikit|iosmacos|apple|xamarin)\.cs$'
     RequireNativeWasm    = [regex]'(?i)^.*\.wasm\.cs$'
     SkiaScreenshots      = [regex]'(?i)^.*\.skia\.cs$'
-    TemplateTestsRequired = [regex]'(?i)(?:^build/|\.csproj$|\.props$|\.targets$|^src/uno\.sdk/|^src/.*devserver.*|^src/.*remotecontrol.*)'
 }
 
 $netcoreMobileProjectPattern = [regex]'(?i)\.netcoremobile\.csproj$'

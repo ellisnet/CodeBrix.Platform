@@ -29,7 +29,8 @@ namespace CodeBrix.Platform.UI.Tasks.BatchMerge //Was previously: Uno.UI.Tasks.B
             var xmlDoc = (XmlDocument)GetXaml();
 
             StringWriter sw = new StringWriter();
-            XmlWriterSettings settings = new XmlWriterSettings { Indent = true, OmitXmlDeclaration = true, Encoding = Encoding.UTF8 };
+            // LF on every OS: the merged file is committed, and .gitattributes keeps it LF.
+            XmlWriterSettings settings = new XmlWriterSettings { Indent = true, OmitXmlDeclaration = true, Encoding = Encoding.UTF8, NewLineChars = "\n" };
             XmlWriter writer = XmlWriter.Create(sw, settings);
             xmlDoc.WriteTo(writer);
             writer.Flush();

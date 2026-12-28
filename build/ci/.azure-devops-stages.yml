@@ -71,22 +71,6 @@ stages:
       CODEBRIX_UWP_BUILD: false
       XAML_FLAVOR_BUILD: WinUI
 
-- stage: packages_tests
-  displayName: Tests - Templates
-  condition: and(succeeded(), or(ne(variables['Build.Reason'], 'PullRequest'), eq(stageDependencies.Setup.outputs['DetermineScope.SetScope.TemplateTestsRequired'], 'true')))
-  dependsOn:
-    - Setup
-    - binaries_build_winui
-
-  jobs: 
-  - template: tests/.azure-devops-tests-templates.yml
-    parameters:
-      poolName: '$(windowsScaledPool)'
-      vmImageWindows: $(windows2022HostedVMImage)
-      vmPoolLinux: '$(linuxScaledPool)'
-      macOSImageName: '$(macOSVMImage)'
-      xCodeRoot: '$(xCodeRoot)'
-
 - stage: unit_tests
   displayName: Tests - Unit Tests
   dependsOn:

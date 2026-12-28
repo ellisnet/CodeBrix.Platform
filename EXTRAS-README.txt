@@ -706,9 +706,9 @@ folder for verification - it never publishes (see MAINTAINER-README.txt).
 
 Several scripts in this folder are inherited from the upstream project's CI
 and target things this repository does not build: the Android and iOS UI-test
-runners, the WebAssembly runners, the template tests, and the runtime-test
-scripts' expectation of a "SamplesApp" host application that is not in this
-repository. Treat them as historical unless you are reviving that pipeline.
+runners, the WebAssembly runners, and the runtime-test scripts' expectation of
+a "SamplesApp" host application that is not in this repository. Treat them
+as historical unless you are reviving that pipeline.
 
 build/ci/
 ---------

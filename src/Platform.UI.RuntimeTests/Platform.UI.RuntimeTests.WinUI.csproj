@@ -70,6 +70,10 @@
 
 		<!-- We remove Unit tests imported from MUX on UAP as they are usualy heavily relying on internal classes.-->
 		<Compile Remove="$(MSBuildThisFileDirectory)MUX\Microsoft_UI_XAML_Controls\**\*.cs" />
+
+		<!-- GfxCanvasElement exists only in the Skia flavor of the framework, so this page (used only by
+		     Given_GfxCanvasElement.skia.cs) cannot compile here. Its .xaml is in PageExclusions below. -->
+		<Compile Remove="$(MSBuildThisFileDirectory)Tests\Windows_UI_Xaml_Controls\GfxCanvasElement_In_Xaml.xaml.cs" />
 	</ItemGroup>
 	
 	<PropertyGroup>
@@ -78,6 +82,7 @@
 
 	<PropertyGroup>
 		<PageExclusions>$(MSBuildThisFileDirectory)MUX\Microsoft_UI_XAML_Controls\**\*.xaml</PageExclusions>
+		<PageExclusions>$(PageExclusions);$(MSBuildThisFileDirectory)Tests\Windows_UI_Xaml_Controls\GfxCanvasElement_In_Xaml.xaml</PageExclusions>
 	</PropertyGroup>
 
 	<ItemGroup>
