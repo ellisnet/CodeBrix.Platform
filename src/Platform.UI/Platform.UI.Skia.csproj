@@ -47,6 +47,9 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Core.csproj" />
+		<!-- GfxCanvasElement. No code here names it; the reference brings it to everything that references this project, as the
+		     framework package brings it to an application. -->
+		<ProjectReference Include="..\Platform.UI.Graphics2D\Platform.UI.Graphics2D.Core.csproj" />
 		<!-- The Skia twins this assembly's bootstrap registers first (SkiaPlatformBootstrap.EnsureRegistered). -->
 		<ProjectReference Include="..\Platform.UI.Composition\Platform.UI.Composition.Skia.csproj" />
 		<ProjectReference Include="..\Platform.UWP\Platform.Skia.csproj" />

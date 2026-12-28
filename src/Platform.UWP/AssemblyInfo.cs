@@ -156,6 +156,10 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D.Tests")]
 
 [assembly: Microsoft.UI.Xaml.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "Windows" /* Keep to avoid renaming */ + ".UI")]
 

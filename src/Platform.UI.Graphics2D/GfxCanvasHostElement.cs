@@ -17,7 +17,7 @@ namespace CodeBrix.Platform.UI.Graphics;
 /// </summary>
 /// <remarks>
 /// It behaves as the public GfxCanvasElement does - the same visual, the same hit testing, the same "not supported"
-/// check - for an add-in's Core assembly, which cannot derive from that one: it lives in the framework's Skia assembly.
+/// check - for an add-in's Core assembly, which does not reference the assembly that one is in.
 /// </remarks>
 internal abstract partial class GfxCanvasHostElement : FrameworkElement
 {

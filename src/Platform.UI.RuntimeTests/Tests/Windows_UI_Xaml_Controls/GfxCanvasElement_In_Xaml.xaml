@@ -5,7 +5,7 @@
     xmlns:local="using:CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls">
 
 	<!-- A subclass of the framework's GfxCanvasElement, named in XAML as an application does: the layout properties are the
-	     base type's, which the XAML source generator resolves from the framework's Skia assembly. -->
+	     base type's, which the XAML source generator resolves from the framework's assemblies. -->
 	<Grid>
 		<local:SolidGfxCanvasElement x:Name="Canvas" Width="40" Height="30" HorizontalAlignment="Left" Opacity="1" Tag="named in XAML" />
 	</Grid>

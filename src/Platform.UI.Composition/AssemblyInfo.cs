@@ -27,7 +27,8 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("SamplesApp.Wasm")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia")]
 
-// The Skia-canvas host seam (Platform.UI/Graphics/GfxCanvasHost.skia.cs), link-compiled into these add-in Cores (Compositor.GetSharedCompositor).
+// The Skia-canvas host seam (Platform.UI.Graphics2D/GfxCanvasHost.cs), also link-compiled into the two add-in Cores (Compositor.GetSharedCompositor).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics2D.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
@@ -72,6 +73,10 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics3DGL.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics3DGL")]

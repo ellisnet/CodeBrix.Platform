@@ -18,7 +18,7 @@
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
 
 		<!-- The element whose requirements these are, GfxCanvasElement, is part of the framework itself
-		     (namespace CodeBrix.Platform.UI.Graphics, src/Platform.UI/Graphics), which the common
+		     (namespace CodeBrix.Platform.UI.Graphics, src/Platform.UI.Graphics2D), which the common
 		     targets reference; there is no add-in project to name. The element needs nothing
 		     registered and nothing initialised: the compositor factory it draws through is registered
 		     by the framework's own Application, which the virtual application is one of. -->

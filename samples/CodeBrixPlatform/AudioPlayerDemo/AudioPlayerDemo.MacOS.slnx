@@ -17,6 +17,7 @@
   <Folder Name="/Platform/UI/">
     <Project Path="../../../src/Platform.UI/Platform.UI.Core.csproj" />
     <Project Path="../../../src/Platform.UI/Platform.UI.Skia.csproj" />
+    <Project Path="../../../src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj" />
     <Project Path="../../../src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj" />
     <Project Path="../../../src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
     <Project Path="../../../src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj" />

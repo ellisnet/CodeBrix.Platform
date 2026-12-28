@@ -61,6 +61,9 @@
 		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Core\Release\net10.0\CodeBrix.Platform.UI.Dispatching.Core.pdb" target="lib\net10.0" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.dll" target="lib\net10.0" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.pdb" target="lib\net10.0" />
+		<!-- GfxCanvasElement: the one Core assembly of this package that uses a drawing library (Core by whole) -->
+		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.pdb" target="lib\net10.0" />
 		<!-- Skia assemblies of the split libraries (same files as the runtime folder) -->
 		<file src="..\..\src\Platform.UI\bin\Platform.UI.Skia\Release\net10.0\CodeBrix.Platform.UI.dll" target="lib\net10.0" />
 		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition.Skia\Release\net10.0\CodeBrix.Platform.UI.Composition.dll" target="lib\net10.0" />
@@ -114,6 +117,8 @@
 		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Core\Release\net10.0\CodeBrix.Platform.UI.Dispatching.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 
 		<!-- Folded-in: Foundation (Core by whole), WinRT (Platform), Dispatching, Foundation.Logging (Core by whole) -->
 		<file src="..\..\src\Platform.Foundation\bin\Platform.Foundation.Core\Release\net10.0\CodeBrix.Platform.Foundation.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />

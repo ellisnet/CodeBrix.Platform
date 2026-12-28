@@ -55,10 +55,6 @@ using CodeBrix.Platform.UI.Graphics;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
-// Its test suite and UIReqs pair: they stand in for a head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs.Portrait")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.HotDesign.Client")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
@@ -66,14 +62,3 @@ using CodeBrix.Platform.UI.Graphics;
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
-
-// The WebGpu add-in's test suite: its GPU tests stand in for a head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia.Tests")]
-
-// The WebGpu add-in itself: it draws on the head's GPU device (Graphics/IHeadGraphiteDevice.skia.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia")]
-
-// The WebGpu add-in's UIReqs pair: its GPU scenarios offer a GPU device as the window's (Graphics/IHeadGraphiteDevice.skia.cs)
-// on the software frame-buffer harness.
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AddIn.WebGpu.UIReqs.Portrait")]

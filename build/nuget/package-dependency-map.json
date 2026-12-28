@@ -73,6 +73,7 @@
 	"projectPackages": {
 		"src/Platform.UI/Platform.UI.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI/Platform.UI.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
@@ -107,6 +108,7 @@
 			"projects": [
 				"src/Platform.UI/Platform.UI.Core.csproj",
 				"src/Platform.UI/Platform.UI.Skia.csproj",
+				"src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj",
 				"src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj",
 				"src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj",
 				"src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj",

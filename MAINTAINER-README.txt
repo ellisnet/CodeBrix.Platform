@@ -79,6 +79,8 @@ REPOSITORY LAYOUT
                                            ASSEMBLIES" below)
       Platform.UWP                         the WinRT / Windows.* API surface
                                            (Platform.Core.csproj + Platform.Skia.csproj)
+      Platform.UI.Graphics2D               GfxCanvasElement (.Core.csproj only - Core by whole;
+                                           see CANVAS HOST below)
       Platform.UI.Composition, Platform.UI.Dispatching   (a .Core.csproj + a .Skia.csproj each)
       Platform.Foundation, .Foundation.Logging   (.Core.csproj only - Core by whole)
       Platform.UI.FluentTheme, .v1, .v2    control styles (.Core.csproj only - Core by whole)
@@ -113,7 +115,8 @@ REPOSITORY LAYOUT
                              Compiles the SHARED tree (every unsuffixed file and the
                              *.crossruntime.cs files), the framework's XAML, string resources
                              and embedded resources. References only Core projects,
-                             Platform.Xaml and Microsoft packages - never a Skia library.
+                             Platform.Xaml and Microsoft packages - never a Skia library
+                             (one exception, see CANVAS HOST).
         <Name>.Skia.csproj   the OLD AssemblyName (CodeBrix.Platform.UI, ...), compiles ONLY
                              the *.skia.cs files (EnableDefaultCompileItems=false) and
                              references its Core project. It implements the platform
@@ -123,7 +126,8 @@ REPOSITORY LAYOUT
       Pairs: Platform.UI, Platform.UI.Composition, Platform.UWP (CodeBrix.Platform),
       Platform.UI.Dispatching, Platform.UI.Toolkit. Libraries with no Skia code are Core by
       WHOLE: renamed to .Core with no shell under the old name (Foundation, the three
-      FluentTheme projects, Foundation.Logging, the logging adapter, Extensions.Logging).
+      FluentTheme projects, Foundation.Logging, the logging adapter, Extensions.Logging,
+      Platform.UI.Graphics2D).
       The Reference flavor is retired: there are no *.Reference.csproj framework projects and
       no *.reference.cs files (the add-ins' own Reference projects retire when each add-in
       splits). A file belongs to Core unless it is named *.skia.cs.
@@ -200,12 +204,23 @@ REPOSITORY LAYOUT
       It is the only add-in that uses SkiaSharp, and nothing may reference it. It needs one
       internal of the framework: Platform.UWP grants it the direct access to a PixelBuffer's
       memory (the public API only copies).
-      CANVAS HOST: GfxCanvasElement (src/Platform.UI/Graphics/GfxCanvasElement.skia.cs, public, in
-      the framework's Skia assembly) is built on an internal seam beside it, GfxCanvasHost and
-      GfxCanvasHostElement (a GfxCanvas-typed paint over the framework's GfxCanvasVisualBase).
-      Svg.Core and Lottie.Core need the seam too, and a Core may not reference a Skia assembly,
-      so the seam's files are LINK-COMPILED into both, internal in each - like the text engine in
-      TextLayout.Core. Platform.UI.Composition's Core grants the two Cores for it.
+      CANVAS HOST: GfxCanvasElement (public) is in a Core assembly of its own,
+      CodeBrix.Platform.UI.Graphics2D.Core (src/Platform.UI.Graphics2D), so that another platform
+      can ship it as it is. Its API names CodeBrix.GraphicsCore types, and it is the ONLY Core
+      assembly of the framework package that may reference CodeBrix.GraphicsCore; it references no
+      Skia assembly (src/Platform.UI.Core.Tests/CoreAssemblyReferenceTests.cs checks both). It
+      reaches the platform through two registrations: GfxCanvasVisualBaseFactory (UI Core), which
+      makes the canvas visual and hands the canvas over as an object - without it the element is
+      not supported - and IHeadGraphiteDevice (see GPU DEVICE SEAMS), which is optional: where
+      nobody registers it, GraphiteRecorder and GraphiteContext are null and
+      OnGraphiteContextGoingAway is never called. The assembly ships in the framework package, in
+      lib/ and in the runtime folder; Platform.UI.Skia.csproj references its project only to bring
+      it along.
+      The element is built on an internal seam beside it, GfxCanvasHost and GfxCanvasHostElement
+      (a GfxCanvas-typed paint over the UI Core's GfxCanvasVisualBase). Svg.Core and Lottie.Core
+      need the seam too, but only the framework's UI Core otherwise, so the seam's files are
+      LINK-COMPILED into them, internal in each - like the text engine in TextLayout.Core.
+      Platform.UI.Composition's Core grants all three for it.
       Svg: Core = SvgProvider and SvgCanvas (on the seam); the Skia assembly is the
       [assembly: ApiExtension] registration of SvgProvider. Lottie: Core = the sources, the
       provider and the Skottie playback; the Skia assembly is the canvas supply
@@ -1491,7 +1506,7 @@ For add-ins that produce GPU content; none of the seams names an add-in.
     the shape). The Android head reaches Enable() through the Core assembly's
     friend grant. It chooses no renderer; an add-in reads it to decide whether to
     use the head's device (the WebGpu add-in does).
-  - IHeadGraphiteDevice (src/Platform.UI/Graphics/IHeadGraphiteDevice.skia.cs,
+  - IHeadGraphiteDevice (src/Platform.UI.Graphics2D/IHeadGraphiteDevice.cs,
     INTERNAL): the head's one GPU device. It extends GraphicsCore's
     IWebGpuDeviceSource (instance, adapter, device, queue, backend) with
     IsAvailable, UnavailableReason, GraphiteContext and Recorder. Resolved per

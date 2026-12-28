@@ -87,12 +87,14 @@
 		</AssemblyAttribute>
 	</ItemGroup>
 
-	<!-- Phase D (G6, WPD D2): EVERY Core assembly the family produces - the framework's twelve and the add-ins' fourteen -
-	     is read by CoreAssemblyReferenceTests from the path below ("Core" = must be Skia-free; "R7" = a Skia-canvas add-in
-	     Core, which may reference its Skia library). The five Cores not already in this graph are built first but
-	     NOT referenced, like the R7 Cores above, so the graph and the loaded-assembly assertions are unchanged. -->
+	<!-- Phase D (G6, WPD D2): EVERY Core assembly the family produces - the framework's and the add-ins' - is read by
+	     CoreAssemblyReferenceTests from the path below ("Core" = must be Skia-free; "R7" = a Skia-canvas Core, which may
+	     reference its Skia library: those add-ins' and, of the framework, CodeBrix.Platform.UI.Graphics2D.Core alone). The
+	     Cores not already in this graph are built first but NOT referenced, like the R7 Cores above, so the graph and the
+	     loaded-assembly assertions are unchanged. -->
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Toolkit\Platform.UI.Toolkit.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
+		<ProjectReference Include="..\Platform.UI.Graphics2D\Platform.UI.Graphics2D.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme.v1\Platform.UI.FluentTheme.v1.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme.v2\Platform.UI.FluentTheme.v2.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
@@ -117,6 +119,10 @@
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Toolkit.Core</_Parameter1>
 			<_Parameter2>Core|$(MSBuildThisFileDirectory)../Platform.UI.Toolkit/bin/Platform.UI.Toolkit.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.Toolkit.Core.dll</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Graphics2D.Core</_Parameter1>
+			<_Parameter2>R7|$(MSBuildThisFileDirectory)../Platform.UI.Graphics2D/bin/$(Configuration)/net10.0/CodeBrix.Platform.UI.Graphics2D.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.Foundation.Core</_Parameter1>

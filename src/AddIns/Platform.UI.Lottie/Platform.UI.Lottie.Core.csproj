@@ -33,11 +33,11 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
-	<!-- The framework's Skia-canvas host seam: ONE source under src/Platform.UI/Graphics, compiled into the framework's
-	     Skia assembly and link-compiled here (internal in both), because this Core must not reference that assembly.
+	<!-- The framework's Skia-canvas host seam: ONE source under src/Platform.UI.Graphics2D, compiled into that Core and
+	     link-compiled here (internal in both), so that this Core needs the framework's UI Core only.
 	     The same arrangement as the shared text engine in Platform.UI.TextLayout.Core.csproj. -->
 	<ItemGroup>
-		<Compile Include="..\..\Platform.UI\Graphics\GfxCanvasHost.skia.cs" Link="Hosting\GfxCanvasHost.skia.cs" />
+		<Compile Include="..\..\Platform.UI.Graphics2D\GfxCanvasHost.cs" Link="Hosting\GfxCanvasHost.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

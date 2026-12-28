@@ -14,19 +14,19 @@ namespace CodeBrix.Platform.UI.Graphics;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The framework's Core assembly carries <see cref="GfxCanvasVisualBase"/>, a composition visual whose content is drawn
-/// by a render callback that receives the platform's drawing canvas as an <see cref="object"/>, and the contract
-/// <see cref="GfxCanvasVisualBaseFactory"/> that a platform registers to create it. The framework's Core never
+/// The framework's UI Core assembly carries <see cref="GfxCanvasVisualBase"/>, a composition visual whose content is
+/// drawn by a render callback that receives the platform's drawing canvas as an <see cref="object"/>, and the contract
+/// <see cref="GfxCanvasVisualBaseFactory"/> that a platform registers to create it. The UI Core never
 /// references a Skia library, so it cannot type that canvas; this class is the one place that does. On
 /// CodeBrix.Platform the factory is registered by the framework's Skia assembly (GfxCanvasVisualFactory), whose visual
 /// clips to the visual's size, applies the accumulated opacity and hands its paint callback the renderer's own
 /// GfxCanvas, already scaled to the rasterization scale.
 /// </para>
 /// <para>
-/// ONE source, compiled more than once: into the framework's Skia assembly, and link-compiled (internal in each) into
-/// the Core assemblies of the add-ins that need it - Svg and Lottie - because an add-in's Core must not reference the
-/// framework's Skia assembly. The shared text engine is arranged the same way. Such an assembly needs the
-/// InternalsVisibleTo grants of the framework's UI and Composition Core assemblies.
+/// ONE source, compiled more than once: into CodeBrix.Platform.UI.Graphics2D.Core, and link-compiled (internal in each)
+/// into the Core assemblies of the add-ins that need it - Svg and Lottie - so that those need the framework's UI Core
+/// only. The shared text engine is arranged the same way. Such an assembly needs the InternalsVisibleTo grants of the
+/// framework's UI and Composition Core assemblies.
 /// </para>
 /// </remarks>
 internal static class GfxCanvasHost

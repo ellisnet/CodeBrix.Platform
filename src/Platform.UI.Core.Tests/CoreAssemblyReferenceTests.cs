@@ -17,13 +17,17 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// Core assemblies and every add-in's Core assembly are read from their build output (metadata only - nothing is
 /// loaded, so the Skia library an R7 Core references stays out of this process) and their assembly references are
 /// checked. No Core assembly may reference a Skia assembly of the platform (the framework's Skia twins, the heads,
-/// or any add-in's platform assembly). A Core assembly that is not a Skia-canvas add-in Core (plan rule R7) may not
+/// or any add-in's platform assembly). A Core assembly that is not a Skia-canvas Core (plan rule R7: some add-ins'
+/// Cores and, of the framework's, only the one that holds GfxCanvasElement) may not
 /// reference a Skia library (CodeBrix.GraphicsCore, SkiaSharp, HarfBuzzSharp) either, directly or through another Core assembly. The list of assemblies
 /// comes from this project's csproj (the CoreAssembly assembly metadata).
 /// </summary>
 public class CoreAssemblyReferenceTests
 {
-	/// <summary>Every Core assembly of the family: the framework's twelve and the add-ins' fourteen (7 of them R7).</summary>
+	/// <summary>The framework's Core assembly of GfxCanvasElement: the only one of the framework that may use a Skia library.</summary>
+	private const string CanvasElementCore = "CodeBrix.Platform.UI.Graphics2D.Core";
+
+	/// <summary>Every Core assembly of the family: the framework's first, then the add-ins'.</summary>
 	private static readonly string[] ExpectedCoreAssemblies =
 	{
 		"CodeBrix.Platform.UI.Core", "CodeBrix.Platform.UI.Composition.Core", "CodeBrix.Platform.Core",
@@ -31,6 +35,7 @@ public class CoreAssemblyReferenceTests
 		"CodeBrix.Platform.Foundation.Logging.Core", "CodeBrix.Platform.UI.FluentTheme.Core",
 		"CodeBrix.Platform.UI.FluentTheme.v1.Core", "CodeBrix.Platform.UI.FluentTheme.v2.Core",
 		"CodeBrix.Platform.UI.Adapter.Microsoft.Extensions.Logging.Core", "CodeBrix.Platform.Extensions.Logging.Core",
+		CanvasElementCore,
 		"CodeBrix.Platform.UI.FlexPanel.Core", "CodeBrix.Platform.UI.CommandBar.Core", "CodeBrix.Platform.AppSettings.Core",
 		"CodeBrix.Platform.UI.AudioPlayer.Core", "CodeBrix.Platform.UI.Graphics3DGL.Core", "CodeBrix.Platform.UI.VideoPlayer.Core",
 		"CodeBrix.Platform.UI.WebGpu.Core",
@@ -74,7 +79,7 @@ public class CoreAssemblyReferenceTests
 
 		//Assert
 		entries.Keys.Should().BeEquivalentTo(ExpectedCoreAssemblies);
-		entries.Values.Count(v => v.IsR7).Should().Be(7);
+		entries.Values.Count(v => v.IsR7).Should().Be(8);
 		missingFiles.Should().BeEmpty();
 	}
 
@@ -102,6 +107,30 @@ public class CoreAssemblyReferenceTests
 			references.Should().NotContain(n => n.StartsWith("SkiaSharp", StringComparison.Ordinal) || n.StartsWith("HarfBuzzSharp", StringComparison.Ordinal) || n.StartsWith("CodeBrix.GraphicsCore", StringComparison.Ordinal));
 			closure.Should().NotContain(n => entries[n].IsR7);
 		}
+	}
+
+	[Fact]
+	public void When_The_Canvas_Element_Core_Is_Read_Then_It_Holds_The_Public_Element_And_The_Internal_Device_Seam()
+	{
+		//Arrange
+		var entries = CoreAssemblyEntries();
+		const string element = "CodeBrix.Platform.UI.Graphics.GfxCanvasElement";
+		const string deviceSeam = "CodeBrix.Platform.Graphics.IHeadGraphiteDevice";
+
+		//Act
+		var (_, references) = ReadReferences(entries[CanvasElementCore].Path);
+		var types = ReadTypes(entries[CanvasElementCore].Path);
+		var otherHolders = entries.Where(e => e.Key != CanvasElementCore)
+			.Where(e => ReadTypes(e.Value.Path) is var held && (held.ContainsKey(element) || held.ContainsKey(deviceSeam)))
+			.Select(e => e.Key).ToArray();
+
+		//Assert
+		types[element].Should().BeTrue();
+		types[deviceSeam].Should().BeFalse();
+		types.Where(t => t.Value).Select(t => t.Key).Should().Equal(element);
+		references.Should().Contain(new[] { "CodeBrix.GraphicsCore", "CodeBrix.Platform.UI.Core" });
+		references.Should().NotContain("SkiaSharp");
+		otherHolders.Should().BeEmpty();
 	}
 
 	/// <summary>Every Core assembly reachable from <paramref name="root"/> through Core-to-Core references (root excluded).</summary>
@@ -134,6 +163,21 @@ public class CoreAssemblyReferenceTests
 			.Select(h => metadata.GetString(metadata.GetAssemblyReference(h).Name))
 			.ToArray();
 		return (name, references);
+	}
+
+	/// <summary>The assembly's own top-level types by full name, and whether each is public.</summary>
+	private static Dictionary<string, bool> ReadTypes(string path)
+	{
+		using var stream = File.OpenRead(path);
+		using var pe = new PEReader(stream);
+		var metadata = pe.GetMetadataReader();
+		return metadata.TypeDefinitions
+			.Select(metadata.GetTypeDefinition)
+			.Where(t => t.GetDeclaringType().IsNil)
+			.ToDictionary(
+				t => $"{metadata.GetString(t.Namespace)}.{metadata.GetString(t.Name)}",
+				t => (t.Attributes & TypeAttributes.VisibilityMask) == TypeAttributes.Public,
+				StringComparer.Ordinal);
 	}
 
 	internal static Dictionary<string, (bool IsR7, string Path)> CoreAssemblyEntries() =>

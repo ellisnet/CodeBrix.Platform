@@ -54,6 +54,20 @@ public class GfxCanvasElementTests
 	public GfxCanvasElementTests() => _devices.Clear();
 
 	[Fact]
+	public void When_The_Framework_Is_Loaded_Then_The_Element_And_The_Device_Seam_Are_In_Their_Own_Core_Assembly_Only()
+	{
+		//Arrange
+		var skiaHalf = typeof(CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap).Assembly;
+
+		//Assert
+		typeof(GfxCanvasElement).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.Graphics2D.Core");
+		typeof(IHeadGraphiteDevice).Assembly.Should().BeSameAs(typeof(GfxCanvasElement).Assembly);
+		skiaHalf.GetName().Name.Should().Be("CodeBrix.Platform.UI");
+		skiaHalf.GetType(typeof(GfxCanvasElement).FullName!).Should().BeNull();
+		skiaHalf.GetType(typeof(IHeadGraphiteDevice).FullName!).Should().BeNull();
+	}
+
+	[Fact]
 	public void When_A_Platform_Registered_The_Canvas_Visual_Then_The_Element_Is_Supported()
 	{
 		//Assert
@@ -459,6 +473,37 @@ public class GfxCanvasElementTests
 	}
 
 	[Fact]
+	public void When_The_Platform_Registers_No_Device_At_All_Then_The_Element_Draws_With_Neither_Object_And_Is_Not_Called()
+	{
+		//Arrange
+		var element = new NoticeElement();
+		var device = new FakeGraphiteDevice { Recorder = NewRecorder(), GraphiteContext = NewContext() };
+		_devices[PutInWindow(element)] = device;
+		using var bitmap = new GfxBitmap(8, 8);
+		using var canvas = new GfxCanvas(bitmap);
+		var wasRegistered = true;
+
+		//Act: a device exists, but nothing on this platform hands it out
+		WithNoDeviceRegistered(() =>
+		{
+			wasRegistered = ApiExtensibility.IsRegistered<IHeadGraphiteDevice>();
+			element.RaiseLoaded();
+			Paint(element, canvas, new Size(8, 8));
+			device.AnnounceGoingAway(device.GraphiteContext!);
+			element.OnElementUnloaded();
+		});
+
+		//Assert
+		wasRegistered.Should().BeFalse();
+		element.Paints.Should().Be(1);
+		bitmap.GetPixel(1, 1).Should().Be(GfxColors.Red);
+		(element.LastRecorder is null).Should().BeTrue();
+		(element.LastContext is null).Should().BeTrue();
+		device.Listeners.Should().Be(0);
+		element.GoneContexts.Count.Should().Be(0);
+	}
+
+	[Fact]
 	public void When_The_Element_Does_Not_Override_The_Member_Then_It_Neither_Asks_For_The_Device_Nor_Listens()
 	{
 		//Arrange
@@ -520,6 +565,36 @@ public class GfxCanvasElementTests
 		var visualTree = (VisualTree)RuntimeHelpers.GetUninitializedObject(typeof(VisualTree));
 		element.SetVisualTree(visualTree);
 		return visualTree.GetOrCreateXamlRoot();
+	}
+
+	/// <summary>Runs <paramref name="act"/> as on a platform whose heads register no GPU device. There is no public way to take
+	/// a registration back, so this takes the one of this class out of the registry and puts it in again.</summary>
+	private static void WithNoDeviceRegistered(Action act)
+	{
+		var gate = Registry("_gate");
+		var registrations = (Dictionary<Type, Func<object, object>>)Registry("_registrations");
+		Func<object, object> builder;
+		lock (gate)
+		{
+			builder = registrations[typeof(IHeadGraphiteDevice)];
+			registrations.Remove(typeof(IHeadGraphiteDevice));
+		}
+
+		try
+		{
+			act();
+		}
+		finally
+		{
+			lock (gate)
+			{
+				registrations.Add(typeof(IHeadGraphiteDevice), builder);
+			}
+		}
+
+		static object Registry(string field) =>
+			typeof(ApiExtensibility).GetField(field, BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)
+			?? throw new InvalidOperationException($"ApiExtensibility no longer has a {field}.");
 	}
 
 	private static void Paint(ProbeElement element)
