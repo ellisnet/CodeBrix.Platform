@@ -47,7 +47,7 @@
 		<!-- The same packages the Skia project references (it declares them for the package); keep
 		     the Plotter version in step with it. -->
 		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
-		<PackageReference Include="CodeBrix.Plotter.GraphicsCore.MitLicenseForever" Version="1.0.361.447" />
+		<PackageReference Include="CodeBrix.Plotter.GraphicsCore.MitLicenseForever" Version="1.0.362.416" />
 	</ItemGroup>
 
 	<!-- Trimmable and AOT-compatible (WPE1 C1): IsAotCompatible implies IsTrimmable (the IsTrimmable assembly
