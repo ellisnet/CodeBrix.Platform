@@ -24,7 +24,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Platform_UI_Toolkit //Was prev
 	{
 		[TestMethod]
 		[RequiresFullWindow]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("VisibleBoundsPadding is not working correctly on these platforms - see https://github.com/unoplatform/uno/issues/7978")]
 #elif false
 		[Ignore("Flaky test on Android")]

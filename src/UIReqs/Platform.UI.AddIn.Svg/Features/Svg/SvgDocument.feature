@@ -6,7 +6,8 @@ Feature: What an SvgImageSource makes of its document
 	and says why rather than failing silently; and a source told to rasterize draws from a bitmap
 	of exactly the size it asked for instead of from the vector picture.
 	Deliberately out of scope: hover, display scale (pinned at 1.0, so a logical pixel is a device
-	pixel and a source asked for 32 rasterizes 32) and any document fetched over a network.
+	pixel and a source asked for 32 rasterizes 32) and any document from another machine: the web
+	server of these scenarios runs inside the test.
 
 Scenario: A stylesheet set before the document is parsed tints its currentColor
 	Given the application shows an SvgImage named "pic" with:
@@ -68,3 +69,39 @@ Scenario: A source given only one rasterize dimension stays in vector mode
 	Then the rasterized size of "pic" is empty
 	And the leftmost 90 pixels of "pic" are uniformly "Red"
 	And the rightmost 90 pixels of "pic" are uniformly "Blue"
+
+Scenario Outline: A document that a web server sends is drawn
+	Given the application shows an SvgImage named "pic" with:
+		| Property | Value |
+		| Width    | 200   |
+		| Height   | 200   |
+		| Stretch  | Fill  |
+	When the SVG "TwoHalves" of "pic" is fetched from a web server that answers "<answer>"
+	And the frame is captured
+	Then the SVG of "pic" loaded with status "Success"
+	And the load of "pic" raised once each, on the UI thread, "Opened, ImageOpened"
+	And the leftmost 90 pixels of "pic" are uniformly "Red"
+	And the rightmost 90 pixels of "pic" are uniformly "Blue"
+
+	Examples:
+		| answer               |
+		| 200/picture          |
+		| redirect/200/picture |
+
+Scenario Outline: A web server's error is reported as a network error, whatever came with it
+	Given the application shows an SvgImage named "pic" with:
+		| Property | Value |
+		| Width    | 200   |
+		| Height   | 200   |
+		| Stretch  | Fill  |
+	When the SVG "TwoHalves" of "pic" is fetched from a web server that answers "<answer>"
+	And the frame is captured
+	Then the SVG of "pic" loaded with status "NetworkError"
+	And the load of "pic" raised once each, on the UI thread, "OpenFailed, ImageFailed"
+	And the region of "pic" is blank
+
+	Examples:
+		| answer      |
+		| 404/page    |
+		| 500/page    |
+		| 404/picture |

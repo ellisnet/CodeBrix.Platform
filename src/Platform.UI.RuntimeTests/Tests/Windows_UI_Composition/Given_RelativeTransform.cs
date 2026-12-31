@@ -1,4 +1,4 @@
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using System;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml.Controls;

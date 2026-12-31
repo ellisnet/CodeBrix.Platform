@@ -97,7 +97,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 #if true // Disabled https://github.com/unoplatform/uno/pull/15540
 		[DataRow(typeof(ToggleSwitch), 15)]
 #endif
-#if __SKIA__ && HAS_CODEBRIX_WINUI // Control is currently supported on Skia targets only.
+#if __CODEBRIX_DESKTOP__ && HAS_CODEBRIX_WINUI // Control is currently supported on Skia targets only.
 		[DataRow(typeof(SelectorBar), 15)]
 		[DataRow(typeof(SelectorBarItem), 15)]
 		[DataRow(typeof(ItemsView), 15)]
@@ -285,7 +285,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 
 				// This gets around some GC quirks where the objects from the last instance of the control
 				// stick around until this test method returns
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				if (OperatingSystem.IsBrowser() || OperatingSystem.IsLinux() || OperatingSystem.IsIOS() || OperatingSystem.IsAndroid())
 #endif
 				{

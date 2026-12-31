@@ -20,7 +20,7 @@
 		<!-- The add-in whose requirements these are, in its .Skia flavour. The playback engine
 		     flows in through it; nothing here ever
 		     names the AV1, Opus or authoring packages, which are an application's own choice. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.VideoPlayer\Platform.UI.VideoPlayer.csproj" />
 
 		<!-- The add-in references this with PrivateAssets="all" - the assembly has no nuget of its
 		     own and ships inside the main framework package - so it does NOT flow across the
@@ -38,9 +38,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
-		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
-		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
+		<!-- The stand-in for a head that draws on a GPU, shared with the Graphics add-in's test suite. -->
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
 	</ItemGroup>
 
 </Project>

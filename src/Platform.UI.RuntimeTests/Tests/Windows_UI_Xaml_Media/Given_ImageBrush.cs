@@ -84,7 +84,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 			await TestHelper.RetryAssert(async () =>
 			{
 				float BorderOffset =
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 					6;
 #else
 					3;
@@ -114,7 +114,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 			}, 10);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		[Ignore("Flaky. https://github.com/unoplatform/uno/issues/9080")]
 		public async Task When_DownSampling()

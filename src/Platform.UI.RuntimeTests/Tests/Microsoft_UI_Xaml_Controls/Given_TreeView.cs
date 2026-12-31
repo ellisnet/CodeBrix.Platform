@@ -171,7 +171,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Microsoft_UI_Xaml_Controls //W
 			sv.ScrollToVerticalOffset(9999);
 			await WindowHelper.WaitForIdle();
 
-#if !__SKIA__ // other platforms need some additional delay for some reason
+#if !__CODEBRIX_DESKTOP__ // other platforms need some additional delay for some reason
 			await Task.Delay(1000);
 #endif
 
@@ -183,7 +183,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Microsoft_UI_Xaml_Controls //W
 			sv.ScrollToVerticalOffset(0);
 			await WindowHelper.WaitForIdle();
 
-#if !__SKIA__ // other platforms need some additional delay for some reason
+#if !__CODEBRIX_DESKTOP__ // other platforms need some additional delay for some reason
 			await Task.Delay(1000);
 #endif
 

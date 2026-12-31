@@ -344,7 +344,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls_Primi
 
 			// It's unclear what the right behavior is, but we don't care.
 			// This test just "documents" the current behavior, and can't run on WinUI.
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			Assert.IsTrue(args.Handled);
 #else
 			Assert.IsFalse(args.Handled);

@@ -1,4 +1,4 @@
-﻿#if __SKIA__
+﻿#if __CODEBRIX_DESKTOP__
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;

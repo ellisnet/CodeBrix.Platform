@@ -11,4 +11,8 @@
 
 	<Import Project="..\UIReqs.Common.targets" />
 
+	<ItemGroup>
+		<EmbeddedResource Include="..\Platform.UI.Core\Assets\two-halves.png" LogicalName="$(AssemblyName).Assets.two-halves.png" />
+	</ItemGroup>
+
 </Project>

@@ -1,0 +1,41 @@
+using global::System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tizen")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.MacOS")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.AppleUIKit")]
+
+// Since the Core/Skia split this assembly holds only the Skia implementations; it keeps every grant the
+// single pre-split assembly had (the list below is the one of the shared AssemblyInfo.cs, which now goes to
+// the Core assembly), so every head, add-in and test that reached these internals still reaches them.
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Wasm")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Toolkit")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.GooglePlay")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Foldable")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
+[assembly: InternalsVisibleTo("SamplesApp")]
+[assembly: InternalsVisibleTo("SamplesApp.Droid")]
+[assembly: InternalsVisibleTo("SamplesApp.macOS")]
+[assembly: InternalsVisibleTo("SamplesApp.Wasm")]
+[assembly: InternalsVisibleTo("SamplesApp.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Android")]
+
+[assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]

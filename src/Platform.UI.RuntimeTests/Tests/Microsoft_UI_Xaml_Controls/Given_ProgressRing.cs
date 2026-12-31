@@ -16,7 +16,7 @@ public class Given_ProgressRing
 {
 	//TEST FULLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Range/ProgressRing.feature
 	[TestMethod]
-#if !(WINAPPSDK || __SKIA__)
+#if !(WINAPPSDK || __CODEBRIX_DESKTOP__)
 	[Ignore("IAnimatedVisualSource is not implemented")]
 #endif
 	public async Task When_NoProgress_IsIndeterminate_Toggle()
@@ -55,7 +55,7 @@ public class Given_ProgressRing
 
 	//TEST FULLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Range/ProgressRing.feature
 	[TestMethod]
-#if !(WINAPPSDK || __SKIA__)
+#if !(WINAPPSDK || __CODEBRIX_DESKTOP__)
 	[Ignore("IAnimatedVisualSource is not implemented")]
 #endif
 	public async Task When_HalfProgress_IsIndeterminate_Toggle()
@@ -97,7 +97,7 @@ public class Given_ProgressRing
 
 	//TEST FULLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Range/ProgressRing.feature
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("The test is unreliable when DPI scaling is not 1")]
 #endif
 	public async Task When_Stretch_Fill()

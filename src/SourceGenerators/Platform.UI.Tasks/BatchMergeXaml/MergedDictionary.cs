@@ -110,7 +110,7 @@ namespace CodeBrix.Platform.UI.Tasks.BatchMerge //Was previously: Uno.UI.Tasks.B
 			this.parentDictionary = parentDictionary;
 
 			AddNamespace("mc", "http://schemas.openxmlformats.org/markup-compatibility/2006");
-			xmlElement.SetAttribute("Ignorable", "http://schemas.openxmlformats.org/markup-compatibility/2006", "ios android wasm skia");
+			xmlElement.SetAttribute("Ignorable", "http://schemas.openxmlformats.org/markup-compatibility/2006", "ios android wasm desktop");
 		}
 
 		private void AddNamespace(string xmlnsString, string namespaceString)

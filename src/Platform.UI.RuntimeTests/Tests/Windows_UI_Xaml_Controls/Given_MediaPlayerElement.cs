@@ -61,7 +61,7 @@ public partial class Given_MediaPlayerElement
 		WindowHelper.WindowContent = sut;
 		await WindowHelper.WaitForLoaded(sut, timeoutMS: 6000);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		// AutoPlay is not working on Skia for now.
 		await WindowHelper.WaitFor(
 			condition: () => sut.MediaPlayer?.PlaybackSession?.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Paused,
@@ -118,7 +118,7 @@ public partial class Given_MediaPlayerElement
 	// [Ignore("https://github.com/unoplatform/uno/issues/13384")]
 	[Ignore("https://github.com/unoplatform/uno/issues/13384")]
 #endif
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/14735")]
 #endif
 	[TestMethod]
@@ -164,7 +164,7 @@ public partial class Given_MediaPlayerElement
 	}
 
 	[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/15471")]
 #endif
 	public async Task When_MediaPlayerElement_SetSource_Check_Play()
@@ -232,7 +232,7 @@ public partial class Given_MediaPlayerElement
 
 	}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("Test not work properly on CI, the player do not have time to pause, doe the video do not auto play.  [https://github.com/unoplatform/uno/issues/12692]")]
 #elif false
 	[Ignore("Fails on Android")]
@@ -328,7 +328,7 @@ public partial class Given_MediaPlayerElement
 		sut.TransportControls.IsFastForwardEnabled = true;
 		sut.TransportControls.IsFastRewindEnabled = true;
 		sut.TransportControls.IsPlaybackRateEnabled = true;
-#if !WINAPPSDK && !__SKIA__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
+#if !WINAPPSDK && !__CODEBRIX_DESKTOP__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
 		sut.TransportControls.IsFullWindowEnabled = true;
 #endif
 		sut.TransportControls.IsRepeatEnabled = true;
@@ -345,7 +345,7 @@ public partial class Given_MediaPlayerElement
 		//// step 3: Collapsed Visibility from all to make sure that we have space
 		sut.TransportControls.IsFastForwardButtonVisible = false;
 		sut.TransportControls.IsFastRewindButtonVisible = false;
-#if !WINAPPSDK && !__SKIA__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
+#if !WINAPPSDK && !__CODEBRIX_DESKTOP__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
 		sut.TransportControls.IsFullWindowButtonVisible = false;
 #endif
 		sut.TransportControls.IsNextTrackButtonVisible = false;
@@ -393,7 +393,7 @@ public partial class Given_MediaPlayerElement
 					message: "Timeout waiting for TransportControls FastRewindButton Visibility Collapsed when Auto Hide."
 				);
 
-#if !WINAPPSDK && !__SKIA__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
+#if !WINAPPSDK && !__CODEBRIX_DESKTOP__ // Full window mode is not supported on Skia yet https://github.com/unoplatform/uno-private/issues/1276
 		sut.TransportControls.IsFullWindowButtonVisible = true;
 		esut = (FrameworkElement)root.FindName("FullWindowButton");
 		await WindowHelper.WaitFor(
@@ -426,7 +426,7 @@ public partial class Given_MediaPlayerElement
 				);
 
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//PlaybackRate is not implemented in Android and IOS
 		sut.TransportControls.IsPlaybackRateButtonVisible = true;
 		esut = (FrameworkElement)root.FindName("PlaybackRateButton");

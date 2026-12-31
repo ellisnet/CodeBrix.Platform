@@ -106,7 +106,7 @@ namespace Microsoft.UI.Xaml.Tests.MUXControls.ApiTests.RepeaterTests
 		// Validate that if the pool has an element for the requested owner,
 		// then that is given preference over other elements.
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("UNO: Test does not pass yet with Uno https://github.com/unoplatform/uno/issues/4529")]
 #endif
 		public void ValidateRecycledElementOwnerAffinity()

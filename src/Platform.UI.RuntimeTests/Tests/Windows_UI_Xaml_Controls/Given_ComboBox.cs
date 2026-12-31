@@ -1364,7 +1364,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 #endif
 
-#if __SKIA__ // Requires input injection
+#if __CODEBRIX_DESKTOP__ // Requires input injection
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 		[TestMethod]
 		[RequiresFullWindow]

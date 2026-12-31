@@ -1,4 +1,4 @@
-﻿#if __SKIA__ || WINAPPSDK
+﻿#if __CODEBRIX_DESKTOP__ || WINAPPSDK
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;

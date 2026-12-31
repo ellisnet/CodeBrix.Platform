@@ -24,9 +24,9 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 		// flavors are loaded and emitted.
 		private const string UnitTestsDefine = "IS_UNIT_TESTS";
 		private const string NetStdReferenceDefine = "__NETSTD_REFERENCE__";
-		private const string SkiaDefine = "__SKIA__";
+		private const string DesktopDefine = "__CODEBRIX_DESKTOP__";
 		// The platform-neutral Core flavor implements exactly what the Skia flavor implements, so it is
-		// emitted wherever SkiaDefine is emitted (appended last so existing lines diff minimally).
+		// emitted wherever DesktopDefine is emitted (appended last so existing lines diff minimally).
 		private const string CoreDefine = "__CODEBRIX_CORE__";
 
 #if HAS_CODEBRIX_WINUI
@@ -153,12 +153,12 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 
 			_unitTestsCompilation = await LoadProject($"{topProject}.Tests.csproj", ProjectsTargetFramework);
 
-			// The platform-neutral Core assembly (the shared tree, without the *.skia.cs files) is the fork's
+			// The platform-neutral Core assembly (the shared tree, without the *.desktop.cs files) is the fork's
 			// counterpart of the former reference flavor, so it provides the reference symbols.
 			_netstdReferenceCompilation = await LoadProject($"{topProject}.Core.csproj", ProjectsTargetFramework);
 
 			// The Skia assembly references the Core assembly, so it sees both the shared tree and the Skia-only types.
-			_skiaCompilation = await LoadProject($"{topProject}.Skia.csproj", ProjectsTargetFramework);
+			_skiaCompilation = await LoadProject($"{topProject}.csproj", ProjectsTargetFramework);
 
 			FlagsAttributeSymbol = s_referenceCompilation.GetTypeByMetadataName("System.FlagsAttribute");
 			UIElementSymbol = s_referenceCompilation.GetTypeByMetadataName(BaseXamlNamespace + ".UIElement");
@@ -330,7 +330,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			public T UnitTestsymbol;
 			public T UAPSymbol;
 			public T NetStdReferenceSymbol;
-			public T SkiaSymbol;
+			public T DesktopSymbol;
 
 			private ImplementedFor _implementedFor;
 			public ImplementedFor ImplementedFor => _implementedFor;
@@ -346,7 +346,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 				this.UnitTestsymbol = unitTestType;
 				this.UAPSymbol = uapType;
 				this.NetStdReferenceSymbol = netStdRerefenceType;
-				this.SkiaSymbol = skiaType;
+				this.DesktopSymbol = skiaType;
 
 				if (IsImplemented(UnitTestsymbol))
 				{
@@ -356,7 +356,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 				{
 					_implementedFor |= ImplementedFor.NetStdReference;
 				}
-				if (IsImplemented(SkiaSymbol))
+				if (IsImplemented(DesktopSymbol))
 				{
 					_implementedFor |= ImplementedFor.Skia;
 				}
@@ -365,7 +365,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			public bool HasUndefined =>
 				UnitTestsymbol == null
 				|| NetStdReferenceSymbol == null
-				|| SkiaSymbol == null
+				|| DesktopSymbol == null
 				;
 
 			public void AppendIf(IndentedStringBuilder b)
@@ -373,9 +373,9 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 				// Only the flavors that lack the symbol are listed; "#if false" when every flavor defines it.
 				var defines = new[] {
 					IsNotDefinedByCodeBrix(UnitTestsymbol) ? UnitTestsDefine : "",
-					IsNotDefinedByCodeBrix(SkiaSymbol) ? SkiaDefine : "",
+					IsNotDefinedByCodeBrix(DesktopSymbol) ? DesktopDefine : "",
 					IsNotDefinedByCodeBrix(NetStdReferenceSymbol) ? NetStdReferenceDefine : "",
-					IsNotDefinedByCodeBrix(SkiaSymbol) ? CoreDefine : "",
+					IsNotDefinedByCodeBrix(DesktopSymbol) ? CoreDefine : "",
 				}.Where(d => d.Length > 0).ToArray();
 
 				using (b.Indent(-b.CurrentLevel))
@@ -390,9 +390,9 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 				// build flavors).
 				var defines = new[] {
 					IsNotDefinedByCodeBrix(UnitTestsymbol) ? $"\"{UnitTestsDefine}\"" : "",
-					IsNotDefinedByCodeBrix(SkiaSymbol) ? $"\"{SkiaDefine}\"": "",
+					IsNotDefinedByCodeBrix(DesktopSymbol) ? $"\"{DesktopDefine}\"": "",
 					IsNotDefinedByCodeBrix(NetStdReferenceSymbol) ? $"\"{NetStdReferenceDefine}\"" : "",
-					IsNotDefinedByCodeBrix(SkiaSymbol) ? $"\"{CoreDefine}\"" : "",
+					IsNotDefinedByCodeBrix(DesktopSymbol) ? $"\"{CoreDefine}\"" : "",
 				};
 
 				return defines.Where(d => d.Length > 0).JoinBy(", ");
@@ -400,7 +400,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 
 			public bool IsNotImplementedInAllPlatforms()
 				=> IsNotDefinedByCodeBrix(UnitTestsymbol) &&
-					IsNotDefinedByCodeBrix(SkiaSymbol) &&
+					IsNotDefinedByCodeBrix(DesktopSymbol) &&
 					IsNotDefinedByCodeBrix(NetStdReferenceSymbol);
 
 			private static bool IsNotDefinedByCodeBrix(ISymbol symbol)
@@ -456,7 +456,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 		{
 			var unitTests = GetNonGeneratedMembers(types.UnitTestsymbol, name);
 			var netStdReference = GetNonGeneratedMembers(types.NetStdReferenceSymbol, name);
-			var skia = GetNonGeneratedMembers(types.SkiaSymbol, name);
+			var skia = GetNonGeneratedMembers(types.DesktopSymbol, name);
 
 			return new PlatformSymbols<ISymbol>(
 				unitTestType: filter(unitTests),
@@ -470,7 +470,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			=> new PlatformSymbols<IMethodSymbol>(
 				unitTestType: FindMatchingMethod(types.UnitTestsymbol, method),
 				netStdRerefenceType: FindMatchingMethod(types.NetStdReferenceSymbol, method),
-				skiaType: FindMatchingMethod(types.SkiaSymbol, method),
+				skiaType: FindMatchingMethod(types.DesktopSymbol, method),
 				uapType: method
 			);
 
@@ -478,7 +478,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			=> new PlatformSymbols<IPropertySymbol>(
 				unitTestType: GetMatchingPropertyMember(types.UnitTestsymbol, property),
 				netStdRerefenceType: GetMatchingPropertyMember(types.NetStdReferenceSymbol, property),
-				skiaType: GetMatchingPropertyMember(types.SkiaSymbol, property),
+				skiaType: GetMatchingPropertyMember(types.DesktopSymbol, property),
 				uapType: property
 			);
 

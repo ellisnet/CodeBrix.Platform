@@ -399,7 +399,7 @@ public partial class KeyboardAcceleratorTests : MUXApiTestBase
 
 	[TestMethod]
 	[TestProperty("Description", "Validates KeyboardAccelerators.Invoked event behavior.")]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/9080")]
 #endif
 	public async Task ValidateKeyboardAcceleratorEventNotInvokedWhenCollapsed()
@@ -628,7 +628,7 @@ public partial class KeyboardAcceleratorTests : MUXApiTestBase
 
 	[TestMethod]
 	[TestProperty("Description", "Validates KeyboardAccelerator behavior when multiple modifiers are required.")]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/9080")]
 #endif
 	public async Task ValidateKeyboardAcceleratorBehaviorWithMultipleModifiers()
@@ -2984,7 +2984,7 @@ public partial class KeyboardAcceleratorTests : MUXApiTestBase
 
 	[TestMethod]
 	[TestProperty("Description", "Validates that TryInvokeKeyboardAccelerator does not call locally scoped accelerators.")]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/9080")]
 #endif
 	public async Task VerifyTryInvokeKeyboardAcceleratorBehaviorForLocallyScopedAccelerator()
@@ -3448,7 +3448,7 @@ public partial class KeyboardAcceleratorTests : MUXApiTestBase
 	#region OverridingControlAccelerators
 	[TestMethod]
 	[TestProperty("Description", "Validates KeyboardAccelerators can override the control accelerators for TextBox.")]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("https://github.com/unoplatform/uno/issues/9080")]
 #endif
 	public async Task VerifyKeyboardAcceleratorCanOverrideControlAccelerator()

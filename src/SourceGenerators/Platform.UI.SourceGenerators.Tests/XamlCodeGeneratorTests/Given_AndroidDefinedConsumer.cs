@@ -176,7 +176,7 @@ public class Given_AndroidDefinedConsumer
 	public async Task When_Android_Symbols_Toggled_Generated_Sources_Are_Identical()
 	{
 		var android = await RunAllGeneratorsAsync(["__ANDROID__"], androidApplication: true);
-		var skia = await RunAllGeneratorsAsync(["HAS_CODEBRIX_SKIA"], androidApplication: false);
+		var skia = await RunAllGeneratorsAsync(["HAS_CODEBRIX_DESKTOP"], androidApplication: false);
 
 		android.Sources.Keys.OrderBy(k => k, StringComparer.Ordinal)
 			.Should().Equal(skia.Sources.Keys.OrderBy(k => k, StringComparer.Ordinal));

@@ -1,4 +1,4 @@
-﻿#if __SKIA__
+﻿#if __CODEBRIX_DESKTOP__
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using CodeBrix.GraphicsCore.Skia;
-using CodeBrix.Platform.UI.Composition.Skia;
+using CodeBrix.Platform.UI.Composition.Desktop;
 using CodeBrix.Platform.UI.RuntimeTests.Helpers;
 using Windows.Storage;
 
@@ -71,7 +71,7 @@ public class Given_AcrylicBrush
 
 		var compositor = Compositor.GetSharedCompositor();
 		var skiaSurface = new PlatformCompositionSurface();
-		CompositionSurfaceSkiaPlatform.Of(skiaSurface).SetImage(snapshot);
+		CompositionSurfaceDesktopPlatform.Of(skiaSurface).SetImage(snapshot);
 		using var brush = compositor.CreateSurfaceBrush(skiaSurface);
 		using var visual = compositor.CreateSpriteVisual();
 		visual.Size = new(200, 200);

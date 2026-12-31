@@ -254,7 +254,7 @@ public class Given_Frame
 		Assert.AreEqual(2, SUT.ForwardStack.Count);
 	}
 
-#if !__SKIA__ // This test only applies to legacy frame which keeps all pages in memory
+#if !__CODEBRIX_DESKTOP__ // This test only applies to legacy frame which keeps all pages in memory
 	[TestMethod]
 	public void When_RemovedPage()
 	{

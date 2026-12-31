@@ -138,7 +138,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Animatio
 					1;
 #endif
 
-#if !DEBUG && __SKIA__
+#if !DEBUG && __CODEBRIX_DESKTOP__
 				if (OperatingSystem.IsMacOS())
 				{
 					timeResolutionScaling = 5;

@@ -196,7 +196,7 @@ public partial class Given_ExpressionAnimation
 
 	[TestMethod]
 	[GitHubWorkItem("https://github.com/unoplatform/uno/issues/16570")]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("Only supported on Skia")]
 #endif
 	public async Task When_Animating_CompositionPropertySet()

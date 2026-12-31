@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
+using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated.TestTarget;
 using Microsoft.UI.Xaml;
 using Windows.System;
 

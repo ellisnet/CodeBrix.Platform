@@ -108,8 +108,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="$(MSBuildThisFileDirectory)..\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)..\Platform.UI.Runtime.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Linux.FrameBuffer.Emulated.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)..\Platform.UI\Platform.UI.csproj" />
 		<!-- XamlControlsResources: controls have no templates without the Fluent theme. -->
 		<ProjectReference Include="$(MSBuildThisFileDirectory)..\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" />
 	</ItemGroup>

@@ -123,7 +123,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls.Repea
 
 		[TestMethod]
 		[RunsOnUIThread]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Currently fails https://github.com/unoplatform/uno/issues/9080")]
 #endif
 		public async Task When_NestedIRSlowlyChangeViewport_Then_MaterializedNeededItems()
@@ -305,7 +305,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls.Repea
 
 		[TestMethod]
 		[RunsOnUIThread]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Currently fails https://github.com/unoplatform/uno/issues/9080")]
 #elif false
 		[Ignore("Flaky on CI https://github.com/unoplatform/uno/issues/9080")]
@@ -415,7 +415,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls.Repea
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ItemsRepeater.feature
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Fails due to async native scrolling.")]
 #endif
 		public async Task When_ItemSignificantlyTaller_Then_VirtualizeProperly()
@@ -476,7 +476,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls.Repea
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ItemsRepeater.feature
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Fails due to async native scrolling.")]
 #endif
 		public async Task When_UnloadReload_Then_MaterializeItemsForCurrentViewport()
@@ -507,7 +507,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls.Repea
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ItemsRepeater.feature
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Fails due to async native scrolling.")]
 #endif
 		public async Task When_Repeater_ChangedView()

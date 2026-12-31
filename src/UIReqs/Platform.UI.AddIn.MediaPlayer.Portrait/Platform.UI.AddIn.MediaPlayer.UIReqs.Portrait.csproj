@@ -14,7 +14,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
 		<!-- LGPL, and in this test graph only - see the Landscape project's comment. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.MediaPlayer.Skia\Platform.UI.MediaPlayer.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.MediaPlayer\Platform.UI.MediaPlayer.csproj" />
 		<!-- The add-in's logging assembly does not flow through the reference above - see the
 		     Landscape project's comment. -->
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />

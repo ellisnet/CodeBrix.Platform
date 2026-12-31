@@ -190,7 +190,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 					var visibleBounds = ApplicationView.GetForCurrentView().VisibleBounds;
 
 					var scale =
-#if HAS_CODEBRIX && __SKIA__
+#if HAS_CODEBRIX && __CODEBRIX_DESKTOP__
 						SUT.BackgroundElement.GetScaleFactorForLayoutRounding();
 #else
 						1;
@@ -494,7 +494,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Currently fails on Skia/WASM, tracked by #15981")]
 #endif
 		public async Task When_Has_VisibleBounds_LayoutRoot_Respects_VisibleBounds()

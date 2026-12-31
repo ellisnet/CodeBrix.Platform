@@ -3270,7 +3270,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Fails on WASM/Skia - https://github.com/unoplatform/uno/issues/7323")]
 #endif
 		public async Task When_ItemTemplate_Selector_Correct_Reuse()
@@ -3439,7 +3439,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			for (int i = 100; i <= 1000; i += 100)
 			{
 				sv.ChangeView(null, i, null, disableAnimation: true);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				// Without invalidating, the ListView.managed items panel size remains at its original estimated size, which was overestimated based on abnormally large first item, which would result in scroll overshooting
 				panel.InvalidateMeasure();
 #endif
@@ -3455,7 +3455,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			for (int i = 1000; i >= -100; i -= 100)
 			{
 				sv.ChangeView(null, i, null, disableAnimation: true);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				panel.InvalidateMeasure();
 #endif
 				await Task.Delay(10);
@@ -3515,7 +3515,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			for (int i = 1000; i >= -100; i -= 100)
 			{
 				sv.ChangeView(null, i, null, disableAnimation: true);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				panel.InvalidateMeasure();
 #endif
 				await Task.Delay(50);
@@ -3749,7 +3749,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			}
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ListView.feature, src/UIReqs/Platform.UI.Core/Features/Items/GridView.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ListViewBaseTests/Given_ListViewBase.cs
 		[TestMethod]
 		[RequiresFullWindow]
@@ -4534,7 +4534,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 		[TestMethod]
 		[RunsOnUIThread]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("https://github.com/unoplatform/uno/issues/234")]
 #endif
 		public async Task When_HeaderTemplate_DataContext()

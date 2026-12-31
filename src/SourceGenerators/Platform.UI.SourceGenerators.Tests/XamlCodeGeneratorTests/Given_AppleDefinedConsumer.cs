@@ -182,7 +182,7 @@ public class Given_AppleDefinedConsumer
 	public async Task When_Apple_Symbols_Toggled_Generated_Sources_Are_Identical()
 	{
 		var apple = await RunAllGeneratorsAsync(AppleSymbols, appleTarget: true);
-		var skia = await RunAllGeneratorsAsync(["HAS_CODEBRIX_SKIA"], appleTarget: false);
+		var skia = await RunAllGeneratorsAsync(["HAS_CODEBRIX_DESKTOP"], appleTarget: false);
 
 		apple.Sources.Keys.OrderBy(k => k, StringComparer.Ordinal)
 			.Should().Equal(skia.Sources.Keys.OrderBy(k => k, StringComparer.Ordinal));

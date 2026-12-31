@@ -10,4 +10,10 @@
 	     the core pair, so it sets no $(UIReqsLandscapeProjectDir) - it IS one. -->
 	<Import Project="..\UIReqs.Common.targets" />
 
+	<!-- The picture a scenario of Image.feature names with an embedded:// URI. It is compiled into the assembly that holds
+	     the application class, in the twin too. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Assets\two-halves.png" LogicalName="$(AssemblyName).Assets.two-halves.png" />
+	</ItemGroup>
+
 </Project>

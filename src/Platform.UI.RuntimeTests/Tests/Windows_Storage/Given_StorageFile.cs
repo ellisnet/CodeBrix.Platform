@@ -62,6 +62,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests //Was previously: Uno.UI.Runti
 		public async Task When_OpenRead()
 		{
 			var path = GetRandomFilePath();
+			File.WriteAllText(path, ""); // Opening for reading does not create the file.
 			var file = await (await GetFile(path)).OpenReadAsync();
 			var direct = File.Open(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
 
@@ -81,6 +82,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests //Was previously: Uno.UI.Runti
 		public async Task When_Open_Read()
 		{
 			var path = GetRandomFilePath();
+			File.WriteAllText(path, ""); // Opening for reading does not create the file.
 			var file = await (await GetFile(path)).OpenAsync(FileAccessMode.Read);
 			var direct = File.Open(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
 
@@ -111,6 +113,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests //Was previously: Uno.UI.Runti
 		public async Task When_Open_Read_AndGetInputStream()
 		{
 			var path = GetRandomFilePath();
+			File.WriteAllText(path, ""); // Opening for reading does not create the file.
 			var file = (await (await GetFile(path)).OpenAsync(FileAccessMode.Read)).GetInputStreamAt(0);
 			var direct = File.Open(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
 
@@ -121,6 +124,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests //Was previously: Uno.UI.Runti
 		public async Task When_Open_Read_AndGetOutputStream()
 		{
 			var path = GetRandomFilePath();
+			File.WriteAllText(path, ""); // Opening for reading does not create the file.
 			var storageFile = await GetFile(path);
 			var stream = await storageFile.OpenAsync(FileAccessMode.Read);
 			Assert.Throws<NotSupportedException>(() => stream.GetOutputStreamAt(0));

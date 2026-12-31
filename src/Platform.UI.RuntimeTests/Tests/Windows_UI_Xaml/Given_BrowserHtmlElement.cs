@@ -1,4 +1,4 @@
-﻿#if __SKIA__ && HAS_CODEBRIX
+﻿#if __CODEBRIX_DESKTOP__ && HAS_CODEBRIX
 using System;
 using System.Collections.Generic;
 using System.Linq;

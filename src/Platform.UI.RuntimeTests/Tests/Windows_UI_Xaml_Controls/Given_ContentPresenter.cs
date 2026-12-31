@@ -482,7 +482,7 @@ public partial class Given_ContentPresenter
 		}
 	}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/LayoutSpacing.feature
 	[TestMethod]
 	public async Task When_Native_Host_Infinite_Measure_Bounds()

@@ -21,7 +21,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using static Private.Infrastructure.TestServices;
 
 using SilverAssertions.Execution;
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using CodeBrix.GraphicsCore.Skia;
 #endif
 
@@ -34,7 +34,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[TestMethod]
 		[RunsOnUIThread]
 		[RequiresScaling(1f)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("TODO: Fix on other platforms")]
 #endif
 		public async Task When_Parent_Has_BorderThickness()
@@ -75,7 +75,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			var pinkBounds = ImageAssert.GetColorBounds(screenshot, Color.FromArgb(255, 255, 35, 233), tolerance: 10); // 12x20
 
 			Assert.AreEqual(new Rect(20, 20, 59, 59), orangeBounds);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			Assert.AreEqual(new Rect(20, 30, 59, 19), redBounds);
 			Assert.AreEqual(new Rect(20, 40, 19, 19), greenBounds);
 			Assert.AreEqual(new Rect(44, 40, 19, 19), yellowBounds);
@@ -227,7 +227,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[RunsOnUIThread]
 		public async Task When_Transitive_Asset_With_Link_Loaded()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (OperatingSystem.IsBrowser())
 			{
 				// Fails with a timeout. 
@@ -394,7 +394,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #if !WINAPPSDK
 		[TestMethod]
 		[RunsOnUIThread]
-#if IS_UNIT_TESTS || __SKIA__
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__
 		[Ignore("Currently fails on macOS, part of #9282! epic and Monochromatic Image not supported for IS_UNIT_TESTS and SKIA")]
 #endif
 		public async Task When_Image_Is_Monochromatic()
@@ -584,7 +584,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			await WindowHelper.WaitFor(() => imageFailedRaised);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		[RunsOnUIThread]
 		[RequiresScaling(1f)]

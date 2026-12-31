@@ -19,12 +19,12 @@
 
 		<!-- The add-in whose requirements these are, in its .Skia flavour (never .Reference, whose
 		     bodies throw). -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.CommandBar\Platform.UI.CommandBar.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.CommandBar\Platform.UI.CommandBar.csproj" />
 
 		<!-- Named although the bar add-in already depends on it: every icon in the bar is drawn
 		     through an SvgImageSource, and Registration.cs has to name the provider type to turn
 		     that route on in a project with no XAML of its own. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.Svg\Platform.UI.Svg.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.Svg\Platform.UI.Svg.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

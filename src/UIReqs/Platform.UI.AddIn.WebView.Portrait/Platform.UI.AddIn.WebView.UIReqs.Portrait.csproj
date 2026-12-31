@@ -13,7 +13,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
-		<ProjectReference Include="..\..\AddIns\Platform.UI.WebView.Skia\Platform.UI.WebView.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.WebView\Platform.UI.WebView.csproj" />
 
 		<!-- The add-in logs through this assembly, and its own project reference to it is private
 		     (the assembly ships INSIDE the main framework package, so it has no package of its own

@@ -125,7 +125,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 						using (_sb.Section($"{viewName} : {ConstructBaseClassString(view)}"))
 						{
 							// Our usage of obsolete attribte is for all platforms.
-							if (view.SkiaSymbol?.GetAttributes().FirstOrDefault(a => a.AttributeClass.Name == "ObsoleteAttribute") is { } obsoleteAttribute)
+							if (view.DesktopSymbol?.GetAttributes().FirstOrDefault(a => a.AttributeClass.Name == "ObsoleteAttribute") is { } obsoleteAttribute)
 							{
 								var message = (string)obsoleteAttribute.ConstructorArguments[0].Value;
 								_sb.AppendParagraph(message);
@@ -381,7 +381,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			IEnumerable<(INamedTypeSymbol Symbol, ImplementedFor ImplementedFor)> AllSymbols()
 			{
 				yield return (view.UAPSymbol, ImplementedFor.UAP);
-				yield return (view.SkiaSymbol, ImplementedFor.Skia);
+				yield return (view.DesktopSymbol, ImplementedFor.Skia);
 			}
 		}
 

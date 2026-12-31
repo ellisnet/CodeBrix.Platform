@@ -105,7 +105,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls_Primi
 
 		[TestMethod]
 		[CombinatorialData]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Fails on CI for unkown reason (wokrs locally).")]
 #endif
 		[RequiresFullWindow] // the test fails if the available size for window content isn't wide enough
@@ -263,7 +263,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls_Primi
 			[CombinatorialValues(0, 10)] int border,
 			[CombinatorialValues(0, 10)] int margin)
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (margin > 0)
 			{
 				Assert.Inconclusive("Margin are not supported by SV https://github.com/unoplatform/uno/issues/7000");
@@ -310,7 +310,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls_Primi
 			bool canHorizontallyScroll,
 			bool canVerticallyScroll)
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (margin > 0)
 			{
 				Assert.Inconclusive("Margin are not supported by SV https://github.com/unoplatform/uno/issues/7000");

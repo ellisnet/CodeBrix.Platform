@@ -20,7 +20,7 @@
 		<!-- The add-in whose requirements these are. The .Skia flavour, never .Reference (whose
 		     bodies throw): it brings the SVG renderer along with it, and nothing else has to be referenced for an SvgImageSource to
 		     draw. Registration.cs is what actually turns it on in a project that has no XAML. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.Svg\Platform.UI.Svg.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.Svg\Platform.UI.Svg.csproj" />
 	</ItemGroup>
 
 </Project>

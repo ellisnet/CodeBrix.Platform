@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Reqnroll;
@@ -48,6 +51,9 @@ public sealed class ThemeFocusAnimationSteps
 	/// </summary>
 	public static readonly TimeSpan AnimationGraceDelay = TimeSpan.FromMilliseconds(300);
 
+	/// <summary>How long a LoadedImageSurface is given to load a small picture, or to fail.</summary>
+	public static readonly TimeSpan LoadedImageSurfaceLoadTime = TimeSpan.FromMilliseconds(500);
+
 	private const string StoryboardKey = "uireqs.w9.storyboard";
 	private const string StoryboardDurationKey = "uireqs.w9.storyboardDuration";
 	private const string StoryboardFinishedKey = "uireqs.w9.storyboardFinished";
@@ -55,6 +61,8 @@ public sealed class ThemeFocusAnimationSteps
 	private const string ThemeColorsKey = "uireqs.w9.themeColors.";
 
 	private readonly ScenarioContext _scenarioContext;
+
+	private readonly ConcurrentQueue<LoadedImageSourceLoadStatus> _loadedImageSurfaceStatuses = new();
 
 	/// <summary>Reqnroll builds one of these per scenario.</summary>
 	/// <param name="scenarioContext">The current scenario.</param>
@@ -450,6 +458,62 @@ public sealed class ThemeFocusAnimationSteps
 		await TestTargetFixture.SetContentAsync(element).ConfigureAwait(false);
 		await SettleAsync(ThemeSettleDelay).ConfigureAwait(false);
 	}
+
+	/// <summary>Shows an Image whose Source is written as text, the way XAML writes it.</summary>
+	/// <param name="name">The name the scenario refers to the Image by.</param>
+	/// <param name="width">The Image's width in logical pixels.</param>
+	/// <param name="height">The Image's height in logical pixels.</param>
+	/// <param name="source">The picture's URI.</param>
+	/// <returns>A task that completes once the Image has opened its picture, or failed to.</returns>
+	[Given("the application shows an Image named {string} {int} by {int} with the source {string}")]
+	public async Task Given_the_application_shows_an_Image_with_the_source(string name, int width, int height,
+		string source)
+	{
+		var element = await ElementFactory.CreateAsync("Image", name, new[]
+		{
+			new KeyValuePair<string, string>("Width", Number(width)),
+			new KeyValuePair<string, string>("Height", Number(height)),
+		}).ConfigureAwait(false);
+
+		var opened = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		await TestTargetFixture.RunOnUIThreadAsync(() =>
+		{
+			var image = (Image) element;
+			image.ImageOpened += (_, _) => opened.TrySetResult(null);
+			image.ImageFailed += (_, args) => opened.TrySetResult(args.ErrorMessage);
+			image.Source = source;
+		}).ConfigureAwait(false);
+
+		await TestTargetFixture.SetContentAsync(element).ConfigureAwait(false);
+		var failure = await opened.Task.WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+		failure.Should().BeNull("the Image must open the picture \"{0}\" names", source);
+		await SettleAsync(ThemeSettleDelay).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Starts a load and attaches the handler in one piece of UI-thread work that lasts longer than the load, so the load
+	/// has ended when the handler arrives.
+	/// </summary>
+	/// <param name="source">The picture's URI.</param>
+	/// <returns>A task that completes once a handler call, and any second one, has had time to arrive.</returns>
+	[When("the application starts to load a LoadedImageSurface from {string} and attaches its LoadCompleted handler only after the load has ended")]
+	public async Task When_a_LoadedImageSurface_gets_its_handler_after_the_load(string source)
+	{
+		await TestTargetFixture.RunOnUIThreadAsync(() =>
+		{
+			var surface = LoadedImageSurface.StartLoadFromUri(new Uri(source));
+			Thread.Sleep(LoadedImageSurfaceLoadTime);
+			surface.LoadCompleted += (_, args) => _loadedImageSurfaceStatuses.Enqueue(args.Status);
+		}).ConfigureAwait(false);
+
+		await Task.Delay(LoadedImageSurfaceLoadTime).ConfigureAwait(false);
+	}
+
+	/// <summary>Asserts that LoadCompleted arrived once.</summary>
+	/// <param name="status">The name of its status.</param>
+	[Then("the handler is called once, with the status {string}")]
+	public void Then_the_handler_is_called_once_with_the_status(string status) =>
+		_loadedImageSurfaceStatuses.Should().Equal(Enum.Parse<LoadedImageSourceLoadStatus>(status));
 
 	/// <summary>Asserts how big the picture drawn inside a control is.</summary>
 	/// <param name="name">The Gherkin name of the control.</param>

@@ -20,7 +20,7 @@ using Windows.Media.Playback;
 using Windows.UI;
 using ElementFactory = CodeBrix.Platform.UI.Core.UIReqs.Support.ElementFactory;
 using MediaPlayerEngine = Windows.Media.Playback.MediaPlayer;
-using SkiaMediaPlayerExtension = CodeBrix.Platform.UI.MediaPlayer.Skia.SkiaMediaPlayerExtension;
+using DesktopMediaPlayerExtension = CodeBrix.Platform.UI.MediaPlayer.DesktopMediaPlayerExtension;
 
 namespace CodeBrix.Platform.UI.AddIn.MediaPlayer.UIReqs.Steps;
 
@@ -147,7 +147,7 @@ public sealed class MediaPlayerSteps
 
 			// The engine's plugin cache is the dominant cost of the first play, and it can be paid
 			// on a background thread while the harness is still launching the panel.
-			SkiaMediaPlayerExtension.PreloadVlc();
+			DesktopMediaPlayerExtension.PreloadVlc();
 		}
 	}
 

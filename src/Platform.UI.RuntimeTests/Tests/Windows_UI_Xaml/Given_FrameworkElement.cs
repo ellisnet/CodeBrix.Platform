@@ -42,7 +42,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 	[TestClass]
 	public partial class Given_FrameworkElement
 	{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Clip.feature, src/UIReqs/Platform.UI.Core/Features/Layout/LayoutSpacing.feature
 		[TestMethod]
 		[RunsOnUIThread]
@@ -544,7 +544,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			await TestServices.WindowHelper.WaitForIdle();
 
 			// count == 1 on WinUI
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			Assert.AreEqual(1, count);
 #else
 			Assert.AreEqual(2, count);

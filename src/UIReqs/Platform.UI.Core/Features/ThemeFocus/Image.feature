@@ -46,3 +46,20 @@ Scenario: Changing an Image's Stretch redraws the picture
 	And the picture "pic" is captured as "natural"
 	Then the picture inside "pic" is 40 by 20 pixels
 	And where the picture "pic" was in "filled" looks different in "natural"
+
+Scenario: An Image draws a picture compiled into the application's own assembly
+	Given the application shows an Image named "pic" 400 by 200 with the source "embedded://./(assembly).Assets.two-halves.png"
+	And the Stretch of "pic" is set to "Fill"
+	When the frame is captured
+	Then the picture inside "pic" is 400 by 200 pixels
+	And the leftmost 190 pixels of "pic" are uniformly "Red"
+	And the rightmost 190 pixels of "pic" are uniformly "Blue"
+
+Scenario Outline: A LoadedImageSurface tells a handler that was attached after the load had ended
+	When the application starts to load a LoadedImageSurface from "<source>" and attaches its LoadCompleted handler only after the load has ended
+	Then the handler is called once, with the status "<status>"
+
+	Examples:
+		| source                                             | status       |
+		| embedded://./(assembly).Assets.two-halves.png      | Success      |
+		| embedded://./(assembly).Assets.no-such-picture.png | NetworkError |

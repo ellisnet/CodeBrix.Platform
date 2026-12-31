@@ -14,8 +14,8 @@ namespace CodeBrix.Platform.Contracts;
 /// <para>
 /// Resolved once by <see cref="SoftwareBitmap"/> and once by <see cref="BitmapEncoder"/> (lazily, on first use)
 /// through <see cref="CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.Skia.GraphicsImagingSkiaPlatform</c>, registered by the assembly's
-/// <c>SkiaPlatformBootstrap</c>.
+/// <c>CodeBrix.Platform.Desktop.GraphicsImagingDesktopPlatform</c>, registered by the assembly's
+/// <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IGraphicsImagingPlatform

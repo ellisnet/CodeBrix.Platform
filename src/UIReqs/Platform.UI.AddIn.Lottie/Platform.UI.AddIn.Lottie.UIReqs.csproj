@@ -21,7 +21,7 @@
 		     bodies throw) and never .Tests (which is the same assembly built WITHOUT the decoder):
 		     it is the only flavour that decodes and draws an animation. The decoder is part of the
 		     Skia package the framework itself uses, so nothing is named here. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.Lottie\Platform.UI.Lottie.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.Lottie\Platform.UI.Lottie.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

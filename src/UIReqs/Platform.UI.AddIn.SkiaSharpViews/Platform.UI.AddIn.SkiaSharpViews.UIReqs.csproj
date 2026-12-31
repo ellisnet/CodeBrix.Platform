@@ -19,7 +19,7 @@
 
 		<!-- The add-in whose requirements these are. It needs nothing registered and nothing
 		     initialised, and its one element has no default style. -->
-		<ProjectReference Include="..\..\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.csproj" />
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">

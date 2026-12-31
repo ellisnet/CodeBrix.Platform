@@ -280,7 +280,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Input //Was pr
 		[TestMethod]
 		[RunsOnUIThread]
 		[RequiresFullWindow]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("This test is not supported on this platform.")]
 #endif
 		public async Task When_Tapped_Empty_Space()

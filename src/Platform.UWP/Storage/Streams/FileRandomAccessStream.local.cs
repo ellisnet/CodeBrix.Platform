@@ -34,7 +34,10 @@ namespace Windows.Storage.Streams
 				share &= ~readWriteAccess;
 				share |= readWriteAccess;
 
-				return new Local(File.Open(path, FileMode.OpenOrCreate, access, share), path, access, share);
+				// Only an open for writing creates a missing file; an open for reading throws FileNotFoundException.
+				var mode = access == FileAccess.Read ? FileMode.Open : FileMode.OpenOrCreate;
+
+				return new Local(File.Open(path, mode, access, share), path, access, share);
 			}
 
 			public override IInputStream GetInputStreamAt(ulong position)
@@ -44,7 +47,7 @@ namespace Windows.Storage.Streams
 					throw new NotSupportedException("The file has not been opened for read.");
 				}
 
-				var stream = File.Open(_path, FileMode.OpenOrCreate, FileAccess.Read, _share);
+				var stream = File.Open(_path, FileMode.Open, FileAccess.Read, _share);
 				stream.Seek((long)position, SeekOrigin.Begin);
 
 				return new FileInputStream(stream);

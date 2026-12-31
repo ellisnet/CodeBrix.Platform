@@ -21,7 +21,7 @@
 		     initialised: its two elements are plain code over the framework's FrameworkElement, and
 		     the audio engine (with its native backend) flows in with the add-in's own package
 		     reference. No codec or synthesizer add-on is opted into here. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.AudioPlayer.Skia\Platform.UI.AudioPlayer.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.AudioPlayer\Platform.UI.AudioPlayer.csproj" />
 
 		<!-- The add-in reads its own failures out to the framework's logging seam, and it references
 		     that assembly PrivateAssets="all" because the assembly ships inside the main framework

@@ -71,7 +71,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 			Assert.IsTrue(success);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaAndroid)]
 		public async Task When_LocalResource_ScaleQualifier()
@@ -83,7 +83,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 		}
 #endif
 
-#if __SKIA__ // Not yet supported on the other platforms (https://github.com/unoplatform/uno/issues/8909)
+#if __CODEBRIX_DESKTOP__ // Not yet supported on the other platforms (https://github.com/unoplatform/uno/issues/8909)
 		[TestMethod]
 		public async Task When_MsAppData()
 		{
@@ -204,7 +204,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 			await WindowHelper.WaitFor(() => imageOpened);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Flaky for skia targets: https://github.com/unoplatform/uno/issues/9080")]
 #endif
 		[TestMethod]
@@ -235,7 +235,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 
 			await WindowHelper.WaitForIdle();
 
-#if __SKIA__ // Flaky on native
+#if __CODEBRIX_DESKTOP__ // Flaky on native
 			await WindowHelper.WaitForOpened(bitmapImage);
 #endif
 

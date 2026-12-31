@@ -202,7 +202,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		#region DataRows
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 100, double.NaN)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, double.NaN, 100)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, double.NaN, double.NaN)]
 #endif
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 100, double.NaN)]
@@ -345,7 +345,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 			await RetryAssert(() =>
 			{
 				vp[sv].Effective.Should().Be(WindowBounds);
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 				vp.Of<ScrollContentPresenter>().Effective.Should().Be(WindowBounds);
 #endif
 #if false // same reason as Ignore of EVP_When_ConstrainedInNonScrollableSV
@@ -1149,7 +1149,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia uses Visuals for TransformToVisual. The visual-less implementation adjusts the offset on the SCP itself instead of the child.")]
 #endif
 		public async Task When_EVP_ScrollContentPresenter()

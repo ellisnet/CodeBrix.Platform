@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.Toolkit.Core: the toolkit's controls and helpers (the shared tree, its XAML, and the seven
-	linked Platform.Simple files). The Skia half (Platform.UI.Toolkit.Skia.csproj, assembly
+	linked Platform.Simple files). The Skia half (Platform.UI.Toolkit.csproj, assembly
 	CodeBrix.Platform.UI.Toolkit) implements IElevationPlatform only.
 	-->
 	<PropertyGroup>

@@ -80,7 +80,7 @@ namespace CodeBrix.Platform.UWPSyncGenerator //Was previously: Uno.UWPSyncGenera
 			var uwpAttributes = type.GetAttributes().Where(a => !IsIgnoredAttribute(a));
 			var attributesToGenerate = new HashSet<string>();
 
-			AddAttributesToGenerate(GetMissingAttributes(uwpAttributes, allSymbols.SkiaSymbol), attributesToGenerate);
+			AddAttributesToGenerate(GetMissingAttributes(uwpAttributes, allSymbols.DesktopSymbol), attributesToGenerate);
 			AddAttributesToGenerate(GetMissingAttributes(uwpAttributes, allSymbols.UnitTestsymbol), attributesToGenerate);
 			AddAttributesToGenerate(GetMissingAttributes(uwpAttributes, allSymbols.NetStdReferenceSymbol), attributesToGenerate);
 

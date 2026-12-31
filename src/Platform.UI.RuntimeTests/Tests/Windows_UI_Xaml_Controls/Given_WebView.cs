@@ -22,7 +22,7 @@ using _View = UIKit.UIView;
 
 namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls; //Was previously: Uno.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls
 
-#if (!HAS_CODEBRIX || __SKIA__) && !WINAPPSDK
+#if (!HAS_CODEBRIX || __CODEBRIX_DESKTOP__) && !WINAPPSDK
 [TestClass]
 [RunsOnUIThread]
 // only SkiaMacOS right now

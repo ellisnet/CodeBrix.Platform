@@ -68,7 +68,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_Graphics_Imaging //Was
 				yield return new object[] { BitmapEncoder.PngEncoderId, false };
 				yield return new object[] { BitmapEncoder.TiffEncoderId, true };
 			}
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 			else if (OperatingSystem.IsMacOS())
 			{
 				yield return new object[] { BitmapEncoder.BmpEncoderId, true };

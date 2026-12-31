@@ -22,7 +22,7 @@
 		     and the VT engine, the text-layout engine and the monospace font package all arrive
 		     through this one reference. The monospace face is placed beside the test executable by
 		     the common targets' font-copy target, which globs every resolved font package. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.TerminalView\Platform.UI.TerminalView.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.TerminalView\Platform.UI.TerminalView.csproj" />
 	</ItemGroup>
 
 </Project>

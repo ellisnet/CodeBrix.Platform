@@ -194,7 +194,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests //Was previously: Uno.UI.RuntimeTest
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Flaky on Skia targets, see https://github.com/unoplatform/uno/issues/9080")]
 #elif RUNTIME_NATIVE_AOT
 		[Ignore(".BeEquivalentTo() unsupported under NativeAOT; see: https://github.com/AwesomeAssertions/AwesomeAssertions/issues/290")]

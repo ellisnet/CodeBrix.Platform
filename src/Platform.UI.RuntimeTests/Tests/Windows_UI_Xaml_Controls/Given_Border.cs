@@ -911,7 +911,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #if HAS_CODEBRIX
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Border.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/BorderTests/Given_Border.cs
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia accurately hittests CorderRadius")]
 #endif
 		[DataRow(true, true)]

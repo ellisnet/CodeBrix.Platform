@@ -19,7 +19,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media; //Was p
 [TestClass]
 public class Given_XamlCompositionBrushBase
 {
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore]
 #endif
 	[TestMethod]

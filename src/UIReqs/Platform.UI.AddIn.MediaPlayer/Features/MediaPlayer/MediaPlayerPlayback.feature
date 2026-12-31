@@ -14,8 +14,8 @@ Feature: Playing a clip in a media element
 	about pictures has one fewer moving part; the run-to-the-end scenario deliberately plays the
 	clip that DOES carry a silent audio track, so the path that opens an output device is
 	exercised too.
-	Deliberately out of scope: hover, display scale (pinned at 1.0), playback rate, playlists and
-	full-window mode.
+	Deliberately out of scope: hover, display scale (pinned at 1.0), playback rate, full-window
+	mode and playlists, which have a feature of their own.
 
 Scenario: Opening a clip reports how long it is and that it has a picture
 	Given the application shows a MediaPlayerElement named "player" 800 by 450

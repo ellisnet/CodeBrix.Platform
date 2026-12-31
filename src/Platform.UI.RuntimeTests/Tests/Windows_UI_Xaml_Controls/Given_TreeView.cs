@@ -129,7 +129,7 @@ public class Given_TreeView
 		Assert.AreEqual(child2, child2NodeAfter.DataContext);
 	}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/TreeView.feature
 	[TestMethod]
 	public async Task When_Delete_Node_With_MenuFlyout()

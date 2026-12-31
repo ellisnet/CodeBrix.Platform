@@ -21,7 +21,7 @@
 		     it, which is LGPL: that dependency lives in THIS TEST GRAPH ONLY. Nothing is packed
 		     from a UIReqs project and nothing ships from one, so the reference is confined to the
 		     scenarios - it must never be copied into a project that ships. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.MediaPlayer.Skia\Platform.UI.MediaPlayer.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.MediaPlayer\Platform.UI.MediaPlayer.csproj" />
 
 		<!-- The add-in logs through this assembly and references it PrivateAssets="all", because in
 		     a shipped application it arrives inside the main framework package rather than as a

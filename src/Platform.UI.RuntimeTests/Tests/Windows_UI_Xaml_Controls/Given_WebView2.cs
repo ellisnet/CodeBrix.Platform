@@ -15,7 +15,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls; //Wa
 public class Given_WebView2
 {
 	[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[Ignore("WebView2 is not yet supported on skia targets")]
 #endif
 	public async Task When_InvokeScriptAsync()

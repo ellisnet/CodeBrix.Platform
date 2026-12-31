@@ -15,7 +15,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Composition; //Was 
 [RunsOnUIThread]
 public class Given_ShapeVisual
 {
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore]
 #endif
 	[RequiresFullWindow]

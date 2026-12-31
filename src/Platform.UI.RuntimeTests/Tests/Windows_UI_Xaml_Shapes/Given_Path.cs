@@ -48,7 +48,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Shapes //Was p
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Shapes.feature
 		[TestMethod]
 		[GitHubWorkItem("https://github.com/unoplatform/uno/issues/18694")]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("PathFigure.IsFilled's interaction with Path is only implemented on Skia.")]
 #endif
 		public async Task When_PathGeometry_Figures_Not_Filled_ColorBrush()
@@ -120,7 +120,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Shapes //Was p
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Shapes.feature
 		[TestMethod]
 		[GitHubWorkItem("https://github.com/unoplatform/uno/issues/18694")]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("PathFigure.IsFilled's interaction with Path is only implemented on Skia.")]
 #endif
 		public async Task When_PathGeometry_Figures_Not_Filled_ImageBrush()

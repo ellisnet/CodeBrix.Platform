@@ -404,7 +404,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 			Assert.AreEqual(new Vector3(110, 60, 0), button.ActualOffset);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		private async Task TapKey(VirtualKey key)
 		{
 			TestServices.WindowHelper.XamlRoot.VisualTree.ContentRoot.InputManager.Keyboard.OnKeyTestingOnly(
@@ -969,7 +969,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 #endif
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Clip.feature, src/UIReqs/Platform.UI.Core/Features/Layout/RenderTransform.feature
 		[TestMethod]
 		[RunsOnUIThread]
@@ -1329,7 +1329,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		}
 #endif
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Clip.feature, src/UIReqs/Platform.UI.Core/Features/Layout/RenderTransform.feature
 		[TestMethod]
 		[RunsOnUIThread]
@@ -1475,7 +1475,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 
 			var originalVisualOffset = visual.Offset;
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var (element, _) = VisualTreeHelper.HitTest(rect.GetCenter(), sut.XamlRoot);
 			Assert.IsTrue(sut.IsAncestorOf(element));
 #endif
@@ -1488,7 +1488,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 
 			Assert.AreEqual(rect.Height * 2, matrix2.OffsetY - matrix1.OffsetY);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var (element2, _) = VisualTreeHelper.HitTest(rect.GetCenter(), sut.XamlRoot);
 			Assert.IsFalse(sut.IsAncestorOf(element2));
 
@@ -1581,7 +1581,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 
 			Assert.AreEqual(rect.Height * 2 + 50, matrix4.OffsetY);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var (element2, _) = VisualTreeHelper.HitTest(rect.GetCenter(), sut.XamlRoot);
 			Assert.IsFalse(sut.IsAncestorOf(element2));
 
@@ -1594,7 +1594,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Clip.feature, src/UIReqs/Platform.UI.Core/Features/Layout/RenderTransform.feature
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Translation X and Y axis is currently supported on Skia only")]
 #endif
 		public async Task When_Translation_On_Load()
@@ -1806,7 +1806,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[TestMethod]
 		[RunsOnUIThread]
 		[RequiresFullWindow]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Hittesting is only accurate in this case on skia.")]
 #endif
 		[CombinatorialData]

@@ -144,21 +144,21 @@ namespace CodeBrix.Platform.UI.SourceGenerators.Tests.Verifiers //Was previously
 				string? excludeXamlNamespaces = null;
 				if (ReferenceAssemblies.Packages.Any(p => p.Id.StartsWith("Microsoft.Android.Ref", StringComparison.OrdinalIgnoreCase)))
 				{
-					includeXamlNamespaces = "android,not_ios,not_wasm,not_macos,not_skia,not_netstdref";
-					excludeXamlNamespaces = "ios,wasm,macos,skia,not_android";
+					includeXamlNamespaces = "android,not_ios,not_wasm,not_macos,not_desktop,not_netstdref";
+					excludeXamlNamespaces = "ios,wasm,macos,desktop,not_android";
 				}
 				else if (ReferenceAssemblies.Packages.Any(p =>
 					p.Id.StartsWith("Microsoft.iOS.Ref", StringComparison.OrdinalIgnoreCase) ||
 					p.Id.StartsWith("Microsoft.tvOS.Ref", StringComparison.OrdinalIgnoreCase) ||
 					p.Id.StartsWith("Microsoft.MacCatalyst.Ref", StringComparison.OrdinalIgnoreCase)))
 				{
-					includeXamlNamespaces = "ios,not_android,not_wasm,not_macos,not_skia,not_netstdref";
-					excludeXamlNamespaces = "android,wasm,macos,skia,not_ios";
+					includeXamlNamespaces = "ios,not_android,not_wasm,not_macos,not_desktop,not_netstdref";
+					excludeXamlNamespaces = "android,wasm,macos,desktop,not_ios";
 				}
 				else if (ReferenceAssemblies.Packages.Any(p => p.Id.StartsWith("Microsoft.macOS.Ref", StringComparison.OrdinalIgnoreCase)))
 				{
-					includeXamlNamespaces = "macos,not_android,not_wasm,not_ios,not_skia,not_netstdref";
-					excludeXamlNamespaces = "android,ios,wasm,skia,not_macos";
+					includeXamlNamespaces = "macos,not_android,not_wasm,not_ios,not_desktop,not_netstdref";
+					excludeXamlNamespaces = "android,ios,wasm,desktop,not_macos";
 				}
 
 				// MSBuildProjectFullPath must be a path whose parent directory is resolvable on the running

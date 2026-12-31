@@ -1164,7 +1164,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//			}
 		//		}
 
-		//#if __SKIA__ || __WASM__
+		//#if __CODEBRIX_DESKTOP__ || __WASM__
 		//		[TestMethod]
 		//		[RunsOnUIThread]
 		//		public async Task When_Window_Resized()
@@ -1261,7 +1261,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//			}
 		//		}
 
-		//#if __SKIA__ || __WASM__
+		//#if __CODEBRIX_DESKTOP__ || __WASM__
 		//		[TestMethod]
 		//		[RunsOnUIThread]
 		//		public async Task When_Window_Resized_Canceled()

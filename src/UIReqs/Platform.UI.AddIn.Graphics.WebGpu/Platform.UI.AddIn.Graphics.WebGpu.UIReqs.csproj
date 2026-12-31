@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>CodeBrix.Platform.UI.AddIn.Graphics.WebGpu.UIReqs</AssemblyName>
+		<RootNamespace>CodeBrix.Platform.UI.AddIn.Graphics.WebGpu.UIReqs</RootNamespace>
+
+		<!-- The scenarios' renderer records real WebGPU commands (pointers to descriptor structs). -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<!-- The runner, the framework flavour, the packages, the fonts, the feature root and the
+	     Skia-assembly swap. This is the Landscape project of the pair, so it sets no
+	     $(UIReqsLandscapeProjectDir) - it IS one. -->
+	<Import Project="..\UIReqs.Common.targets" />
+
+	<ItemGroup>
+		<!-- The core harness, referenced rather than duplicated: hosting, the canvas vocabulary,
+		     the shared steps, the hooks and the argument transformations all come from here. This
+		     project's reqnroll.json names that assembly as a binding assembly, which is what makes
+		     its steps and hooks run for THESE scenarios. -->
+		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
+
+		<!-- The Graphics add-in's elements, ModelView and DrawingView: its helper assembly, with the libraries it brings. -->
+		<ProjectReference Include="..\..\AddIns\Platform.UI.GraphicsHelper\Platform.UI.GraphicsHelper.Core.csproj" />
+
+		<!-- The element whose requirements these are, WebGpuRenderView, is part of the framework itself
+		     (namespace CodeBrix.Platform.UI.Graphics, src/Platform.UI.Graphics), which the common
+		     targets reference; there is no add-in project to name. Its engine and CodeBrix.GraphicsCore
+		     come with the framework. -->
+
+		<!-- The view and its engine log through this (device ready, device lost). It ships in the
+		     framework package, but it does NOT flow across the project references into a test run. The
+		     engine's own .Tests csproj names it for exactly this reason. -->
+		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The stand-in for a head that draws on a GPU, shared with the test suite of the view's engine. -->
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\DeviceLoss.cs" Link="Support\DeviceLoss.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The model the ModelView scenarios show, shared with the add-in's test suite: a .gltf with its side files, made for the
+		     tests. It is a resource of this assembly. -->
+		<EmbeddedResource Include="..\..\AddIns\Platform.UI.Graphics.Tests\Assets\models\panel\**\*" Link="Assets\models\panel\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+</Project>

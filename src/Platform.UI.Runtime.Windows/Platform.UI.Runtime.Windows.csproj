@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AssemblyName>CodeBrix.Platform.UI.Runtime.Windows</AssemblyName>
+	</PropertyGroup>
+
+	<!-- Plain net10.0, no Windows target framework: everything of Windows is called through CsWin32 and WebView2's plain
+	     assembly, so the head builds on every OS. It runs on Windows only. -->
+	<PropertyGroup>
+		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<Import Project="../targetframework-override-noplatform.props" />
+
+	<PropertyGroup>
+		<!-- Packed by build/CodeBrix.Platform.Build.csproj with the shared date-stamped version. -->
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<Title>CodeBrix.Platform.Runtime.Windows</Title>
+		<Description>Windows desktop Skia runtime host for CodeBrix.Platform applications.</Description>
+
+		<PackageId Condition="'$(CODEBRIX_UWP_BUILD)'!='true'">CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever</PackageId>
+
+		<RootNamespace>CodeBrix.Platform.UI.Runtime.Windows</RootNamespace>
+
+		<UseCommonOverridePackage>true</UseCommonOverridePackage>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\icon-codebrix-128.png" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="..\..\AGENT-README.txt" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The natives of both kinds of Windows machine. The windows' native library comes with CodeBrix.Sdl3, which
+		     CodeBrix.GraphicsCore depends on. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.WindowsX64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.WindowsArm64.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
+
+		<!-- Private: the WebView add-in brings the WebView2 files to an application that uses them. -->
+		<PackageReference Include="Microsoft.Web.WebView2" Aliases="mswebview2" PrivateAssets="all" />
+
+		<PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Platform.UI.Runtime\Platform.UI.Runtime.csproj" />
+		<ProjectReference Include="..\Platform.Foundation\Platform.Foundation.Core.csproj" TreatAsPackageReference="false" PrivateAssets="all" />
+		<ProjectReference Include="..\Platform.UI\Platform.UI.csproj" />
+		<ProjectReference Include="..\Platform.UWP\Platform.csproj" TreatAsPackageReference="false" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Pack the buildTransitive props/targets renamed to <PackageId>.props/.targets so
+		     NuGet auto-imports them for consumers (and to satisfy NU5129). -->
+		<Content Include="buildTransitive\Platform.UI.Runtime.Windows.props">
+			<Pack>true</Pack>
+			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever.props</PackagePath>
+		</Content>
+		<Content Include="buildTransitive\Platform.UI.Runtime.Windows.targets">
+			<Pack>true</Pack>
+			<PackagePath>buildTransitive\CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever.targets</PackagePath>
+		</Content>
+	</ItemGroup>
+
+	<!-- WebView2's own build targets add references to its assemblies: without the alias, so their CoreWebView2 types would
+	     collide with the framework's own, and including the controls for WPF and Windows Forms, which need assemblies that
+	     only a Windows target framework has. The head uses the core assembly alone. -->
+	<Target Name="_CodeBrixCleanWebView2References" BeforeTargets="ResolveAssemblyReferences">
+		<ItemGroup>
+			<Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+			<Reference Update="@(Reference)" Aliases="mswebview2" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Core'" />
+		</ItemGroup>
+	</Target>
+</Project>

@@ -1068,7 +1068,7 @@ namespace Microsoft.UI.Xaml.Tests.Enterprise
 #if false
 		[Ignore("UNO TODO - This test is failing on WASM")]
 #endif
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[RequiresFullWindow]
 		[Ignore("This test sometimes breaks the state of the app for unknown reasons. This doesn't happen in isolation, but only when run a part of a larger test run.")]
 #endif
@@ -1661,7 +1661,7 @@ namespace Microsoft.UI.Xaml.Tests.Enterprise
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("UNO TODO - This test is failing on iOS/macOS/Android/Skia")]
 #endif
 		public async Task CalendarPanelLayoutTestStretchTest()
@@ -2580,7 +2580,7 @@ namespace Microsoft.UI.Xaml.Tests.Enterprise
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Currently flaky on Skia, part of #9080 epic")]
 #endif
 		public async Task CanChangeDisplayModeBeforeLoaded()
@@ -5526,7 +5526,7 @@ namespace Microsoft.UI.Xaml.Tests.Enterprise
 		}
 
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Test is failing on non-Skia targets https://github.com/unoplatform/uno/issues/17984")]
 #endif
 		public async Task CanScrollAcrossJapaneseEraOnMonthView()

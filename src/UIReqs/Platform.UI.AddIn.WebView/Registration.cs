@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
-using WpeNativeWebViewProvider = CodeBrix.Platform.UI.WebView.Skia.Linux.WpeNativeWebViewProvider;
+using WpeNativeWebViewProvider = CodeBrix.Platform.UI.WebView.Linux.WpeNativeWebViewProvider;
 
 namespace CodeBrix.Platform.UI.AddIn.WebView.UIReqs;
 

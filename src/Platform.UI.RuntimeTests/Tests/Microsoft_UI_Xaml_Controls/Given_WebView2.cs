@@ -26,7 +26,7 @@ using _View = UIKit.UIView;
 
 namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Microsoft_UI_Xaml_Controls; //Was previously: Uno.UI.RuntimeTests.Tests.Microsoft_UI_Xaml_Controls
 
-#if !HAS_CODEBRIX || __SKIA__
+#if !HAS_CODEBRIX || __CODEBRIX_DESKTOP__
 [RunsOnUIThread]
 [TestClass]
 [PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWindows | RuntimeTestPlatforms.SkiaWasm | RuntimeTestPlatforms.SkiaIslands | RuntimeTestPlatforms.SkiaFrameBuffer)]

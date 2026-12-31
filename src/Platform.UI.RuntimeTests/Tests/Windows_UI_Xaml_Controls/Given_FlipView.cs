@@ -276,7 +276,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			}
 
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var flipViewItems = (SUT as FrameworkElement)?.FindChildren<FlipViewItem>()?.ToArray() ?? new FlipViewItem[0];
 
 			for (var i = 0; i < SUT.Items.Count; i++)
@@ -679,7 +679,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[Ignore("Scrolling is handled by native code and InputInjector is not yet able to inject native pointers.")]
 #elif !HAS_INPUT_INJECTOR
 		[Ignore("InputInjector is not supported on this platform.")]
-#elif __SKIA__
+#elif __CODEBRIX_DESKTOP__
 		[Ignore("Changes on the ScrollCrontentPresenter made this test to fail. We will look in a separate issue: uno-private#1410")]
 #endif
 		public async Task When_TouchMoveMoreThanHalfItem_Then_FlipOneItem()
@@ -787,7 +787,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #endif
 	}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	static class Extensions
 	{
 		internal static IEnumerable<T> FindChildren<T>(this FrameworkElement root) where T : FrameworkElement

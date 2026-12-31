@@ -494,7 +494,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateOpenComboBoxWithAllItemsLongWidth()
@@ -1052,7 +1052,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task CanOpenWithTouch()
@@ -1257,7 +1257,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task CanLightDismissDropdown()
@@ -1970,7 +1970,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task CanSelectItemWithTap()
@@ -2817,7 +2817,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateForComboBoxOpenedWithTouch()
@@ -2827,7 +2827,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.LeftMouseClick properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateForComboBoxOpenedWithMouse()
@@ -2877,7 +2877,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.LeftMouseClick on Skia targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedAndClosedWithMouse()
@@ -2887,7 +2887,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.LeftMouseClick on Skia targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedAndClosedWithTouch()
@@ -2911,7 +2911,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedWithTouchAndClosedWithKeyboard()
@@ -2921,7 +2921,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedWithTouchAndClosedWithGamepad()
@@ -2931,7 +2931,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.LeftMouseClick properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedWithMouseAndClosedWithKeyboard()
@@ -2941,7 +2941,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.LeftMouseClick properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateFocusStateOfClosedComboBoxWhenOpenedWithMouseAndClosedWithGamepad()
@@ -5350,7 +5350,7 @@ public class ComboBoxIntegrationTests : BaseDxamlTestClass
 
 	//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Items/ComboBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/ComboBoxTests/Given_ComboBox.cs
 	[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore("We currently only support InputHelper.Tap properly on input injector targets. #17988")]
 #endif
 	public async Task ValidateDropDownArrowClosesPopupOnEditableComboBox()

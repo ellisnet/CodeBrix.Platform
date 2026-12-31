@@ -263,7 +263,7 @@ public class Given_InputManager
 	[Ignore("Scrolling is handled by native code and InputInjector is not yet able to inject native pointers.")]
 #elif !HAS_INPUT_INJECTOR
 	[Ignore("InputInjector is not supported on this platform.")]
-#elif __SKIA__
+#elif __CODEBRIX_DESKTOP__
 	[Ignore("Disabled due to https://github.com/unoplatform/uno-private/issues/878")]
 #endif
 	public async Task When_Scroll_No_Delay_For_VisualState_Update()

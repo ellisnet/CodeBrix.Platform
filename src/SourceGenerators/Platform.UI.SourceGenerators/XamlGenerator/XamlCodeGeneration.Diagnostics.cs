@@ -54,6 +54,23 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 																							 description: "A binding markup extension is set on a property that the element's type (and its base types) does not declare as a dependency property, an attached property or a CLR property."
 																							);
 
+		/// <summary>
+		/// CBX0009: the XAML uses <c>skia:</c> or <c>not_skia:</c>, the former names of the conditional prefixes
+		/// <c>desktop:</c> and <c>not_desktop:</c>. An error, because the elements would otherwise be left out without a
+		/// word where <c>mc:Ignorable</c> names the prefix.
+		/// </summary>
+		public static readonly DiagnosticDescriptor FormerConditionalPrefixRule = new DiagnosticDescriptor(
+#pragma warning disable RS2008 // Enable analyzer release tracking
+																							 "CBX0009",
+#pragma warning restore RS2008 // Enable analyzer release tracking
+																							 "Former conditional XAML prefix",
+																							 MessageFormat,
+																							 XamlCategory,
+																							 DiagnosticSeverity.Error,
+																							 isEnabledByDefault: true,
+																							 description: "The conditional XAML prefixes skia: and not_skia: are now desktop: and not_desktop:. The prefix skia is still allowed on a SkiaSharp namespace."
+																							);
+
 		public static readonly DiagnosticDescriptor ResourceParsingFailureRule = new DiagnosticDescriptor(
 #pragma warning disable RS2008 // Enable analyzer release tracking
 																							 "UXAML0003",

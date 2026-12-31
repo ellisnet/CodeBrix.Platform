@@ -72,7 +72,7 @@
 		<Compile Remove="$(MSBuildThisFileDirectory)MUX\Microsoft_UI_XAML_Controls\**\*.cs" />
 
 		<!-- GfxCanvasElement exists only in the Skia flavor of the framework, so this page (used only by
-		     Given_GfxCanvasElement.skia.cs) cannot compile here. Its .xaml is in PageExclusions below. -->
+		     Given_GfxCanvasElement.desktop.cs) cannot compile here. Its .xaml is in PageExclusions below. -->
 		<Compile Remove="$(MSBuildThisFileDirectory)Tests\Windows_UI_Xaml_Controls\GfxCanvasElement_In_Xaml.xaml.cs" />
 	</ItemGroup>
 	

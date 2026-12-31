@@ -914,7 +914,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[TestMethod]
 		[RunsOnUIThread]
 		[RequiresFullWindow]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("InputInjector is not supported on this platform.")]
 #endif
 		public async Task When_Pointer_Clicks_Inside_ScrollViewer()
@@ -1640,7 +1640,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			await WindowHelper.WaitForIdle();
 
 			// The content inside the SCP should move, not the SCP itself
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			// "Only skia uses Visuals for TransformToVisual. The visual-less implementation adjusts the offset on the SCP itself instead of the child."
 			Assert.AreEqual(ttv, ((MatrixTransform)scp.TransformToVisual(null)).ToMatrix(Point.Zero));
 #else

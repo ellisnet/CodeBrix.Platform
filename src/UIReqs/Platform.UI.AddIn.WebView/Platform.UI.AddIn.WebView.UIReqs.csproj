@@ -21,7 +21,7 @@
 		     WebKit libraries it binds come from the machine, which is why every scenario here is
 		     tagged @needs-wpe. Registration.cs is what turns the add-in on in a project that has
 		     no XAML for the generator to write a registration into. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.WebView.Skia\Platform.UI.WebView.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.WebView\Platform.UI.WebView.csproj" />
 
 		<!-- The add-in logs through this assembly, and its own project reference to it is private
 		     (the assembly ships INSIDE the main framework package, so it has no package of its own

@@ -20,7 +20,7 @@
 		<!-- The add-in whose requirements these are. It needs nothing registered and nothing
 		     initialised: the chart control brings its plotting engine in through its own package
 		     reference and draws on the family's software present path. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.PlotterView\Platform.UI.PlotterView.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.PlotterView\Platform.UI.PlotterView.csproj" />
 	</ItemGroup>
 
 </Project>

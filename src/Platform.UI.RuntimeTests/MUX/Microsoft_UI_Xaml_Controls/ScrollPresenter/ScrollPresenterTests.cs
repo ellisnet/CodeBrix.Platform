@@ -29,7 +29,7 @@ using Windows.UI;
 namespace Microsoft.UI.Xaml.Tests.MUXControls.ApiTests;
 
 [TestClass]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 [Ignore("Not well supported on platforms other than Skia")]
 #endif
 public partial class ScrollPresenterTests : MUXApiTestBase

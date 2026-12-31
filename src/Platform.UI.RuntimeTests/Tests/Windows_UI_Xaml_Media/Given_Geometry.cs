@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
 using SilverAssertions.Execution;
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.Media;
 #endif
@@ -139,7 +139,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 			Assert.Throws<Exception>(() => _ = Geometry.Empty.Bounds);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		public void StreamGeometry_GetGfxPath_CheckFillType()
 		{
@@ -150,7 +150,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media //Was pr
 				context.LineTo(new Point(10, 10), isStroked: true, isSmoothJoin: true);
 			}
 
-			var skPath = CodeBrix.Platform.UI.Skia.GeometrySkiaPlatform.GetGfxPath(streamGeometry);
+			var skPath = CodeBrix.Platform.UI.Desktop.GeometryDesktopPlatform.GetGfxPath(streamGeometry);
 			skPath.FillType.Should().Be(GfxPathFillType.EvenOdd);
 		}
 #endif

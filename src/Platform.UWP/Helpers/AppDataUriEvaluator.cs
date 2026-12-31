@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using CodeBrix.Platform.Foundation.Logging;
 using Windows.ApplicationModel;
 using Windows.Storage;
 using Path = System.IO.Path;
@@ -100,7 +101,7 @@ namespace CodeBrix.Platform.Helpers //Was previously: Uno.Helpers
 
 			var targetPath = Path.Combine(appDataFolderPath, relativePath);
 
-			// perform URL decoding - to handle special cases like "ms-appdata://local/Hello%23World.html"
+			// perform URL decoding - to handle special cases like "ms-appdata:///local/Hello%23World.html"
 			return Uri.UnescapeDataString(targetPath);
 		}
 
@@ -119,9 +120,27 @@ namespace CodeBrix.Platform.Helpers //Was previously: Uno.Helpers
 			{
 				return File.OpenRead(ToPath(uri));
 			}
+			else if (EmbeddedResourceScheme.IsResourceUri(uri))
+			{
+				return OpenEmbeddedResource(uri);
+			}
 			else
 			{
 				throw new InvalidOperationException($"Unsupposed URI format {uri}");
+			}
+		}
+
+		private static Stream OpenEmbeddedResource(Uri uri)
+		{
+			try
+			{
+				return EmbeddedResourceScheme.OpenRead(uri);
+			}
+			catch (FileNotFoundException e)
+			{
+				// The event of an image source that calls this may not say what is missing; the message names the resource and the assembly.
+				typeof(AppDataUriEvaluator).LogWarn()?.Warn(e.Message);
+				throw;
 			}
 		}
 
@@ -134,6 +153,7 @@ namespace CodeBrix.Platform.Helpers //Was previously: Uno.Helpers
 
 			_httpClient ??= new HttpClient();
 			var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseContentRead, ct);
+			response.EnsureSuccessStatusCode();
 			return await response.Content.ReadAsStreamAsync();
 		}
 	}

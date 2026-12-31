@@ -15,8 +15,8 @@ namespace CodeBrix.Platform.UI.Toolkit.Contracts;
 /// <para>
 /// Resolved once by <see cref="UIElementExtensions"/> (lazily, on first use) through
 /// <see cref="CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Toolkit.Skia.ElevationSkiaPlatform</c>, registered by the assembly's
-/// <c>SkiaPlatformBootstrap</c>.
+/// <c>CodeBrix.Platform.UI.Toolkit.Desktop.ElevationDesktopPlatform</c>, registered by the assembly's
+/// <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IElevationPlatform

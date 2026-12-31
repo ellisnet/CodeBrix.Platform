@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
+using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated.TestTarget;
 using CodeBrix.GraphicsCore.Skia;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Canvas;

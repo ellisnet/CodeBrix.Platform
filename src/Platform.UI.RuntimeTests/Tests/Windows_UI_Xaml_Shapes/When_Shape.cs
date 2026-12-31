@@ -1,4 +1,4 @@
-﻿#if __SKIA__
+﻿#if __CODEBRIX_DESKTOP__
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Private.Infrastructure;
@@ -52,7 +52,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Shapes //Was p
 		}
 
 
-#if __SKIA__ // This needs the netstd layouter + non-legacy shapes layout
+#if __CODEBRIX_DESKTOP__ // This needs the netstd layouter + non-legacy shapes layout
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Shapes.feature
 		[TestMethod]
 		public async Task When_Shape_Stretch_UniformToFill()
@@ -93,7 +93,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Shapes //Was p
 #if HAS_CODEBRIX
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Layout/Shapes.feature
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia accurately hittests shapes")]
 #endif
 		public async Task When_Shapes_HitTesting()

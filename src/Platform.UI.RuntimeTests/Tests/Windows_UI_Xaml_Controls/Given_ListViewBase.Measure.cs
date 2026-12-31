@@ -218,7 +218,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 		[TestMethod]
 		[RunsOnUIThread]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Disabled due to https://github.com/unoplatform/uno-private/issues/878")]
 #endif
 		public async Task When_Item_Margins_And_Scrolled()
@@ -359,7 +359,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[RunsOnUIThread]
 #if false
 		[Ignore("Test is flaky")]
-#elif __SKIA__
+#elif __CODEBRIX_DESKTOP__
 		[Ignore("Disabled due to https://github.com/unoplatform/uno-private/issues/878")]
 #endif
 		public async Task When_ItemsPresenter_MinHeight()

@@ -17,7 +17,7 @@ using CodeBrix.Platform.UI.RuntimeTests.Helpers;
 namespace Microsoft.UI.Xaml.Tests.MUXControls.ApiTests;
 
 [TestClass]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 [Ignore("Only works properly on Skia")]
 #endif
 public class SelectorBarTests : MUXApiTestBase

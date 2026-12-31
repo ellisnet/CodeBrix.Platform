@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Wasm")]
@@ -21,13 +21,13 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Foldable")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Core")]
 // WPE1-21: SoundEffect reads an ms-appx sound through the package-files contract (IApplicationPackageFilesPlatform)
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AudioPlayer.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL.Core")]
@@ -49,12 +49,12 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia")]
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tizen")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Android")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.AppleUIKit")]
 
 // CodeBrix.Platform.Core (the platform-neutral Core assembly this file is compiled into since the Core/Skia split):
 // its Skia twin, which implements the platform contracts and reaches Core internals,
@@ -67,11 +67,11 @@ using System.Runtime.InteropServices;
 
 // The grants the pre-split assembly carried in AssemblyInfo.skia.cs (the heads and Skia-side test hosts), which
 // reach Core internals too; the Core assembly keeps the union of the old lists (decision P4).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.MacOS")]
 
 // The host-free Core suite (src/Platform.UI.Core.Tests) registers test doubles for the platform contracts.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core.Tests")]
@@ -152,14 +152,14 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.TextLayout.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.TextLayout")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.TextLayout.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas.Tests")]
 
 [assembly: Microsoft.UI.Xaml.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "Windows" /* Keep to avoid renaming */ + ".UI")]
 

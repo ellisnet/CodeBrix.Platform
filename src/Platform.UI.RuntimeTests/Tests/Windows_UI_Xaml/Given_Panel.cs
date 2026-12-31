@@ -57,7 +57,7 @@ public class Given_Panel
 
 		await WindowHelper.WaitForLoaded(lv);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		if (grid.FindName("linuxImage") is Image img
 			&& img.Source is BitmapImage bitmapImage)
 		{

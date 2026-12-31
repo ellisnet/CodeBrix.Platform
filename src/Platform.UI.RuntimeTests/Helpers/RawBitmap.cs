@@ -139,7 +139,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Helpers //Was previously: Uno.UI.Run
 			}
 		}
 
-#if __SKIA__ && DEBUG // DEBUG: Make the build to fail on CI to avoid forgetting to remove the call (would poluate server or other devs disks!).
+#if __CODEBRIX_DESKTOP__ && DEBUG // DEBUG: Make the build to fail on CI to avoid forgetting to remove the call (would poluate server or other devs disks!).
 		/// <summary>
 		/// Save the screenshot into the specified path **for debug purposes only**.
 		/// </summary>

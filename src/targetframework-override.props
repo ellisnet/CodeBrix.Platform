@@ -8,8 +8,7 @@
 	<PropertyGroup>
 		<_ShouldUseNoPlatformOverride>false</_ShouldUseNoPlatformOverride>
 		<_ShouldUseNoPlatformOverride Condition="
-			$(MSBuildProjectFile.EndsWith('.Skia.csproj'))
-			OR $(MSBuildProjectFile.EndsWith('.Reference.csproj'))
+			$(MSBuildProjectFile.EndsWith('.Reference.csproj'))
 			OR $(MSBuildProjectFile.EndsWith('.Core.csproj'))
 			OR '$(CodeBrixDisableTargetFrameworkPlatformOverride)' == 'true'
 		">true</_ShouldUseNoPlatformOverride>

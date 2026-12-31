@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml; //Was previou
 [RunsOnUIThread]
 public class Given_BackgroundTransition
 {
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore]
 #endif
 	[TestMethod]
@@ -75,7 +75,7 @@ public class Given_BackgroundTransition
 		ImageAssert.HasColorAt(bitmap, new Point(100, 100), Color.FromArgb(255, 127, 0, 127), tolerance: 30);
 	}
 
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 	[Ignore]
 #endif
 	[TestMethod]

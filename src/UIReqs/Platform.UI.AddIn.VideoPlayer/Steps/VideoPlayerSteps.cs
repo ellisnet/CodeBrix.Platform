@@ -19,7 +19,7 @@ using Windows.UI;
 using Xunit;
 using ElementFactory = CodeBrix.Platform.UI.Core.UIReqs.Support.ElementFactory;
 using VideoFixtures = CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs.Support.VideoFixtures;
-using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlayer.Skia.VideoPlayer;
+using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlay.VideoPlayer;
 
 namespace CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs.Steps;
 

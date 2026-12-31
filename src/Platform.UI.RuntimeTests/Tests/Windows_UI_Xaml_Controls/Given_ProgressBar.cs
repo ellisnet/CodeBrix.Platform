@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Private.Infrastructure;
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using CodeBrix.Platform.UI.Xaml;
 #endif
 
@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls; //Wa
 [TestClass]
 public class Given_ProgressBar
 {
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	//TEST FULLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Range/ProgressBar.feature
 	[TestMethod]
 	[RunsOnUIThread]

@@ -13,11 +13,11 @@ using Microsoft.UI.Xaml.Data;
 using Reqnroll;
 using SilverAssertions;
 using Xunit;
-using AudioPlayerElement = CodeBrix.Platform.UI.AudioPlayer.Skia.AudioPlayer;
-using AudioPlayerFailedEventArgs = CodeBrix.Platform.UI.AudioPlayer.Skia.AudioPlayerFailedEventArgs;
+using AudioPlayerElement = CodeBrix.Platform.UI.AudioPlay.AudioPlayer;
+using AudioPlayerFailedEventArgs = CodeBrix.Platform.UI.AudioPlay.AudioPlayerFailedEventArgs;
 using ElementFactory = CodeBrix.Platform.UI.Core.UIReqs.Support.ElementFactory;
-using MidiInstrumentKind = CodeBrix.Platform.UI.AudioPlayer.Skia.MidiInstrumentKind;
-using MidiPlayerElement = CodeBrix.Platform.UI.AudioPlayer.Skia.MidiPlayer;
+using MidiInstrumentKind = CodeBrix.Platform.UI.AudioPlay.MidiInstrumentKind;
+using MidiPlayerElement = CodeBrix.Platform.UI.AudioPlay.MidiPlayer;
 
 namespace CodeBrix.Platform.UI.AddIn.AudioPlayer.UIReqs.Steps;
 

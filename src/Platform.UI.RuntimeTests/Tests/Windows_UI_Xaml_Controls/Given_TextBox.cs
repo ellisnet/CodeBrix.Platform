@@ -38,7 +38,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting.Combinatorial;
 using CodeBrix.Platform.UI.Extensions;
 #elif false
 using UIKit;
-#elif __SKIA__
+#elif __CODEBRIX_DESKTOP__
 using CodeBrix.Platform.ApplicationModel.DataTransfer;
 using CodeBrix.Platform.Foundation.Extensibility;
 #endif
@@ -306,8 +306,8 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			textBox.Focus(FocusState.Programmatic);
 			// On WinUI, TextBoxes start their selection at 0
 			Assert.AreEqual(
-#if __SKIA__
-				!FeatureConfiguration.TextBox.UseOverlayOnSkia ? 0 :
+#if __CODEBRIX_DESKTOP__
+				!FeatureConfiguration.TextBox.UseOverlayOnDesktop ? 0 :
 #endif
 					textBox.Text.Length,
 				textBox.SelectionStart);
@@ -331,8 +331,8 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			textBox.Focus(FocusState.Programmatic);
 			// On WinUI, TextBoxes start their selection at 0
 			Assert.AreEqual(
-#if __SKIA__
-				!FeatureConfiguration.TextBox.UseOverlayOnSkia ? 0 :
+#if __CODEBRIX_DESKTOP__
+				!FeatureConfiguration.TextBox.UseOverlayOnDesktop ? 0 :
 #endif
 					textBox.Text.Length,
 				textBox.SelectionStart);
@@ -356,8 +356,8 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			textBox.Focus(FocusState.Programmatic);
 			// On WinUI, TextBoxes start their selection at 0
 			Assert.AreEqual(
-#if __SKIA__
-				!FeatureConfiguration.TextBox.UseOverlayOnSkia ? 0 :
+#if __CODEBRIX_DESKTOP__
+				!FeatureConfiguration.TextBox.UseOverlayOnDesktop ? 0 :
 #endif
 					textBox.Text.Length,
 				textBox.SelectionStart);
@@ -578,7 +578,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			textBox.SelectedText = "1234";
 
 			Assert.AreEqual("1234ABCDEFGHIJKLMNOPQRSTUVWXYZ", textBox.Text);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			Xaml.Core.VisualTree.GetFocusManagerForElement(textBox)!.FindAndSetNextFocus(FocusNavigationDirection.Next); // move focus to dismiss the overlay
 #endif
 		}
@@ -647,7 +647,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			Assert.AreEqual(0, textBox.SelectionLength);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBox.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBoxTests/Given_TextBox.cs
 		[TestMethod]
 		public async Task When_Text_Set_On_Initial_Load()
@@ -891,7 +891,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #endif
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Fails on Skia")]
 #endif
 		public async Task When_TextBox_Wrap_Custom_Style()
@@ -916,7 +916,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[Ignore("Fails on Skia and iOS")]
 		// On iOS, the failure is: AssertFailedException: Expected value to be greater than 1199.0, but found 1199.0.
 		// Since the number is large, it looks like the TextBox is taking the full height.
@@ -954,7 +954,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm)]
 		public async Task When_Paste()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (OperatingSystem.IsBrowser())
 			{
 				// TODO: Investigate what happens on Wasm Skia when running this test.

@@ -22,7 +22,7 @@
 		<Compile Include="..\Platform.UI\Behaviors\VisibleBoundsPadding.cs" Link="VisibleBoundsPadding.cs" />
 	</ItemGroup>
 
-	<!-- The Simple family ships in the Toolkit assembly (see Platform.UI.Toolkit.Skia.csproj);
+	<!-- The Simple family ships in the Toolkit assembly (see Platform.UI.Toolkit.csproj);
 	     this test-framework build must match so Platform.UI.Toolkit.Automated.Tests can cover it. -->
 	<ItemGroup>
 		<Compile Include="..\..\src-platforms\Platform.Simple\SimpleCommand.cs" Link="Simple\SimpleCommand.cs" />

@@ -1,4 +1,4 @@
-﻿#if __SKIA__
+﻿#if __CODEBRIX_DESKTOP__
 
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -46,7 +46,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_ApplicationModel //Was
 			}
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		public void When_VersionQueried_ReturnsValidVersion()
 		{

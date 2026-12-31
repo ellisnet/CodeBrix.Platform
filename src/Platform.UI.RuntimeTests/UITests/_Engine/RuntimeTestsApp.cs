@@ -50,7 +50,7 @@ public partial class RuntimeTestsApp : IApp
 
 	public async Task RunAsync(string metadataName)
 	{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		var assemblyName = "SamplesApp.Skia";
 #elif false
 		var assemblyName = "SamplesApp.Wasm";

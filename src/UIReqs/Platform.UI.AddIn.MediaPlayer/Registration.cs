@@ -3,8 +3,8 @@ using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Media.Playback;
 using Microsoft.UI.Xaml.Controls;
 using MediaPlayerEngine = Windows.Media.Playback.MediaPlayer;
-using SkiaMediaPlayerExtension = CodeBrix.Platform.UI.MediaPlayer.Skia.SkiaMediaPlayerExtension;
-using SkiaMediaPlayerPresenterExtension = CodeBrix.Platform.UI.MediaPlayer.Skia.SkiaMediaPlayerPresenterExtension;
+using DesktopMediaPlayerExtension = CodeBrix.Platform.UI.MediaPlayer.DesktopMediaPlayerExtension;
+using DesktopMediaPlayerPresenterExtension = CodeBrix.Platform.UI.MediaPlayer.DesktopMediaPlayerPresenterExtension;
 
 namespace CodeBrix.Platform.UI.AddIn.MediaPlayer.UIReqs;
 
@@ -41,14 +41,14 @@ public static class Registration
 		{
 			ApiExtensibility.Register<MediaPlayerEngine>(
 				typeof(IMediaPlayerExtension),
-				owner => new SkiaMediaPlayerExtension(owner));
+				owner => new DesktopMediaPlayerExtension(owner));
 		}
 
 		if (!ApiExtensibility.IsRegistered<IMediaPlayerPresenterExtension>())
 		{
 			ApiExtensibility.Register<MediaPlayerPresenter>(
 				typeof(IMediaPlayerPresenterExtension),
-				owner => new SkiaMediaPlayerPresenterExtension(owner));
+				owner => new DesktopMediaPlayerPresenterExtension(owner));
 		}
 	}
 }

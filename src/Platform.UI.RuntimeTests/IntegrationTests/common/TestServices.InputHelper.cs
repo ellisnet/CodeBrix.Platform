@@ -93,7 +93,7 @@ namespace Private.Infrastructure
 			}
 			public static void Tap(Point point)
 			{
-#if WINAPPSDK || __SKIA__
+#if WINAPPSDK || __CODEBRIX_DESKTOP__
 				Finger finger = null;
 				MUXControlsTestApp.Utilities.RunOnUIThread.Execute(() =>
 				{

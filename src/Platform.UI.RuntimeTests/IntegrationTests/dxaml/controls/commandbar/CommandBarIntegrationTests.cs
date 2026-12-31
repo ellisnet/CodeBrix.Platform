@@ -945,7 +945,7 @@ namespace Windows.UI.Tests.Enterprise
 
 		[Description("Validates that CommandBars can be placed inline are light-dismissible.")]
 		[TestProperty("TestPass:ExcludeOn", "WindowsCore")]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Test is failing on non-Skia targets https://github.com/unoplatform/uno/issues/17984")]
 #endif
 		public async Task ValidateInlineCommandBarLightDismissBehavior()
@@ -2192,7 +2192,7 @@ namespace Windows.UI.Tests.Enterprise
 			//double expectedMenuItemHeight_Touch = 40;
 #if false
 			double expectedMenuItemHeight_NonTouch = 31;
-#elif __SKIA__
+#elif __CODEBRIX_DESKTOP__
 			double expectedMenuItemHeight_NonTouch = 30;
 #else
 			double expectedMenuItemHeight_NonTouch = 32;
@@ -4144,7 +4144,7 @@ namespace Windows.UI.Tests.Enterprise
 
 		[Description("Validates PointerOver on an appbarbutton doesn't persist after the command bar collapses.")]
 		[TestProperty("TestPass:IncludeOnlyOn", "Desktop")]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Test is failing on non-Skia targets https://github.com/unoplatform/uno/issues/17984")]
 #endif
 		public async Task ValidateResetingTheStateOfAppBarButton()

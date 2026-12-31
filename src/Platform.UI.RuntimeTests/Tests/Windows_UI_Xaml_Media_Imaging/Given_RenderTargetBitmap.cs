@@ -157,7 +157,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 
 #if HAS_CODEBRIX
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("The behaviour is only correct on skia due to the changes in https://github.com/unoplatform/uno/pull/15875")]
 #endif
 		public async Task When_ScrollViewer_Scrolled()
@@ -198,7 +198,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Media_Imaging 
 
 #if HAS_CODEBRIX
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("The behaviour is only correct on skia due to the changes in https://github.com/unoplatform/uno/pull/15875")]
 #endif
 		public async Task When_Large_Image()

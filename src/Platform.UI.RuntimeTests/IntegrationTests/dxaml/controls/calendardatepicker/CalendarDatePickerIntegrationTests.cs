@@ -195,7 +195,7 @@ namespace Microsoft.UI.Xaml.Tests.Enterprise.CalendarDatePickerTests
 		[TestMethod]
 #if WINAPPSDK
 		[Ignore("KeyboardHelper doesn't work on Windows")]
-#elif !__SKIA__
+#elif !__CODEBRIX_DESKTOP__
 		[Ignore("Fails")]
 #endif
 		public async Task CanOpenFlyoutByKeyboard()

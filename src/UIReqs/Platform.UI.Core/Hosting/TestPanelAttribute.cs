@@ -1,5 +1,5 @@
 using System;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
+using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated.TestTarget;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 

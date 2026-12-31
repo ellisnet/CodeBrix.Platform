@@ -41,8 +41,8 @@ namespace Windows.Storage.Streams
 		// Skipping already declared method Windows.Storage.Streams.DataWriter.StoreAsync()
 		// Skipping already declared method Windows.Storage.Streams.DataWriter.FlushAsync()
 		// Skipping already declared method Windows.Storage.Streams.DataWriter.DetachBuffer()
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public global::Windows.Storage.Streams.IOutputStream DetachStream()
 		{
 			throw new global::System.NotImplementedException("The member IOutputStream DataWriter.DetachStream() is not implemented. For more information, visit https://github.com/ellisnet/CodeBrix.Platform/blob/main/NOT-IMPLEMENTED.md");

@@ -56,7 +56,7 @@ public partial class BindingTests
 		Assert.AreEqual("1", SUT.myTb.Text);
 	}
 
-#if __SKIA__ && HAS_CODEBRIX_WINUI
+#if __CODEBRIX_DESKTOP__ && HAS_CODEBRIX_WINUI
 	//TEST FULLY REPLACED - by src/Platform.UI.Tests/Windows_UI_Xaml_Data/BindingTests/Given_Binding.cs, src/Platform.UI.Tests/BinderTests/Given_Binder.cs
 	[TestMethod]
 	[GitHubWorkItem("https://github.com/unoplatform/uno/issues/16520")]

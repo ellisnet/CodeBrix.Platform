@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
+using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated.TestTarget;
 using SilverAssertions;
 using CodeBrix.GraphicsCore.Skia;
 using Windows.UI;

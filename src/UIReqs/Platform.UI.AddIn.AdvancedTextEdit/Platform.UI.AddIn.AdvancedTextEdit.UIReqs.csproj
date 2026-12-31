@@ -21,7 +21,7 @@
 		     initialised: it has no default styles, no resource dictionary and no extension point -
 		     the control builds its whole visual tree in code. The text layout engine it draws
 		     through comes with it, as a project reference of its own. -->
-		<ProjectReference Include="..\..\AddIns\Platform.UI.AdvancedTextEdit\Platform.UI.AdvancedTextEdit.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.AdvancedTextEdit\Platform.UI.AdvancedTextEdit.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

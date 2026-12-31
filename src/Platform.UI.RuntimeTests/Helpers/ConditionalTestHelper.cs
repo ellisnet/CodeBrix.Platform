@@ -67,15 +67,15 @@ internal static class ConditionalTestHelper
 		};
 	}
 
-	private static bool IsSkiaHostAssembly(string name)
-#if __SKIA__
+	private static bool IsDesktopHostAssembly(string name)
+#if __CODEBRIX_DESKTOP__
 		=> Microsoft.UI.Xaml.Application.Current.Host?.GetType().Assembly.GetName().Name == name;
 #else
 		=> false;
 #endif
 
 	private static bool IsSkia() =>
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		true;
 #else
 		false;
@@ -89,19 +89,19 @@ internal static class ConditionalTestHelper
 #endif
 
 	private static bool IsSkiaWindows()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Windows");
+		=> IsDesktopHostAssembly("CodeBrix.Platform.UI.Runtime.Windows");
 
 	private static bool IsSkiaLinux()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.Linux");
+		=> IsDesktopHostAssembly("CodeBrix.Platform.UI.Runtime.Linux");
 
 	private static bool IsSkiaMacOS()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.MacOS");
+		=> IsDesktopHostAssembly("CodeBrix.Platform.UI.Runtime.MacOS");
 
 	private static bool IsSkiaBrowser()
-		=> IsSkiaHostAssembly("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser");
+		=> IsDesktopHostAssembly("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser");
 
 	private static bool IsSkiaIslands()
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		=> Microsoft.UI.Xaml.Application.Current.Host is null;
 #else
 		=> false;

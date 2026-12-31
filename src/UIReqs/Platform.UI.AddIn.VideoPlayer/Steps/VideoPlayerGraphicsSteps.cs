@@ -6,14 +6,14 @@ using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using CodeBrix.Platform.UI.Core.UIReqs.Support;
 using CodeBrix.Platform.UI.TestHeads;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using CodeBrix.VideoPlayback.GraphicsCore;
 using CodeBrix.VideoPlayback.Rendering;
 using Microsoft.UI.Xaml.Media;
 using Reqnroll;
 using SilverAssertions;
 using UIColors = CodeBrix.Platform.UI.Core.UIReqs.Support.Colors;
-using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlayer.Skia.VideoPlayer;
+using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlay.VideoPlayer;
 
 namespace CodeBrix.Platform.UI.AddIn.VideoPlayer.UIReqs.Steps;
 

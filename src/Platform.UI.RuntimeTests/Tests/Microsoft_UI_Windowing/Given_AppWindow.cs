@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Microsoft_UI_Windowing; //Was 
 
 [TestClass]
 [RunsOnUIThread]
-#if !__SKIA__ && !WINDOWS
+#if !__CODEBRIX_DESKTOP__ && !WINDOWS
 [Ignore]
 #endif
 public class Given_AppWindow

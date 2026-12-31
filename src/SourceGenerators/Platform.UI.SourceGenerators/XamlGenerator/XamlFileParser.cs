@@ -116,7 +116,8 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 
 				var document = RewriteForXBind(sourceText);
 
-				using var reader = new XamlXmlReader(document, context, settings, IsIncluded);
+				var ctx = new XamlFileParserContext(sourcePath);
+				using var reader = new XamlXmlReader(document, context, settings, (localName, namespaceUri) => IsIncluded(localName, namespaceUri, ctx, document as IXmlLineInfo));
 				if (!reader.Read())
 				{
 					return null; // File is empty
@@ -125,7 +126,6 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 				ct.ThrowIfCancellationRequested();
 
 				var xamlFileDefinition = new XamlFileDefinition(sourcePath, sourceLink, targetFilePath, sourceText.ToString(), sourceText.GetChecksum());
-				var ctx = new XamlFileParserContext(sourcePath);
 				try
 				{
 					VisitRoot(reader, ref xamlFileDefinition, ref ctx, ct);
@@ -191,36 +191,37 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 			return XmlReader.Create(new StringReader(adjusted));
 		}
 
-		private static bool IsSkiaNotConditional(string localName, string namespaceUri)
+		private static bool IsSkiaSharp(string localName, string namespaceUri)
 		{
-			// Not ideal, but we want to avoid breaking changes.
-			// See discussion at https://github.com/unoplatform/uno/issues/17028
-			// For xmlns that are named "skia", there are 3 scenarios:
-			// 1. If project being built is for Skia, we just include that element.
-			// 2. If project being built is not for Skia and namespaceUri is using SkiaSharp, it's not conditional XAML and we should include that element
-			// 3. If project being built is not for Skia and namespaceUri is not using SkiaSharp, this is conditional XAML.
-			// For case 1, IsIncluded will return ForceInclude
-			// For case 2, we'll go through regular rules, as with any xmlns (rely on Ignorable and normal XAML conditional rules).
-			// For case 3, this method will return false and IsIncluded will return ForceExclude.
-			// Above explains the "current" behavior meant by this code.
-			// The ideal behavior is really that we ignore localName completely and just rely on namespaceUris
-			// NOTE: We check StartsWith("using") as well as Contains("SkiaSharp") to avoid breaking scenarios like
-			// xmlns:skia="http://codebrix.platform/skia#using:SkiaSharp.Views.Windows"
+			// The conditional prefixes are "desktop" and "not_desktop"; they were "skia" and "not_skia" before. "skia" stays an
+			// ordinary prefix on a SkiaSharp namespace: xmlns:skia="using:SkiaSharp.Views.Windows", or
+			// xmlns:skia="clr-namespace:SkiaSharp.Views.Windows;assembly=CodeBrix.Platform.SkiaSharp.Views".
+			// See also the discussion at https://github.com/unoplatform/uno/issues/17028
 			return localName == "skia" &&
-				namespaceUri.StartsWith("using:", StringComparison.Ordinal) &&
+				(namespaceUri.StartsWith("using:", StringComparison.Ordinal) || namespaceUri.StartsWith("clr-namespace:", StringComparison.Ordinal)) &&
 				namespaceUri.Contains("SkiaSharp", StringComparison.Ordinal);
 		}
 
-		private __codebrix::CodeBrix.Platform.Xaml.IsIncludedResult IsIncluded(string localName, string namespaceUri)
+		private __codebrix::CodeBrix.Platform.Xaml.IsIncludedResult IsIncluded(string localName, string namespaceUri, XamlFileParserContext ctx, IXmlLineInfo? position)
 		{
-			if (_includeXamlNamespaces.Contains(localName))
+			var isSkiaSharp = IsSkiaSharp(localName, namespaceUri);
+			if (localName is "skia" or "not_skia" && !isSkiaSharp)
+			{
+				ctx.ReportFormerConditionalPrefix(localName, localName == "skia" ? "desktop" : "not_desktop", position);
+				// The error is reported; without the element there is no second one about its type.
+				return __codebrix::CodeBrix.Platform.Xaml.IsIncludedResult.ForceExclude;
+			}
+
+			// A desktop head includes the SkiaSharp elements even when mc:Ignorable names their prefix, as it did while "skia"
+			// was a conditional prefix. In any other project they go through the regular rules, as with any xmlns.
+			if (_includeXamlNamespaces.Contains(localName) || (isSkiaSharp && _includeXamlNamespaces.Contains("desktop")))
 			{
 				var result = __codebrix::CodeBrix.Platform.Xaml.IsIncludedResult.ForceInclude;
-				return namespaceUri.Contains("using:")
+				return namespaceUri.Contains("using:") || isSkiaSharp
 					? result
 					: result.WithUpdatedNamespace(XamlConstants.PresentationXamlXmlNamespace);
 			}
-			else if (_excludeXamlNamespaces.Contains(localName) && !IsSkiaNotConditional(localName, namespaceUri))
+			else if (_excludeXamlNamespaces.Contains(localName))
 			{
 				return __codebrix::CodeBrix.Platform.Xaml.IsIncludedResult.ForceExclude;
 			}

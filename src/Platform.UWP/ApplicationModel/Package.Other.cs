@@ -21,6 +21,12 @@ public partial class Package
 
 	internal static bool IsManifestInitialized { get; private set; }
 
+	/// <summary>
+	/// Gets the application's own assembly (the one that holds its Application class), or <see langword="null"/> when no
+	/// application was created.
+	/// </summary>
+	internal static Assembly? EntryAssembly => _entryAssembly;
+
 	private bool GetInnerIsDevelopmentMode() => false;
 
 	private DateTimeOffset GetInstallDate() => DateTimeOffset.Now;

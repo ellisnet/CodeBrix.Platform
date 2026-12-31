@@ -363,7 +363,7 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator //Was previously: 
 				// The template root type is the Core UIElement whether or not the consumer defines __ANDROID__,
 				// __APPLE_UIKIT__, __IOS__ or __TVOS__: this family has no Android-native or UIKit-native head
 				// (CodeBrix.Android is built on the Core assemblies).
-				writer.AppendLineIndented("#if HAS_CODEBRIX_SKIA");
+				writer.AppendLineIndented("#if HAS_CODEBRIX_DESKTOP");
 				writer.AppendLineIndented("using _View = Microsoft.UI.Xaml.UIElement;");
 				writer.AppendLineIndented("#else");
 				writer.AppendLineIndented("using _View = Microsoft.UI.Xaml.UIElement;");

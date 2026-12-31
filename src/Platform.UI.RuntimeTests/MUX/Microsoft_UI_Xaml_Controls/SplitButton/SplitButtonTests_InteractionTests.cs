@@ -226,7 +226,7 @@ namespace Windows.UI.Xaml.Tests.MUXControls.InteractionTests
 
 		//TEST FULLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Buttons/SplitButton.feature
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("InputInjector is not supported on this platform.")]
 #endif
 		public async Task KeyboardTest()

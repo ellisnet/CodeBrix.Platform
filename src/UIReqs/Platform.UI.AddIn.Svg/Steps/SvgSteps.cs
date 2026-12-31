@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -65,7 +66,13 @@ public sealed class SvgSteps
 
 	private static bool _registered;
 
+	/// <summary>How long a document may take to arrive from the web server inside the test.</summary>
+	private static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(30);
+
 	private readonly ScenarioContext _scenarioContext;
+
+	/// <summary>What the source and its Image raised for a document that came from a web server.</summary>
+	private readonly ConcurrentQueue<string> _fetchEvents = new();
 
 	/// <summary>Reqnroll builds one of these per scenario.</summary>
 	/// <param name="scenarioContext">The current scenario.</param>
@@ -172,6 +179,67 @@ public sealed class SvgSteps
 		// means the next frame the scenario asks for is the one that shows it.
 		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
 	}
+
+	/// <summary>
+	/// Gives an Image's source the address of a document on a web server inside the test, and waits for the event the
+	/// source ends its load with.
+	/// </summary>
+	/// <param name="documentName">The name of the document in <see cref="TestSvg"/>.</param>
+	/// <param name="elementName">The Gherkin name of the Image showing it.</param>
+	/// <param name="answer">What the server answers; <see cref="LoopbackWebServer"/> says how it is written.</param>
+	/// <returns>A task that completes once the source has reported the end of the load.</returns>
+	[When("the SVG {string} of {string} is fetched from a web server that answers {string}")]
+	public async Task When_the_SVG_of_is_fetched_from_a_web_server(string documentName, string elementName, string answer)
+	{
+		using var server = new LoopbackWebServer(TestSvg.Bytes(documentName));
+		await FetchAsync(elementName, server.UriOf(answer)).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Gives an Image's source an address, and waits for the event the source ends its load with.
+	/// </summary>
+	/// <param name="elementName">The Gherkin name of the Image showing it.</param>
+	/// <param name="uri">The address.</param>
+	/// <returns>A task that completes once the source has reported the end of the load.</returns>
+	[When("the SVG of {string} is fetched from {string}")]
+	public Task When_the_SVG_of_is_fetched_from(string elementName, string uri) => FetchAsync(elementName, new Uri(uri));
+
+	private async Task FetchAsync(string elementName, Uri uri)
+	{
+		var ended = new TaskCompletionSource<SvgImageSourceLoadStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		await TestTargetFixture.RunOnUIThreadAsync(() =>
+		{
+			var image = (Image)ElementRegistry.Resolve(elementName);
+			var source = SourceOf(image);
+			image.ImageOpened += (_, _) => Record("ImageOpened");
+			image.ImageFailed += (_, _) => Record("ImageFailed");
+			source.Opened += (_, _) =>
+			{
+				Record("Opened");
+				ended.TrySetResult(SvgImageSourceLoadStatus.Success);
+			};
+			source.OpenFailed += (_, args) =>
+			{
+				Record("OpenFailed");
+				ended.TrySetResult(args.Status);
+			};
+			source.UriSource = uri;
+
+			void Record(string name) => _fetchEvents.Enqueue(image.DispatcherQueue.HasThreadAccess ? name : $"{name} on another thread");
+		}).ConfigureAwait(false);
+
+		_scenarioContext[LoadStatusKey + elementName] = await ended.Task.WaitAsync(FetchTimeout).ConfigureAwait(false);
+		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
+	/// <summary>Asserts the events of a load from a web server: these, once each, on the UI thread, and no others.</summary>
+	/// <param name="elementName">The Gherkin name of the Image.</param>
+	/// <param name="events">The names, in any order, separated by commas.</param>
+	[Then("the load of {string} raised once each, on the UI thread, {string}")]
+	public void Then_the_load_of_raised_once_each(string elementName, string events) =>
+		_fetchEvents.Should().BeEquivalentTo(events.Split(", "),
+			"the events of the load of \"{0}\" were asserted", elementName);
 
 	/// <summary>Asserts what a control's image source made of the document it was given.</summary>
 	/// <param name="elementName">The Gherkin name of the control.</param>

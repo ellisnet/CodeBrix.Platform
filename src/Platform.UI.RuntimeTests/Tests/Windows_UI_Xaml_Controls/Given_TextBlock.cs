@@ -26,7 +26,7 @@ using CodeBrix.Platform.UI.Helpers;
 using Microsoft.UI.Xaml.Markup;
 using CodeBrix.Platform.UI.Toolkit.DevTools.Input;
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using Microsoft.UI.Xaml.Data;
 using CodeBrix.GraphicsCore.Skia;
 using Microsoft.UI.Xaml.Documents.TextFormatting;
@@ -128,7 +128,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			await ImageAssert.AreNotEqualAsync(actual, different);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[TestMethod]
 		// It looks like CI might not have any installed fonts with Chinese characters which could cause the test to fail
 		[Ignore("Fails on CI")]
@@ -225,7 +225,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 			await UITestHelper.Load(SUT);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var segments = ((Run)SUT.Inlines.Single()).GetSegments();
 			Assert.AreEqual(2, segments.Count);
 			Assert.IsTrue(segments[0].IsTab);
@@ -413,7 +413,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia handled trailing newlines correctly for now.")]
 #endif
 		public async Task When_Text_Ends_In_CarriageReturn()
@@ -450,7 +450,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia handled trailing newlines correctly for now.")]
 #endif
 		public async Task When_Text_Ends_In_CarriageReturn2()
@@ -502,7 +502,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia handled trailing newlines correctly for now.")]
 #endif
 		public async Task When_Text_Ends_In_Return()
@@ -525,7 +525,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia handled trailing newlines correctly for now.")]
 #endif
 		public async Task When_Text_Ends_In_LineBreak()
@@ -563,7 +563,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[RunsOnUIThread]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("Only skia handled trailing newlines correctly for now.")]
 #endif
 		public async Task When_Text_Ends_In_LineBreak2()
@@ -938,7 +938,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			}
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[GitHubWorkItem("https://github.com/unoplatform/uno.hotdesign/issues/4327")]
@@ -1120,7 +1120,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #endif
 
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		public async Task When_RenderTransform_Rearrange()
@@ -1423,7 +1423,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm)]
 		public async Task When_IsTextSelectionEnabled_SurrogatePair_Copy()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (!CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility.IsRegistered<CodeBrix.Platform.ApplicationModel.DataTransfer.IClipboardExtension>())
 			{
 				Assert.Inconclusive("Platform does not support clipboard operations.");
@@ -1468,7 +1468,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm | RuntimeTestPlatforms.SkiaIOS)]
 		public async Task When_IsTextSelectionEnabled_CRLF()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (!CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility.IsRegistered<CodeBrix.Platform.ApplicationModel.DataTransfer.IClipboardExtension>())
 			{
 				Assert.Inconclusive("Platform does not support clipboard operations.");
@@ -1538,7 +1538,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[TestMethod]
 #if !HAS_INPUT_INJECTOR
 		[Ignore("InputInjector is not supported on this platform.")]
-#elif !__SKIA__
+#elif !__CODEBRIX_DESKTOP__
 		[Ignore("The context menu is only implemented on skia.")]
 #endif
 		[CombinatorialData]
@@ -1578,7 +1578,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm)]
 		public async Task When_IsTextSelectionEnabled_Keyboard_SelectAll_Copy()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (!CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility.IsRegistered<CodeBrix.Platform.ApplicationModel.DataTransfer.IClipboardExtension>())
 			{
 				Assert.Inconclusive("Platform does not support clipboard operations.");
@@ -1672,7 +1672,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 #if !HAS_INPUT_INJECTOR
 		[Ignore("InputInjector is not supported on this platform.")]
-#elif !__SKIA__
+#elif !__CODEBRIX_DESKTOP__
 		[Ignore("The context menu is only implemented on skia.")]
 #endif
 		// Clipboard is currently not available on skia-WASM
@@ -1681,7 +1681,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm)]
 		public async Task When_IsTextSelectionEnabled_ContextMenu_Copy()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (!CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility.IsRegistered<CodeBrix.Platform.ApplicationModel.DataTransfer.IClipboardExtension>())
 			{
 				Assert.Inconclusive("Platform does not support clipboard operations.");
@@ -1800,7 +1800,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			Assert.AreEqual(selectedText, sut.SelectedText);
 		}
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		public async Task When_Focus_Changes_Selection_Is_Not_Shown()
@@ -1832,7 +1832,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		#endregion
 #endif
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		//TEST PARTLY REPLACED - by src/UIReqs/Platform.UI.Core/Features/Text/TextBlock.feature, src/Platform.UI.Tests/Windows_UI_XAML_Controls/TextBlockTests/Given_TextBlock.cs
 		[TestMethod]
 		[GitHubWorkItem("https://github.com/unoplatform/uno/issues/21264")]

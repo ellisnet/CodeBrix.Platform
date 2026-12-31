@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
-using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.TestTarget;
+using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated.TestTarget;
 using Reqnroll;
 
 namespace CodeBrix.Platform.UI.Core.UIReqs.Support;

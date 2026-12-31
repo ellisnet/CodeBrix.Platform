@@ -13,14 +13,14 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Core\Platform.UI.Core.UIReqs.csproj" />
-		<ProjectReference Include="..\..\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
+		<ProjectReference Include="..\..\AddIns\Platform.UI.VideoPlayer\Platform.UI.VideoPlayer.csproj" />
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The stand-in for a head that draws on a GPU, shared with the WebGpu add-in's test suite. -->
-		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
-		<Compile Include="..\..\AddIns\Platform.UI.WebGpu.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
+		<!-- The stand-in for a head that draws on a GPU, shared with the Graphics add-in's test suite. -->
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\TestGraphiteHead.cs" Link="Support\TestGraphiteHead.cs" />
+		<Compile Include="..\..\AddIns\Platform.UI.Graphics.Tests\OfferedGraphiteHead.cs" Link="Support\OfferedGraphiteHead.cs" />
 	</ItemGroup>
 
 </Project>

@@ -46,7 +46,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 			var expectedGlyph = SymbolIcon.ConvertSymbolValueToGlyph((int)Symbol.Home);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			var tb = SUT.FindChildren<TextBlock>().Single(tb => tb.Text.Length == 1 && tb.Text[0] == expectedGlyph);
 #else
 			var tb = (TextBlock)SUT.EnumerateAllChildren().SingleOrDefault(c => c is TextBlock textBlock && textBlock.Text.Length == 1 && textBlock.Text[0] == expectedGlyph);
@@ -111,17 +111,17 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 		[CombinatorialData]
 		public async Task When_Text_Changed_UserInput(bool useTextBoxOverlay)
 #else
 		public async Task When_Text_Changed_UserInput()
 #endif
 		{
-#if __SKIA__
-			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnSkia;
-			FeatureConfiguration.TextBox.UseOverlayOnSkia = useTextBoxOverlay;
-			using var _ = Disposable.Create(() => FeatureConfiguration.TextBox.UseOverlayOnSkia = oldUseOverlay);
+#if __CODEBRIX_DESKTOP__
+			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnDesktop;
+			FeatureConfiguration.TextBox.UseOverlayOnDesktop = useTextBoxOverlay;
+			using var _ = Disposable.Create(() => FeatureConfiguration.TextBox.UseOverlayOnDesktop = oldUseOverlay);
 #endif
 
 			var SUT = new AutoSuggestBox();
@@ -144,16 +144,16 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("This test specifically tests the skia-rendered TextBox")]
 #endif
 		public async Task When_Text_Changed_UserInput_Skia()
 		{
-			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnSkia;
-			FeatureConfiguration.TextBox.UseOverlayOnSkia = false;
+			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnDesktop;
+			FeatureConfiguration.TextBox.UseOverlayOnDesktop = false;
 			using var _ = Disposable.Create(() =>
 			{
-				FeatureConfiguration.TextBox.UseOverlayOnSkia = oldUseOverlay;
+				FeatureConfiguration.TextBox.UseOverlayOnDesktop = oldUseOverlay;
 				VisualTreeHelper.GetOpenPopupsForXamlRoot(WindowHelper.XamlRoot).ForEach(p => p.IsOpen = false);
 			});
 
@@ -180,7 +180,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		}
 
 		[TestMethod]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("The test is not playing nicely with KeyboardHelper on non-skia.")]
 #endif
 		public async Task When_Keyboard_Navigation_Scrolls_SuggestionsList()
@@ -225,7 +225,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 			var popup = (Popup)SUT.GetTemplateChild("SuggestionsPopup");
 
 			textBox.Focus(FocusState.Programmatic);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			await KeyboardHelper.InputText("a");
 #else
 			textBox.ProcessTextInput("a");
@@ -250,7 +250,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 #endif
 		public async Task When_UserInput_Paste()
 		{
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			if (!CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility.IsRegistered<CodeBrix.Platform.ApplicationModel.DataTransfer.IClipboardExtension>())
 			{
 				Assert.Inconclusive("Platform does not support clipboard operations.");
@@ -293,16 +293,16 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 		[TestMethod]
 		// Clipboard is currently not available on skia-WASM
 		[PlatformCondition(ConditionMode.Exclude, RuntimeTestPlatforms.SkiaWasm)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[Ignore("This test specifically tests the skia-rendered TextBox")]
 #endif
 		public async Task When_UserInput_Undo_Redo()
 		{
-			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnSkia;
-			FeatureConfiguration.TextBox.UseOverlayOnSkia = false;
+			var oldUseOverlay = FeatureConfiguration.TextBox.UseOverlayOnDesktop;
+			FeatureConfiguration.TextBox.UseOverlayOnDesktop = false;
 			using var _ = Disposable.Create(() =>
 			{
-				FeatureConfiguration.TextBox.UseOverlayOnSkia = oldUseOverlay;
+				FeatureConfiguration.TextBox.UseOverlayOnDesktop = oldUseOverlay;
 				VisualTreeHelper.GetOpenPopupsForXamlRoot(WindowHelper.XamlRoot).ForEach(p => p.IsOpen = false);
 			});
 
@@ -429,7 +429,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 			expectations.Add(UserInput);
 			SUT.Focus(FocusState.Programmatic);
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			await KeyboardHelper.InputText("manual");
 #else
 			textBox.ProcessTextInput("manual");
@@ -442,7 +442,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml_Controls //Was
 
 			expectations.Add(UserInput);
 			SUT.Focus(FocusState.Programmatic);
-#if __SKIA__ // We want to test the behaviour of "typing individual characters in sequence", not setting the Text in one shot. The behaviour is currently only accurate on skia.
+#if __CODEBRIX_DESKTOP__ // We want to test the behaviour of "typing individual characters in sequence", not setting the Text in one shot. The behaviour is currently only accurate on skia.
 			await KeyboardHelper.InputText("manual");
 #else
 			textBox.ProcessTextInput("manual");

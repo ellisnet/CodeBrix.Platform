@@ -397,7 +397,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 0, 10, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 10, 10, false, false)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 0, 0, false, false)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 0, 10, false, false)]
@@ -411,7 +411,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 0, 10, false, false)]
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 10, 10, false, false)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 0, 0, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 0, 10, false, false)]
@@ -449,7 +449,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 0, 10, false, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 10, 10, false, false)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 0, 0, false, false)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 10, 0, false, false)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 0, 10, false, false)]
@@ -480,7 +480,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 10, 0, true, false)]
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 0, 10, true, false)]
 		[DataRow(HorizontalAlignment.Stretch, VerticalAlignment.Top, 10, 10, true, false)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 0, 0, true, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 10, 0, true, false)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 0, 10, true, false)]
@@ -536,7 +536,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 0, 10, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Top, 10, 10, false, true)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 0, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Top, 0, 10, false, true)]
@@ -554,7 +554,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 0, 10, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Center, 10, 10, false, true)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Center, 0, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Center, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Center, 0, 10, false, true)]
@@ -572,7 +572,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Bottom, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Bottom, 0, 10, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Bottom, 10, 10, false, true)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Bottom, 0, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Bottom, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Bottom, 0, 10, false, true)]
@@ -590,7 +590,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Xaml //Was previous
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 0, 10, false, true)]
 		[DataRow(HorizontalAlignment.Left, VerticalAlignment.Stretch, 10, 10, false, true)]
-#if !__SKIA__
+#if !__CODEBRIX_DESKTOP__
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 0, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 10, 0, false, true)]
 		[DataRow(HorizontalAlignment.Center, VerticalAlignment.Stretch, 0, 10, false, true)]

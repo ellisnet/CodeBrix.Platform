@@ -14,7 +14,7 @@ using Microsoft.UI.Xaml.Markup;
 using System.Numerics;
 using Windows.Foundation;
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 using Private.Infrastructure;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.UI.RuntimeTests.Helpers;
@@ -27,7 +27,7 @@ namespace CodeBrix.Platform.UI.RuntimeTests.Tests.Windows_UI_Composition; //Was 
 [TestClass]
 public class Given_CompositionSpriteShape
 {
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 	[TestMethod]
 	[RunsOnUIThread]
 	public async Task When_Using_Path()

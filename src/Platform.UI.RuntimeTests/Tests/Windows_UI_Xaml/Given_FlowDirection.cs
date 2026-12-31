@@ -128,7 +128,7 @@ public class Given_FlowDirection
 		TestServices.WindowHelper.WindowContent = rootGrid;
 		await TestServices.WindowHelper.WaitForLoaded(rootGrid);
 
-#if !__SKIA__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
+#if !__CODEBRIX_DESKTOP__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
 		var rendererGrid = new RenderTargetBitmap();
 		await rendererGrid.RenderAsync(grid);
 		var bitmapGrid = await RawBitmap.From(rendererGrid, grid);
@@ -351,7 +351,7 @@ public class Given_FlowDirection
 		TestServices.WindowHelper.WindowContent = rootGrid;
 		await TestServices.WindowHelper.WaitForLoaded(rootGrid);
 
-#if !__SKIA__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
+#if !__CODEBRIX_DESKTOP__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
 		var rendererGrid = new RenderTargetBitmap();
 		await rendererGrid.RenderAsync(grid);
 		var bitmapGrid = await RawBitmap.From(rendererGrid, grid);
@@ -482,7 +482,7 @@ public class Given_FlowDirection
 		TestServices.WindowHelper.WindowContent = rootGrid;
 		await TestServices.WindowHelper.WaitForLoaded(rootGrid);
 
-#if !__SKIA__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
+#if !__CODEBRIX_DESKTOP__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
 		var rendererGrid = new RenderTargetBitmap();
 		await rendererGrid.RenderAsync(grid);
 		var bitmapGrid = await RawBitmap.From(rendererGrid, grid);
@@ -616,7 +616,7 @@ public class Given_FlowDirection
 		TestServices.WindowHelper.WindowContent = rootGrid;
 		await TestServices.WindowHelper.WaitForLoaded(rootGrid);
 
-#if !__SKIA__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
+#if !__CODEBRIX_DESKTOP__ // RenderTargetBitmap doesn't handle MatrixTransformation properly, which is used in the case of RTL.
 		var rendererGrid = new RenderTargetBitmap();
 		await rendererGrid.RenderAsync(grid);
 		var bitmapGrid = await RawBitmap.From(rendererGrid, grid);

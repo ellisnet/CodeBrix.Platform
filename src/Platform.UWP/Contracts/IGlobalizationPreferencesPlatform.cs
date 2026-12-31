@@ -12,8 +12,8 @@ namespace CodeBrix.Platform.Contracts;
 /// <para>
 /// Resolved once by <c>GlobalizationPreferences</c> (lazily, on first use) through
 /// <see cref="CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.Skia.GlobalizationPreferencesSkiaPlatform</c>, registered by the assembly's
-/// <c>SkiaPlatformBootstrap</c>.
+/// <c>CodeBrix.Platform.Desktop.GlobalizationPreferencesDesktopPlatform</c>, registered by the assembly's
+/// <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IGlobalizationPreferencesPlatform
