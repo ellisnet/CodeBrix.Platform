@@ -81,7 +81,7 @@ namespace Microsoft.UI.Xaml
 				if (!_isRunning)
 				{
 					// We create the host late enough for the ContextHelper.Context to have been set correctly.
-					new CodeBrix.Platform.UI.Runtime.Skia.Android.AndroidHost(() => _app = _appBuilder()).Run();
+					new CodeBrix.Platform.UI.Runtime.Android.AndroidHost(() => _app = _appBuilder()).Run();
 				}
 #else
 				_app.InitializationCompleted();

@@ -16,7 +16,7 @@
 	   tests, the UIReqs hosts, the from-source samples) gets the Core assembly transitively.
 
 	2. CodeBrixPackAs="<path of another csproj>" on a ProjectReference (a Core project whose PACKAGE is carried by
-	   that other project - Platform.UI.Core.csproj's package id belongs to Platform.UI.Skia.csproj): the reference
+	   that other project - Platform.UI.Core.csproj's package id belongs to Platform.UI.csproj): the reference
 	   becomes PrivateAssets="all" and the named project is added as a reference for the pack's restore, so the
 	   package depends on the right id. NuGet allows one project per package id in a restore graph, which is why a
 	   Core project cannot carry the aggregate id itself. This is what a Core-by-whole add-in (no Skia project)

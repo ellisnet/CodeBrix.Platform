@@ -12,16 +12,16 @@ App SDK) desktop applications on .NET 10 or later:
              The CodeBrix "Simple" MVVM toolkit compiled for WinUI:
              SimpleViewModel, SimpleCommand, SimpleDialog, SimpleMessaging,
              SimpleServiceResolver (Generic-Host DI), SimpleEnum (rich enum
-             metadata) and SimpleOsInfo. 25 public types, one namespace.
+             metadata) and SimpleOsInfo. One namespace.
   * Skia   - CodeBrix.Platform.WinUI.Skia.ApacheLicenseForever
              EmbeddedImage and EmbeddedImageButton controls that load images
              from embedded resources (embedded://) or application URIs and
              render SVG vector-direct through CodeBrix.SkiaSvg on a SkiaSharp
-             canvas at full display resolution. 4 public types.
+             canvas at full display resolution.
   * Lottie - CodeBrix.Platform.WinUI.Lottie.ApacheLicenseForever
              A Skia-rendered (SkiaSharp.Skottie) Lottie player:
              AnimatedVisualPlayer, LottieVisualSource and the run-time
-             recolourable ThemableLottieVisualSource. 8 public types.
+             recolourable ThemableLottieVisualSource.
 
 Provenance: these packages are independent of the cross-platform
 CodeBrix.Platform UI packages and share no code with them at run time. The
@@ -32,8 +32,7 @@ CodeBrix.Platform.Mobile.ApacheLicenseForever (see
 src-platforms/Platform.Mobile/AGENT-README.txt): a view model written against
 SimpleViewModel compiles unchanged for WinUI, WPF and .NET MAUI. The SVG and
 Lottie rendering code is ported from the CodeBrix.Platform Svg and Lottie
-add-ins so that the same SVG file or Lottie JSON renders identically here and
-on the CodeBrix.Platform Skia heads. There are no upstream namespaces to fall
+add-ins and draws with SkiaSharp. There are no upstream namespaces to fall
 back to; use only the namespaces listed below.
 
 INSTALLATION
@@ -250,7 +249,7 @@ Names are matched case-insensitively. When a property carries both,
 SimpleCommand
 -------------
     public class SimpleCommand : ICommand, IDisposable
-    // 12 constructors: {no gate | Func<bool> | Func<object,bool>}
+    // constructors: {no gate | Func<bool> | Func<object,bool>}
     //                x {Action | Action<object> | Func<Task> | Func<object,Task>}
     public SimpleCommand(Action executeFunction, bool executeOnMainThread = false);
     public SimpleCommand(Func<bool> canExecuteFunction, Action executeFunction,
@@ -316,7 +315,7 @@ SimpleDialog
         void SetXamlRootGetter(Func<XamlRoot> getter);
 
 On WinUI ShowAsync builds a Microsoft.UI.Xaml.Controls.ContentDialog on the
-dispatcher - message wrapped at 74 characters per line in a TextBlock,
+dispatcher - message in a wrapping TextBlock,
 XamlRoot = xamlRootGetter(), ContentDialogPlacement.Popup, primary button =
 OK/Yes, secondary button = Cancel/No - and maps ContentDialogResult back to
 SimpleDialogResult (None when dismissed). From a view model you normally never
@@ -561,7 +560,8 @@ SimpleOsInfo
         public bool IsLinux { get; }     public bool IsAndroid { get; }
         public bool IsX64 { get; }       public bool IsArm64 { get; }
         public string OsDescription { get; }        // RuntimeInformation.OSDescription
-        public string OsVersion { get; }            // OsVersionInfo.FullVersion or ""
+        public string OsVersion { get; }            // OsVersionInfo.FullVersion or
+                                                    //   "(information not available)"
         public string ProductName { get; }
         public string ProductNameDisplay { get; }
         public string LinuxDistroName { get; }
@@ -1138,8 +1138,7 @@ COMMON PITFALLS TO AVOID
      and every dialog helper then throw ArgumentNullException. Let XAML
      (<Page.DataContext>) or UI-thread code create view models.
   4. Dialogs before SetXamlRootGetter: ShowInfo / ShowError / ConfirmDialog
-     throw InvalidOperationException ("Unable to perform the requested UI
-     operation before SetXamlRootGetter() has been called"). Subscribe to
+     throw ArgumentNullException (xamlRootGetter). Subscribe to
      DataContextChanged BEFORE InitializeComponent() as in MainPage above, so
      the getter is wired the moment the DataContext is assigned. A view model
      holds ONE getter; the last page to bind it wins.

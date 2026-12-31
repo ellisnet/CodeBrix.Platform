@@ -121,8 +121,16 @@ namespace Microsoft.UI.Xaml.Media
 
 			if (uri.IsAppData())
 			{
-				var filePath = AppDataUriEvaluator.ToPath(uri);
-				InitFromFile(filePath);
+				try
+				{
+					InitFromFile(AppDataUriEvaluator.ToPath(uri));
+				}
+				catch (ArgumentOutOfRangeException e)
+				{
+					// The URI names no application data folder. As for a missing file, the load fails and says so with
+					// its event; the code that sets the source gets no exception.
+					this.LogWarn()?.Warn($"The image source [{uri}] cannot be loaded: {e.Message}");
+				}
 			}
 
 			if (uri.IsFile)

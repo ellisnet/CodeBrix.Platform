@@ -9,10 +9,10 @@
 	xmlns:android="http://codebrix.platform/android"
 	xmlns:wasm="http://codebrix.platform/wasm"
 	xmlns:netstdref="http://codebrix.platform/netstdref"
-	xmlns:skia="http://codebrix.platform/skia"
+	xmlns:desktop="http://codebrix.platform/desktop"
 	xmlns:macos="http://codebrix.platform/macos"
 	xmlns:uBehaviors="using:CodeBrix.Platform.UI.Behaviors"
-	mc:Ignorable="d ios android wasm netstdref macos skia">
+	mc:Ignorable="d ios android wasm netstdref macos desktop">
 
 	<!-- Default style for Microsoft.UI.Xaml.Controls.Primitives.ScrollBar -->
 

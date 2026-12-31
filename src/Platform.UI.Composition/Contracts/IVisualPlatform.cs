@@ -16,9 +16,9 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// <para>
 /// The frame itself is driven by the platform's renderer, which walks the tree from the root visual; the
 /// platform-neutral tree never initiates painting, so painting is not part of this contract. The Skia
-/// implementations are <c>CodeBrix.Platform.UI.Composition.Skia.VisualSkiaPlatform</c> and its per-type
-/// subclasses (<c>ContainerVisualSkiaPlatform</c>, <c>ShapeVisualSkiaPlatform</c>, <c>SpriteVisualSkiaPlatform</c>,
-/// <c>RedirectVisualSkiaPlatform</c>, <c>BorderVisualSkiaPlatform</c>), created by <c>CompositionSkiaPlatform</c>.
+/// implementations are <c>CodeBrix.Platform.UI.Composition.Desktop.VisualDesktopPlatform</c> and its per-type
+/// subclasses (<c>ContainerVisualDesktopPlatform</c>, <c>ShapeVisualDesktopPlatform</c>, <c>SpriteVisualDesktopPlatform</c>,
+/// <c>RedirectVisualDesktopPlatform</c>, <c>BorderVisualDesktopPlatform</c>), created by <c>CompositionDesktopPlatform</c>.
 /// </para>
 /// </remarks>
 internal interface IVisualPlatform

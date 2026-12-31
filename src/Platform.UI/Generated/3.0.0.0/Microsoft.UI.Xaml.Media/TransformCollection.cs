@@ -8,8 +8,8 @@ namespace Microsoft.UI.Xaml.Media
 #endif
 	public partial class TransformCollection : global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Media.Transform>, global::System.Collections.Generic.IEnumerable<global::Microsoft.UI.Xaml.Media.Transform>
 	{
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public uint Size
 		{
 			get
@@ -37,8 +37,8 @@ namespace Microsoft.UI.Xaml.Media
 		// Skipping already implement System.Collections.Generic.IList<Microsoft.UI.Xaml.Media.Transform>.this[int]
 		// Processing: System.Collections.Generic.ICollection<Microsoft.UI.Xaml.Media.Transform>
 		// Skipping already implement System.Collections.Generic.ICollection<Microsoft.UI.Xaml.Media.Transform>.Count
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public bool IsReadOnly
 		{
 			get

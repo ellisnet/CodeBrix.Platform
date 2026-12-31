@@ -112,14 +112,14 @@ namespace Microsoft.UI.Xaml.Shapes
 		// Declared here (not in Generated/) for its WinUI default of 10: the generated stub registered default(double) = 0,
 		// which a renderer that honours the limit (CodeBrix.Android's shape views) turns into a bevel at every corner. The
 		// Skia renderer does not read it yet, so it stays marked NotImplemented for the Skia/Core flavors, as before.
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public double StrokeMiterLimit
 		{
 			get => (double)this.GetValue(StrokeMiterLimitProperty);
 			set => this.SetValue(StrokeMiterLimitProperty, value);
 		}
 
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public static DependencyProperty StrokeMiterLimitProperty { get; } = DependencyProperty.Register(
 			nameof(StrokeMiterLimit),
 			typeof(double),

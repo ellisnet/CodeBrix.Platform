@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.AppSettings: since the Core/Skia split, only the CodeBrix.Platform implementation of the
-	add-in's storage contract (the *.skia.cs files: the CodeBrix.Sqlite database, its location, and the whole file
+	add-in's storage contract (the *.desktop.cs files: the CodeBrix.Sqlite database, its location, and the whole file
 	lifecycle - backup with retention pruning, quarantine and restore, silent creation, export, import) and the
 	package. The settings API, the JSON values, the change notification and the typed property handles are in
 	CodeBrix.Platform.AppSettings.Core (Platform.AppSettings.Core.csproj), which this package carries beside this
@@ -39,8 +39,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Compile Include="**\*.skia.cs" Exclude="bin\**;obj\**" />
-		<UpToDateCheckInput Include="**\*.skia.cs" Exclude="bin\**\*.cs;obj\**\*.cs;" Visible="False" />
+		<Compile Include="**\*.desktop.cs" Exclude="bin\**;obj\**" />
+		<UpToDateCheckInput Include="**\*.desktop.cs" Exclude="bin\**\*.cs;obj\**\*.cs;" Visible="False" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -64,14 +64,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Platform.UI.Skia packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the
+		<!-- Platform.UI packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the
 		     same family version as this build (the whole family ships together). This add-in draws
 		     nothing and references no XAML type - the dependency exists so the consumer has the
 		     assembly that carries LogExtensionPoint, which AppSettingLoggingService forwards to.
 		     Every consumer is a CodeBrix.Platform application and already has that package.
 		     Extensions.Logging is PrivateAssets="all" because it has no standalone nuget - its
 		     assembly ships inside the main framework package. -->
-		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" />
 		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" PrivateAssets="all" />
 	</ItemGroup>
 

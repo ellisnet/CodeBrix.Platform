@@ -31,14 +31,14 @@
     Referenced from source instead of the package. Only the three top-level UI projects
     are listed; their .Skia/.Reference dependencies (Foundation, WinRT/UWP, Composition,
     Xaml, FluentTheme v1/v2) flow in transitively. Variants mirror the repo's own
-    from-source Skia build (src/Platform.UI/Platform.UI.Skia.csproj).
+    from-source Skia build (src/Platform.UI/Platform.UI.csproj).
     NOTE: the XAML source-generator + build-task wiring does NOT flow across a
     ProjectReference; it must be added to the XAML-compiling head projects
     (the Linux heads), not here.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\Platform.UI\Platform.UI.Skia.csproj" />
-    <ProjectReference Include="..\..\..\..\src\Platform.UI.Toolkit\Platform.UI.Toolkit.Skia.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Platform.UI\Platform.UI.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Platform.UI.Toolkit\Platform.UI.Toolkit.csproj" />
     <ProjectReference Include="..\..\..\..\src\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" />
 
     <!-- Folded-in logging assemblies the aggregate package bundled as loose DLLs; they are

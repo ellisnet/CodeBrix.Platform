@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.Dispatching.Core: DispatcherQueue and the queue machinery (the shared tree only). The native
-	pump that drives the queue is the Skia half (Platform.UI.Dispatching.Skia.csproj, assembly
+	pump that drives the queue is the Skia half (Platform.UI.Dispatching.csproj, assembly
 	CodeBrix.Platform.UI.Dispatching), reached through IDispatcherPumpPlatform.
 	-->
 	<PropertyGroup>

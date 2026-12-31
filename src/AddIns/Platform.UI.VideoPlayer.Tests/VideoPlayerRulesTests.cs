@@ -1,7 +1,7 @@
 #nullable enable
 
 using System;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using CodeBrix.VideoPlayback.Rendering;
 using SilverAssertions;
 using Xunit;

@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.TextLayout.Engine;
 /// the framework's source, WPE1 C5). It names no XAML or WinRT type; the fonts come from the platform's font source.
 /// </summary>
 /// <remarks>
-/// Formerly the Skia twin's TextLayoutSkiaPlatform (an adapter over the framework assembly's engine), moved here at the
+/// Formerly the Skia twin's TextLayoutDesktopPlatform (an adapter over the framework assembly's engine), moved here at the
 /// text-engine home change with only the types at this boundary changed to the engine's own.
 /// </remarks>
 internal sealed class TextLayoutEnginePlatform : ITextLayoutPlatform
@@ -72,7 +72,7 @@ internal sealed class TextLayoutEnginePlatform : ITextLayoutPlatform
 		return new EngineLayout(layout);
 	}
 
-	//Moved verbatim from the Skia twin's TextLayoutSkiaPlatform.BuildSpec (formerly TextLayoutEngine.BuildSpec) at the
+	//Moved verbatim from the Skia twin's TextLayoutDesktopPlatform.BuildSpec (formerly TextLayoutEngine.BuildSpec) at the
 	//text-engine home change: building an engine run spec resolves the run's font through the engine's font cache.
 	private static TextRunSpec BuildSpec(TextRunDescriptor run, EngineFlowDirection layoutFlowDirection)
 	{

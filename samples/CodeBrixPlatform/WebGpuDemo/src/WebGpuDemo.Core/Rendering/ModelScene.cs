@@ -100,7 +100,7 @@ public sealed class ModelScene : IDisposable
     /// the models, then the skybox where nothing covered the sky.</summary>
     /// <param name="frame">The open frame (its timing and size).</param>
     /// <param name="view">The view, as the texture target Graphics renders into.</param>
-    public void Render(CodeBrix.Platform.UI.WebGpu.WebGpuFrame frame, IWebGpuTextureTarget view)
+    public void Render(CodeBrix.Platform.UI.Graphics.WebGpuFrame frame, IWebGpuTextureTarget view)
     {
         EnsureDepth(frame.Width, frame.Height);
         var delta = (float)Math.Max(0, frame.ElapsedSeconds - _lastTime);

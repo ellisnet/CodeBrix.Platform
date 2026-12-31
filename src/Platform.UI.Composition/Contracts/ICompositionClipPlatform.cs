@@ -15,8 +15,8 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// <para>
 /// The platform-neutral clip computes its bounds itself (<c>CompositionClip.GetBounds</c>), so it never calls into
 /// this object; only the platform's renderer does. The Skia implementations are
-/// <c>CodeBrix.Platform.UI.Composition.Skia.CompositionClipSkiaPlatform</c> and its per-type subclasses (inset,
-/// rectangle, geometric), created by <c>CompositionSkiaPlatform</c>.
+/// <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionClipDesktopPlatform</c> and its per-type subclasses (inset,
+/// rectangle, geometric), created by <c>CompositionDesktopPlatform</c>.
 /// </para>
 /// </remarks>
 internal interface ICompositionClipPlatform

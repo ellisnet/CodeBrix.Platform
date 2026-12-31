@@ -13,7 +13,7 @@
   (The former whole-assembly root of the Skia twin CodeBrix.Platform.UI.TextLayout is gone with the twin.)
   -->
   <assembly fullname="CodeBrix.Platform.UI" feature="CodeBrix.Platform.RootSkiaPlatformAssemblies" featurevalue="true" featuredefault="true">
-    <type fullname="CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap" preserve="all" />
-    <type fullname="CodeBrix.Platform.UI.Skia.FontSourceSkiaPlatform" preserve="all" />
+    <type fullname="CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap" preserve="all" />
+    <type fullname="CodeBrix.Platform.UI.Desktop.FontSourceDesktopPlatform" preserve="all" />
   </assembly>
 </linker>

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.TestHeads;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using CodeBrix.VideoPlayback;
 using CodeBrix.VideoPlayback.Color;
 using CodeBrix.VideoPlayback.Decoding;

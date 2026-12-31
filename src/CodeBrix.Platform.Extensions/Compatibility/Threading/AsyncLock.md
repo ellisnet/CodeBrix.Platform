@@ -14,7 +14,7 @@ The idea of the `AsyncLock` is to provide an asynchronous equivalent of the `loc
 ```
 
 ## FastAsyncLock
-The `FastAsyncLock` has the same contract of the `AsyncLock` but it differs on two points:
+The `FastAsyncLock` (in the separate CodeBrix.Platform.Extensions repository, not in this one) has the same contract of the `AsyncLock` but it differs on two points:
 
 1. It allows re-entrency
 1. When releasing the lock, next awaiters are run synchronously

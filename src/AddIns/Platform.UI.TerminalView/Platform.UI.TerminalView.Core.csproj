@@ -5,7 +5,7 @@
 	Core - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7), CodeBrix.Terminal, the
 	RobotoMono font package, the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The
 	element that supplies the canvas is the platform contract Contracts/IRenderCanvasPlatform.cs; the Skia project in
-	this folder (Platform.UI.TerminalView.Skia.csproj, assembly CodeBrix.Platform.UI.TerminalView) implements it and
+	this folder (Platform.UI.TerminalView.csproj, assembly CodeBrix.Platform.UI.TerminalView) implements it and
 	carries the package.
 	-->
 	<PropertyGroup>

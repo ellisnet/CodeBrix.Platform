@@ -5,7 +5,7 @@
 	tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7), CodeBrix.Plotter.GraphicsCore and the
 	framework's Core assemblies, never the framework's Skia assemblies. Two platform contracts: Contracts/IRenderCanvasPlatform.cs (the element that
 	supplies the canvas) and Contracts/ITypefacePlatform.cs (typefaces from the framework's font cache); the Skia
-	project in this folder (Platform.UI.PlotterView.Skia.csproj, assembly CodeBrix.Platform.UI.PlotterView)
+	project in this folder (Platform.UI.PlotterView.csproj, assembly CodeBrix.Platform.UI.PlotterView)
 	implements both and carries the package.
 	-->
 	<PropertyGroup>

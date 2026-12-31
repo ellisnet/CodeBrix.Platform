@@ -1,0 +1,422 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Volumes/VideoWork/GitHome/CodeBrix.Platform/src/Platform.UI.Runtime.MacOS/PlatformNativeMac/build/Release/libCodeBrixNativeMac.dylib'
+relocations:
+  - { offset: 0x176277, size: 0x8, addend: 0x0, symName: _get_best_location, symObjAddr: 0x0, symBinAddr: 0x1078, symSize: 0x164 }
+  - { offset: 0x17631D, size: 0x8, addend: 0x0, symName: _get_best_location, symObjAddr: 0x0, symBinAddr: 0x1078, symSize: 0x164 }
+  - { offset: 0x176377, size: 0x8, addend: 0x0, symName: _get_allowed, symObjAddr: 0x164, symBinAddr: 0x11DC, symSize: 0xC0 }
+  - { offset: 0x176410, size: 0x8, addend: 0x0, symName: _codebrix_pick_single_folder, symObjAddr: 0x224, symBinAddr: 0x129C, symSize: 0x150 }
+  - { offset: 0x1764CA, size: 0x8, addend: 0x0, symName: _codebrix_pick_single_file, symObjAddr: 0x374, symBinAddr: 0x13EC, symSize: 0x19C }
+  - { offset: 0x1765A5, size: 0x8, addend: 0x0, symName: _codebrix_pick_multiple_files, symObjAddr: 0x510, symBinAddr: 0x1588, symSize: 0x1F8 }
+  - { offset: 0x176715, size: 0x8, addend: 0x0, symName: _codebrix_pick_save_file, symObjAddr: 0x708, symBinAddr: 0x1780, symSize: 0x1BC }
+  - { offset: 0x176888, size: 0x8, addend: 0x0, symName: '-[UNOSoftView drawRect:]', symObjAddr: 0x0, symBinAddr: 0x193C, symSize: 0x194 }
+  - { offset: 0x1768A9, size: 0x8, addend: 0x0, symName: '-[UNOSoftView drawRect:]', symObjAddr: 0x0, symBinAddr: 0x193C, symSize: 0x194 }
+  - { offset: 0x176BA4, size: 0x8, addend: 0x0, symName: '-[UNOSoftView setFrameSize:]', symObjAddr: 0x194, symBinAddr: 0x1AD0, symSize: 0x80 }
+  - { offset: 0x176CAA, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate initWithMetalKitView:]', symObjAddr: 0x0, symBinAddr: 0x1B50, symSize: 0xD8 }
+  - { offset: 0x176D23, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate initWithMetalKitView:]', symObjAddr: 0x0, symBinAddr: 0x1B50, symSize: 0xD8 }
+  - { offset: 0x176D6A, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate drawInMTKView:]', symObjAddr: 0xD8, symBinAddr: 0x1C28, symSize: 0x10C }
+  - { offset: 0x176E3F, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate mtkView:drawableSizeWillChange:]', symObjAddr: 0x1E4, symBinAddr: 0x1D34, symSize: 0x9C }
+  - { offset: 0x176EED, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate queue]', symObjAddr: 0x280, symBinAddr: 0x1DD0, symSize: 0xC }
+  - { offset: 0x176F24, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate setQueue:]', symObjAddr: 0x28C, symBinAddr: 0x1DDC, symSize: 0x8 }
+  - { offset: 0x176F63, size: 0x8, addend: 0x0, symName: '-[UNOMetalViewDelegate .cxx_destruct]', symObjAddr: 0x294, symBinAddr: 0x1DE4, symSize: 0x30 }
+  - { offset: 0x177020, size: 0x8, addend: 0x0, symName: _codebrix_get_system_theme_change_callback, symObjAddr: 0x0, symBinAddr: 0x1E14, symSize: 0xC }
+  - { offset: 0x17703A, size: 0x8, addend: 0x0, symName: _ad, symObjAddr: 0x6768, symBinAddr: 0x1F520, symSize: 0x0 }
+  - { offset: 0x177067, size: 0x8, addend: 0x0, symName: _system_theme_change, symObjAddr: 0x6758, symBinAddr: 0x1F510, symSize: 0x0 }
+  - { offset: 0x17708E, size: 0x8, addend: 0x0, symName: _device, symObjAddr: 0x6770, symBinAddr: 0x1F528, symSize: 0x0 }
+  - { offset: 0x1770CE, size: 0x8, addend: 0x0, symName: _systemAppName, symObjAddr: 0x6760, symBinAddr: 0x1F518, symSize: 0x0 }
+  - { offset: 0x1770E9, size: 0x8, addend: 0x0, symName: _application_can_exit, symObjAddr: 0x6778, symBinAddr: 0x1F530, symSize: 0x0 }
+  - { offset: 0x17711C, size: 0x8, addend: 0x0, symName: _application_start, symObjAddr: 0x6780, symBinAddr: 0x1F538, symSize: 0x0 }
+  - { offset: 0x177147, size: 0x8, addend: 0x0, symName: _codebrix_get_system_theme_change_callback, symObjAddr: 0x0, symBinAddr: 0x1E14, symSize: 0xC }
+  - { offset: 0x17715B, size: 0x8, addend: 0x0, symName: _codebrix_set_system_theme_change_callback, symObjAddr: 0xC, symBinAddr: 0x1E20, symSize: 0xC }
+  - { offset: 0x177180, size: 0x8, addend: 0x0, symName: _codebrix_get_system_theme, symObjAddr: 0x18, symBinAddr: 0x1E2C, symSize: 0x10C }
+  - { offset: 0x1771CB, size: 0x8, addend: 0x0, symName: _codebrix_application_set_name, symObjAddr: 0x124, symBinAddr: 0x1F38, symSize: 0x25C }
+  - { offset: 0x177263, size: 0x8, addend: 0x0, symName: _codebrix_app_initialize, symObjAddr: 0x380, symBinAddr: 0x2194, symSize: 0x100 }
+  - { offset: 0x1772EC, size: 0x8, addend: 0x0, symName: _codebrix_application_get_metal_device, symObjAddr: 0x480, symBinAddr: 0x2294, symSize: 0xC }
+  - { offset: 0x177306, size: 0x8, addend: 0x0, symName: _codebrix_application_set_badge, symObjAddr: 0x48C, symBinAddr: 0x22A0, symSize: 0x88 }
+  - { offset: 0x17734D, size: 0x8, addend: 0x0, symName: _codebrix_application_set_icon, symObjAddr: 0x514, symBinAddr: 0x2328, symSize: 0x98 }
+  - { offset: 0x177384, size: 0x8, addend: 0x0, symName: _codebrix_application_open_url, symObjAddr: 0x5AC, symBinAddr: 0x23C0, symSize: 0x9C }
+  - { offset: 0x1773BF, size: 0x8, addend: 0x0, symName: _codebrix_application_query_url_support, symObjAddr: 0x648, symBinAddr: 0x245C, symSize: 0xAC }
+  - { offset: 0x1773FA, size: 0x8, addend: 0x0, symName: _codebrix_get_application_can_exit_callback, symObjAddr: 0x6F4, symBinAddr: 0x2508, symSize: 0xC }
+  - { offset: 0x17740E, size: 0x8, addend: 0x0, symName: _codebrix_set_application_can_exit_callback, symObjAddr: 0x700, symBinAddr: 0x2514, symSize: 0xC }
+  - { offset: 0x177433, size: 0x8, addend: 0x0, symName: _codebrix_get_application_start_callback, symObjAddr: 0x70C, symBinAddr: 0x2520, symSize: 0xC }
+  - { offset: 0x177447, size: 0x8, addend: 0x0, symName: _codebrix_set_application_start_callback, symObjAddr: 0x718, symBinAddr: 0x252C, symSize: 0xC }
+  - { offset: 0x17746C, size: 0x8, addend: 0x0, symName: _codebrix_application_is_bundled, symObjAddr: 0x724, symBinAddr: 0x2538, symSize: 0x54 }
+  - { offset: 0x177486, size: 0x8, addend: 0x0, symName: _codebrix_application_quit, symObjAddr: 0x778, symBinAddr: 0x258C, symSize: 0x3C }
+  - { offset: 0x17752E, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate applicationWillFinishLaunching:]', symObjAddr: 0x7B4, symBinAddr: 0x25C8, symSize: 0xD8 }
+  - { offset: 0x17765E, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate applicationDidFinishLaunching:]', symObjAddr: 0x88C, symBinAddr: 0x26A0, symSize: 0xC }
+  - { offset: 0x17769C, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate applicationDidFinishLaunching:]', symObjAddr: 0x88C, symBinAddr: 0x26A0, symSize: 0xC }
+  - { offset: 0x1776C7, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate applicationShouldTerminate:]', symObjAddr: 0x898, symBinAddr: 0x26AC, symSize: 0x20 }
+  - { offset: 0x177727, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate applicationShouldTerminateAfterLastWindowClosed:]', symObjAddr: 0x8B8, symBinAddr: 0x26CC, symSize: 0x8 }
+  - { offset: 0x177766, size: 0x8, addend: 0x0, symName: '-[UNOApplicationDelegate observeValueForKeyPath:ofObject:change:context:]', symObjAddr: 0x8C0, symBinAddr: 0x26D4, symSize: 0x8C }
+  - { offset: 0x177814, size: 0x8, addend: 0x0, symName: '___73-[UNOApplicationDelegate observeValueForKeyPath:ofObject:change:context:]_block_invoke', symObjAddr: 0x94C, symBinAddr: 0x2760, symSize: 0xC }
+  - { offset: 0x17783E, size: 0x8, addend: 0x0, symName: '___73-[UNOApplicationDelegate observeValueForKeyPath:ofObject:change:context:]_block_invoke', symObjAddr: 0x94C, symBinAddr: 0x2760, symSize: 0xC }
+  - { offset: 0x177968, size: 0x8, addend: 0x0, symName: _codebrix_get_resize_callback, symObjAddr: 0x0, symBinAddr: 0x276C, symSize: 0xC }
+  - { offset: 0x1779D7, size: 0x8, addend: 0x0, symName: _main_window, symObjAddr: 0x116C0, symBinAddr: 0x1F558, symSize: 0x0 }
+  - { offset: 0x1779F2, size: 0x8, addend: 0x0, symName: _windows, symObjAddr: 0x116D0, symBinAddr: 0x1F568, symSize: 0x0 }
+  - { offset: 0x177A0D, size: 0x8, addend: 0x0, symName: _windowDidChangeScreen, symObjAddr: 0x116C8, symBinAddr: 0x1F560, symSize: 0x0 }
+  - { offset: 0x177A4D, size: 0x8, addend: 0x0, symName: _window_did_change_screen, symObjAddr: 0x116D8, symBinAddr: 0x1F570, symSize: 0x0 }
+  - { offset: 0x177A98, size: 0x8, addend: 0x0, symName: _window_did_change_screen_parameters, symObjAddr: 0x116E0, symBinAddr: 0x1F578, symSize: 0x0 }
+  - { offset: 0x177AC6, size: 0x8, addend: 0x0, symName: _window_resize, symObjAddr: 0x116A8, symBinAddr: 0x1F540, symSize: 0x0 }
+  - { offset: 0x177AFE, size: 0x8, addend: 0x0, symName: _metal_draw, symObjAddr: 0x116B0, symBinAddr: 0x1F548, symSize: 0x0 }
+  - { offset: 0x177B3A, size: 0x8, addend: 0x0, symName: _soft_draw, symObjAddr: 0x116B8, symBinAddr: 0x1F550, symSize: 0x0 }
+  - { offset: 0x177B8D, size: 0x8, addend: 0x0, symName: _window_key_down, symObjAddr: 0x116E8, symBinAddr: 0x1F580, symSize: 0x0 }
+  - { offset: 0x178155, size: 0x8, addend: 0x0, symName: _window_key_up, symObjAddr: 0x116F0, symBinAddr: 0x1F588, symSize: 0x0 }
+  - { offset: 0x17816C, size: 0x8, addend: 0x0, symName: _window_mouse_event, symObjAddr: 0x116F8, symBinAddr: 0x1F590, symSize: 0x0 }
+  - { offset: 0x1782F8, size: 0x8, addend: 0x0, symName: _window_move_event, symObjAddr: 0x11700, symBinAddr: 0x1F598, symSize: 0x0 }
+  - { offset: 0x178330, size: 0x8, addend: 0x0, symName: _window_resize_event, symObjAddr: 0x11708, symBinAddr: 0x1F5A0, symSize: 0x0 }
+  - { offset: 0x178347, size: 0x8, addend: 0x0, symName: _window_should_close, symObjAddr: 0x11710, symBinAddr: 0x1F5A8, symSize: 0x0 }
+  - { offset: 0x178381, size: 0x8, addend: 0x0, symName: _window_close, symObjAddr: 0x11718, symBinAddr: 0x1F5B0, symSize: 0x0 }
+  - { offset: 0x1783B0, size: 0x8, addend: 0x0, symName: __previousFlags, symObjAddr: 0x11738, symBinAddr: 0x1F748, symSize: 0x0 }
+  - { offset: 0x1783C7, size: 0x8, addend: 0x0, symName: __osVersion, symObjAddr: 0x11720, symBinAddr: 0x1F730, symSize: 0x0 }
+  - { offset: 0x178430, size: 0x8, addend: 0x0, symName: _codebrix_get_resize_callback, symObjAddr: 0x0, symBinAddr: 0x276C, symSize: 0xC }
+  - { offset: 0x17844A, size: 0x8, addend: 0x0, symName: _codebrix_get_metal_draw_callback, symObjAddr: 0xC, symBinAddr: 0x2778, symSize: 0xC }
+  - { offset: 0x178464, size: 0x8, addend: 0x0, symName: _codebrix_get_soft_draw_callback, symObjAddr: 0x18, symBinAddr: 0x2784, symSize: 0xC }
+  - { offset: 0x17847E, size: 0x8, addend: 0x0, symName: _codebrix_set_drawing_callbacks, symObjAddr: 0x24, symBinAddr: 0x2790, symSize: 0x1C }
+  - { offset: 0x1784BF, size: 0x8, addend: 0x0, symName: '+[windowDidChangeScreenNoteClass init]', symObjAddr: 0x40, symBinAddr: 0x27AC, symSize: 0x1C }
+  - { offset: 0x178510, size: 0x8, addend: 0x0, symName: '-[windowDidChangeScreenNoteClass windowDidChangeScreenNotification:]', symObjAddr: 0x5C, symBinAddr: 0x27C8, symSize: 0x8C }
+  - { offset: 0x1785B6, size: 0x8, addend: 0x0, symName: _codebrix_get_window_did_change_screen_callback, symObjAddr: 0xE8, symBinAddr: 0x2854, symSize: 0xC }
+  - { offset: 0x1785D8, size: 0x8, addend: 0x0, symName: '-[windowDidChangeScreenNoteClass applicationDidChangeScreenParametersNotification:]', symObjAddr: 0xF4, symBinAddr: 0x2860, symSize: 0x3C }
+  - { offset: 0x178648, size: 0x8, addend: 0x0, symName: _codebrix_get_window_did_change_screen_parameters_callback, symObjAddr: 0x130, symBinAddr: 0x289C, symSize: 0xC }
+  - { offset: 0x17865C, size: 0x8, addend: 0x0, symName: _codebrix_app_get_main_window, symObjAddr: 0x13C, symBinAddr: 0x28A8, symSize: 0x54 }
+  - { offset: 0x178685, size: 0x8, addend: 0x0, symName: _codebrix_window_create, symObjAddr: 0x190, symBinAddr: 0x28FC, symSize: 0x200 }
+  - { offset: 0x17875B, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView isFlipped]', symObjAddr: 0x390, symBinAddr: 0x2AFC, symSize: 0x8 }
+  - { offset: 0x178772, size: 0x8, addend: 0x0, symName: _codebrix_window_create.cold.1, symObjAddr: 0x1DEC, symBinAddr: 0xBD70, symSize: 0x28 }
+  - { offset: 0x17878A, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView isFlipped]', symObjAddr: 0x390, symBinAddr: 0x2AFC, symSize: 0x8 }
+  - { offset: 0x1787BD, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView initWithFrame:device:]', symObjAddr: 0x398, symBinAddr: 0x2B04, symSize: 0x34 }
+  - { offset: 0x178810, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView clipLayer]', symObjAddr: 0x3CC, symBinAddr: 0x2B38, symSize: 0x10 }
+  - { offset: 0x178848, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView setClipLayer:]', symObjAddr: 0x3DC, symBinAddr: 0x2B48, symSize: 0xC }
+  - { offset: 0x178888, size: 0x8, addend: 0x0, symName: '-[UNOMetalFlippedView .cxx_destruct]', symObjAddr: 0x3E8, symBinAddr: 0x2B54, symSize: 0x14 }
+  - { offset: 0x1788F8, size: 0x8, addend: 0x0, symName: _codebrix_window_activate, symObjAddr: 0x3FC, symBinAddr: 0x2B68, symSize: 0x8C }
+  - { offset: 0x178972, size: 0x8, addend: 0x0, symName: _codebrix_window_minimize, symObjAddr: 0x488, symBinAddr: 0x2BF4, symSize: 0x48 }
+  - { offset: 0x17899B, size: 0x8, addend: 0x0, symName: _codebrix_window_maximize, symObjAddr: 0x4D0, symBinAddr: 0x2C3C, symSize: 0x8 }
+  - { offset: 0x1789B8, size: 0x8, addend: 0x0, symName: _codebrix_window_notify_screen_change, symObjAddr: 0x4D8, symBinAddr: 0x2C44, symSize: 0x84 }
+  - { offset: 0x1789F2, size: 0x8, addend: 0x0, symName: _codebrix_window_invalidate, symObjAddr: 0x55C, symBinAddr: 0x2CC8, symSize: 0x4C }
+  - { offset: 0x1789FD, size: 0x8, addend: 0x0, symName: _codebrix_window_notify_screen_change.cold.1, symObjAddr: 0x1E14, symBinAddr: 0xBD98, symSize: 0x28 }
+  - { offset: 0x178A15, size: 0x8, addend: 0x0, symName: _codebrix_window_invalidate, symObjAddr: 0x55C, symBinAddr: 0x2CC8, symSize: 0x4C }
+  - { offset: 0x178A3C, size: 0x8, addend: 0x0, symName: _codebrix_window_close, symObjAddr: 0x5A8, symBinAddr: 0x2D14, symSize: 0x8 }
+  - { offset: 0x178A61, size: 0x8, addend: 0x0, symName: _codebrix_window_move, symObjAddr: 0x5B0, symBinAddr: 0x2D1C, symSize: 0x4 }
+  - { offset: 0x178AA4, size: 0x8, addend: 0x0, symName: _codebrix_window_resize, symObjAddr: 0x5B4, symBinAddr: 0x2D20, symSize: 0x98 }
+  - { offset: 0x178B2E, size: 0x8, addend: 0x0, symName: _codebrix_window_set_min_size, symObjAddr: 0x64C, symBinAddr: 0x2DB8, symSize: 0x4 }
+  - { offset: 0x178B71, size: 0x8, addend: 0x0, symName: _codebrix_window_set_max_size, symObjAddr: 0x650, symBinAddr: 0x2DBC, symSize: 0x4 }
+  - { offset: 0x178BB4, size: 0x8, addend: 0x0, symName: _codebrix_window_get_position, symObjAddr: 0x654, symBinAddr: 0x2DC0, symSize: 0x2C }
+  - { offset: 0x178C0B, size: 0x8, addend: 0x0, symName: _codebrix_window_get_title, symObjAddr: 0x680, symBinAddr: 0x2DEC, symSize: 0x44 }
+  - { offset: 0x178C60, size: 0x8, addend: 0x0, symName: _codebrix_window_set_title, symObjAddr: 0x6C4, symBinAddr: 0x2E30, symSize: 0x64 }
+  - { offset: 0x178C97, size: 0x8, addend: 0x0, symName: _codebrix_window_is_full_screen, symObjAddr: 0x728, symBinAddr: 0x2E94, symSize: 0x1C }
+  - { offset: 0x178CD5, size: 0x8, addend: 0x0, symName: _codebrix_window_enter_full_screen, symObjAddr: 0x744, symBinAddr: 0x2EB0, symSize: 0x50 }
+  - { offset: 0x178D0F, size: 0x8, addend: 0x0, symName: _codebrix_window_exit_full_screen, symObjAddr: 0x794, symBinAddr: 0x2F00, symSize: 0x40 }
+  - { offset: 0x178D54, size: 0x8, addend: 0x0, symName: _codebrix_window_restore, symObjAddr: 0x7D4, symBinAddr: 0x2F40, symSize: 0x70 }
+  - { offset: 0x178DA4, size: 0x8, addend: 0x0, symName: _codebrix_window_get_overlapped_presenter_state, symObjAddr: 0x844, symBinAddr: 0x2FB0, symSize: 0x4 }
+  - { offset: 0x178DC1, size: 0x8, addend: 0x0, symName: _codebrix_window_set_always_on_top, symObjAddr: 0x848, symBinAddr: 0x2FB4, symSize: 0x40 }
+  - { offset: 0x178E0C, size: 0x8, addend: 0x0, symName: _codebrix_window_set_border_and_title_bar, symObjAddr: 0x888, symBinAddr: 0x2FF4, symSize: 0x44 }
+  - { offset: 0x178E68, size: 0x8, addend: 0x0, symName: _codebrix_window_set_maximizable, symObjAddr: 0x8CC, symBinAddr: 0x3038, symSize: 0x6C }
+  - { offset: 0x178EA2, size: 0x8, addend: 0x0, symName: _codebrix_window_set_minimizable, symObjAddr: 0x938, symBinAddr: 0x30A4, symSize: 0x44 }
+  - { offset: 0x178EED, size: 0x8, addend: 0x0, symName: _codebrix_window_set_modal, symObjAddr: 0x97C, symBinAddr: 0x30E8, symSize: 0x28 }
+  - { offset: 0x178F2B, size: 0x8, addend: 0x0, symName: _codebrix_window_set_resizable, symObjAddr: 0x9A4, symBinAddr: 0x3110, symSize: 0x44 }
+  - { offset: 0x178F76, size: 0x8, addend: 0x0, symName: _codebrix_set_window_screen_change_callbacks, symObjAddr: 0x9E8, symBinAddr: 0x3154, symSize: 0x58 }
+  - { offset: 0x178FB0, size: 0x8, addend: 0x0, symName: _get_virtual_key, symObjAddr: 0xA40, symBinAddr: 0x31AC, symSize: 0x20 }
+  - { offset: 0x178FDD, size: 0x8, addend: 0x0, symName: _get_modifiers, symObjAddr: 0xA60, symBinAddr: 0x31CC, symSize: 0x1C }
+  - { offset: 0x179006, size: 0x8, addend: 0x0, symName: _get_unicode, symObjAddr: 0xA7C, symBinAddr: 0x31E8, symSize: 0x6C }
+  - { offset: 0x1790C5, size: 0x8, addend: 0x0, symName: _codebrix_set_window_events_callbacks, symObjAddr: 0xAE8, symBinAddr: 0x3254, symSize: 0x2C }
+  - { offset: 0x179128, size: 0x8, addend: 0x0, symName: _codebrix_get_window_should_close_callback, symObjAddr: 0xB14, symBinAddr: 0x3280, symSize: 0xC }
+  - { offset: 0x17913C, size: 0x8, addend: 0x0, symName: _codebrix_get_window_close_callback, symObjAddr: 0xB20, symBinAddr: 0x328C, symSize: 0xC }
+  - { offset: 0x179150, size: 0x8, addend: 0x0, symName: _codebrix_set_window_close_callbacks, symObjAddr: 0xB2C, symBinAddr: 0x3298, symSize: 0x14 }
+  - { offset: 0x179186, size: 0x8, addend: 0x0, symName: _codebrix_window_get_metal_handles, symObjAddr: 0xB40, symBinAddr: 0x32AC, symSize: 0x70 }
+  - { offset: 0x1791DF, size: 0x8, addend: 0x0, symName: _readNextCoord, symObjAddr: 0xBB0, symBinAddr: 0x331C, symSize: 0x60 }
+  - { offset: 0x1792CA, size: 0x8, addend: 0x0, symName: _codebrix_window_clip_svg, symObjAddr: 0xC10, symBinAddr: 0x337C, symSize: 0x604 }
+  - { offset: 0x179916, size: 0x8, addend: 0x0, symName: '+[UNOWindow initialize]', symObjAddr: 0x1214, symBinAddr: 0x3980, symSize: 0x9C }
+  - { offset: 0x179946, size: 0x8, addend: 0x0, symName: '-[UNOWindow initWithContentRect:styleMask:backing:defer:]', symObjAddr: 0x12B0, symBinAddr: 0x3A1C, symSize: 0x60 }
+  - { offset: 0x1799BE, size: 0x8, addend: 0x0, symName: '-[UNOWindow dealloc]', symObjAddr: 0x1310, symBinAddr: 0x3A7C, symSize: 0x50 }
+  - { offset: 0x1799F2, size: 0x8, addend: 0x0, symName: '-[UNOWindow getPositionFrom:x:y:]', symObjAddr: 0x1360, symBinAddr: 0x3ACC, symSize: 0xA0 }
+  - { offset: 0x179AB0, size: 0x8, addend: 0x0, symName: '-[UNOWindow sendEvent:]', symObjAddr: 0x1400, symBinAddr: 0x3B6C, symSize: 0x488 }
+  - { offset: 0x179D0F, size: 0x8, addend: 0x0, symName: '-[UNOWindow processModifiers:event:]', symObjAddr: 0x1888, symBinAddr: 0x3FF4, symSize: 0x128 }
+  - { offset: 0x179ECA, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowWillStartLiveResize:]', symObjAddr: 0x19B0, symBinAddr: 0x411C, symSize: 0xB4 }
+  - { offset: 0x179F31, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowDidEndLiveResize:]', symObjAddr: 0x1A64, symBinAddr: 0x41D0, symSize: 0xB4 }
+  - { offset: 0x179F98, size: 0x8, addend: 0x0, symName: '-[UNOWindow performMiniaturize:]', symObjAddr: 0x1B18, symBinAddr: 0x4284, symSize: 0x64 }
+  - { offset: 0x179FDD, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowWillMiniaturize:]', symObjAddr: 0x1B7C, symBinAddr: 0x42E8, symSize: 0x8 }
+  - { offset: 0x17A01C, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowDidMiniaturize:]', symObjAddr: 0x1B84, symBinAddr: 0x42F0, symSize: 0x8 }
+  - { offset: 0x17A05B, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowDidDeminiaturize:]', symObjAddr: 0x1B8C, symBinAddr: 0x42F8, symSize: 0x8 }
+  - { offset: 0x17A09A, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowShouldZoom:toFrame:]', symObjAddr: 0x1B94, symBinAddr: 0x4300, symSize: 0x24 }
+  - { offset: 0x17A0EC, size: 0x8, addend: 0x0, symName: '-[UNOWindow performZoom:]', symObjAddr: 0x1BB8, symBinAddr: 0x4324, symSize: 0x4C }
+  - { offset: 0x17A131, size: 0x8, addend: 0x0, symName: '-[UNOWindow zoom:]', symObjAddr: 0x1C04, symBinAddr: 0x4370, symSize: 0x74 }
+  - { offset: 0x17A184, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowDidMove:]', symObjAddr: 0x1C78, symBinAddr: 0x43E4, symSize: 0x2C }
+  - { offset: 0x17A206, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowDidResize:]', symObjAddr: 0x1CA4, symBinAddr: 0x4410, symSize: 0x64 }
+  - { offset: 0x17A297, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowShouldClose:]', symObjAddr: 0x1D08, symBinAddr: 0x4474, symSize: 0xC }
+  - { offset: 0x17A2EA, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowShouldClose:]', symObjAddr: 0x1D08, symBinAddr: 0x4474, symSize: 0xC }
+  - { offset: 0x17A32C, size: 0x8, addend: 0x0, symName: '-[UNOWindow windowWillClose:]', symObjAddr: 0x1D14, symBinAddr: 0x4480, symSize: 0x88 }
+  - { offset: 0x17A3A8, size: 0x8, addend: 0x0, symName: '-[UNOWindow overlappedPresenterState]', symObjAddr: 0x1D9C, symBinAddr: 0x4508, symSize: 0x10 }
+  - { offset: 0x17A3E0, size: 0x8, addend: 0x0, symName: '-[UNOWindow setOverlappedPresenterState:]', symObjAddr: 0x1DAC, symBinAddr: 0x4518, symSize: 0x10 }
+  - { offset: 0x17A41E, size: 0x8, addend: 0x0, symName: '-[UNOWindow metalViewDelegate]', symObjAddr: 0x1DBC, symBinAddr: 0x4528, symSize: 0x10 }
+  - { offset: 0x17A455, size: 0x8, addend: 0x0, symName: '-[UNOWindow setMetalViewDelegate:]', symObjAddr: 0x1DCC, symBinAddr: 0x4538, symSize: 0xC }
+  - { offset: 0x17A494, size: 0x8, addend: 0x0, symName: '-[UNOWindow .cxx_destruct]', symObjAddr: 0x1DD8, symBinAddr: 0x4544, symSize: 0x14 }
+  - { offset: 0x17A5B3, size: 0x8, addend: 0x0, symName: '+[MouseButtons track:]', symObjAddr: 0x0, symBinAddr: 0x4558, symSize: 0x100 }
+  - { offset: 0x17A5CD, size: 0x8, addend: 0x0, symName: _sDepth, symObjAddr: 0x15A0, symBinAddr: 0x1F5C0, symSize: 0x0 }
+  - { offset: 0x17A5F1, size: 0x8, addend: 0x0, symName: '+[MouseButtons track:]', symObjAddr: 0x0, symBinAddr: 0x4558, symSize: 0x100 }
+  - { offset: 0x17A66E, size: 0x8, addend: 0x0, symName: '+[MouseButtons mask]', symObjAddr: 0x100, symBinAddr: 0x4658, symSize: 0xC8 }
+  - { offset: 0x17A7BB, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu initWithTitle:]', symObjAddr: 0x0, symBinAddr: 0x4720, symSize: 0x6C }
+  - { offset: 0x17A817, size: 0x8, addend: 0x0, symName: _menuCallback, symObjAddr: 0x8158, symBinAddr: 0x1F5E0, symSize: 0x0 }
+  - { offset: 0x17A85C, size: 0x8, addend: 0x0, symName: _systemMenus, symObjAddr: 0x8160, symBinAddr: 0x1F5E8, symSize: 0x0 }
+  - { offset: 0x17A877, size: 0x8, addend: 0x0, symName: _originalMenu, symObjAddr: 0x8168, symBinAddr: 0x1F5F0, symSize: 0x0 }
+  - { offset: 0x17A892, size: 0x8, addend: 0x0, symName: _originalServicesMenu, symObjAddr: 0x8170, symBinAddr: 0x1F5F8, symSize: 0x0 }
+  - { offset: 0x17A8A8, size: 0x8, addend: 0x0, symName: _originalHelpMenu, symObjAddr: 0x8178, symBinAddr: 0x1F600, symSize: 0x0 }
+  - { offset: 0x17A8BE, size: 0x8, addend: 0x0, symName: _unlistedHelpMenu, symObjAddr: 0x8180, symBinAddr: 0x1F608, symSize: 0x0 }
+  - { offset: 0x17AA52, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu initWithTitle:]', symObjAddr: 0x0, symBinAddr: 0x4720, symSize: 0x6C }
+  - { offset: 0x17AA99, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu nodeId]', symObjAddr: 0x6C, symBinAddr: 0x478C, symSize: 0x10 }
+  - { offset: 0x17AAD0, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu setNodeId:]', symObjAddr: 0x7C, symBinAddr: 0x479C, symSize: 0x10 }
+  - { offset: 0x17AB0D, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu projectedItems]', symObjAddr: 0x8C, symBinAddr: 0x47AC, symSize: 0x10 }
+  - { offset: 0x17AB44, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu setProjectedItems:]', symObjAddr: 0x9C, symBinAddr: 0x47BC, symSize: 0x14 }
+  - { offset: 0x17AB85, size: 0x8, addend: 0x0, symName: '-[CDBRXProjectedMenu .cxx_destruct]', symObjAddr: 0xB0, symBinAddr: 0x47D0, symSize: 0x14 }
+  - { offset: 0x17ABB8, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu invokeItem:]', symObjAddr: 0xC4, symBinAddr: 0x47E4, symSize: 0xAC }
+  - { offset: 0x17AC16, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu menuNeedsUpdate:]', symObjAddr: 0x170, symBinAddr: 0x4890, symSize: 0x74 }
+  - { offset: 0x17AC73, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu menuWillOpen:]', symObjAddr: 0x1E4, symBinAddr: 0x4904, symSize: 0x8C }
+  - { offset: 0x17ACC9, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu menuDidClose:]', symObjAddr: 0x270, symBinAddr: 0x4990, symSize: 0x8C }
+  - { offset: 0x17AD1F, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu forgetSubmenus:]', symObjAddr: 0x2FC, symBinAddr: 0x4A1C, symSize: 0x22C }
+  - { offset: 0x17AD98, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setItems:inMenu:]', symObjAddr: 0x528, symBinAddr: 0x4C48, symSize: 0x958 }
+  - { offset: 0x17AF0B, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu window]', symObjAddr: 0xE80, symBinAddr: 0x55A0, symSize: 0x18 }
+  - { offset: 0x17AF42, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setWindow:]', symObjAddr: 0xE98, symBinAddr: 0x55B8, symSize: 0xC }
+  - { offset: 0x17AF83, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu context]', symObjAddr: 0xEA4, symBinAddr: 0x55C4, symSize: 0x8 }
+  - { offset: 0x17AFBA, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setContext:]', symObjAddr: 0xEAC, symBinAddr: 0x55CC, symSize: 0x8 }
+  - { offset: 0x17AFF7, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu visible]', symObjAddr: 0xEB4, symBinAddr: 0x55D4, symSize: 0x8 }
+  - { offset: 0x17B02E, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setVisible:]', symObjAddr: 0xEBC, symBinAddr: 0x55DC, symSize: 0x8 }
+  - { offset: 0x17B069, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu root]', symObjAddr: 0xEC4, symBinAddr: 0x55E4, symSize: 0x8 }
+  - { offset: 0x17B0A0, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setRoot:]', symObjAddr: 0xECC, symBinAddr: 0x55EC, symSize: 0xC }
+  - { offset: 0x17B0E1, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu services]', symObjAddr: 0xED8, symBinAddr: 0x55F8, symSize: 0x8 }
+  - { offset: 0x17B118, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setServices:]', symObjAddr: 0xEE0, symBinAddr: 0x5600, symSize: 0xC }
+  - { offset: 0x17B159, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu menus]', symObjAddr: 0xEEC, symBinAddr: 0x560C, symSize: 0x8 }
+  - { offset: 0x17B190, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setMenus:]', symObjAddr: 0xEF4, symBinAddr: 0x5614, symSize: 0xC }
+  - { offset: 0x17B1D1, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu activationObserver]', symObjAddr: 0xF00, symBinAddr: 0x5620, symSize: 0x8 }
+  - { offset: 0x17B208, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu setActivationObserver:]', symObjAddr: 0xF08, symBinAddr: 0x5628, symSize: 0xC }
+  - { offset: 0x17B249, size: 0x8, addend: 0x0, symName: '-[CDBRXSystemMenu .cxx_destruct]', symObjAddr: 0xF14, symBinAddr: 0x5634, symSize: 0x50 }
+  - { offset: 0x17B27C, size: 0x8, addend: 0x0, symName: _codebrix_menu_set_callback, symObjAddr: 0xF64, symBinAddr: 0x5684, symSize: 0xC }
+  - { offset: 0x17B2A1, size: 0x8, addend: 0x0, symName: _codebrix_menu_create, symObjAddr: 0xF70, symBinAddr: 0x5690, symSize: 0x584 }
+  - { offset: 0x17B36A, size: 0x8, addend: 0x0, symName: _selectSystemMenu, symObjAddr: 0x152C, symBinAddr: 0x5C4C, symSize: 0x368 }
+  - { offset: 0x17B3A8, size: 0x8, addend: 0x0, symName: ___codebrix_menu_create_block_invoke, symObjAddr: 0x14F4, symBinAddr: 0x5C14, symSize: 0x38 }
+  - { offset: 0x17B3FD, size: 0x8, addend: 0x0, symName: ___copy_helper_block_e8_32w, symObjAddr: 0x1894, symBinAddr: 0x5FB4, symSize: 0xC }
+  - { offset: 0x17B426, size: 0x8, addend: 0x0, symName: ___destroy_helper_block_e8_32w, symObjAddr: 0x18A0, symBinAddr: 0x5FC0, symSize: 0x8 }
+  - { offset: 0x17B445, size: 0x8, addend: 0x0, symName: _codebrix_menu_set_items, symObjAddr: 0x18A8, symBinAddr: 0x5FC8, symSize: 0x138 }
+  - { offset: 0x17B4C8, size: 0x8, addend: 0x0, symName: _codebrix_menu_set_visible, symObjAddr: 0x19E0, symBinAddr: 0x6100, symSize: 0x1C }
+  - { offset: 0x17B51D, size: 0x8, addend: 0x0, symName: _codebrix_menu_destroy, symObjAddr: 0x19FC, symBinAddr: 0x611C, symSize: 0x84 }
+  - { offset: 0x17B6B5, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_clear, symObjAddr: 0x0, symBinAddr: 0x61A0, symSize: 0x38 }
+  - { offset: 0x17B6DD, size: 0x8, addend: 0x0, symName: _clipboard_changed, symObjAddr: 0x34E0, symBinAddr: 0x1F620, symSize: 0x0 }
+  - { offset: 0x17B704, size: 0x8, addend: 0x0, symName: _timer, symObjAddr: 0x34D8, symBinAddr: 0x1F618, symSize: 0x0 }
+  - { offset: 0x17B71F, size: 0x8, addend: 0x0, symName: _lastCount, symObjAddr: 0x34D0, symBinAddr: 0x1F610, symSize: 0x0 }
+  - { offset: 0x17B730, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_clear, symObjAddr: 0x0, symBinAddr: 0x61A0, symSize: 0x38 }
+  - { offset: 0x17B746, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_get_content, symObjAddr: 0x38, symBinAddr: 0x61D8, symSize: 0x2D8 }
+  - { offset: 0x17B8BE, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_set_content, symObjAddr: 0x310, symBinAddr: 0x64B0, symSize: 0x2F8 }
+  - { offset: 0x17B9F4, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_start_content_changed, symObjAddr: 0x608, symBinAddr: 0x67A8, symSize: 0x78 }
+  - { offset: 0x17BA17, size: 0x8, addend: 0x0, symName: ___codebrix_clipboard_start_content_changed_block_invoke, symObjAddr: 0x680, symBinAddr: 0x6820, symSize: 0x60 }
+  - { offset: 0x17BA8A, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_get_content_changed_callback, symObjAddr: 0x6E0, symBinAddr: 0x6880, symSize: 0xC }
+  - { offset: 0x17BA9E, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_stop_content_changed, symObjAddr: 0x6EC, symBinAddr: 0x688C, symSize: 0xC }
+  - { offset: 0x17BAB4, size: 0x8, addend: 0x0, symName: _codebrix_clipboard_set_content_changed_callback, symObjAddr: 0x6F8, symBinAddr: 0x6898, symSize: 0xC }
+  - { offset: 0x17BC63, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_periodic_position_update_callback, symObjAddr: 0x0, symBinAddr: 0x68A4, symSize: 0xC }
+  - { offset: 0x17BC7D, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_periodic_position_update, symObjAddr: 0xA838, symBinAddr: 0x1F628, symSize: 0x0 }
+  - { offset: 0x17BD3E, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_rate_changed, symObjAddr: 0xA840, symBinAddr: 0x1F630, symSize: 0x0 }
+  - { offset: 0x17BD5F, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_video_dimension_changed, symObjAddr: 0xA848, symBinAddr: 0x1F638, symSize: 0x0 }
+  - { offset: 0x17BD96, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_duration_changed, symObjAddr: 0xA850, symBinAddr: 0x1F640, symSize: 0x0 }
+  - { offset: 0x17BDB7, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_ready_to_play, symObjAddr: 0xA858, symBinAddr: 0x1F648, symSize: 0x0 }
+  - { offset: 0x17BDD8, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_buffering_progress_changed, symObjAddr: 0xA860, symBinAddr: 0x1F650, symSize: 0x0 }
+  - { offset: 0x17BDF9, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_on_media_opened, symObjAddr: 0xA868, symBinAddr: 0x1F658, symSize: 0x0 }
+  - { offset: 0x17BE26, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_on_media_ended, symObjAddr: 0xA870, symBinAddr: 0x1F660, symSize: 0x0 }
+  - { offset: 0x17BE3C, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_on_media_failed, symObjAddr: 0xA878, symBinAddr: 0x1F668, symSize: 0x0 }
+  - { offset: 0x17BE52, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_on_media_stalled, symObjAddr: 0xA880, symBinAddr: 0x1F670, symSize: 0x0 }
+  - { offset: 0x17BE69, size: 0x8, addend: 0x0, symName: _players, symObjAddr: 0xA888, symBinAddr: 0x1F678, symSize: 0x0 }
+  - { offset: 0x17BE85, size: 0x8, addend: 0x0, symName: _timeObserver, symObjAddr: 0xA890, symBinAddr: 0x1F750, symSize: 0x0 }
+  - { offset: 0x17BF15, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_periodic_position_update_callback, symObjAddr: 0x0, symBinAddr: 0x68A4, symSize: 0xC }
+  - { offset: 0x17BF29, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_rate_changed_callback, symObjAddr: 0xC, symBinAddr: 0x68B0, symSize: 0xC }
+  - { offset: 0x17BF3D, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_video_dimension_changed_callback, symObjAddr: 0x18, symBinAddr: 0x68BC, symSize: 0xC }
+  - { offset: 0x17BF51, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_duration_changed_callback, symObjAddr: 0x24, symBinAddr: 0x68C8, symSize: 0xC }
+  - { offset: 0x17BF65, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_ready_to_play_callback, symObjAddr: 0x30, symBinAddr: 0x68D4, symSize: 0xC }
+  - { offset: 0x17BF79, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_buffering_progress_changed_callback, symObjAddr: 0x3C, symBinAddr: 0x68E0, symSize: 0xC }
+  - { offset: 0x17BF8D, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_on_media_opened, symObjAddr: 0x48, symBinAddr: 0x68EC, symSize: 0xC }
+  - { offset: 0x17BFA1, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_on_media_ended, symObjAddr: 0x54, symBinAddr: 0x68F8, symSize: 0xC }
+  - { offset: 0x17BFB5, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_on_media_failed, symObjAddr: 0x60, symBinAddr: 0x6904, symSize: 0xC }
+  - { offset: 0x17BFC9, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_on_media_stalled, symObjAddr: 0x6C, symBinAddr: 0x6910, symSize: 0xC }
+  - { offset: 0x17BFDD, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_callbacks, symObjAddr: 0x78, symBinAddr: 0x691C, symSize: 0x58 }
+  - { offset: 0x17C082, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_create, symObjAddr: 0xD0, symBinAddr: 0x6974, symSize: 0x1C }
+  - { offset: 0x17C0AD, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_notifications, symObjAddr: 0xEC, symBinAddr: 0x6990, symSize: 0x4 }
+  - { offset: 0x17C0D2, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_is_video, symObjAddr: 0xF0, symBinAddr: 0x6994, symSize: 0x4 }
+  - { offset: 0x17C0FB, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_current_time, symObjAddr: 0xF4, symBinAddr: 0x6998, symSize: 0x7C }
+  - { offset: 0x17C145, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_current_time, symObjAddr: 0x170, symBinAddr: 0x6A14, symSize: 0xA0 }
+  - { offset: 0x17C1BF, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_get_rate, symObjAddr: 0x210, symBinAddr: 0x6AB4, symSize: 0x44 }
+  - { offset: 0x17C1EA, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_rate, symObjAddr: 0x254, symBinAddr: 0x6AF8, symSize: 0x8C }
+  - { offset: 0x17C221, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_source, symObjAddr: 0x2E0, symBinAddr: 0x6B84, symSize: 0x80 }
+  - { offset: 0x17C268, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_source_path, symObjAddr: 0x360, symBinAddr: 0x6C04, symSize: 0x158 }
+  - { offset: 0x17C2F6, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_source_uri, symObjAddr: 0x4B8, symBinAddr: 0x6D5C, symSize: 0x88 }
+  - { offset: 0x17C36A, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_stretch, symObjAddr: 0x540, symBinAddr: 0x6DE4, symSize: 0x7C }
+  - { offset: 0x17C3B1, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_volume, symObjAddr: 0x5BC, symBinAddr: 0x6E60, symSize: 0x40 }
+  - { offset: 0x17C3E8, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_pause, symObjAddr: 0x5FC, symBinAddr: 0x6EA0, symSize: 0x30 }
+  - { offset: 0x17C40F, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_play, symObjAddr: 0x62C, symBinAddr: 0x6ED0, symSize: 0x1A0 }
+  - { offset: 0x17C49C, size: 0x8, addend: 0x0, symName: ___codebrix_mediaplayer_play_block_invoke, symObjAddr: 0x7CC, symBinAddr: 0x7070, symSize: 0x8 }
+  - { offset: 0x17C4D7, size: 0x8, addend: 0x0, symName: ___copy_helper_block_e8_32s, symObjAddr: 0x7D4, symBinAddr: 0x7078, symSize: 0x8 }
+  - { offset: 0x17C4FE, size: 0x8, addend: 0x0, symName: ___destroy_helper_block_e8_32s, symObjAddr: 0x7DC, symBinAddr: 0x7080, symSize: 0x8 }
+  - { offset: 0x17C51D, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_stop, symObjAddr: 0x7E4, symBinAddr: 0x7088, symSize: 0x7C }
+  - { offset: 0x17C555, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_toggle_mute, symObjAddr: 0x860, symBinAddr: 0x7104, symSize: 0x74 }
+  - { offset: 0x17C57E, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_step_by, symObjAddr: 0x8D4, symBinAddr: 0x7178, symSize: 0x84 }
+  - { offset: 0x17C5C9, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_create_view, symObjAddr: 0x958, symBinAddr: 0x71FC, symSize: 0x30 }
+  - { offset: 0x17C5F6, size: 0x8, addend: 0x0, symName: _codebrix_mediaplayer_set_view, symObjAddr: 0x988, symBinAddr: 0x722C, symSize: 0x178 }
+  - { offset: 0x17C641, size: 0x8, addend: 0x0, symName: '+[UNOMediaPlayer initialize]', symObjAddr: 0xB00, symBinAddr: 0x73A4, symSize: 0x34 }
+  - { offset: 0x17C671, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer init]', symObjAddr: 0xB34, symBinAddr: 0x73D8, symSize: 0xDC }
+  - { offset: 0x17C6B7, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer setNotifications]', symObjAddr: 0xC10, symBinAddr: 0x74B4, symSize: 0x34C }
+  - { offset: 0x17C75F, size: 0x8, addend: 0x0, symName: '___34-[UNOMediaPlayer setNotifications]_block_invoke', symObjAddr: 0xF5C, symBinAddr: 0x7800, symSize: 0x100 }
+  - { offset: 0x17C814, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer dealloc]', symObjAddr: 0x1070, symBinAddr: 0x7900, symSize: 0x190 }
+  - { offset: 0x17C8A3, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer observeValueForKeyPath:ofObject:change:context:]', symObjAddr: 0x1200, symBinAddr: 0x7A90, symSize: 0x58C }
+  - { offset: 0x17CC05, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidFinish:]', symObjAddr: 0x178C, symBinAddr: 0x801C, symSize: 0xC }
+  - { offset: 0x17CC47, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidFinish:]', symObjAddr: 0x178C, symBinAddr: 0x801C, symSize: 0xC }
+  - { offset: 0x17CC6F, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidFailed:]', symObjAddr: 0x1798, symBinAddr: 0x8028, symSize: 0xC }
+  - { offset: 0x17CCB1, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidFailed:]', symObjAddr: 0x1798, symBinAddr: 0x8028, symSize: 0xC }
+  - { offset: 0x17CCE6, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidStall:]', symObjAddr: 0x17A4, symBinAddr: 0x8034, symSize: 0xC }
+  - { offset: 0x17CD28, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer playBackDidStall:]', symObjAddr: 0x17A4, symBinAddr: 0x8034, symSize: 0xC }
+  - { offset: 0x17CD50, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer player]', symObjAddr: 0x17B0, symBinAddr: 0x8040, symSize: 0x8 }
+  - { offset: 0x17CD87, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer setPlayer:]', symObjAddr: 0x17B8, symBinAddr: 0x8048, symSize: 0xC }
+  - { offset: 0x17CDC8, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer videoLayer]', symObjAddr: 0x17C4, symBinAddr: 0x8054, symSize: 0x8 }
+  - { offset: 0x17CDFF, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer setVideoLayer:]', symObjAddr: 0x17CC, symBinAddr: 0x805C, symSize: 0xC }
+  - { offset: 0x17CE40, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer isVideo]', symObjAddr: 0x17D8, symBinAddr: 0x8068, symSize: 0x8 }
+  - { offset: 0x17CE77, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer setIsVideo:]', symObjAddr: 0x17E0, symBinAddr: 0x8070, symSize: 0x8 }
+  - { offset: 0x17CEB2, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayer .cxx_destruct]', symObjAddr: 0x17E8, symBinAddr: 0x8078, symSize: 0x30 }
+  - { offset: 0x17CEE6, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView initWithCoder:]', symObjAddr: 0x1818, symBinAddr: 0x80A8, symSize: 0x34 }
+  - { offset: 0x17CF2F, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView initWithFrame:]', symObjAddr: 0x184C, symBinAddr: 0x80DC, symSize: 0x6C }
+  - { offset: 0x17CF94, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView isFlipped]', symObjAddr: 0x18B8, symBinAddr: 0x8148, symSize: 0x8 }
+  - { offset: 0x17CFC8, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView wantsUpdateLayer]', symObjAddr: 0x18C0, symBinAddr: 0x8150, symSize: 0x8 }
+  - { offset: 0x17CFFC, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView dispose]', symObjAddr: 0x18C8, symBinAddr: 0x8158, symSize: 0x44 }
+  - { offset: 0x17D030, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView layout]', symObjAddr: 0x190C, symBinAddr: 0x819C, symSize: 0x1B0 }
+  - { offset: 0x17D0AD, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView originalSuperView]', symObjAddr: 0x1ABC, symBinAddr: 0x834C, symSize: 0x10 }
+  - { offset: 0x17D0E5, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView setOriginalSuperView:]', symObjAddr: 0x1ACC, symBinAddr: 0x835C, symSize: 0x14 }
+  - { offset: 0x17D127, size: 0x8, addend: 0x0, symName: '-[UNOMediaPlayerView .cxx_destruct]', symObjAddr: 0x1AE0, symBinAddr: 0x8370, symSize: 0x14 }
+  - { offset: 0x17D37F, size: 0x8, addend: 0x0, symName: _codebrix_cursor_hide, symObjAddr: 0x0, symBinAddr: 0x8384, symSize: 0xC }
+  - { offset: 0x17D399, size: 0x8, addend: 0x0, symName: _codebrix_mouse_relative_monitor, symObjAddr: 0x3540, symBinAddr: 0x1F680, symSize: 0x0 }
+  - { offset: 0x17D3D9, size: 0x8, addend: 0x0, symName: _codebrix_mouse_relative_callback, symObjAddr: 0x3548, symBinAddr: 0x1F688, symSize: 0x0 }
+  - { offset: 0x17D4A4, size: 0x8, addend: 0x0, symName: _codebrix_cursor_hide, symObjAddr: 0x0, symBinAddr: 0x8384, symSize: 0xC }
+  - { offset: 0x17D4BA, size: 0x8, addend: 0x0, symName: _codebrix_cursor_show, symObjAddr: 0xC, symBinAddr: 0x8390, symSize: 0xC }
+  - { offset: 0x17D4D0, size: 0x8, addend: 0x0, symName: _codebrix_cursor_set, symObjAddr: 0x18, symBinAddr: 0x839C, symSize: 0x1C4 }
+  - { offset: 0x17D51B, size: 0x8, addend: 0x0, symName: '+[UNOCursor helpCursor]', symObjAddr: 0x1DC, symBinAddr: 0x8560, symSize: 0x28 }
+  - { offset: 0x17D562, size: 0x8, addend: 0x0, symName: '+[UNOCursor sizeAllCursor]', symObjAddr: 0x204, symBinAddr: 0x8588, symSize: 0x28 }
+  - { offset: 0x17D5A9, size: 0x8, addend: 0x0, symName: '+[UNOCursor sizeNortheastSouthwestCursor]', symObjAddr: 0x22C, symBinAddr: 0x85B0, symSize: 0x28 }
+  - { offset: 0x17D5F0, size: 0x8, addend: 0x0, symName: '+[UNOCursor sizeNorthwestSoutheastCursor]', symObjAddr: 0x254, symBinAddr: 0x85D8, symSize: 0x28 }
+  - { offset: 0x17D637, size: 0x8, addend: 0x0, symName: '+[UNOCursor waitCursor]', symObjAddr: 0x27C, symBinAddr: 0x8600, symSize: 0x28 }
+  - { offset: 0x17D67E, size: 0x8, addend: 0x0, symName: '-[UNOCursor _coreCursorType]', symObjAddr: 0x2A4, symBinAddr: 0x8628, symSize: 0x10 }
+  - { offset: 0x17D6B5, size: 0x8, addend: 0x0, symName: _codebrix_mouse_relative_begin, symObjAddr: 0x2B4, symBinAddr: 0x8638, symSize: 0x70 }
+  - { offset: 0x17D703, size: 0x8, addend: 0x0, symName: ___codebrix_mouse_relative_begin_block_invoke, symObjAddr: 0x324, symBinAddr: 0x86A8, symSize: 0x5C }
+  - { offset: 0x17D769, size: 0x8, addend: 0x0, symName: _codebrix_mouse_relative_end, symObjAddr: 0x380, symBinAddr: 0x8704, symSize: 0x48 }
+  - { offset: 0x17D8D4, size: 0x8, addend: 0x0, symName: _codebrix_get_execute_callback, symObjAddr: 0x0, symBinAddr: 0x874C, symSize: 0xC }
+  - { offset: 0x17D957, size: 0x8, addend: 0x0, symName: _execute, symObjAddr: 0x13A60, symBinAddr: 0x1F690, symSize: 0x0 }
+  - { offset: 0x17D993, size: 0x8, addend: 0x0, symName: _invoke, symObjAddr: 0x13A68, symBinAddr: 0x1F698, symSize: 0x0 }
+  - { offset: 0x17D9A9, size: 0x8, addend: 0x0, symName: _navigation_starting, symObjAddr: 0x13A70, symBinAddr: 0x1F6A0, symSize: 0x0 }
+  - { offset: 0x17D9EB, size: 0x8, addend: 0x0, symName: _navigation_finishing, symObjAddr: 0x13A78, symBinAddr: 0x1F6A8, symSize: 0x0 }
+  - { offset: 0x17DA1D, size: 0x8, addend: 0x0, symName: _property_change_notification, symObjAddr: 0x13A80, symBinAddr: 0x1F6B0, symSize: 0x0 }
+  - { offset: 0x17DA4F, size: 0x8, addend: 0x0, symName: _receive_web_message, symObjAddr: 0x13A88, symBinAddr: 0x1F6B8, symSize: 0x0 }
+  - { offset: 0x17DA65, size: 0x8, addend: 0x0, symName: _navigation_failing, symObjAddr: 0x13A90, symBinAddr: 0x1F6C0, symSize: 0x0 }
+  - { offset: 0x17DAA3, size: 0x8, addend: 0x0, symName: _unsupported_scheme_identified, symObjAddr: 0x13A98, symBinAddr: 0x1F6C8, symSize: 0x0 }
+  - { offset: 0x17DAC4, size: 0x8, addend: 0x0, symName: _download_starting, symObjAddr: 0x13AA0, symBinAddr: 0x1F6D0, symSize: 0x0 }
+  - { offset: 0x17DB17, size: 0x8, addend: 0x0, symName: _download_progress, symObjAddr: 0x13AA8, symBinAddr: 0x1F6D8, symSize: 0x0 }
+  - { offset: 0x17DB4E, size: 0x8, addend: 0x0, symName: _download_finished, symObjAddr: 0x13AB0, symBinAddr: 0x1F6E0, symSize: 0x0 }
+  - { offset: 0x17DB8A, size: 0x8, addend: 0x0, symName: _download_delegates, symObjAddr: 0x13AB8, symBinAddr: 0x1F6E8, symSize: 0x0 }
+  - { offset: 0x17DBA6, size: 0x8, addend: 0x0, symName: _new_window_requested, symObjAddr: 0x13AC0, symBinAddr: 0x1F6F0, symSize: 0x0 }
+  - { offset: 0x17DD93, size: 0x8, addend: 0x0, symName: _codebrix_get_execute_callback, symObjAddr: 0x0, symBinAddr: 0x874C, symSize: 0xC }
+  - { offset: 0x17DDA7, size: 0x8, addend: 0x0, symName: _codebrix_set_execute_callback, symObjAddr: 0xC, symBinAddr: 0x8758, symSize: 0xC }
+  - { offset: 0x17DDCC, size: 0x8, addend: 0x0, symName: _codebrix_get_invoke_callback, symObjAddr: 0x18, symBinAddr: 0x8764, symSize: 0xC }
+  - { offset: 0x17DDE0, size: 0x8, addend: 0x0, symName: _codebrix_set_invoke_callback, symObjAddr: 0x24, symBinAddr: 0x8770, symSize: 0xC }
+  - { offset: 0x17DE05, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_navigation_starting_callback, symObjAddr: 0x30, symBinAddr: 0x877C, symSize: 0xC }
+  - { offset: 0x17DE19, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_navigation_finishing_callback, symObjAddr: 0x3C, symBinAddr: 0x8788, symSize: 0xC }
+  - { offset: 0x17DE2D, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_notification_callback, symObjAddr: 0x48, symBinAddr: 0x8794, symSize: 0xC }
+  - { offset: 0x17DE41, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_receive_web_message_callback, symObjAddr: 0x54, symBinAddr: 0x87A0, symSize: 0xC }
+  - { offset: 0x17DE55, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_navigation_failing_callback, symObjAddr: 0x60, symBinAddr: 0x87AC, symSize: 0xC }
+  - { offset: 0x17DE69, size: 0x8, addend: 0x0, symName: _codebrix_set_webview_navigation_callbacks, symObjAddr: 0x6C, symBinAddr: 0x87B8, symSize: 0x2C }
+  - { offset: 0x17DEC6, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_unsupported_scheme_identified_callback, symObjAddr: 0x98, symBinAddr: 0x87E4, symSize: 0xC }
+  - { offset: 0x17DEDA, size: 0x8, addend: 0x0, symName: _codebrix_set_webview_unsupported_scheme_identified_callback, symObjAddr: 0xA4, symBinAddr: 0x87F0, symSize: 0xC }
+  - { offset: 0x17DEFF, size: 0x8, addend: 0x0, symName: _codebrix_set_webview_download_callbacks, symObjAddr: 0xB0, symBinAddr: 0x87FC, symSize: 0x1C }
+  - { offset: 0x17DF40, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate download:decideDestinationUsingResponse:suggestedFilename:completionHandler:]', symObjAddr: 0xCC, symBinAddr: 0x8818, symSize: 0x1F4 }
+  - { offset: 0x17E044, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate observeValueForKeyPath:ofObject:change:context:]', symObjAddr: 0x2C0, symBinAddr: 0x8A0C, symSize: 0xFC }
+  - { offset: 0x17E17A, size: 0x8, addend: 0x0, symName: '___72-[CDBRXDownloadDelegate observeValueForKeyPath:ofObject:change:context:]_block_invoke', symObjAddr: 0x3BC, symBinAddr: 0x8B08, symSize: 0x20 }
+  - { offset: 0x17E1E1, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate startObservingProgress]', symObjAddr: 0x3DC, symBinAddr: 0x8B28, symSize: 0xD4 }
+  - { offset: 0x17E214, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate finishWithSuccess:wasCancelled:errorMessage:]', symObjAddr: 0x4B0, symBinAddr: 0x8BFC, symSize: 0x100 }
+  - { offset: 0x17E2B0, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate downloadDidFinish:]', symObjAddr: 0x5B0, symBinAddr: 0x8CFC, symSize: 0x10 }
+  - { offset: 0x17E2ED, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate download:didFailWithError:resumeData:]', symObjAddr: 0x5C0, symBinAddr: 0x8D0C, symSize: 0xB0 }
+  - { offset: 0x17E358, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate webview]', symObjAddr: 0x670, symBinAddr: 0x8DBC, symSize: 0x18 }
+  - { offset: 0x17E38F, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate setWebview:]', symObjAddr: 0x688, symBinAddr: 0x8DD4, symSize: 0xC }
+  - { offset: 0x17E3D0, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate download]', symObjAddr: 0x694, symBinAddr: 0x8DE0, symSize: 0x8 }
+  - { offset: 0x17E407, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate setDownload:]', symObjAddr: 0x69C, symBinAddr: 0x8DE8, symSize: 0xC }
+  - { offset: 0x17E448, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate destinationHandler]', symObjAddr: 0x6A8, symBinAddr: 0x8DF4, symSize: 0x8 }
+  - { offset: 0x17E47F, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate setDestinationHandler:]', symObjAddr: 0x6B0, symBinAddr: 0x8DFC, symSize: 0x8 }
+  - { offset: 0x17E4BE, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate observedProgress]', symObjAddr: 0x6B8, symBinAddr: 0x8E04, symSize: 0x8 }
+  - { offset: 0x17E4F5, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate setObservedProgress:]', symObjAddr: 0x6C0, symBinAddr: 0x8E0C, symSize: 0xC }
+  - { offset: 0x17E536, size: 0x8, addend: 0x0, symName: '-[CDBRXDownloadDelegate .cxx_destruct]', symObjAddr: 0x6CC, symBinAddr: 0x8E18, symSize: 0x44 }
+  - { offset: 0x17E569, size: 0x8, addend: 0x0, symName: _codebrix_webview_download_set_destination, symObjAddr: 0x710, symBinAddr: 0x8E5C, symSize: 0xE4 }
+  - { offset: 0x17E620, size: 0x8, addend: 0x0, symName: _codebrix_download_delegate_get, symObjAddr: 0x7F4, symBinAddr: 0x8F40, symSize: 0x6C }
+  - { offset: 0x17E64B, size: 0x8, addend: 0x0, symName: _codebrix_webview_download_cancel, symObjAddr: 0x860, symBinAddr: 0x8FAC, symSize: 0xA4 }
+  - { offset: 0x17E6E1, size: 0x8, addend: 0x0, symName: ___codebrix_webview_download_cancel_block_invoke, symObjAddr: 0x904, symBinAddr: 0x9050, symSize: 0x4 }
+  - { offset: 0x17E714, size: 0x8, addend: 0x0, symName: _codebrix_webview_create, symObjAddr: 0x908, symBinAddr: 0x9054, symSize: 0x178 }
+  - { offset: 0x17E785, size: 0x8, addend: 0x0, symName: _codebrix_webview_get_title, symObjAddr: 0xA80, symBinAddr: 0x91CC, symSize: 0x44 }
+  - { offset: 0x17E7D7, size: 0x8, addend: 0x0, symName: _codebrix_webview_can_go_back, symObjAddr: 0xAC4, symBinAddr: 0x9210, symSize: 0x4 }
+  - { offset: 0x17E802, size: 0x8, addend: 0x0, symName: _codebrix_webview_can_go_forward, symObjAddr: 0xAC8, symBinAddr: 0x9214, symSize: 0x4 }
+  - { offset: 0x17E82D, size: 0x8, addend: 0x0, symName: _codebrix_webview_go_back, symObjAddr: 0xACC, symBinAddr: 0x9218, symSize: 0x1C }
+  - { offset: 0x17E856, size: 0x8, addend: 0x0, symName: _codebrix_webview_go_forward, symObjAddr: 0xAE8, symBinAddr: 0x9234, symSize: 0x1C }
+  - { offset: 0x17E87F, size: 0x8, addend: 0x0, symName: _codebrix_webview_navigate, symObjAddr: 0xB04, symBinAddr: 0x9250, symSize: 0x2D0 }
+  - { offset: 0x17E9CC, size: 0x8, addend: 0x0, symName: _codebrix_webview_load_html, symObjAddr: 0xDD4, symBinAddr: 0x9520, symSize: 0x94 }
+  - { offset: 0x17EA28, size: 0x8, addend: 0x0, symName: _codebrix_webview_reload, symObjAddr: 0xE68, symBinAddr: 0x95B4, symSize: 0x1C }
+  - { offset: 0x17EA51, size: 0x8, addend: 0x0, symName: _codebrix_webview_stop, symObjAddr: 0xE84, symBinAddr: 0x95D0, symSize: 0x4 }
+  - { offset: 0x17EA78, size: 0x8, addend: 0x0, symName: _codebrix_webview_execute_script, symObjAddr: 0xE88, symBinAddr: 0x95D4, symSize: 0xA8 }
+  - { offset: 0x17EAE1, size: 0x8, addend: 0x0, symName: ___codebrix_webview_execute_script_block_invoke, symObjAddr: 0xF30, symBinAddr: 0x967C, symSize: 0x21C }
+  - { offset: 0x17EC15, size: 0x8, addend: 0x0, symName: _codebrix_webview_invoke_script, symObjAddr: 0x114C, symBinAddr: 0x9898, symSize: 0xA8 }
+  - { offset: 0x17EC7E, size: 0x8, addend: 0x0, symName: ___codebrix_webview_invoke_script_block_invoke, symObjAddr: 0x11F4, symBinAddr: 0x9940, symSize: 0xBC }
+  - { offset: 0x17ED40, size: 0x8, addend: 0x0, symName: _codebrix_webview_set_scrolling_enabled, symObjAddr: 0x12B0, symBinAddr: 0x99FC, symSize: 0x8 }
+  - { offset: 0x17ED78, size: 0x8, addend: 0x0, symName: _codebrix_webview_set_user_agent, symObjAddr: 0x12B8, symBinAddr: 0x9A04, symSize: 0x7C }
+  - { offset: 0x17EDB2, size: 0x8, addend: 0x0, symName: '-[UNOWebView initWithCoder:]', symObjAddr: 0x1334, symBinAddr: 0x9A80, symSize: 0x34 }
+  - { offset: 0x17EDFB, size: 0x8, addend: 0x0, symName: '-[UNOWebView initWithFrame:configuration:]', symObjAddr: 0x1368, symBinAddr: 0x9AB4, symSize: 0x21C }
+  - { offset: 0x17EE7E, size: 0x8, addend: 0x0, symName: '-[UNOWebView didChangeValueForKey:]', symObjAddr: 0x1584, symBinAddr: 0x9CD0, symSize: 0xD0 }
+  - { offset: 0x17EEFE, size: 0x8, addend: 0x0, symName: '-[UNOWebView scrollWheel:]', symObjAddr: 0x1654, symBinAddr: 0x9DA0, symSize: 0x8C }
+  - { offset: 0x17EF43, size: 0x8, addend: 0x0, symName: '-[UNOWebView dispose]', symObjAddr: 0x16E0, symBinAddr: 0x9E2C, symSize: 0xC8 }
+  - { offset: 0x17EF77, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:runJavaScriptConfirmPanelWithMessage:initiatedByFrame:completionHandler:]', symObjAddr: 0x17A8, symBinAddr: 0x9EF4, symSize: 0x17C }
+  - { offset: 0x17F005, size: 0x8, addend: 0x0, symName: '___94-[UNOWebView webView:runJavaScriptConfirmPanelWithMessage:initiatedByFrame:completionHandler:]_block_invoke', symObjAddr: 0x1924, symBinAddr: 0xA070, symSize: 0x14 }
+  - { offset: 0x17F060, size: 0x8, addend: 0x0, symName: ___copy_helper_block_e8_32b, symObjAddr: 0x1938, symBinAddr: 0xA084, symSize: 0x10 }
+  - { offset: 0x17F089, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:runJavaScriptAlertPanelWithMessage:initiatedByFrame:completionHandler:]', symObjAddr: 0x1950, symBinAddr: 0xA094, symSize: 0x8C }
+  - { offset: 0x17F11A, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:runJavaScriptTextInputPanelWithPrompt:defaultText:initiatedByFrame:completionHandler:]', symObjAddr: 0x19DC, symBinAddr: 0xA120, symSize: 0x1F4 }
+  - { offset: 0x17F1CA, size: 0x8, addend: 0x0, symName: '___107-[UNOWebView webView:runJavaScriptTextInputPanelWithPrompt:defaultText:initiatedByFrame:completionHandler:]_block_invoke', symObjAddr: 0x1BD0, symBinAddr: 0xA314, symSize: 0x64 }
+  - { offset: 0x17F258, size: 0x8, addend: 0x0, symName: ___copy_helper_block_e8_32s40b, symObjAddr: 0x1C34, symBinAddr: 0xA378, symSize: 0x34 }
+  - { offset: 0x17F281, size: 0x8, addend: 0x0, symName: ___destroy_helper_block_e8_32s40s, symObjAddr: 0x1C68, symBinAddr: 0xA3AC, symSize: 0x28 }
+  - { offset: 0x17F2A0, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:]', symObjAddr: 0x1C90, symBinAddr: 0xA3D4, symSize: 0x148 }
+  - { offset: 0x17F321, size: 0x8, addend: 0x0, symName: '___84-[UNOWebView webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:]_block_invoke', symObjAddr: 0x1DD8, symBinAddr: 0xA51C, symSize: 0x64 }
+  - { offset: 0x17F3AF, size: 0x8, addend: 0x0, symName: _codebrix_get_webview_new_window_requested_callback, symObjAddr: 0x1E3C, symBinAddr: 0xA580, symSize: 0xC }
+  - { offset: 0x17F3C3, size: 0x8, addend: 0x0, symName: _codebrix_set_webview_new_window_requested_callback, symObjAddr: 0x1E48, symBinAddr: 0xA58C, symSize: 0xC }
+  - { offset: 0x17F3F8, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:]', symObjAddr: 0x1E54, symBinAddr: 0xA598, symSize: 0x238 }
+  - { offset: 0x17F4E8, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:didStartProvisionalNavigation:]', symObjAddr: 0x208C, symBinAddr: 0xA7D0, symSize: 0x7C }
+  - { offset: 0x17F4F3, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:].cold.1', symObjAddr: 0x2CFC, symBinAddr: 0xBDC0, symSize: 0x28 }
+  - { offset: 0x17F518, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:didStartProvisionalNavigation:]', symObjAddr: 0x208C, symBinAddr: 0xA7D0, symSize: 0x7C }
+  - { offset: 0x17F59D, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:didFailProvisionalNavigation:withError:]', symObjAddr: 0x2108, symBinAddr: 0xA84C, symSize: 0x14C }
+  - { offset: 0x17F64B, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:didFinishNavigation:]', symObjAddr: 0x2254, symBinAddr: 0xA998, symSize: 0xA4 }
+  - { offset: 0x17F6C3, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:didReceiveServerRedirectForProvisionalNavigation:]', symObjAddr: 0x22F8, symBinAddr: 0xAA3C, symSize: 0x7C }
+  - { offset: 0x17F73B, size: 0x8, addend: 0x0, symName: '-[UNOWebView isAnchorNavigation:url:]', symObjAddr: 0x2374, symBinAddr: 0xAAB8, symSize: 0x160 }
+  - { offset: 0x17F7E0, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:decidePolicyForNavigationAction:decisionHandler:]', symObjAddr: 0x24D4, symBinAddr: 0xAC18, symSize: 0x2A8 }
+  - { offset: 0x17F999, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:decidePolicyForNavigationResponse:decisionHandler:]', symObjAddr: 0x277C, symBinAddr: 0xAEC0, symSize: 0x168 }
+  - { offset: 0x17FA4C, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:navigationResponse:didBecomeDownload:]', symObjAddr: 0x28E4, symBinAddr: 0xB028, symSize: 0xC }
+  - { offset: 0x17FACA, size: 0x8, addend: 0x0, symName: _codebrix_download_attach, symObjAddr: 0x28F0, symBinAddr: 0xB034, symSize: 0xE4 }
+  - { offset: 0x17FB11, size: 0x8, addend: 0x0, symName: '-[UNOWebView webView:navigationAction:didBecomeDownload:]', symObjAddr: 0x29D4, symBinAddr: 0xB118, symSize: 0xC }
+  - { offset: 0x17FB9C, size: 0x8, addend: 0x0, symName: '-[UNOWebView userContentController:didReceiveScriptMessage:]', symObjAddr: 0x29E0, symBinAddr: 0xB124, symSize: 0x204 }
+  - { offset: 0x17FCB2, size: 0x8, addend: 0x0, symName: '-[UNOWebView originalSuperView]', symObjAddr: 0x2BE4, symBinAddr: 0xB328, symSize: 0x10 }
+  - { offset: 0x17FCEA, size: 0x8, addend: 0x0, symName: '-[UNOWebView setOriginalSuperView:]', symObjAddr: 0x2BF4, symBinAddr: 0xB338, symSize: 0x14 }
+  - { offset: 0x17FD2C, size: 0x8, addend: 0x0, symName: '-[UNOWebView okString]', symObjAddr: 0x2C08, symBinAddr: 0xB34C, symSize: 0x10 }
+  - { offset: 0x17FD63, size: 0x8, addend: 0x0, symName: '-[UNOWebView setOkString:]', symObjAddr: 0x2C18, symBinAddr: 0xB35C, symSize: 0x14 }
+  - { offset: 0x17FDA4, size: 0x8, addend: 0x0, symName: '-[UNOWebView cancelString]', symObjAddr: 0x2C2C, symBinAddr: 0xB370, symSize: 0x10 }
+  - { offset: 0x17FDDB, size: 0x8, addend: 0x0, symName: '-[UNOWebView setCancelString:]', symObjAddr: 0x2C3C, symBinAddr: 0xB380, symSize: 0x14 }
+  - { offset: 0x17FE1C, size: 0x8, addend: 0x0, symName: '-[UNOWebView lastNavigationUrl]', symObjAddr: 0x2C50, symBinAddr: 0xB394, symSize: 0x10 }
+  - { offset: 0x17FE53, size: 0x8, addend: 0x0, symName: '-[UNOWebView setLastNavigationUrl:]', symObjAddr: 0x2C60, symBinAddr: 0xB3A4, symSize: 0x14 }
+  - { offset: 0x17FE94, size: 0x8, addend: 0x0, symName: '-[UNOWebView scrollingEnabled]', symObjAddr: 0x2C74, symBinAddr: 0xB3B8, symSize: 0x10 }
+  - { offset: 0x17FECB, size: 0x8, addend: 0x0, symName: '-[UNOWebView setScrollingEnabled:]', symObjAddr: 0x2C84, symBinAddr: 0xB3C8, symSize: 0x10 }
+  - { offset: 0x17FF06, size: 0x8, addend: 0x0, symName: '-[UNOWebView .cxx_destruct]', symObjAddr: 0x2C94, symBinAddr: 0xB3D8, symSize: 0x68 }
+  - { offset: 0x18056D, size: 0x8, addend: 0x0, symName: '-[UNORedView wantsUpdateLayer]', symObjAddr: 0x0, symBinAddr: 0xB440, symSize: 0x18 }
+  - { offset: 0x180587, size: 0x8, addend: 0x0, symName: _elements, symObjAddr: 0x3568, symBinAddr: 0x1F6F8, symSize: 0x0 }
+  - { offset: 0x1805A2, size: 0x8, addend: 0x0, symName: _transients, symObjAddr: 0x3570, symBinAddr: 0x1F700, symSize: 0x0 }
+  - { offset: 0x1805D8, size: 0x8, addend: 0x0, symName: '-[UNORedView wantsUpdateLayer]', symObjAddr: 0x0, symBinAddr: 0xB440, symSize: 0x18 }
+  - { offset: 0x18060F, size: 0x8, addend: 0x0, symName: '-[UNORedView updateLayer]', symObjAddr: 0x18, symBinAddr: 0xB458, symSize: 0x70 }
+  - { offset: 0x180642, size: 0x8, addend: 0x0, symName: '-[UNORedView detach]', symObjAddr: 0x88, symBinAddr: 0xB4C8, symSize: 0x4 }
+  - { offset: 0x180671, size: 0x8, addend: 0x0, symName: '-[UNORedView dispose]', symObjAddr: 0x8C, symBinAddr: 0xB4CC, symSize: 0x44 }
+  - { offset: 0x1806A4, size: 0x8, addend: 0x0, symName: '-[UNORedView originalSuperView]', symObjAddr: 0xD0, symBinAddr: 0xB510, symSize: 0x10 }
+  - { offset: 0x1806DB, size: 0x8, addend: 0x0, symName: '-[UNORedView setOriginalSuperView:]', symObjAddr: 0xE0, symBinAddr: 0xB520, symSize: 0x14 }
+  - { offset: 0x18071C, size: 0x8, addend: 0x0, symName: '-[UNORedView .cxx_destruct]', symObjAddr: 0xF4, symBinAddr: 0xB534, symSize: 0x14 }
+  - { offset: 0x18074F, size: 0x8, addend: 0x0, symName: _codebrix_native_create_sample, symObjAddr: 0x108, symBinAddr: 0xB548, symSize: 0x16C }
+  - { offset: 0x1807AA, size: 0x8, addend: 0x0, symName: _codebrix_native_arrange, symObjAddr: 0x274, symBinAddr: 0xB6B4, symSize: 0x4 }
+  - { offset: 0x18081B, size: 0x8, addend: 0x0, symName: _codebrix_native_attach, symObjAddr: 0x278, symBinAddr: 0xB6B8, symSize: 0x94 }
+  - { offset: 0x180852, size: 0x8, addend: 0x0, symName: _codebrix_native_detach, symObjAddr: 0x30C, symBinAddr: 0xB74C, symSize: 0x98 }
+  - { offset: 0x180879, size: 0x8, addend: 0x0, symName: _codebrix_native_is_attached, symObjAddr: 0x3A4, symBinAddr: 0xB7E4, symSize: 0x18 }
+  - { offset: 0x1808D5, size: 0x8, addend: 0x0, symName: _codebrix_native_measure, symObjAddr: 0x3BC, symBinAddr: 0xB7FC, symSize: 0xFC }
+  - { offset: 0x1809CA, size: 0x8, addend: 0x0, symName: _codebrix_native_set_opacity, symObjAddr: 0x4B8, symBinAddr: 0xB8F8, symSize: 0x4 }
+  - { offset: 0x1809FE, size: 0x8, addend: 0x0, symName: _codebrix_native_dispose, symObjAddr: 0x4BC, symBinAddr: 0xB8FC, symSize: 0x38 }
+...

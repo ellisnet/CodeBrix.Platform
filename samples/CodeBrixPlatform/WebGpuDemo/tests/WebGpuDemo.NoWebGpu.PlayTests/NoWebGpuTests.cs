@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
-using CodeBrix.Platform.PlayTest.WebGpu;
-using CodeBrix.Platform.UI.WebGpu;
+using CodeBrix.Platform.PlayTest.Graphics;
+using CodeBrix.Platform.UI.Graphics;
 using SilverAssertions;
 using WebGpuDemo.Views;
 using Xunit;
@@ -20,7 +20,7 @@ public sealed class NoWebGpuFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         App.InitializeLogging();
-        CodeBrixPlayTestWebGpu.Register();
+        CodeBrixPlayTestGraphics.Register();
         Application = await PlayTestApplication.LaunchAsync(() => new App(), new()
         {
             ConfigurationAssembly = typeof(NoWebGpuFixture).Assembly,

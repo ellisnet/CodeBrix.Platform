@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>$(NetUnitTests)</TargetFramework>
+
+		<!-- xUnit.net v3 test projects are self-executing binaries and must build as Exe;
+		     run via Microsoft.Testing.Platform, matching the CodeBrix family test convention. -->
+		<OutputType>Exe</OutputType>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+
+		<!-- The add-in is Core by whole (CodeBrix.Platform.UI.FlexPanel.Core, compiled against the
+		     framework's Core assemblies); the test project also references Platform.UI.Skia, so the
+		     suite runs on the same framework assemblies an application does, matching the TextLayout
+		     add-in's test setup. The suite itself is host-free: it drives the internal flex engine
+		     with plain Item trees (via InternalsVisibleTo), the same model as the original
+		     xamarin/flex C tests - no rendering, no natives, no application host. The panel layout
+		     tests also measure and arrange a real FlexPanel with plain elements (no text, no
+		     templates), with the host-free dispatcher bootstrap the CommandBar suite uses. -->
+		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
+
+		<AssemblyName>CodeBrix.Platform.UI.FlexPanel.Tests</AssemblyName>
+		<RootNamespace>CodeBrix.Platform.UI.FlexPanel.Tests</RootNamespace>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Platform.UI.FlexPanel\Platform.UI.FlexPanel.Core.csproj" />
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" />
+	</ItemGroup>
+
+</Project>

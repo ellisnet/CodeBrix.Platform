@@ -7,8 +7,8 @@
     xmlns:contract7NotPresent="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractNotPresent(Windows.Foundation.UniversalApiContract,7)"
     xmlns:netstdref="http://codebrix.platform/netstdref"
 	xmlns:wasm="http://codebrix.platform/wasm"
-	xmlns:skia="http://codebrix.platform/skia"
-	mc:Ignorable="netstdref wasm skia">
+	xmlns:desktop="http://codebrix.platform/desktop"
+	mc:Ignorable="netstdref wasm desktop">
 
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
@@ -95,7 +95,7 @@
 	<!-- UNO TODO Currently only style using native flip view control is supported on Android and iOS-->
     <!-- <Style TargetType="FlipView" BasedOn="{StaticResource DefaultFlipViewStyle}" /> -->
 	<wasm:Style TargetType="FlipView" BasedOn="{StaticResource DefaultFlipViewStyle}" />
-	<skia:Style TargetType="FlipView" BasedOn="{StaticResource DefaultFlipViewStyle}" />
+	<desktop:Style TargetType="FlipView" BasedOn="{StaticResource DefaultFlipViewStyle}" />
 
     <Style x:Key="DefaultFlipViewStyle" TargetType="FlipView">
         <Setter Property="Background" Value="{ThemeResource FlipViewBackground}" />

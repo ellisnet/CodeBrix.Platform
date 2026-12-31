@@ -8,8 +8,8 @@ namespace Microsoft.UI.Composition
 #endif
 	public partial class CompositionColorGradientStopCollection : global::System.Collections.Generic.IEnumerable<global::Microsoft.UI.Composition.CompositionColorGradientStop>, global::System.Collections.Generic.IList<global::Microsoft.UI.Composition.CompositionColorGradientStop>
 	{
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
-		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+		[global::CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 		public uint Size
 		{
 			get

@@ -9,7 +9,7 @@ These packages are **not** Uno-based and share no code with the Uno-derived
 `CodeBrix.Platform.*` packages. The only shared source is the linked
 `CodeBrix.Platform.Simple` files (namespace `CodeBrix.Platform.Simple`).
 
-This is the README for the **CodeBrix.Platform.Mobile** NuGet family. Today the
+This is the README for the **CodeBrix.Platform.Mobile** NuGet family. The
 family has a single package:
 
 * **CodeBrix.Platform.Mobile.ApacheLicenseForever** — the `Core` MVVM toolkit.

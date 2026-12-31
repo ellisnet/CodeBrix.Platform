@@ -9,8 +9,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
-/// The Skia implementation is <c>CodeBrix.Platform.UI.Skia.ApplicationSkiaPlatform</c>, registered by
-/// <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>.
+/// The Skia implementation is <c>CodeBrix.Platform.UI.Desktop.ApplicationDesktopPlatform</c>, registered by
+/// <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IApplicationPlatform

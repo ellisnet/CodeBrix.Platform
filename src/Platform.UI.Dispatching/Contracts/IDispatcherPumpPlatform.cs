@@ -11,8 +11,8 @@ namespace CodeBrix.Platform.UI.Dispatching.Contracts;
 /// <para>
 /// Resolved once by <see cref="NativeDispatcher"/> (lazily, on first use) through
 /// <see cref="CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Dispatching.Skia.DispatcherPumpSkiaPlatform</c>, registered by the assembly's
-/// <c>SkiaPlatformBootstrap</c>.
+/// <c>CodeBrix.Platform.UI.Dispatching.Desktop.DispatcherPumpDesktopPlatform</c>, registered by the assembly's
+/// <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IDispatcherPumpPlatform

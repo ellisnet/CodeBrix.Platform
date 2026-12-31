@@ -32,7 +32,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.AppSettings\Platform.AppSettings.csproj" />
-		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" />
 	</ItemGroup>
 
 </Project>

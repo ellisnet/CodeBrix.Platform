@@ -10,7 +10,7 @@
     <!-- CodeBrix.Platform feature defines. The NuGet packages (the framework's and the Linux runtime's) supply these
          via their buildTransitive targets; a head that references the projects does not get them, hence they are set
          explicitly here. -->
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_LINUX;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_LINUX__</DefineConstants>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_DESKTOP;HAS_CODEBRIX_DESKTOP_LINUX;__DESKTOP__;__CODEBRIX_DESKTOP_LINUX__</DefineConstants>
   </PropertyGroup>
 
   <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
@@ -27,18 +27,18 @@
 
   <!--
     Platform-specific runtime: the Linux desktop head (X11 and Wayland, in SDL3 windows), normally the
-    CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever NuGet. It brings the Linux natives of
+    CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever NuGet. It brings the Linux natives of
     CodeBrix.GraphicsCore and CodeBrix.Sdl3. All other platform references come transitively via MediaPlayerDemo.Core.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\Platform.UI.Runtime.Skia.Linux\Platform.UI.Runtime.Skia.Linux.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Platform.UI.Runtime.Linux\Platform.UI.Runtime.Linux.csproj" />
   </ItemGroup>
 
   <!--
     XAML source-generator + build-task pipeline. The NuGet flowed this into heads via its
     buildTransitive targets; it does NOT flow across a ProjectReference, so a head that compiles
     .xaml must wire it up directly. Mirrors the repo's own from-source build
-    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj).
+    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.csproj).
   -->
   <PropertyGroup>
     <CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>

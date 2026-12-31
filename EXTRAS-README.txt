@@ -32,7 +32,7 @@ application in the canonical shape:
 
 A sample whose entry below says "every head" has all four.
 
-Some demos keep those projects directly under the demo folder; the newer ones
+Some demos keep those projects directly under the demo folder; others
 put them under a src/ sub-folder. The run commands below spell out the correct
 path for each demo.
 
@@ -51,10 +51,12 @@ Two consequences worth knowing:
   - Building a sample builds the framework, so build the platform solution for
     your OS in the configuration you want first.
   - buildTransitive props/targets do not flow across a ProjectReference, so the
-    sample heads carry the runtime-replace logic themselves. The macOS sample
-    heads get it by importing one shared file,
-    samples/CodeBrixPlatform/CodeBrix.MacOSHead.targets; a new macOS sample
-    head needs only that single Import line. That file is gated on the project
+    sample heads set the feature constants and import the XAML generator and
+    build-task targets themselves. The macOS sample
+    heads also import one shared file,
+    samples/CodeBrixPlatform/CodeBrix.MacOSHead.targets, which copies the native
+    macOS library into the output; a new macOS sample
+    head needs only that single Import line for it. That file is gated on the project
     name ending in ".MacOS", so it is inert anywhere else.
 
 RUNNING A HEAD
@@ -98,15 +100,15 @@ folder/open/multiple-open/save picker buttons with visible results. Desktop head
 use their usual pickers; PlayTests supplies paths, cancellation or failures
 without UI. "Try the API lab" opens a screen for held keys, hidden and
 duplicate elements, the mouse wheel, option selection, dialogs, launching,
-window events and screenshots; "Try OpenGL" opens a raw-OpenGL square and a
-GPU Skia circle, which the PlayTests measure with PixelStats through
+window events and screenshots; "Try OpenGL" opens a raw-OpenGL square,
+which the PlayTests measure with PixelStats through
 CodeBrix.Platform.PlayTest.OpenGL (tests/PlayTestDemo.NoOpenGL.PlayTests runs the
 same application without OpenGL). Its serialized UI cases hold the
-generic control/picker regression coverage (moved out of JustBetweenUs),
+generic control/picker regression coverage,
 method- and case-level orientation demonstrations, the desktop-control cases
 and the API-lab cases; every case here needs the running application. Configuration-only cases (preference precedence, command-line
 switches, invalid values) live in the host-free
-src/Platform.UI.Runtime.Skia.PlayTest.Tests project instead.
+src/Platform.UI.Runtime.PlayTest.Tests project instead.
 Uses SilverAssertions, disabled nullable/implicit usings, and source references
 to the framework. No local preview NuGet feed or CodeBrix.Samples clone is needed.
 See the sample README for headed mode, theme/orientation preferences and layout.
@@ -136,7 +138,7 @@ embedded resources, not content files.
 Run:
     dotnet run --project samples/CodeBrixPlatform/JustBetweenUs/JustBetweenUs.Linux
 Test the encryption library:
-    dotnet test samples/CodeBrixPlatform/JustBetweenUs/Tests/JustBetweenUs.Encryption.Tests
+    dotnet test --project samples/CodeBrixPlatform/JustBetweenUs/Tests/JustBetweenUs.Encryption.Tests
 
 EmulateFrameBufferDemo
 ----------------------
@@ -363,10 +365,11 @@ Run:
 WebGpuDemo
 ----------
     samples/CodeBrixPlatform/WebGpuDemo    every head + two PlayTests projects
-    Add-in: CodeBrix.Platform.WebGpu
+    Element: WebGpuRenderView, of the framework itself; the Models page takes its
+    3D library from the Graphics add-in
 
 Four pages: a WGSL triangle recorded with CodeBrix.GraphicsCore's raw WebGPU binding
-in the Render event (the add-in is its only dependency); glTF models (Cube Pets,
+in the Render event (the framework is its only dependency); glTF models (Cube Pets,
 the Survival Kit chest and the Avian, CC0) drawn into the view by
 CodeBrix.GraphicsCore.Graphics3D through the view's sharing contracts, with a
 procedural sky and an orbit camera; an IWebGpuRenderer set from XAML; and a
@@ -375,10 +378,10 @@ pause, a TargetFrameRate slider, the RenderPath and a Skia HUD drawn by the
 Overlay event. Each head's Program.cs shows UseDirectGpuRenderingMode() as a
 commented line.
 
-The DEMO (never the add-in) references CodeBrix.GraphicsCore.Graphics3D and
-CodeBrix.Graphics3D.Gltf2.
+CodeBrix.GraphicsCore.Graphics3D and CodeBrix.Graphics3D.Gltf2 reach the demo
+through the Graphics add-in; the framework references neither.
 
-PlayTests: tests/WebGpuDemo.PlayTests registers CodeBrix.Platform.PlayTest.WebGpu
+PlayTests: tests/WebGpuDemo.PlayTests registers CodeBrix.Platform.PlayTest.Graphics
 and measures every page with PixelStats; tests/WebGpuDemo.NoWebGpu.PlayTests
 launches with PlayTestOptions.WebGpu = Unavailable.
 
@@ -440,7 +443,7 @@ Player.Source = MediaSource.CreateFromUri(uri) and swaps Player.Stretch from
 the drop-down.
 
 Native runtime: the Linux heads need the system libvlc
-(sudo apt install libvlc5 vlc-plugin-base); the Windows heads carry a
+(sudo apt install libvlc5 vlc-plugin-base); the Windows head carries a
 VideoLAN.LibVLC.Windows PackageReference that lays the native runtime into the
 app output. The macOS head uses the platform's built-in AVFoundation support.
 
@@ -493,7 +496,8 @@ Run:
 TriPaneViewDemo
 ---------------
     samples/CodeBrixPlatform/TriPaneViewDemo    every head
-    No add-in: TriPaneView is a Toolkit type, folded into the core package
+    TriPaneView is a Toolkit type, folded into the core package; the FlexPanel
+    add-in lays out the content of one pane
 
 Three resizable panes - a full-height side pane, and an upper and a lower pane
 stacked beside it - separated by two draggable dividers. A control strip over
@@ -589,8 +593,8 @@ AudioPlayerDemo (the audio) and VideoPlayerDemo (video/).
 
 SplendidGrandPiano is a public-domain Akai Steinway sample set (4 velocity
 layers, converted to FLAC and mapped to SFZ with ARIA extensions); see its own
-README.md in that folder. It is large - it decodes to well over half a
-gigabyte at load time, which is why the demo loads it in the background. An
+README.md in that folder. It is large, which is why the demo loads it in the
+background. An
 .sfz instrument must be a real file on disk (it is loaded by path, not as an
 embedded resource), so it is copied to the output rather than embedded.
 

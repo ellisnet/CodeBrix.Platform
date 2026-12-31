@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using CodeBrix.Audio.Synth.DecentSampler;
 using CodeBrix.Audio.Synth.Mpe;
-using CodeBrix.Platform.UI.AudioPlayer.Skia;
+using CodeBrix.Platform.UI.AudioPlay;
 
 namespace AudioPlayerDemo.Views;
 

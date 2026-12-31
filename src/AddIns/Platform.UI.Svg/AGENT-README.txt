@@ -6,7 +6,7 @@ A Guide for AI Coding Agents — CONSUMING the CodeBrix.Platform.Svg.ApacheLicen
 OVERVIEW
 ========
 CodeBrix.Platform.Svg makes the core framework's SvgImageSource actually
-render on the Skia desktop heads. The core (CodeBrix.Platform.ApacheLicenseForever)
+render on the desktop heads. The core (CodeBrix.Platform.ApacheLicenseForever)
 already defines SvgImageSource, its UriSource / RasterizePixelWidth /
 RasterizePixelHeight properties, its Opened / OpenFailed events and the Image
 control's handling of it - but the core has no SVG parser. This package plugs
@@ -22,7 +22,7 @@ SvgProvider - SetCss / GetCss and GetRasterizedPixelSize (see CORE API
 REFERENCE). The package registers itself with the core's ApiExtensibility
 registry at compile time (see INSTALLATION).
 
-Target: .NET 10 or later. One Skia runtime assembly serves every Skia head.
+Target: .NET 10 or later. One Skia runtime assembly serves every desktop head.
 
 Provenance: the SVG add-in of the upstream project, re-based on
 CodeBrix.GraphicsCore.Svg (the CodeBrix port of the Svg.Skia library) instead of
@@ -45,6 +45,7 @@ Never add it to a head project.
 NuGet dependencies (pulled automatically):
   - CodeBrix.Platform.ApacheLicenseForever            the core framework
                                                       (SvgImageSource lives here)
+  - CodeBrix.GraphicsCore.ApacheLicenseForever        Skia, which draws the picture
   - CodeBrix.GraphicsCore.Svg.ApacheLicenseForever    the SVG parser/renderer
 
 HOW IT ACTIVATES: CodeBrix.Platform.UI.Svg.dll carries
@@ -61,7 +62,7 @@ registered, SVG images stay empty. To use SVG on this platform, install the
 CodeBrix.Platform.Svg.ApacheLicenseForever package." - and every Image stays
 blank. That message is the symptom of a missing or mis-placed reference.
 
-Requirements: a Skia head (Linux desktop or frame buffer, Windows, macOS). No
+Requirements: a desktop head (Linux desktop or frame buffer, Windows, macOS). No
 system package to install.
 
 KEY NAMESPACES / USINGS
@@ -114,14 +115,23 @@ Semantics (verified in the core and in this package):
   - Parsing runs on a thread-pool thread. Success raises Opened (and the
     provider's SourceLoaded, which the Image control listens to); a document
     CodeBrix.GraphicsCore.Svg cannot parse raises OpenFailed with
-    Status = InvalidFormat. A URI that cannot be fetched at all produces no
-    picture and the Image stays blank - OpenFailed is NOT raised for a fetch
-    failure, only for a parse failure. Treat the Opened / OpenFailed handlers
-    as possibly running off the UI thread and dispatch any UI work.
+    Status = InvalidFormat. A URI that cannot be fetched raises OpenFailed with
+    Status = NetworkError: a missing file, a missing embedded resource or
+    assembly, a server that cannot be reached, a server that answers with an
+    error (404, 500 and so on; whatever the answer's body is). The Image stays
+    blank. Each load raises one of the two events, once, after the code that
+    set the source has run; a load that another source or null has replaced
+    raises neither. A failed load is not repeated by itself: set another
+    UriSource, for example a fallback in the OpenFailed handler. Treat the
+    handlers as possibly running off the UI thread and dispatch any UI work.
   - SetSourceAsync(stream): throws ArgumentException for a null stream;
     otherwise clones the stream, loads it and completes with the resulting
-    status (Success, InvalidFormat, or Other). This is THE way to load an
-    embedded resource or any in-memory SVG (example 3).
+    status (Success, InvalidFormat, or Other). This is the way to load an
+    in-memory SVG. An embedded resource needs no stream: give its embedded://
+    URI (see SOURCE URI FORMS and example 3). When the stream was opened from
+    a StorageFile whose file has been deleted since, the awaited call throws
+    FileNotFoundException. A stream and a UriSource replace each other: the
+    one given last is loaded.
   - RasterizePixelWidth / RasterizePixelHeight: while BOTH are NaN (the
     default) the SVG is drawn as vectors at the arranged size - crisp at every
     size and DPI. When BOTH are set, the provider pre-renders the picture
@@ -134,7 +144,7 @@ Semantics (verified in the core and in this package):
     XAML: Source="ms-appx:///Assets/logo.svg") creates a SvgImageSource
     automatically; any other extension creates a BitmapImage.
 
-Image (core) with an SvgImageSource on the Skia heads
+Image (core) with an SvgImageSource on the desktop heads
 -----------------------------------------------------
   - The Image asks the source for its canvas (SvgProvider.GetCanvas()) and
     adds it as its child; when the SVG has parsed it measures itself from
@@ -145,6 +155,9 @@ Image (core) with an SvgImageSource on the Skia heads
   - Other ImageSource consumers (an ImageBrush, for instance) do not get the
     vector canvas: they receive a bitmap rendered once at the SVG's intrinsic
     size. Use an Image element wherever sharpness at large sizes matters.
+    An ImageBrush may get the source while it is still loading; it raises
+    ImageOpened when the picture is there, and ImageFailed when the document
+    could not be fetched or parsed.
 
 SvgProvider (this package; CodeBrix.Platform.UI.Svg) : ISvgProvider
 -------------------------------------------------------------------
@@ -206,8 +219,19 @@ understands these schemes:
       Assets that a library assembly ships in its own folder use the
       ms-appx:///<AssemblyName>/Assets/<file>.svg form (the runtime tests load
       ms-appx:///CodeBrix.Platform.UI.RuntimeTests/Assets/help.svg this way).
-  - ms-appdata://local/<file>.svg   (and the other ms-appdata roots)
+  - ms-appdata:///local/<file>.svg   (and the other ms-appdata roots)
       A file under the application's data folders.
+  - embedded://<AssemblyName>/<Manifest.Resource.Name>
+      An embedded resource, for example
+      embedded://MyApp.Core/MyApp.Assets.padlock-icon.svg. The host is the
+      assembly's simple name; "." means the assembly that contains your App
+      class. The path is the manifest resource name: normally
+      <RootNamespace>.<folder>.<file>, letter case included. The token
+      "(assembly)" inside it is replaced by the assembly's name, and
+      percent-escapes (%20) are undone. The form works in XAML and from code
+      (example 3). When the assembly or the resource does not exist the image
+      stays blank, OpenFailed is raised (NetworkError), and a warning in the
+      log names both.
   - http:// and https://
       Downloaded with HttpClient.
   - file:///absolute/path.svg
@@ -217,12 +241,6 @@ understands these schemes:
       XAML, a value with a leading "/" is likewise prefixed with ms-appx:///,
       but a bare relative value is resolved against the XAML file's own
       location; write the absolute ms-appx:/// form in XAML to avoid surprises.
-
-NOT a URI form for SvgImageSource: embedded://. Unlike the Lottie and
-AudioPlayer add-ins, SvgImageSource has no embedded-resource resolver. For an
-SVG embedded in an assembly, open the manifest stream yourself and call
-SetSourceAsync (example 3) - this is what the JustBetweenUs sample's
-EmbeddedImage control does.
 
 COMPLETE EXAMPLES
 =================
@@ -252,21 +270,28 @@ The short form works too, because a ".svg" path converts to a SvgImageSource:
 
     var svg = new SvgImageSource(new Uri("ms-appx:///Assets/diagram.svg"));
     svg.Opened += (s, e) => Status.Text = "loaded";
-    svg.OpenFailed += (s, e) => Status.Text = $"failed: {e.Status}";   // InvalidFormat, ...
+    svg.OpenFailed += (s, e) => Status.Text = $"failed: {e.Status}";   // NetworkError, InvalidFormat
 
     var image = new Image { Source = svg, Width = 400, Stretch = Stretch.Uniform };
     root.Children.Add(image);
 
-3. From an embedded resource (SetSourceAsync)
----------------------------------------------
+3. From an embedded resource (embedded://), or from a stream (SetSourceAsync)
+----------------------------------------------------------------------------
 .Core csproj (RootNamespace "MyApp", assembly "MyApp.Core"):
 
     <ItemGroup>
       <EmbeddedResource Include="Assets\padlock-icon.svg" />
     </ItemGroup>
 
-Code (the manifest name is <RootNamespace>.<folder>.<file>, dots for
+XAML (the manifest name is <RootNamespace>.<folder>.<file>, dots for
 separators):
+
+    <Image Width="96" Height="96"
+           Source="embedded://MyApp.Core/MyApp.Assets.padlock-icon.svg" />
+
+SetSourceAsync takes the document from any stream instead. Use it for an SVG
+made in memory, or when the code must wait for the end of the load; here the
+stream is the same resource, opened by hand:
 
     using System.Reflection;
     using Windows.Storage.Streams;
@@ -374,13 +399,16 @@ COMMON PITFALLS TO AVOID
 ========================
   - BLANK IMAGE + "no SVG provider is registered" in the log = the add-in
     is not referenced by the project chain
-    that compiles the app (put it in .Core), or the head is not a Skia head.
-  - embedded:// is NOT understood by SvgImageSource. Use SetSourceAsync with
-    the manifest stream (example 3).
-  - Loading errors do not throw. A bad path or unreachable URI leaves the
-    Image blank and raises NOTHING; only a malformed document raises
-    OpenFailed (InvalidFormat) and Image.ImageFailed. Verify the path first
-    when an image simply never appears.
+    that compiles the app (put it in .Core), or the head is not a desktop head.
+  - BLANK IMAGE + "Unable to find ... embedded resource" in the log = the
+    embedded:// URI names an assembly or a resource that does not exist. The
+    resource name starts with the project's RootNamespace, which can differ
+    from the assembly name, and its letter case matters.
+  - Loading errors do not throw. A bad path, an unreachable server or a web
+    server's error answer (NetworkError) and a malformed document
+    (InvalidFormat) leave the Image blank and raise OpenFailed and
+    Image.ImageFailed. Handle one of them when an image simply never appears;
+    NetworkError means that the document was not found or not delivered.
   - RasterizePixelWidth/Height only take effect when BOTH are non-NaN.
   - Rasterized output is stretched to the arranged size: a 32 px raster shown
     at 128 px is blurry. Rasterize at the largest size you will show, or stay
@@ -402,11 +430,10 @@ WHAT THIS PACKAGE DOES NOT DO
     inside that package.
   - It supports the SVG feature subset that CodeBrix.GraphicsCore.Svg supports,
     no more. Unsupported elements, filters and CSS constructs are listed in that
-    package's "COMMON PITFALLS TO AVOID" and "WHAT THIS LIBRARY DOES NOT DO"
+    package's "COMMON PITFALLS TO AVOID" and "WHAT THIS PACKAGE DOES NOT DO"
     sections rather than restated here.
   - It does not animate SVGs (SMIL / CSS animation); use the Lottie add-in for
     animation.
-  - It does not resolve embedded:// URIs (see SOURCE URI FORMS).
   - It does not cache parsed pictures across SvgImageSource instances.
   - It does not add a WinUI/Windows App SDK head implementation; the
     src-platforms heads use their own SVG assembly and package.
@@ -447,9 +474,12 @@ SvgImageSource (core, Microsoft.UI.Xaml.Media.Imaging):
     Opened / OpenFailed (args.Status: Success | NetworkError | InvalidFormat | Other)
 
 URI forms:      ms-appx:///Assets/x.svg   ms-appx:///<Assembly>/Assets/x.svg
-                ms-appdata://local/x.svg  http(s)://...   file:///...
-                relative -> ms-appx:///   embedded:// -> NOT supported (use SetSourceAsync)
+                embedded://<Assembly>/<RootNamespace>.Assets.x.svg   ("." = app assembly)
+                ms-appdata:///local/x.svg  http(s)://...   file:///...
+                relative -> ms-appx:///
 
 Symptom card:   blank + "no SVG provider is registered" -> add-in missing
                 OpenFailed InvalidFormat -> the parser rejected the document
+                OpenFailed NetworkError -> wrong path, missing resource, or a web
+                  server that is unreachable or answered with an error
                 blurry -> rasterized smaller than displayed; drop Rasterize* or enlarge

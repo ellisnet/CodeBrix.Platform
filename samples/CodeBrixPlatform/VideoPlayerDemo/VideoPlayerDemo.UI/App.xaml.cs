@@ -90,7 +90,7 @@ public partial class App : Application
             builder.AddConsole();
             builder.SetMinimumLevel(LogLevel.Information);
             builder.AddFilter("CodeBrix.Platform", LogLevel.Warning);
-            builder.AddFilter("CodeBrix.Platform.UI.VideoPlayer", LogLevel.Information);
+            builder.AddFilter("CodeBrix.Platform.UI.VideoPlay", LogLevel.Information);
             builder.AddFilter("Windows", LogLevel.Warning);
             builder.AddFilter("Microsoft", LogLevel.Warning);
         });

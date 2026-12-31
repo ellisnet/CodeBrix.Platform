@@ -51,7 +51,7 @@ KEY NAMESPACES / USINGS
     xmlns:flex="using:CodeBrix.Platform.UI.FlexPanel"       (XAML)
     using CodeBrix.Platform.UI.FlexPanel;                   (C#)
 
-Nine public types, all in that namespace:
+The public types, all in that namespace:
 
     FlexPanel          the panel
     FlexDirection      Column, ColumnReverse, Row, RowReverse

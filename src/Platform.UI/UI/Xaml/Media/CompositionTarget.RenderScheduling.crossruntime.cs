@@ -166,7 +166,7 @@ public partial class CompositionTarget
 	/// </summary>
 	/// <remarks>
 	/// This is the platform-neutral half of the request: it schedules the next render on the UI thread. The platform
-	/// then draws the last recorded frame (on Skia, <c>CompositionTargetSkiaPlatform.Draw</c>).
+	/// then draws the last recorded frame (on Skia, <c>CompositionTargetDesktopPlatform.Draw</c>).
 	/// </remarks>
 	internal void OnNativePlatformFrameRequested()
 	{

@@ -20,8 +20,8 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Resolved once through <see cref="CompositionPlatformServices.Geometry"/> (lazily, on first use). The Skia
-/// implementation is <c>CodeBrix.Platform.UI.Composition.Skia.CompositionGeometrySkiaPlatform</c> (a
-/// <c>GfxPath</c> in a <c>SkiaGeometrySource2D</c>), registered by the assembly's <c>SkiaPlatformBootstrap</c>.
+/// implementation is <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionGeometryDesktopPlatform</c> (a
+/// <c>GfxPath</c> in a <c>SkiaGeometrySource2D</c>), registered by the assembly's <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface ICompositionGeometryPlatform

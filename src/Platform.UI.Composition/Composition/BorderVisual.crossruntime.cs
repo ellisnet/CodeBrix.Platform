@@ -14,7 +14,7 @@ namespace Microsoft.UI.Composition;
 /// </summary>
 /// <remarks>
 /// The border and background geometry, the corner clips and the painting are built by the visual's platform state
-/// (on Skia, <c>CodeBrix.Platform.UI.Composition.Skia.BorderVisualSkiaPlatform</c>) from the state kept here.
+/// (on Skia, <c>CodeBrix.Platform.UI.Composition.Desktop.BorderVisualDesktopPlatform</c>) from the state kept here.
 /// </remarks>
 internal class BorderVisual(Compositor compositor) : ContainerVisual(compositor)
 {

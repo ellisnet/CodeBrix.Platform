@@ -78,7 +78,7 @@ partial class TimePicker
 #if false
 		flyout = useNativeStyle ? new NativeTimePickerFlyout() : new TimePickerFlyout();
 #elif __CROSSRUNTIME__ && !__NETSTD_REFERENCE__
-		if (useNativeStyle && ApiExtensibility.CreateInstance<ISkiaNativeTimePickerProviderExtension>(null, out var instance))
+		if (useNativeStyle && ApiExtensibility.CreateInstance<IDesktopNativeTimePickerProviderExtension>(null, out var instance))
 		{
 			flyout = instance.CreateNativeTimePickerFlyout();
 		}

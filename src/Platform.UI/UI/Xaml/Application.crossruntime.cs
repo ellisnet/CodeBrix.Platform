@@ -69,7 +69,7 @@ namespace Microsoft.UI.Xaml
 		private long _lastRender = Stopwatch.GetTimestamp();
 
 
-		internal ISkiaApplicationHost? Host { get; set; }
+		internal IDesktopApplicationHost? Host { get; set; }
 
 		private void SetCurrentLanguage()
 		{

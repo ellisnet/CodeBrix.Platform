@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
-using CodeBrix.Platform.UI.WebGpu;
+using CodeBrix.Platform.UI.Graphics;
 using SilverAssertions;
 using Xunit;
 
@@ -30,7 +30,7 @@ public sealed partial class ApplicationTests(AppFixture fixture) : PageTest(fixt
     {
         var info = fixture.Application.WebGpu;
         info.IsAvailable.Should().BeTrue(info.ToString());
-        info.Provider.Should().StartWith("CodeBrix.Platform.PlayTest.WebGpu");
+        info.Provider.Should().StartWith("CodeBrix.Platform.PlayTest.Graphics");
         info.AdapterName.Should().NotBeNullOrWhiteSpace();
         info.UnavailableReason.Should().BeNull();
         if (OperatingSystem.IsLinux()) info.BackendName.Should().Be("Vulkan");

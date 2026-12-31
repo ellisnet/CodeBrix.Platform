@@ -124,7 +124,8 @@ binding's benefit, you never call it.)
 
 Init(GL gl)            Create your GL resources (shaders, VAOs, VBOs,
                        textures). Called with the context current, after the
-                       element's offscreen framebuffer exists. It can run
+                       element's offscreen framebuffer exists (an element that
+                       loads at zero size gets that later). It can run
                        more than once: every call after the first is preceded
                        by an OnDestroy call (unload + reload of the element).
 OnDestroy(GL gl)       Release everything Init created. Called with the

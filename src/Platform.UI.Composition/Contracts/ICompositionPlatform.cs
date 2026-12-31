@@ -16,8 +16,8 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// <para>
 /// Resolved once through <see cref="CompositionPlatformServices.Composition"/> (lazily, on first use) from
 /// <see cref="CodeBrix.Platform.Foundation.Extensibility.ApiExtensibility"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Composition.Skia.CompositionSkiaPlatform</c>, registered by the assembly's
-/// <c>SkiaPlatformBootstrap</c>. It resolves the platform type for an owner by the owner's runtime type
+/// <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionDesktopPlatform</c>, registered by the assembly's
+/// <c>DesktopPlatformBootstrap</c>. It resolves the platform type for an owner by the owner's runtime type
 /// (once per type), so each create call is a cached lookup followed by one constructor call.
 /// </para>
 /// </remarks>

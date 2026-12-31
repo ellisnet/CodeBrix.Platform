@@ -13,8 +13,8 @@
 		<None Include="**\*.wasm.cs" Exclude="bin\**\*.wasm.cs;obj\**\*.wasm.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='WebAssembly'" />
 		<Compile Remove="**\*.wasm.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='WebAssembly'" />
 
-		<None Include="**\*.skia.cs" Exclude="bin\**\*.skia.cs;obj\**\*.skia.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Skia'" />
-		<Compile Remove="**\*.skia.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Skia'" />
+		<None Include="**\*.desktop.cs" Exclude="bin\**\*.desktop.cs;obj\**\*.desktop.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Skia'" />
+		<Compile Remove="**\*.desktop.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Skia'" />
 
 		<None Include="**\*.reference.cs" Exclude="bin\**\*.reference.cs;obj\**\*.reference.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Reference'" />
 		<Compile Remove="**\*.reference.cs" Condition="'$(CodeBrixRuntimeIdentifier)'!='Reference'" />
@@ -46,9 +46,9 @@
 
 	<!--
   List of known constants:
-  - __SKIA__: Used when building for the Skia backend
+  - __CODEBRIX_DESKTOP__: Used when building for the Skia backend
   - __CODEBRIX_CORE__: Used when building the platform-neutral Core assemblies (CodeBrixRuntimeIdentifier 'Core'):
-						the Skia set of constants minus __SKIA__. Code under this constant must not use a Skia library.
+						the Skia set of constants minus __CODEBRIX_DESKTOP__. Code under this constant must not use a Skia library.
   - __WASM__: Used when building for the WebAssembly backend
   - CODEBRIX_REFERENCE_API: Used when the Reference API is used (it's true for Skia, Wasm, and Reference).
   - __CROSSRUNTIME__: Currently have the same semantics as CODEBRIX_REFERENCE_API
@@ -77,13 +77,13 @@
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(CodeBrixRuntimeIdentifier)'=='Skia'">
-		<DefineConstants>$(DefineConstants);__SKIA__;SUPPORTS_RTL;CODEBRIX_SUPPORTS_NATIVEHOST;CODEBRIX_HAS_ENHANCED_LIFECYCLE</DefineConstants>
+		<DefineConstants>$(DefineConstants);__CODEBRIX_DESKTOP__;SUPPORTS_RTL;CODEBRIX_SUPPORTS_NATIVEHOST;CODEBRIX_HAS_ENHANCED_LIFECYCLE</DefineConstants>
 		<DefineConstants>$(DefineConstants);CODEBRIX_HAS_MANAGED_POINTERS;CODEBRIX_HAS_MANAGED_SCROLL_PRESENTER;HAS_INPUT_INJECTOR</DefineConstants>
 		<DefineConstants>$(DefineConstants);HAS_COMPOSITION_API;CODEBRIX_HAS_BORDER_VISUAL</DefineConstants>
 		<DefineConstants>$(DefineConstants);HAS_RENDER_TARGET_BITMAP</DefineConstants>
 	</PropertyGroup>
 
-	<!-- The platform-neutral Core flavor: exactly the Skia set minus __SKIA__, plus __CODEBRIX_CORE__ -->
+	<!-- The platform-neutral Core flavor: exactly the Skia set minus __CODEBRIX_DESKTOP__, plus __CODEBRIX_CORE__ -->
 	<PropertyGroup Condition="'$(CodeBrixRuntimeIdentifier)'=='Core'">
 		<DefineConstants>$(DefineConstants);__CODEBRIX_CORE__;SUPPORTS_RTL;CODEBRIX_SUPPORTS_NATIVEHOST;CODEBRIX_HAS_ENHANCED_LIFECYCLE</DefineConstants>
 		<DefineConstants>$(DefineConstants);CODEBRIX_HAS_MANAGED_POINTERS;CODEBRIX_HAS_MANAGED_SCROLL_PRESENTER;HAS_INPUT_INJECTOR</DefineConstants>

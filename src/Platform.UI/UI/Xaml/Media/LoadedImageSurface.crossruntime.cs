@@ -13,6 +13,8 @@ using CodeBrix.Platform.UI.Composition;
 using CodeBrix.Platform.UI.Contracts;
 using Windows.Graphics.Display;
 using CodeBrix.Platform.UI.Dispatching;
+using CodeBrix.Platform.Extensions;
+using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.Helpers;
 using System.Threading;
 
@@ -26,9 +28,34 @@ namespace Microsoft.UI.Xaml.Media
 
 		PlatformCompositionSurface? IPlatformCompositionSurfaceProvider.PlatformCompositionSurface => InternalSurface;
 
-		internal LoadedImageSurface(Action<LoadedImageSurface> loadAction)
+		// True when the load was started by work of the dispatcher. LoadCompleted then waits its turn behind that work.
+		private readonly bool _isStartedOnDispatcher = SynchronizationContext.Current is NativeDispatcherSynchronizationContext;
+
+		/// <summary>
+		/// Starts a load on another thread and raises <see cref="LoadCompleted"/> once, with the status it returns.
+		/// </summary>
+		/// <remarks>
+		/// This is the one place where a load that throws ends: it is logged and reported as
+		/// <see cref="LoadedImageSourceLoadStatus.Other"/>, so it does not escape the background work. An exception from a
+		/// stream that the native decoder is reading does not get here: it cannot cross the native code.
+		/// </remarks>
+		private LoadedImageSurface(Func<LoadedImageSurface, Task<LoadedImageSourceLoadStatus>> loadAsync)
 		{
-			Task.Run(() => loadAction(this));
+			_ = Task.Run(async () =>
+			{
+				LoadedImageSourceLoadStatus status;
+				try
+				{
+					status = await loadAsync(this);
+				}
+				catch (Exception e)
+				{
+					typeof(LoadedImageSurface).LogError()?.Error($"Loading an image surface failed: {e}");
+					status = LoadedImageSourceLoadStatus.Other;
+				}
+
+				RaiseLoadCompleted(status);
+			});
 		}
 
 		public static LoadedImageSurface StartLoadFromUri(Uri uri) => StartLoadFromUri(uri, null, null);
@@ -36,96 +63,89 @@ namespace Microsoft.UI.Xaml.Media
 
 		private void RaiseLoadCompleted(LoadedImageSourceLoadStatus status)
 		{
-			if (LoadCompleted is not null)
+			// The dispatcher runs this after the work that started the load, so a handler that work attached after
+			// StartLoadFrom... returned is seen, however fast the load was. A load started elsewhere has no such order.
+			if (_isStartedOnDispatcher || LoadCompleted is not null)
 			{
-				NativeDispatcher.Main.Enqueue(() => LoadCompleted.Invoke(this, new(status)));
+				NativeDispatcher.Main.Enqueue(() => LoadCompleted?.Invoke(this, new(status)));
 			}
 		}
 
 		private static LoadedImageSurface StartLoadFromUri(Uri uri, int? width, int? height)
 		{
+			ArgumentNullException.ThrowIfNull(uri);
+			if (!uri.IsAbsoluteUri)
+			{
+				throw new ArgumentException("The URI must be absolute.", nameof(uri));
+			}
+
 			var retVal = new LoadedImageSurface(async (LoadedImageSurface imgSurf) =>
 			{
-				if (uri is not null)
+				Stream? stream = null;
+
+				try
 				{
-					Stream? stream = null;
-
-					if (!uri.IsAbsoluteUri)
+					if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) ||
+						uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ||
+						uri.IsFile ||
+						uri.IsAppData() ||
+						EmbeddedResourceScheme.IsResourceUri(uri))
 					{
-						throw new InvalidOperationException($"uri must be absolute");
+						stream = await AppDataUriEvaluator.ToStream(uri, CancellationToken.None);
 					}
-
-					try
+					else if (uri.Scheme.Equals("ms-appx", StringComparison.OrdinalIgnoreCase))
 					{
-						if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) ||
-							uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ||
-							uri.IsFile)
+						var path = uri.PathAndQuery;
+
+						if (uri.Host is { Length: > 0 })
 						{
-							stream = await AppDataUriEvaluator.ToStream(uri, CancellationToken.None);
-						}
-						else if (uri.Scheme.Equals("ms-appx", StringComparison.OrdinalIgnoreCase))
-						{
-							var path = uri.PathAndQuery;
-
-							if (uri.Host is { Length: > 0 })
-							{
-								// WPE1-14: the host as written when that path exists, else lower-cased as before.
-								var host = ApplicationPackageFiles.Platform is null
-									? InstalledPackagePath.ResolveHost(uri, global::Windows.ApplicationModel.Package.Current.InstalledPath, path)
-									: uri.Host;
-								path = host + "/" + path.TrimStart('/');
-							}
-
-							if (ApplicationPackageFiles.Platform is { } packageFiles)
-							{
-								// WPE1-13: the package's files are streams on this platform (Android's APK assets).
-								var scale = (int)DisplayInformation.GetForCurrentView().ResolutionScale;
-								stream = ApplicationPackageFiles.OpenSeekable(
-									packageFiles,
-									ApplicationPackageFiles.FindScaledPath(packageFiles, ApplicationPackageFiles.GetRelativePath(uri), scale, BitmapImage.ScaleQualifiers));
-							}
-							else
-							{
-								var filePath = BitmapImage.GetScaledPath(path);
-								stream = File.OpenRead(filePath);
-							}
-						}
-						else if (uri.Scheme.Equals("ms-appdata", StringComparison.OrdinalIgnoreCase) && uri.IsFile)
-						{
-							stream = File.OpenRead(uri.PathAndQuery);
-						}
-					}
-					catch
-					{
-						imgSurf.RaiseLoadCompleted(LoadedImageSourceLoadStatus.NetworkError);
-					}
-
-					if (stream is not null)
-					{
-						var surface = new PlatformCompositionSurface();
-						var result = surface.LoadFromStream(width, height, stream);
-
-						if (result.success)
-						{
-							imgSurf.InternalSurface = surface;
-
-							imgSurf._decodedSize = GetDecodedSize(surface);
-							imgSurf._decodedPhysicalSize = new Size(imgSurf._decodedSize.Width * imgSurf._dpi, imgSurf._decodedSize.Height * imgSurf._dpi);
-							imgSurf._naturalPhysicalSize = imgSurf._decodedPhysicalSize;
+							// WPE1-14: the host as written when that path exists, else lower-cased as before.
+							var host = ApplicationPackageFiles.Platform is null
+								? InstalledPackagePath.ResolveHost(uri, global::Windows.ApplicationModel.Package.Current.InstalledPath, path)
+								: uri.Host;
+							path = host + "/" + path.TrimStart('/');
 						}
 
-						imgSurf.RaiseLoadCompleted(result.success ? LoadedImageSourceLoadStatus.Success : LoadedImageSourceLoadStatus.InvalidFormat);
-
-						stream.Dispose();
-					}
-					else
-					{
-						imgSurf.RaiseLoadCompleted(LoadedImageSourceLoadStatus.Other);
+						if (ApplicationPackageFiles.Platform is { } packageFiles)
+						{
+							// WPE1-13: the package's files are streams on this platform (Android's APK assets).
+							var scale = (int)DisplayInformation.GetForCurrentView().ResolutionScale;
+							stream = ApplicationPackageFiles.OpenSeekable(
+								packageFiles,
+								ApplicationPackageFiles.FindScaledPath(packageFiles, ApplicationPackageFiles.GetRelativePath(uri), scale, BitmapImage.ScaleQualifiers));
+						}
+						else
+						{
+							var filePath = BitmapImage.GetScaledPath(path);
+							stream = File.OpenRead(filePath);
+						}
 					}
 				}
-				else
+				catch
 				{
-					throw new ArgumentNullException("uri");
+					return LoadedImageSourceLoadStatus.NetworkError;
+				}
+
+				if (stream is null)
+				{
+					return LoadedImageSourceLoadStatus.Other;
+				}
+
+				using (stream)
+				{
+					var surface = new PlatformCompositionSurface();
+					var result = surface.LoadFromStream(width, height, stream);
+
+					if (result.success)
+					{
+						imgSurf.InternalSurface = surface;
+
+						imgSurf._decodedSize = GetDecodedSize(surface);
+						imgSurf._decodedPhysicalSize = new Size(imgSurf._decodedSize.Width * imgSurf._dpi, imgSurf._decodedSize.Height * imgSurf._dpi);
+						imgSurf._naturalPhysicalSize = imgSurf._decodedPhysicalSize;
+					}
+
+					return result.success ? LoadedImageSourceLoadStatus.Success : LoadedImageSourceLoadStatus.InvalidFormat;
 				}
 			});
 
@@ -137,6 +157,8 @@ namespace Microsoft.UI.Xaml.Media
 
 		private static LoadedImageSurface StartLoadFromStream(IRandomAccessStream stream, int? width, int? height)
 		{
+			ArgumentNullException.ThrowIfNull(stream);
+
 			var retVal = new LoadedImageSurface((LoadedImageSurface imgSurf) =>
 			{
 				var surface = new PlatformCompositionSurface();
@@ -151,7 +173,7 @@ namespace Microsoft.UI.Xaml.Media
 					imgSurf._naturalPhysicalSize = imgSurf._decodedPhysicalSize;
 				}
 
-				imgSurf.RaiseLoadCompleted(result.success ? LoadedImageSourceLoadStatus.Success : LoadedImageSourceLoadStatus.InvalidFormat);
+				return Task.FromResult(result.success ? LoadedImageSourceLoadStatus.Success : LoadedImageSourceLoadStatus.InvalidFormat);
 			});
 
 			return retVal;

@@ -5,10 +5,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using CodeBrix.Platform.Foundation.Extensibility;
-using CodeBrix.Platform.UI.AudioPlayer.Skia;
-using CodeBrix.Platform.UI.AudioPlayer.Skia.Contracts;
-using CodeBrix.Platform.UI.AudioPlayer.Skia.Engine;
-using CodeBrix.Platform.UI.AudioPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.AudioPlay;
+using CodeBrix.Platform.UI.AudioPlay.Contracts;
+using CodeBrix.Platform.UI.AudioPlay.Engine;
+using CodeBrix.Platform.UI.AudioPlay.Internal;
 using SilverAssertions;
 using Xunit;
 

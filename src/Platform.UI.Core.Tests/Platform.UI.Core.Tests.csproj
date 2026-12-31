@@ -32,6 +32,11 @@
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
 	</ItemGroup>
 
+	<!-- What the embedded:// tests open (EmbeddedResourceSchemeTests). -->
+	<ItemGroup>
+		<EmbeddedResource Include="Assets\embedded probe.txt" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<!-- The Core assemblies only. Nothing in this graph references a Skia project. -->
 		<ProjectReference Include="..\Platform.UI\Platform.UI.Core.csproj" />
@@ -39,10 +44,13 @@
 		<ProjectReference Include="..\AddIns\Platform.UI.FlexPanel\Platform.UI.FlexPanel.Core.csproj" />
 		<ProjectReference Include="..\AddIns\Platform.UI.CommandBar\Platform.UI.CommandBar.Core.csproj" />
 		<ProjectReference Include="..\AddIns\Platform.AppSettings\Platform.AppSettings.Core.csproj" />
-		<ProjectReference Include="..\AddIns\Platform.UI.AudioPlayer.Skia\Platform.UI.AudioPlayer.Core.csproj" />
+		<ProjectReference Include="..\AddIns\Platform.UI.AudioPlayer\Platform.UI.AudioPlayer.Core.csproj" />
 		<ProjectReference Include="..\AddIns\Platform.UI.Graphics3DGL\Platform.UI.Graphics3DGL.Core.csproj" />
-		<ProjectReference Include="..\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Core.csproj" />
-		<ProjectReference Include="..\AddIns\Platform.UI.WebGpu\Platform.UI.WebGpu.Core.csproj" />
+		<ProjectReference Include="..\AddIns\Platform.UI.VideoPlayer\Platform.UI.VideoPlayer.Core.csproj" />
+		<!-- The framework's Core of the drawing elements, for the rules and the frame scheduler of WebGpuRenderView. It
+		     references CodeBrix.GraphicsCore for its other types; ExcludeAssets keeps that package out of this graph, so
+		     a test here that needed the library would fail for want of the file. -->
+		<ProjectReference Include="..\Platform.UI.Graphics\Platform.UI.Graphics.Core.csproj" ExcludeAssets="all" />
 	</ItemGroup>
 
 	<!-- The Skia-canvas add-ins' Core assemblies (plan rule R7: they reference CodeBrix.GraphicsCore - the
@@ -89,16 +97,17 @@
 
 	<!-- Phase D (G6, WPD D2): EVERY Core assembly the family produces - the framework's and the add-ins' - is read by
 	     CoreAssemblyReferenceTests from the path below ("Core" = must be Skia-free; "R7" = a Skia-canvas Core, which may
-	     reference its Skia library: those add-ins' and, of the framework, CodeBrix.Platform.UI.Graphics2D.Core alone). The
+	     reference its Skia library: those add-ins' and, of the framework, CodeBrix.Platform.UI.Graphics.Core alone). The
 	     Cores not already in this graph are built first but NOT referenced, like the R7 Cores above, so the graph and the
 	     loaded-assembly assertions are unchanged. -->
 	<ItemGroup>
 		<ProjectReference Include="..\Platform.UI.Toolkit\Platform.UI.Toolkit.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
-		<ProjectReference Include="..\Platform.UI.Graphics2D\Platform.UI.Graphics2D.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme.v1\Platform.UI.FluentTheme.v1.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.FluentTheme.v2\Platform.UI.FluentTheme.v2.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 		<ProjectReference Include="..\Platform.UI.Adapter.Microsoft.Extensions.Logging\Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
+		<!-- The Graphics add-in's helper assembly: an R7 Core too, over GraphicsCore and the three libraries of the add-in. -->
+		<ProjectReference Include="..\AddIns\Platform.UI.GraphicsHelper\Platform.UI.GraphicsHelper.Core.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" Private="false" />
 
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Core</_Parameter1>
@@ -121,8 +130,8 @@
 			<_Parameter2>Core|$(MSBuildThisFileDirectory)../Platform.UI.Toolkit/bin/Platform.UI.Toolkit.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.Toolkit.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Graphics2D.Core</_Parameter1>
-			<_Parameter2>R7|$(MSBuildThisFileDirectory)../Platform.UI.Graphics2D/bin/$(Configuration)/net10.0/CodeBrix.Platform.UI.Graphics2D.Core.dll</_Parameter2>
+			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Graphics.Core</_Parameter1>
+			<_Parameter2>R7|$(MSBuildThisFileDirectory)../Platform.UI.Graphics/bin/Platform.UI.Graphics.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.Graphics.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.Foundation.Core</_Parameter1>
@@ -166,7 +175,7 @@
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.AudioPlayer.Core</_Parameter1>
-			<_Parameter2>Core|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.AudioPlayer.Skia/bin/Platform.UI.AudioPlayer.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.AudioPlayer.Core.dll</_Parameter2>
+			<_Parameter2>Core|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.AudioPlayer/bin/Platform.UI.AudioPlayer.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.AudioPlayer.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.Graphics3DGL.Core</_Parameter1>
@@ -174,11 +183,7 @@
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.VideoPlayer.Core</_Parameter1>
-			<_Parameter2>Core|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.VideoPlayer.Skia/bin/Platform.UI.VideoPlayer.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.VideoPlayer.Core.dll</_Parameter2>
-		</AssemblyAttribute>
-		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.WebGpu.Core</_Parameter1>
-			<_Parameter2>Core|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.WebGpu/bin/Platform.UI.WebGpu.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.WebGpu.Core.dll</_Parameter2>
+			<_Parameter2>Core|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.VideoPlayer/bin/Platform.UI.VideoPlayer.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.VideoPlayer.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.SkiaSharp.Views.Core</_Parameter1>
@@ -207,6 +212,10 @@
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.PlotterView.Core</_Parameter1>
 			<_Parameter2>R7|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.PlotterView/bin/Platform.UI.PlotterView.Core/$(Configuration)/net10.0/CodeBrix.Platform.UI.PlotterView.Core.dll</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>CoreAssembly:CodeBrix.Platform.UI.GraphicsHelper.Core</_Parameter1>
+			<_Parameter2>R7|$(MSBuildThisFileDirectory)../AddIns/Platform.UI.GraphicsHelper/bin/$(Configuration)/net10.0/CodeBrix.Platform.UI.GraphicsHelper.Core.dll</_Parameter2>
 		</AssemblyAttribute>
 	</ItemGroup>
 

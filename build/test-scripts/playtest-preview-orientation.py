@@ -43,7 +43,7 @@ def preview_command(output, preferred, test_name):
     width, height = preferred
     return ["dotnet", "exec", "--depsfile", str(output / (test_name + ".deps.json")),
             "--runtimeconfig", str(output / (test_name + ".runtimeconfig.json")),
-            str(output / "CodeBrix.Platform.UI.Runtime.Skia.PlayTest.dll"),
+            str(output / "CodeBrix.Platform.UI.Runtime.PlayTest.dll"),
             "--preview", str(width), str(height)]
 
 

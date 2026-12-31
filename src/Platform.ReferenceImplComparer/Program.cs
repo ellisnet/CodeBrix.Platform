@@ -137,7 +137,7 @@ namespace CodeBrix.Platform.ReferenceImplComparer //Was previously: Uno.Referenc
 				// But there are cases where it's good to know that info.
 				// 1. If the method is overrides. This is very problematic because in app code that is compiled against reference binaries, a base.XYZ call could refer to the wrong method.
 				// 2. Sometimes there is intent to introduce Skia-specific or Wasm-specific API. Doing so
-				//    under `#if __SKIA__` or `#if __WASM__` isn't enough because you can't call it when compiling against the reference binaries.
+				//    under `#if __CODEBRIX_DESKTOP__` or `#if __WASM__` isn't enough because you can't call it when compiling against the reference binaries.
 
 				if (runtimeMember is MethodReference { Name: "Finalize" } finalizer && finalizer.Resolve().IsVirtual)
 				{

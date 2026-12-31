@@ -39,7 +39,7 @@ public partial class App : Application
     private static void OnNavigationFailed(object sender, NavigationFailedEventArgs e) =>
         throw new InvalidOperationException($"Failed to load {e.SourcePageType.FullName}", e.Exception);
 
-    // Gated on DEBUG like every other sample. The WebGpu add-in's own category is let through at Information: it
+    // Gated on DEBUG like every other sample. The WebGPU view's own category is let through at Information: it
     // logs one line when a view gets its device - the adapter, the backend and the render path (Readback, or a direct
     // path when Program.cs opts in to UseDirectGpuRenderingMode()) - and one line whenever a direct path falls back.
     public static void InitializeLogging()
@@ -50,7 +50,7 @@ public partial class App : Application
             builder.AddConsole();
             builder.SetMinimumLevel(LogLevel.Information);
             builder.AddFilter("CodeBrix.Platform", LogLevel.Warning);
-            builder.AddFilter("CodeBrix.Platform.UI.WebGpu", LogLevel.Information);
+            builder.AddFilter("CodeBrix.Platform.UI.Graphics", LogLevel.Information);
             builder.AddFilter("Windows", LogLevel.Warning);
             builder.AddFilter("Microsoft", LogLevel.Warning);
         });

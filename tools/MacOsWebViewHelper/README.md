@@ -23,7 +23,7 @@ application to open manually.
 
 ## Framework and package builds
 
-`src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj` uses this
+`src/AddIns/Platform.UI.WebView/Platform.UI.WebView.csproj` uses this
 same source and `CodeBrix.WebView.MacOS.targets` recipe. Building or packing the
 WebView add-in on macOS automatically builds the helper; there is no separate
 manual copy step. For a complete local PlayTest package family, use the repository's
@@ -39,17 +39,15 @@ command-line tools. The executable is copied to the application's output as
 
 `PlayTestWebView.m` owns AppKit and WKWebView on the helper's main thread. It uses
 a hidden window and a nonpersistent browser data store. The managed bridge lives
-in `src/AddIns/Platform.UI.WebView.Skia/MacOS/MacOSOffscreenWebView.cs`. It exchanges
+in `src/AddIns/Platform.UI.WebView/MacOS/MacOSOffscreenWebView.cs`. It exchanges
 navigation, native input, script results and PNG snapshots over redirected
 stdin/stdout. Page unload closes the helper. Native file uploads, script dialogs
-and downloads are outside this offscreen adapter's current scope.
+and downloads are outside this offscreen adapter's scope.
 
 The WikipediaPublisher PlayTests in CodeBrix.Samples exercise navigation,
 pointer and keyboard input, page replacement and composited browser pixels across
 orientation changes. The shared macOS runner also validates the other sample
-suites and their Cocoa previews. Intel macOS runtime validation is recorded in
-that repository's `PlayTestSupport/README.md`; producing an arm64 binary is not
-an Apple Silicon runtime test.
+suites and their Cocoa previews.
 
 ## Windows and Linux helper source
 
@@ -58,10 +56,10 @@ Windows and Linux do not build a separate custom native WebView executable:
 
 | Component | Repository source | External dependency |
 | --- | --- | --- |
-| Shared visible preview | `src/Platform.UI.Runtime.Skia.PlayTest/Preview/` | SDL3 through the `CodeBrix.Sdl3.ZlibLicenseForever` NuGet dependency |
-| Windows WebView adapter | `src/AddIns/Platform.UI.WebView.Skia/Windows/WindowsOffscreenWebView.cs` | Microsoft WebView2 SDK/loader from NuGet, plus installed Edge WebView2 runtime |
-| Windows message pump | `src/Platform.UI.Runtime.Skia.PlayTest/Hosting/WindowsMessagePump.cs` | Windows system APIs |
-| Linux WebView adapter | `src/AddIns/Platform.UI.WebView.Skia/Wpe*.cs`, `Interop/`, and `Input/` | System WPE WebKit, WPEBackend-fdo, libwpe and their dependencies |
+| Shared visible preview | `src/Platform.UI.Runtime.PlayTest/Preview/` | SDL3 through the `CodeBrix.Sdl3.ZlibLicenseForever` NuGet dependency |
+| Windows WebView adapter | `src/AddIns/Platform.UI.WebView/Windows/WindowsOffscreenWebView.cs` | Microsoft WebView2 SDK/loader from NuGet, plus installed Edge WebView2 runtime |
+| Windows message pump | `src/Platform.UI.Runtime.PlayTest/Hosting/WindowsMessagePump.cs` | Windows system APIs |
+| Linux WebView adapter | `src/AddIns/Platform.UI.WebView/Wpe*.cs`, `Interop/`, and `Input/` | System WPE WebKit, WPEBackend-fdo, libwpe and their dependencies |
 | Windows preview pixel checker | `build/test-scripts/playtest-preview-windows.ps1`, including its embedded C# capture helper | PowerShell 7 and Windows drawing APIs |
 | Linux preview pixel checker | `build/test-scripts/playtest-preview-orientation.py` | X11, xdotool, ImageMagick and Pillow |
 | macOS preview pixel checker | `build/test-scripts/playtest-preview-macos.py` and `playtest-preview-capture-macos.m` | macOS 14+, Apple's command-line tools and Screen Recording permission |

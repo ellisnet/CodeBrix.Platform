@@ -2,13 +2,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.GraphicsCore.WebGpu.Native;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Graphics;
-using CodeBrix.Platform.UI.Composition.Skia;
+using CodeBrix.Platform.UI.Composition.Desktop;
 using CodeBrix.Platform.UI.Extensions;
 using CodeBrix.Platform.UI.Graphics;
 using CodeBrix.Platform.UI.Helpers;
@@ -23,7 +25,7 @@ namespace CodeBrix.Platform.UI.Headless.Tests;
 /// <summary>
 /// <see cref="GfxCanvasElement"/> with no head: what it hands its subclass to draw on, and the Graphite recorder it
 /// exposes, which it reads from the head's GPU device of the element's window, and the call before that device goes away.
-/// The pixels it puts on a window are the requirements of the UIReqs Graphics2DSK suite.
+/// The pixels it puts on a window are the requirements of the Graphics.Canvas UIReqs pair.
 /// </summary>
 public class GfxCanvasElementTests
 {
@@ -57,14 +59,14 @@ public class GfxCanvasElementTests
 	public void When_The_Framework_Is_Loaded_Then_The_Element_And_The_Device_Seam_Are_In_Their_Own_Core_Assembly_Only()
 	{
 		//Arrange
-		var skiaHalf = typeof(CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap).Assembly;
+		var desktopHalf = typeof(CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap).Assembly;
 
 		//Assert
-		typeof(GfxCanvasElement).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.Graphics2D.Core");
+		typeof(GfxCanvasElement).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.Graphics.Core");
 		typeof(IHeadGraphiteDevice).Assembly.Should().BeSameAs(typeof(GfxCanvasElement).Assembly);
-		skiaHalf.GetName().Name.Should().Be("CodeBrix.Platform.UI");
-		skiaHalf.GetType(typeof(GfxCanvasElement).FullName!).Should().BeNull();
-		skiaHalf.GetType(typeof(IHeadGraphiteDevice).FullName!).Should().BeNull();
+		desktopHalf.GetName().Name.Should().Be("CodeBrix.Platform.UI");
+		desktopHalf.GetType(typeof(GfxCanvasElement).FullName!).Should().BeNull();
+		desktopHalf.GetType(typeof(IHeadGraphiteDevice).FullName!).Should().BeNull();
 	}
 
 	[Fact]
@@ -282,7 +284,7 @@ public class GfxCanvasElementTests
 		var before = element.Paints;
 
 		//Act: what a head does after it replaced a lost graphics device
-		VisualSkiaPlatform.DiscardAllRecordings();
+		VisualDesktopPlatform.DiscardAllRecordings();
 		Record(element);
 		Record(element);
 
@@ -503,6 +505,46 @@ public class GfxCanvasElementTests
 		element.GoneContexts.Count.Should().Be(0);
 	}
 
+	/// <summary>The names of the assemblies on other platforms that host the element. The runtime checks an
+	/// InternalsVisibleTo grant by the assembly's name, so an assembly made here under that name has the access the real
+	/// one will have.</summary>
+	[Theory]
+	[InlineData("CodeBrix.Android.UI.Canvas")]
+	[InlineData("CodeBrix.Mobile.UI.Canvas")]
+	[InlineData("CodeBrix.Android.UI.Graphics")]
+	[InlineData("CodeBrix.Mobile.UI.Graphics")]
+	public void When_A_Granted_Platform_Assembly_Registers_The_Device_Seam_Then_A_Window_Gets_Its_Device(string assemblyName)
+	{
+		//Arrange
+		var window = PutInWindow(new ProbeElement());
+		var wasRegistered = true;
+		IHeadGraphiteDevice? device = null;
+
+		//Act
+		WithNoDeviceRegistered(() =>
+		{
+			wasRegistered = ApiExtensibility.IsRegistered<IHeadGraphiteDevice>();
+			EmitDeviceProvider(assemblyName).Invoke(null, null);
+			ApiExtensibility.CreateInstance(window, out device);
+		});
+
+		//Assert
+		wasRegistered.Should().BeFalse();
+		(device is null).Should().BeFalse();
+		device!.GetType().Assembly.GetName().Name.Should().Be(assemblyName);
+		device.IsAvailable.Should().BeFalse();
+	}
+
+	[Fact]
+	public void When_An_Assembly_Without_A_Grant_Implements_The_Device_Seam_Then_The_Runtime_Refuses_It()
+	{
+		//Act
+		var emit = () => EmitDeviceProvider("CodeBrix.Android.UI.CanvasWithoutAGrant");
+
+		//Assert
+		emit.Should().Throw<TypeLoadException>();
+	}
+
 	[Fact]
 	public void When_The_Element_Does_Not_Override_The_Member_Then_It_Neither_Asks_For_The_Device_Nor_Listens()
 	{
@@ -588,13 +630,59 @@ public class GfxCanvasElementTests
 		{
 			lock (gate)
 			{
-				registrations.Add(typeof(IHeadGraphiteDevice), builder);
+				//The test may have registered one of its own meanwhile.
+				registrations[typeof(IHeadGraphiteDevice)] = builder;
 			}
 		}
 
 		static object Registry(string field) =>
 			typeof(ApiExtensibility).GetField(field, BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)
 			?? throw new InvalidOperationException($"ApiExtensibility no longer has a {field}.");
+	}
+
+	/// <summary>
+	/// Makes an assembly of the given name with a device that is never available, and returns its method that registers the
+	/// device seam the way a head does at start-up. All of it, the interface's implementation and the registration, is
+	/// that assembly's own code.
+	/// </summary>
+	private static MethodInfo EmitDeviceProvider(string assemblyName)
+	{
+		var seam = typeof(IHeadGraphiteDevice);
+		var module = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName(assemblyName), AssemblyBuilderAccess.Run).DefineDynamicModule(assemblyName);
+		var type = module.DefineType("CanvasDevice", TypeAttributes.Public | TypeAttributes.Sealed, typeof(object), new[] { seam });
+		var constructor = type.DefineDefaultConstructor(MethodAttributes.Public);
+
+		foreach (var member in seam.GetInterfaces().Append(seam).SelectMany(i => i.GetMethods()))
+		{
+			var method = type.DefineMethod(member.Name, MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.HideBySig | MethodAttributes.NewSlot,
+				member.ReturnType, member.GetParameters().Select(p => p.ParameterType).ToArray());
+			var body = method.GetILGenerator();
+			if (member.ReturnType != typeof(void))
+			{
+				body.Emit(OpCodes.Ldloc, body.DeclareLocal(member.ReturnType));
+			}
+
+			body.Emit(OpCodes.Ret);
+		}
+
+		//static object Create(object owner) => new CanvasDevice();
+		var create = type.DefineMethod("Create", MethodAttributes.Private | MethodAttributes.Static, typeof(object), new[] { typeof(object) });
+		var createBody = create.GetILGenerator();
+		createBody.Emit(OpCodes.Newobj, constructor);
+		createBody.Emit(OpCodes.Ret);
+
+		//public static void Register() => ApiExtensibility.Register(typeof(IHeadGraphiteDevice), Create);
+		var register = type.DefineMethod("Register", MethodAttributes.Public | MethodAttributes.Static, typeof(void), Type.EmptyTypes);
+		var registerBody = register.GetILGenerator();
+		registerBody.Emit(OpCodes.Ldtoken, seam);
+		registerBody.Emit(OpCodes.Call, typeof(Type).GetMethod(nameof(Type.GetTypeFromHandle))!);
+		registerBody.Emit(OpCodes.Ldnull);
+		registerBody.Emit(OpCodes.Ldftn, create);
+		registerBody.Emit(OpCodes.Newobj, typeof(Func<object, object>).GetConstructor(new[] { typeof(object), typeof(IntPtr) })!);
+		registerBody.Emit(OpCodes.Call, typeof(ApiExtensibility).GetMethod(nameof(ApiExtensibility.Register), new[] { typeof(Type), typeof(Func<object, object>) })!);
+		registerBody.Emit(OpCodes.Ret);
+
+		return type.CreateType().GetMethod("Register")!;
 	}
 
 	private static void Paint(ProbeElement element)

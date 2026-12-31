@@ -2,6 +2,7 @@
 using System.Data.SqlTypes;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using CodeBrix.Platform.UI.Xaml.Media.Imaging.Svg;
 using Windows.Foundation;
@@ -114,6 +115,10 @@ public partial class SvgProvider : ISvgProvider
 
 	private GfxSvg? _skSvg;
 	private GfxBitmap? _skBitmap;
+
+	//Counts the documents given to this provider and the times it was unloaded. A parse that ends under another number
+	//than it started with belongs to a document the source no longer has.
+	private int _loadNumber;
 #endif
 
 	public SvgProvider(object owner)
@@ -217,7 +222,14 @@ public partial class SvgProvider : ISvgProvider
 		try
 		{
 			CleanupSvg();
+			var loadNumber = Interlocked.Increment(ref _loadNumber);
 			var skSvg = await LoadSvgAsync(svgBytes);
+			if (loadNumber != Volatile.Read(ref _loadNumber))
+			{
+				skSvg?.Dispose();
+				return false;
+			}
+
 			if (skSvg is not null)
 			{
 				_skSvg = skSvg;
@@ -335,5 +347,11 @@ public partial class SvgProvider : ISvgProvider
 	}
 #endif
 
-	public void Unload() => CleanupSvg();
+	public void Unload()
+	{
+#if !__NETSTD_REFERENCE__
+		Interlocked.Increment(ref _loadNumber);
+#endif
+		CleanupSvg();
+	}
 }

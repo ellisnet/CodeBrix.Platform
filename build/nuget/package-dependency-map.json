@@ -37,9 +37,7 @@
 		{ "name": "CodeBrix.SkiaSvg.*" },
 		{ "name": "CodeBrix.WebGpu.*" },
 		{ "name": "CodeBrix.Platform.SkiaSharp.Views", "allowedIn": [ "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" ] },
-		{ "name": "CodeBrix.Platform.SkiaSharp.Views.*", "allowedIn": [ "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" ] },
-		// The retired Graphics2DSK package: GfxCanvasElement is in the core package.
-		{ "name": "CodeBrix.Platform.Graphics2DSK.*" }
+		{ "name": "CodeBrix.Platform.SkiaSharp.Views.*", "allowedIn": [ "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever" ] }
 	],
 
 	// --------------------------------------------------------------------
@@ -51,6 +49,8 @@
 		"CodeBrix.GraphicsCore": "CodeBrix.GraphicsCore.ApacheLicenseForever",
 		"CodeBrix.GraphicsCore.Svg": "CodeBrix.GraphicsCore.Svg.ApacheLicenseForever",
 		"CodeBrix.GraphicsCore.Graphics3D": "CodeBrix.GraphicsCore.Graphics3D.ApacheLicenseForever",
+		"CodeBrix.Graphics3D.Gltf2": "CodeBrix.Graphics3D.Gltf2.MitLicenseForever",
+		"CodeBrix.Imaging.Drawing.GraphicsCore": "CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever",
 		"SkiaSharp": "SkiaSharp"
 	},
 
@@ -72,33 +72,35 @@
 	// --------------------------------------------------------------------
 	"projectPackages": {
 		"src/Platform.UI/Platform.UI.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UI/Platform.UI.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI/Platform.UI.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Graphics/Platform.UI.Graphics.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Graphics/Platform.UI.Graphics.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Composition/Platform.UI.Composition.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.FluentTheme.v2/Platform.UI.FluentTheme.v2.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.Foundation/Platform.Foundation.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UWP/Platform.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UWP/Platform.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UWP/Platform.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Dispatching/Platform.UI.Dispatching.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
-		"src/Platform.UI.Dispatching/Platform.UI.Dispatching.Skia.csproj": "CodeBrix.Platform.ApacheLicenseForever",
+		"src/Platform.UI.Dispatching/Platform.UI.Dispatching.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.Foundation.Logging/Platform.Foundation.Logging.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/CodeBrix.Platform.Extensions.Logging/CodeBrix.Platform.Extensions.Logging.Core.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 		"src/SourceGenerators/System.Xaml/Platform.Xaml.csproj": "CodeBrix.Platform.ApacheLicenseForever",
 
 		"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj": "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever",
-		"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj": "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever",
+		"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.csproj": "CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever",
 		"src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.Core.csproj": "CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever",
 		"src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.csproj": "CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever",
+		"src/AddIns/Platform.UI.GraphicsHelper/Platform.UI.GraphicsHelper.Core.csproj": "CodeBrix.Platform.Graphics.ApacheLicenseForever",
 		"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj": "CodeBrix.Platform.Lottie.ApacheLicenseForever",
-		"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj": "CodeBrix.Platform.Lottie.ApacheLicenseForever",
+		"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.csproj": "CodeBrix.Platform.Lottie.ApacheLicenseForever",
 		"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Core.csproj": "CodeBrix.Platform.Svg.ApacheLicenseForever",
-		"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Skia.csproj": "CodeBrix.Platform.Svg.ApacheLicenseForever"
+		"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.csproj": "CodeBrix.Platform.Svg.ApacheLicenseForever"
 	},
 
 	"packages": [
@@ -107,20 +109,21 @@
 			"nuspec": "Platform.UI.nuspec",
 			"projects": [
 				"src/Platform.UI/Platform.UI.Core.csproj",
-				"src/Platform.UI/Platform.UI.Skia.csproj",
-				"src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj",
+				"src/Platform.UI/Platform.UI.csproj",
+				"src/Platform.UI.Graphics/Platform.UI.Graphics.Core.csproj",
+				"src/Platform.UI.Graphics/Platform.UI.Graphics.csproj",
 				"src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj",
-				"src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj",
+				"src/Platform.UI.Composition/Platform.UI.Composition.csproj",
 				"src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj",
 				"src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj",
 				"src/Platform.UI.FluentTheme.v2/Platform.UI.FluentTheme.v2.Core.csproj",
 				"src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj",
-				"src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj",
+				"src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj",
 				"src/Platform.Foundation/Platform.Foundation.Core.csproj",
 				"src/Platform.UWP/Platform.Core.csproj",
-				"src/Platform.UWP/Platform.Skia.csproj",
+				"src/Platform.UWP/Platform.csproj",
 				"src/Platform.UI.Dispatching/Platform.UI.Dispatching.Core.csproj",
-				"src/Platform.UI.Dispatching/Platform.UI.Dispatching.Skia.csproj",
+				"src/Platform.UI.Dispatching/Platform.UI.Dispatching.csproj",
 				"src/Platform.Foundation.Logging/Platform.Foundation.Logging.Core.csproj",
 				"src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj",
 				"src/CodeBrix.Platform.Extensions.Logging/CodeBrix.Platform.Extensions.Logging.Core.csproj",
@@ -132,8 +135,8 @@
 				"CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever"
 			],
 			// CodeBrix.GraphicsCore is declared here because the assemblies of this package use it and
-			// GfxCanvasElement names its types in its public API. Its natives come with the platform HEAD
-			// package (Runtime.Skia.Linux / .Windows / .MacOS / .FrameBuffer), each of which declares the
+			// GfxCanvasElement and WebGpuRenderView name its types in their public API. Its natives come with the platform HEAD
+			// package (Runtime.Linux / .Windows / .MacOS / .FrameBuffer), each of which declares the
 			// GraphicsCore platform packages of its operating system.
 			"allowedMissingDependencies": []
 		},
@@ -152,7 +155,7 @@
 			"nuspec": "Platform.UI.Lottie.nuspec",
 			"projects": [
 				"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj",
-				"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj"
+				"src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.csproj"
 			],
 			// Nothing to allow: every dependency this nuspec declares is now backed either by a
 			// PackageReference or by a ProjectReference resolved through projectPackages above.
@@ -164,7 +167,7 @@
 			"nuspec": "Platform.UI.Svg.nuspec",
 			"projects": [
 				"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Core.csproj",
-				"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Skia.csproj"
+				"src/AddIns/Platform.UI.Svg/Platform.UI.Svg.csproj"
 			],
 			"allowedExtraDependencies": [],
 			"allowedMissingDependencies": []
@@ -178,7 +181,7 @@
 			"versionFollows": "SkiaSharp",
 			"projects": [
 				"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj",
-				"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj"
+				"src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.csproj"
 			],
 			"allowedExtraDependencies": [],
 			"allowedMissingDependencies": []

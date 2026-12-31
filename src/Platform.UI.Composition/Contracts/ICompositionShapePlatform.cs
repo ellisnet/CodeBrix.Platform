@@ -14,8 +14,8 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
-/// The Skia implementations are <c>CodeBrix.Platform.UI.Composition.Skia.CompositionShapeSkiaPlatform</c> and
-/// <c>CompositionSpriteShapeSkiaPlatform</c>, created by <c>CompositionSkiaPlatform</c>.
+/// The Skia implementations are <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionShapeDesktopPlatform</c> and
+/// <c>CompositionSpriteShapeDesktopPlatform</c>, created by <c>CompositionDesktopPlatform</c>.
 /// </para>
 /// </remarks>
 internal interface ICompositionShapePlatform

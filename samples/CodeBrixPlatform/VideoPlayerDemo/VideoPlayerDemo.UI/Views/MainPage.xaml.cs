@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
-using CodeBrix.Platform.UI.VideoPlayer.Skia;
+using CodeBrix.Platform.UI.VideoPlay;
 using CodeBrix.VideoPlayback.Effects;
 using CodeBrix.VideoPlayback.Rendering;
 using CodeBrix.VideoPlayback.Sources;

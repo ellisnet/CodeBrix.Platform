@@ -15,7 +15,7 @@ namespace CodeBrix.Platform.UI.TextLayout.Engine;
 /// work done here is converting the engine's geometry to Skia's.
 /// </summary>
 /// <remarks>
-/// Formerly the Skia twin's EngineLayoutSkiaPlatform, moved here at the text-engine home change (WPE1 C5).
+/// Formerly the Skia twin's EngineLayoutDesktopPlatform, moved here at the text-engine home change (WPE1 C5).
 /// </remarks>
 internal sealed class EngineLayout : IEngineLayout
 {
@@ -79,7 +79,7 @@ internal sealed class EngineLayout : IEngineLayout
 	/// <inheritdoc />
 	public GfxPath GetOutlinePath() => _layout.GetOutlinePath();
 
-	//Moved verbatim from the Skia twin's EngineLayoutSkiaPlatform.GetGlyphOutlines (formerly
+	//Moved verbatim from the Skia twin's EngineLayoutDesktopPlatform.GetGlyphOutlines (formerly
 	//TextLayoutResult.GetGlyphOutlines): it copies each engine outline into the public GlyphOutline.
 	/// <inheritdoc />
 	public IReadOnlyList<GlyphOutline> GetGlyphOutlines()

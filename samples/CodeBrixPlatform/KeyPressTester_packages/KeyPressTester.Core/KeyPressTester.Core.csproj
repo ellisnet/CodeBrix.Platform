@@ -11,7 +11,7 @@
     nuget.org, where KeyPressTester itself builds against the live source in this repository. Nothing here
     references a project outside this folder.
     THE FAMILY VERSION BELOW, AND IN THE HEADS, IS TOO OLD FOR THIS CODE: it needs the first family release that has the
-    Linux and Windows head packages (CodeBrix.Platform.Runtime.Skia.Linux and .Windows). Set it here and in every head
+    Linux and Windows head packages (CodeBrix.Platform.Runtime.Linux and .Windows). Set it here and in every head
     when that release is published.
   -->
   <ItemGroup>

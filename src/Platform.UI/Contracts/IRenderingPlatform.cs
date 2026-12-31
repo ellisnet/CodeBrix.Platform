@@ -12,9 +12,9 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
-/// The Skia implementation is <c>CodeBrix.Platform.UI.Skia.RenderingSkiaPlatform</c> (the render scheduling of the
+/// The Skia implementation is <c>CodeBrix.Platform.UI.Desktop.RenderingDesktopPlatform</c> (the render scheduling of the
 /// Skia <see cref="Microsoft.UI.Xaml.Media.CompositionTarget"/>), registered by
-/// <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>.
+/// <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IRenderingPlatform

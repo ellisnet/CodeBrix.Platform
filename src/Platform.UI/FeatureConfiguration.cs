@@ -453,7 +453,7 @@ namespace CodeBrix.Platform.UI //Was previously: Uno.UI
 			// (CodeBrix.Platform.UI.Core embeds UI/Xaml/Controls/ProgressRing/*.json under the same manifest names), so a
 			// ProgressRing finds its animation on every platform, not only where the Skia assembly is loaded. The Skia
 			// assembly (CodeBrix.Platform.UI) keeps its own copies for ONE release, so an application that set the
-			// pre-split URIs (embedded://CodeBrix.Platform.UI/...) explicitly keeps working; see Platform.UI.Skia.csproj
+			// pre-split URIs (embedded://CodeBrix.Platform.UI/...) explicitly keeps working; see Platform.UI.csproj
 			// and MAINTAINER-README.txt for when that copy goes.
 			public static Uri ProgressRingAsset { get; set; } = new Uri("embedded://CodeBrix.Platform.UI.Core/CodeBrix.Platform.UI.UI.Xaml.Controls.ProgressRing.ProgressRingIntdeterminate.json");
 			public static Uri DeterminateProgressRingAsset { get; set; } = new Uri("embedded://CodeBrix.Platform.UI.Core/CodeBrix.Platform.UI.UI.Xaml.Controls.ProgressRing.ProgressRingDeterminate.json");
@@ -659,10 +659,10 @@ namespace CodeBrix.Platform.UI //Was previously: Uno.UI
 			public static bool HideCaret { get; set; }
 
 			/// <summary>
-			/// Determines if a native (Gtk/Wpf) TextBox overlay should be used on the skia targets instead of the
+			/// Determines if a native (Gtk/Wpf) TextBox overlay should be used on the desktop targets instead of the
 			/// CodeBrix skia-based TextBox implementation.
 			/// </summary>
-			public static bool UseOverlayOnSkia { get; set; }
+			public static bool UseOverlayOnDesktop { get; set; }
 
 #if false
 			/// <summary>

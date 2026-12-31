@@ -8,20 +8,20 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Windows.Input;
 using CodeBrix.Platform.AppSettings;
-using CodeBrix.Platform.UI.AudioPlayer.Skia;
+using CodeBrix.Platform.UI.AudioPlay;
 using CodeBrix.Platform.UI.CommandBar;
 using CodeBrix.Platform.UI.FlexPanel;
-using CodeBrix.Platform.UI.VideoPlayer.Skia;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
-using CodeBrix.Platform.UI.WebGpu;
-using CodeBrix.Platform.UI.WebGpu.Contracts;
-using CodeBrix.Platform.UI.WebGpu.Internal;
+using CodeBrix.Platform.UI.VideoPlay;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
+using CodeBrix.Platform.UI.Graphics;
+using CodeBrix.Platform.UI.Graphics.Contracts;
+using CodeBrix.Platform.UI.Graphics.Internal;
 using CodeBrix.Platform.UI.Graphics3DGL;
 using CodeBrix.Platform.OpenGL;
 using Microsoft.Web.WebView2.Core;
 using MediaPlayerEngine = Windows.Media.Playback.MediaPlayer;
 using FlexPanelControl = CodeBrix.Platform.UI.FlexPanel.FlexPanel;
-using AudioPlayerControl = CodeBrix.Platform.UI.AudioPlayer.Skia.AudioPlayer;
+using AudioPlayerControl = CodeBrix.Platform.UI.AudioPlay.AudioPlayer;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -221,8 +221,8 @@ public class AddInCoreTests
 		WebGpuDeviceGate.Evaluate(null).MayCreate.Should().BeTrue();
 		changed.NewPath.Should().Be(WebGpuRenderPath.Readback);
 		lost.Reason.Should().Be("no adapter");
-		typeof(WebGpuRenderPath).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.WebGpu.Core");
-		AssertOnlyCoreAssembliesAreLoaded("CodeBrix.Platform.UI.WebGpu.Core");
+		typeof(WebGpuRenderPath).Assembly.GetName().Name.Should().Be("CodeBrix.Platform.UI.Graphics.Core");
+		AssertOnlyCoreAssembliesAreLoaded("CodeBrix.Platform.UI.Graphics.Core");
 	}
 
 	/// <summary>
@@ -319,13 +319,12 @@ public class AddInCoreTests
 		{
 			references.Should().Contain("CodeBrix.Platform.UI.Core");
 		}
-		references.Should().NotContain(n => n.StartsWith("CodeBrix.Platform.UI.Runtime.Skia", StringComparison.Ordinal));
+		references.Should().NotContain(n => n.StartsWith("CodeBrix.Platform.UI.Runtime", StringComparison.Ordinal));
 		references.Should().NotContain(new[]
 		{
 			"CodeBrix.Platform.UI", "CodeBrix.Platform.UI.Composition", "CodeBrix.Platform", "CodeBrix.Platform.UI.Dispatching",
 			"CodeBrix.Platform.UI.Toolkit",
 			"CodeBrix.Platform.SkiaSharp.Views", "CodeBrix.Platform.UI.Svg", "CodeBrix.Platform.UI.Lottie",
-			"CodeBrix.Platform.WinUI.Graphics2DSK",
 			"CodeBrix.Platform.UI.TextLayout", "CodeBrix.Platform.UI.AdvancedTextEdit", "CodeBrix.Platform.UI.TerminalView",
 			"CodeBrix.Platform.UI.PlotterView",
 		});
@@ -341,10 +340,10 @@ public class AddInCoreTests
 			"CodeBrix.Platform.UI", "CodeBrix.Platform.UI.Composition", "CodeBrix.Platform", "CodeBrix.Platform.UI.Dispatching",
 			"CodeBrix.Platform.UI.CommandBar", "CodeBrix.Platform.UI.Svg", "CodeBrix.Platform.UI.FlexPanel",
 			"CodeBrix.Platform.AppSettings", "CodeBrix.Sqlite", "Microsoft.Data.Sqlite",
-			"CodeBrix.Platform.UI.AudioPlayer.Skia", "CodeBrix.Audio", "CodeBrix.Audio.Engine",
-			"CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia", "CodeBrix.VideoPlayback",
-			"CodeBrix.Platform.UI.WebView.Skia", "CodeBrix.Platform.UI.MediaPlayer.Skia", "CodeBrix.MediaCore",
-			"CodeBrix.Platform.UI.WebGpu.Skia", "CodeBrix.WebGpu.Native", "CodeBrix.WebGpu.Skia",
+			"CodeBrix.Platform.UI.AudioPlayer", "CodeBrix.Audio", "CodeBrix.Audio.Engine",
+			"CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer", "CodeBrix.VideoPlayback",
+			"CodeBrix.Platform.UI.WebView", "CodeBrix.Platform.UI.MediaPlayer", "CodeBrix.MediaCore",
+			"CodeBrix.Platform.UI.Graphics", "CodeBrix.WebGpu.Native", "CodeBrix.WebGpu.Skia",
 		});
 	}
 

@@ -64,7 +64,7 @@ namespace CodeBrix.Platform.UI.Xaml.Input //Was previously: Uno.UI.Xaml.Input
 			if (dependencyObject is UIElement uiElement)
 			{
 				isVisible = uiElement.Visibility == Visibility.Visible;
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				isVisible &= !uiElement.IsVisualPresentationSuppressed;
 #endif
 			}

@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.AdvancedTextEdit.Contracts;
 /// <para>
 /// Resolved once, into a static field (<c>Rendering.Internal.RenderCanvasSupply</c>), through
 /// <see cref="PlatformContract.Resolve{TContract}"/>. Platform (Skia):
-/// <c>CodeBrix.Platform.UI.AdvancedTextEdit.Skia.RenderCanvasSkiaPlatform</c> in CodeBrix.Platform.UI.AdvancedTextEdit, which supplies the add-in's software RenderCanvas (a pinned
+/// <c>CodeBrix.Platform.UI.AdvancedTextEdit.Desktop.RenderCanvasDesktopPlatform</c> in CodeBrix.Platform.UI.AdvancedTextEdit, which supplies the add-in's software RenderCanvas (a pinned
 /// staging buffer drawn through a GfxSurface and presented through a WriteableBitmap).
 /// </para>
 /// </remarks>

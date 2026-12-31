@@ -15,8 +15,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Resolved once into <see cref="PlatformServices.Text"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Skia.TextSkiaPlatform</c> (the <c>UnicodeText</c> engine over HarfBuzz, ICU and Skia),
-/// registered by <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>. It draws a text block from the platform
+/// <c>CodeBrix.Platform.UI.Desktop.TextDesktopPlatform</c> (the <c>UnicodeText</c> engine over HarfBuzz, ICU and Skia),
+/// registered by <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>. It draws a text block from the platform
 /// state of the block's composition visual, so drawing is not part of this contract.
 /// </para>
 /// </remarks>

@@ -118,7 +118,7 @@ public class WebViewScriptsTests
 	}
 
 	[Theory]
-	[InlineData("src/Platform.UI.Runtime.Skia.MacOS/PlatformNativeMac/PlatformNativeMac/CDBRXWebView.m")]
+	[InlineData("src/Platform.UI.Runtime.MacOS/PlatformNativeMac/PlatformNativeMac/CDBRXWebView.m")]
 	[InlineData("tools/MacOsWebViewHelper/PlayTestWebView.m")]
 	public void the_macos_views_inject_exactly_the_listener_script_the_delivery_scripts_call_into(string nativeSource)
 	{

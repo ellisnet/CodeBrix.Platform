@@ -12,7 +12,7 @@ namespace CodeBrix.Platform.UI.Composition.Composition; //Was previously: Uno.UI
 /// </summary>
 /// <remarks>
 /// The platform builds what it draws the shadow with from these values (on Skia, the blurred shadow-only paint in
-/// <c>CodeBrix.Platform.UI.Composition.Skia.VisualSkiaPlatform</c>).
+/// <c>CodeBrix.Platform.UI.Composition.Desktop.VisualDesktopPlatform</c>).
 /// </remarks>
 internal record ShadowState(float Dx, float Dy, float SigmaX, float SigmaY, Color Color);
 #endif

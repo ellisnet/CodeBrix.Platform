@@ -4,13 +4,13 @@
     <Demo>.LinuxFrameBuffer head in place of a direct ProjectReference, so all of them pick their
     runtime the same way and there is ONE place to change it.
 
-    By default the head references the REAL frame-buffer runtime (Platform.UI.Runtime.Skia.Linux.FrameBuffer,
-    which packs as CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever): it draws into /dev/fb0
+    By default the head references the REAL frame-buffer runtime (Platform.UI.Runtime.Linux.FrameBuffer,
+    which packs as CodeBrix.Platform.Runtime.FrameBuffer.ApacheLicenseForever): it draws into /dev/fb0
     and reads /dev/input, so it must never be launched on a desktop session - it takes over the console
     invisibly.
 
     Building with -p:CodeBrixFrameBufferEmulated=true swaps in the EMULATED runtime instead
-    (Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated, the CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated
+    (Platform.UI.Runtime.Linux.FrameBuffer.Emulated, the CodeBrix.Platform.Runtime.FrameBuffer.Emulated
     package): the same head with only its device layer replaced - it draws into a shared-memory surface and talks
     over a Unix socket to whatever hosts it (the CodeBrix.Develop frame-buffer emulator window, or a scripted
     harness), which shows the frames and feeds touches back. Both runtimes expose the identical
@@ -24,9 +24,9 @@
     Paths are relative to THIS file (samples/CodeBrixPlatform/), so the import works from any sample folder.
   -->
   <ItemGroup Condition="'$(CodeBrixFrameBufferEmulated)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer\Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Platform.UI.Runtime.Linux.FrameBuffer\Platform.UI.Runtime.Linux.FrameBuffer.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(CodeBrixFrameBufferEmulated)' == 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\Platform.UI.Runtime.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Linux.FrameBuffer.Emulated.csproj" />
   </ItemGroup>
 </Project>

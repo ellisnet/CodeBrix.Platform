@@ -19,32 +19,26 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
     <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.248.1181" />
     <PackageReference Include="CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever" Version="1.0.248.1204" />
-
-    <!-- The OPTIONAL higher layer, the APPLICATION's choice and never the add-in's: CodeBrix.GraphicsCore.Graphics3D (glTF
-         models, physically based shading, image-based lighting, a skybox) drawing straight into the view through the
-         two sharing contracts the view implements (IWebGpuDeviceSource, IWebGpuTextureTarget). Only the Models page
-         uses it. Gltf2 is the glTF library Graphics3D itself is built on, at the version Graphics3D pins; the demo names it
-         because it builds the scene's ground plane in memory with it. -->
-    <PackageReference Include="CodeBrix.GraphicsCore.Graphics3D.ApacheLicenseForever" Version="1.0.362.162" />
-    <PackageReference Include="CodeBrix.Graphics3D.Gltf2.MitLicenseForever" Version="1.0.340.1047" />
   </ItemGroup>
 
   <!--
-    CodeBrix.Platform from source, the in-repository sample way (no framework NuGets); the XAML generator and the
-    Skia runtime swap are wired in each head by ../../WebGpuDemo.Head.targets.
+    CodeBrix.Platform from source, the in-repository sample way (no framework NuGets). WebGpuRenderView is part of it, and
+    so is CodeBrix.GraphicsCore, which is all the Triangle, Renderer class and Controls pages need: they draw with its raw
+    WebGPU binding and nothing else. The XAML generator and the Skia runtime swap are wired in each head by
+    ../../WebGpuDemo.Head.targets.
+
+    The Models page draws with the higher layer, CodeBrix.GraphicsCore.Graphics3D (glTF models, physically based shading,
+    image-based lighting, a skybox), and builds its ground plane with CodeBrix.Graphics3D.Gltf2. Both come through the Graphics
+    add-in, which brings them to every application that references it: here its project, in an application its package,
+    CodeBrix.Platform.Graphics.ApacheLicenseForever. The project names neither library itself.
   -->
   <ItemGroup>
-    <ProjectReference Include="../../../../../src/Platform.UI/Platform.UI.Skia.csproj" />
-    <ProjectReference Include="../../../../../src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj" />
+    <ProjectReference Include="../../../../../src/Platform.UI/Platform.UI.csproj" />
+    <ProjectReference Include="../../../../../src/AddIns/Platform.UI.GraphicsHelper/Platform.UI.GraphicsHelper.Core.csproj" />
+    <ProjectReference Include="../../../../../src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj" />
     <ProjectReference Include="../../../../../src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
     <ProjectReference Include="../../../../../src/CodeBrix.Platform.Extensions.Logging/CodeBrix.Platform.Extensions.Logging.Core.csproj" />
     <ProjectReference Include="../../../../../src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" />
-
-    <!-- The WebGpu add-in, normally consumed as the CodeBrix.Platform.WebGpu.ApacheLicenseForever NuGet; referenced
-         from source here, ONCE, in Core: every head (and both PlayTests projects) inherit it. It brings
-         CodeBrix.GraphicsCore - which is all the Triangle, Renderer class and Controls pages need: they draw with its
-         raw WebGPU binding and nothing else. -->
-    <ProjectReference Include="../../../../../src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Skia.csproj" />
   </ItemGroup>
 
   <ItemGroup>

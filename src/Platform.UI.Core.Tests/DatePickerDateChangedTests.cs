@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// <summary>
 /// Fence for WPE1-1 item C0e: one date picked in a DatePicker's flyout raises DateChanged once (it was raised twice:
 /// once by the Date the pick sets, once more by the flyout's DatePicked handler). The pick comes through a native
-/// picker flyout, the way the Android head supplies one (<see cref="ISkiaNativeDatePickerProviderExtension"/>).
+/// picker flyout, the way the Android head supplies one (<see cref="IDesktopNativeDatePickerProviderExtension"/>).
 /// </summary>
 public class DatePickerDateChangedTests
 {
@@ -98,7 +98,7 @@ public class DatePickerDateChangedTests
 			.GetValue(picker)!;
 
 	/// <summary>The stand-in for a platform's native date picker: every DatePicker with UseNativeStyle gets one.</summary>
-	private sealed class NativeDatePickerProvider : ISkiaNativeDatePickerProviderExtension
+	private sealed class NativeDatePickerProvider : IDesktopNativeDatePickerProviderExtension
 	{
 		private static bool _registered;
 
@@ -106,7 +106,7 @@ public class DatePickerDateChangedTests
 		{
 			if (!_registered)
 			{
-				ApiExtensibility.Register(typeof(ISkiaNativeDatePickerProviderExtension), _ => new NativeDatePickerProvider());
+				ApiExtensibility.Register(typeof(IDesktopNativeDatePickerProviderExtension), _ => new NativeDatePickerProvider());
 				_registered = true;
 			}
 		}

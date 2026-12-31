@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using CodeBrix.Platform.UI.WebGpu;
+using CodeBrix.Platform.UI.Graphics;
 using CodeBrix.GraphicsCore.Skia;
 
 namespace WebGpuDemo.Rendering;

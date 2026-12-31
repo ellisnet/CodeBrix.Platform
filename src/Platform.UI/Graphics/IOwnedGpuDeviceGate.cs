@@ -38,6 +38,6 @@ internal interface IOwnedGpuDeviceGate
 /// <summary>The API names an <see cref="IOwnedGpuDeviceGate"/> is asked about.</summary>
 internal static class OwnedGpuDeviceApis
 {
-	/// <summary>WebGPU (the WebGpu add-in's own device).</summary>
+	/// <summary>WebGPU (the own device of a WebGpuRenderView).</summary>
 	internal const string WebGpu = "WebGpu";
 }

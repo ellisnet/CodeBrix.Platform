@@ -9,7 +9,7 @@ namespace Microsoft.UI.Composition
 {
 	/// <summary>
 	/// The composition visual of a <see cref="TextBlock"/>. Its text is painted by the platform state that the platform
-	/// registers for this visual type (on Skia, <c>CodeBrix.Platform.UI.Skia.TextVisualSkiaPlatform</c>).
+	/// registers for this visual type (on Skia, <c>CodeBrix.Platform.UI.Desktop.TextVisualDesktopPlatform</c>).
 	/// </summary>
 	internal class TextVisual : ContainerVisual
 	{

@@ -29,7 +29,7 @@ TextBlock too, and vice versa.
 Nothing in the public surface is a XAML type. The whole API is one static
 entry point (TextLayoutEngine), one result type (TextLayoutResult), two
 small input types (TextRunDescriptor, TextLayoutOptions), three geometry
-records (TextLineInfo, TextLineMetrics, GlyphOutline) and five enums. It is
+types (TextLineInfo, TextLineMetrics, GlyphOutline) and five enums. It is
 equally usable from a document model, a game, an image pipeline, a unit
 test, or a XAML control's render pass (the family's TerminalView and
 AdvancedTextEdit controls consume it exactly that way).
@@ -87,7 +87,7 @@ no Microsoft.UI.Xaml using is needed to consume it.
 
 CORE API REFERENCE
 ==================
-Public surface, complete (12 types):
+Public surface, complete:
 
     static class     TextLayoutEngine
     sealed class     TextLayoutResult : IDisposable

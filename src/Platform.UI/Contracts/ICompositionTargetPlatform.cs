@@ -14,7 +14,7 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// <para>
 /// One instance per composition target, created by <see cref="IRenderingPlatform.CreateCompositionTargetPlatform"/>
 /// in the target's constructor and kept in a field. All members are called on the UI thread. The Skia
-/// implementation is <c>CodeBrix.Platform.UI.Skia.CompositionTargetSkiaPlatform</c> (a <c>GfxPicture</c> per
+/// implementation is <c>CodeBrix.Platform.UI.Desktop.CompositionTargetDesktopPlatform</c> (a <c>GfxPicture</c> per
 /// frame, drawn by the head when the native window asks for pixels).
 /// </para>
 /// </remarks>

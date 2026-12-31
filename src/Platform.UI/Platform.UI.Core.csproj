@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
 	CodeBrix.Platform.UI.Core: the platform-neutral half of the framework's UI assembly. It compiles the shared tree
-	(every unsuffixed file and the *.crossruntime.cs files; *.skia.cs and the other flavor files are excluded by
+	(every unsuffixed file and the *.crossruntime.cs files; *.desktop.cs and the other flavor files are excluded by
 	src/Platform.CrossTargetting.targets because CodeBrixRuntimeIdentifier is Core), the framework's own XAML, its
 	string resources and its embedded resources. It references no Skia package: the Skia half
-	(Platform.UI.Skia.csproj, assembly CodeBrix.Platform.UI) implements the platform contracts Core calls.
+	(Platform.UI.csproj, assembly CodeBrix.Platform.UI) implements the platform contracts Core calls.
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
@@ -35,7 +35,7 @@
 
 		<!-- Not packed on its own: the aggregate package (Platform.UI.nuspec) carries this assembly. It carries NO
 		     PackageId: two projects of one solution cannot share one (NuGet restore rejects it), and the Skia twin
-		     (Platform.UI.Skia.csproj) keeps the aggregate id, so a packed project must reference the Skia twin (or
+		     (Platform.UI.csproj) keeps the aggregate id, so a packed project must reference the Skia twin (or
 		     reference this one with PrivateAssets="all") to depend on the aggregate package. -->
 	</PropertyGroup>
 

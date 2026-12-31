@@ -2,7 +2,7 @@
 
 The `ApplicationView` class is needed to retrieve the "visible bounds" of the screen — the region not occupied by system chrome. This concept has been mostly dropped in WinAppSDK (at least for now), so calling `ApplicationView.GetForCurrentView` throws an exception. To keep this functionality internally we use the `ApplicationView.GetForWindowId` method, which returns a Window-specific instance.
 
-For easier access to the `VisibleBounds` and `TrueVisibleBounds` within our codebase, you can utilize the `XamlRoot.VisualTree.VisibleBounds` and `XamlRoot.VisualTree.TrueVisibleBounds` properties. This also works in windowless scenarios like XAML islands, where it just returns the plain island bounds.
+For easier access to the `VisibleBounds` within our codebase, you can utilize the `XamlRoot.VisualTree.VisibleBounds` property. This also works in windowless scenarios like XAML islands, where it just returns the plain island bounds.
 
 # Window initialization
 

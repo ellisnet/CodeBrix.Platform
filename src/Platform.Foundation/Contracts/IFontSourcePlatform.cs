@@ -20,7 +20,7 @@ namespace CodeBrix.Platform.Foundation.Contracts;
 /// so both copies resolve every family to the same typeface instance and measure identically.
 /// </para>
 /// <para>
-/// Platform (Skia): <c>CodeBrix.Platform.UI.Skia.FontSourceSkiaPlatform</c> in CodeBrix.Platform.UI, registered by that
+/// Platform (Skia): <c>CodeBrix.Platform.UI.Desktop.FontSourceDesktopPlatform</c> in CodeBrix.Platform.UI, registered by that
 /// assembly's platform bootstrap; the framework's own engine copy uses the same instance directly. The TextLayout.Core
 /// copy resolves it once, through its <c>PlatformContract</c> (which loads CodeBrix.Platform.UI, CodeBrix.Android.UI,
 /// CodeBrix.Android.UI.TextLayout or CodeBrix.Mobile.UI.TextLayout by name when nothing is registered yet).

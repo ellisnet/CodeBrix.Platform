@@ -190,7 +190,7 @@ repository.
       - src/AddIns/Platform.UI.Lottie/System.Json/ (6 files)  <- dotnet/corefx
         System.Json
       - assorted compatibility helpers (e.g. _Compat/Nullable.cs)
-      - src/Platform.UI.Runtime.Skia.Windows/Com/ (4 files)  <- COM interop
+      - src/Platform.UI.Runtime.Windows/Com/ (4 files)  <- COM interop
         helpers; each file carries the notice in its header
 
 9.  Microsoft — WinUI (microsoft-ui-xaml)
@@ -212,7 +212,7 @@ repository.
 
     src/Platform.UI/Media/PathMarkupParser.cs (Avalonia original with 2018 Uno
     modifications), and the framebuffer and libinput interop of the Linux
-    FrameBuffer head (src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Native/
+    FrameBuffer head (src/Platform.UI.Runtime.Linux.FrameBuffer/Native/
     and Hosting/FrameBufferDevice.cs). The affected files name their origin in
     their headers.
 
@@ -222,13 +222,13 @@ repository.
     License:      MIT License / X11 License / HPND-style permissive grants
                   (full X11 text in Part D)
 
-    src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Devices/Input/
+    src/Platform.UI.Runtime.Linux.FrameBuffer/Devices/Input/
     xkbcommon_bindings.cs is derived from the xkbcommon headers. Copyright is
     held by The Open Group (1985-1998), Silicon Graphics Computer Systems, Inc.
     (1993), Dan Nicholson (2008), Daniel Stone (2009-2012), Intel Corporation
     (2012) and Ran Benita (2012); the file retains their original permissive
     header. The few Xlib, GLX and window-hint declarations of the Linux head
-    (src/Platform.UI.Runtime.Skia.Linux/Native/ and Graphics/Glx.cs) are
+    (src/Platform.UI.Runtime.Linux/Native/ and Graphics/Glx.cs) are
     hand-bound and mirror the X.Org C API.
 
 13. Sharpnado.MaterialFrame
@@ -266,7 +266,7 @@ repository.
     License:      zlib License
 
     The clipboard code of the Windows head
-    (src/Platform.UI.Runtime.Skia.Windows/DataTransfer/WindowsClipboard.cs and
+    (src/Platform.UI.Runtime.Windows/DataTransfer/WindowsClipboard.cs and
     WindowsDataFormats.cs) descends from an implementation derived from SDL's
     Windows clipboard code. It is an altered version, rewritten for this
     framework; it is not the original software.
@@ -283,7 +283,7 @@ repository.
                   GLib/GObject C APIs are LGPL-2.1; wayland-server is
                   MIT / Expat  (BSD-2-Clause and MIT texts in Part D)
 
-    The WebView AddIn (src/AddIns/Platform.UI.WebView.Skia/) contains
+    The WebView AddIn (src/AddIns/Platform.UI.WebView/) contains
     hand-bound P/Invoke declarations under Interop/ mirroring the C APIs of
     libwpe 1.16.2, WPEBackend-fdo 1.16.0, WPE WebKit 2.48.x (wpe-webkit-2.0 API,
     including its bundled JavaScriptCore GLib API), GLib/GObject 2.84, libsoup 3,
@@ -304,7 +304,7 @@ repository.
     License:      Unicode License v3 (SPDX: Unicode-3.0)
 
     The software-keyboard layout data files under
-    src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Shared/SoftwareKeyboard/
+    src/Platform.UI.Runtime.Linux.FrameBuffer/Shared/SoftwareKeyboard/
     Layouts/ (the per-language character rows, shift and AltGr levels, and
     long-press alternates for the on-screen keyboard of the FrameBuffer and
     FrameBuffer.Emulated heads) are derived from the Unicode CLDR keyboard
@@ -380,7 +380,7 @@ Asset files (non-source) carried in this repository, by origin:
       indeterminate ProgressRing Lottie animations.
     - src/Platform.UI/Resources/NoiseAsset256x256.png — the AcrylicBrush noise
       texture.
-    - src/AddIns/Platform.UI.MediaPlayer.Skia/Assets/libvlc_init_sample.mp4
+    - src/AddIns/Platform.UI.MediaPlayer/Assets/libvlc_init_sample.mp4
       — a short clip embedded as an EmbeddedResource and played once (paused) to
       eagerly initialize the libvlc engine at startup. Carried byte-for-byte
       from the primary upstream (item 1; added there 2025-05-15); Apache-2.0,
@@ -761,7 +761,7 @@ Microsoft Playwright for .NET — PlayTest API material (MIT)
 
 Project: https://github.com/microsoft/playwright-dotnet
 Source: src/Playwright/API/Generated/Enums/AriaRole.cs
-Used in: src/Platform.UI.Runtime.Skia.PlayTest/AriaRole.cs
+Used in: src/Platform.UI.Runtime.PlayTest/AriaRole.cs
 Changes: namespace changed to CodeBrix.Platform.PlayTest. Public locator,
 action, option, and assertion call shapes also follow Playwright C#.
 The application runtime and Skia locator backend are CodeBrix code.

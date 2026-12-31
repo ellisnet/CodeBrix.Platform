@@ -1,8 +1,7 @@
 # CodeBrix.Platform.WinUI
 
 Toolkit-style libraries for **WinUI** (Windows App SDK) applications — MVVM
-primitives plus Skia-rendered SVG and Lottie visuals that match the
-CodeBrix.Platform rendering pipeline.
+primitives plus Skia-rendered SVG and Lottie visuals.
 
 These packages are **not** Uno-based and share no code with the Uno-derived
 `CodeBrix.Platform.*` packages. The only shared source is the linked
@@ -18,14 +17,11 @@ This is the README for the **CodeBrix.Platform.WinUI** NuGet family:
   controls: `EmbeddedImage` and `EmbeddedImageButton` (namespace
   `CodeBrix.Platform.WinUI.Controls`), loading images via
   `embedded://AssemblyName/Resource.Name` or standard URIs. SVGs render
-  vector-direct through CodeBrix.SkiaSvg at full display resolution — the same
-  engine and drawing path the CodeBrix.Platform Skia heads use — so SVG assets
-  look identical across both families.
+  vector-direct through CodeBrix.SkiaSvg at full display resolution.
 * **CodeBrix.Platform.WinUI.Lottie.ApacheLicenseForever** — Skia-rendered
   Lottie player: `AnimatedVisualPlayer`, `LottieVisualSource` and
   `ThemableLottieVisualSource` (namespace `CodeBrix.Platform.WinUI.Lottie`),
-  rendered with SkiaSharp.Skottie using the same playback engine and drawing
-  math as the `CodeBrix.Platform.Lottie.ApacheLicenseForever` package.
+  rendered with SkiaSharp.Skottie.
 
 ```xml
 <!-- XAML usage of the Lottie player -->

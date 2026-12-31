@@ -15,7 +15,7 @@ partial class SvgImageSource
 {
 	private protected override bool TryOpenSourceAsync(CancellationToken ct, int? targetWidth, int? targetHeight, out Task<ImageData> asyncImage)
 	{
-		if (TryOpenSvgImageData(ct, out var imageTask))
+		if (TryOpenSvgImageData(out var imageTask))
 		{
 			asyncImage = imageTask.ContinueWith(task =>
 			{
@@ -28,7 +28,8 @@ partial class SvgImageSource
 				}
 				else
 				{
-					return ImageData.Empty;
+					// The error tells an ImageBrush that its picture failed.
+					return imageData.Kind == ImageDataKind.Error ? imageData : ImageData.Empty;
 				}
 			}, ct);
 			return true;
@@ -44,13 +45,9 @@ partial class SvgImageSource
 	{
 		try
 		{
-			ImageData imageData = await ImageSourceHelpers.GetImageDataFromUriAsBytes(AbsoluteUri, ct);
-			if (!imageData.HasData && _stream is not null)
-			{
-				imageData = await ImageSourceHelpers.ReadFromStreamAsBytesAsync(_stream.AsStream(), ct);
-			}
-
-			return imageData;
+			return _stream is not null
+				? await ImageSourceHelpers.ReadFromStreamAsBytesAsync(_stream.AsStream(), ct)
+				: await ImageSourceHelpers.GetImageDataFromUriAsBytes(AbsoluteUri, ct);
 		}
 		catch (Exception e)
 		{

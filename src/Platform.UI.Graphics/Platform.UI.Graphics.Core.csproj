@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	CodeBrix.Platform.UI.Graphics.Core: the framework's drawing elements, for every platform.
+	  - GfxCanvasElement, the element for drawing with Skia, and the two internal seams it stands on: GfxCanvasHost (a
+	    GfxCanvas-typed paint over the UI Core's untyped canvas visual) and IHeadGraphiteDevice (the GPU device a head may
+	    register).
+	  - WebGpuRenderView, the element that shows what WebGPU renders, and the public types of its API (IWebGpuRenderer,
+	    WebGpuFrame, WebGpuDeviceInfo, the event args, the enums, the native-module hand-off struct). With it: its pure rules
+	    (frame-driver timing, direct-path eligibility, target size, resize settle), the frame scheduler that decides WHEN a
+	    frame runs for each driver, and the surface that paints a finished frame and the overlay.
+	  - The two internal contracts a platform implements for WebGpuRenderView (Contracts/): WebGpuRenderViewProvider, the
+	    code behind one view (its device, its frames, the way they reach the screen), and IWebGpuFrameTimer. The desktop's
+	    implementations are the *.desktop.cs files of this folder (Platform.UI.Graphics.csproj, assembly
+	    CodeBrix.Platform.UI.Graphics).
+
+	It is an assembly of its own because its public API names CodeBrix.GraphicsCore types, and no other Core assembly of
+	the framework may reference a drawing library. So it may reference CodeBrix.GraphicsCore and the framework's Core
+	assemblies, never a desktop assembly of the platform; src/Platform.UI.Core.Tests/CoreAssemblyReferenceTests.cs checks
+	both.
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
+	</PropertyGroup>
+
+	<Import Project="../targetframework-override.props" />
+
+	<PropertyGroup>
+		<AssemblyName>CodeBrix.Platform.UI.Graphics.Core</AssemblyName>
+		<RootNamespace>CodeBrix.Platform.UI.Graphics</RootNamespace>
+
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<Deterministic>true</Deterministic>
+
+		<!-- IsAotCompatible implies IsTrimmable and turns on the trim, AOT and single-file analyzers. -->
+		<IsAotCompatible>true</IsAotCompatible>
+
+		<CodeBrixRuntimeIdentifier>Core</CodeBrixRuntimeIdentifier>
+		<PlatformItemsBasePath>.\</PlatformItemsBasePath>
+
+		<!-- Ships inside the framework package (build/nuget/Platform.UI.nuspec); there is no package of its own. -->
+		<IsPackable>false</IsPackable>
+
+		<Nullable>enable</Nullable>
+		<!-- The WebGPU view's hand-offs: blittable structs with unmanaged function pointers, handed out by pointer. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<!-- The IntelliSense text ships with the dll (the nuspec packs the .xml beside it). CS1591 (a public member with
+		     no XML comment) is fixed at source rather than suppressed. -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Platform.UI\Platform.UI.Core.csproj" />
+		<!-- WebGpuRenderView logs through it. Its assembly ships in the framework package beside this one, so an application
+		     always has it. It does not flow on to the projects that reference this one, because the framework's own logging
+		     has extension methods of the same names: a project in this repository that shows a view from source names it
+		     itself. -->
+		<ProjectReference Include="..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" PrivateAssets="all" />
+	</ItemGroup>
+
+</Project>

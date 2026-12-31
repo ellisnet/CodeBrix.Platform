@@ -9,18 +9,17 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Toolkit.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RemoteControl")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.Wasm")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Headless.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Skia")]
-// GfxCanvasElement, which overrides internal members of UIElement and FrameworkElement and paints on the canvas visual seam.
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics2D.Core")]
+// GfxCanvasElement, which overrides internal members of UIElement and FrameworkElement and paints on the canvas visual seam,
+// and the rules of WebGpuRenderView beside it: the owned-GPU-device gate (Graphics/IOwnedGpuDeviceGate.cs).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.TextLayout.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AdvancedTextEdit")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.AdvancedTextEdit.Core")]
@@ -31,10 +30,10 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView.Tests")]
-// The WebGpu add-in's test suite: test doubles of the owned-GPU-device gate (Graphics/IOwnedGpuDeviceGate.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia.Tests")]
-// The PlayTest.WebGpu provider package's suite: hands the PlayTest head's gate to the view's gate evaluation.
-[assembly: InternalsVisibleTo("CodeBrix.Platform.PlayTest.WebGpu.Tests")]
+// The Graphics add-in's test suite: test doubles of the owned-GPU-device gate (Graphics/IOwnedGpuDeviceGate.cs).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics.Tests")]
+// The PlayTest.Graphics provider package's suite: hands the PlayTest head's gate to the view's gate evaluation.
+[assembly: InternalsVisibleTo("CodeBrix.Platform.PlayTest.Graphics.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.CommandBar")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.CommandBar.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Maps")]
@@ -51,16 +50,15 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.FluentTheme.v1.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.FluentTheme.v2")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.FluentTheme.v2.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.WebAssembly")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.VideoPlayer.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Skia")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView")]
 // The WebView add-in's host-free tests: WebViewScripts (UI/Xaml/Controls/WebView/Core), the script text the WPE and macOS views share.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebView.Tests")]
-// The WebGpu add-in (its Core and platform assembly): the owned-GPU-device gate (Graphics/IOwnedGpuDeviceGate.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia")]
+// The desktop's code behind WebGpuRenderView (CodeBrix.Platform.UI.Graphics).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics")]
 
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.HotDesign.Client")]
 
@@ -78,26 +76,25 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 
 // The grants the pre-split assembly carried in AssemblyInfo.skia.cs (the heads and Skia-side test hosts), which
 // reach Core internals too; the Core assembly keeps the union of the old lists (decision P4).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.MacOS")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tizen")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.HRApp")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser")]
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia.Wpf")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Android")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.AppleUIKit")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia.Generic")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests.HRApp.Skia")]
 
 // The host-free Core suite (src/Platform.UI.Core.Tests) registers test doubles for the platform contracts.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core.Tests")]
 // The PlayTest head's host-free suite drives the head's IOwnedGpuDeviceGate (Graphics/IOwnedGpuDeviceGate.cs).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest.Tests")]
 
 // Element handler seam (WPH1, decisions D-P3 and the AP1-B cross-assembly rule): the CodeBrix.Android and CodeBrix.Mobile
 // counterparts (and their tests) of every Skia-side assembly granted above - the framework Skia twins and the add-ins'
@@ -151,14 +148,14 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics3DGL.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics3DGL.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.AppSettings")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.AppSettings.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.AppSettings")]
@@ -175,10 +172,6 @@ using CodeBrix.Platform.Foundation.Diagnostics.CodeAnalysis;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.FlexPanel.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.FlexPanel")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.FlexPanel.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.WebGpu")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.WebGpu.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebGpu")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebGpu.Tests")]
 
 [assembly: AssemblyMetadata("IsTrimmable", "True")]
 

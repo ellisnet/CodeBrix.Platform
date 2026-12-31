@@ -29,10 +29,10 @@ def main():
         "src/SourceGenerators/Platform.XamlMerge.Task/Platform.XamlMerge.Task.csproj",
         "src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj",
         "src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj",
-        "src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj",
+        "src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj",
         "src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj",
         "src/Platform.Analyzers/Platform.Analyzers.csproj",
-        "src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj",
+        "src/Platform.UI.Runtime.MacOS/Platform.UI.Runtime.MacOS.csproj",
     ):
         run("dotnet", "build", project, "-c", "Release", "--disable-build-servers", "-m:1", "-v:minimal")
     props = ROOT / "build/obj/macos-nuspec-props"
@@ -44,10 +44,10 @@ def main():
         f"-p:CbxNuspecBasePath={ROOT / 'build/nuget'}", f"-p:CbxVersion={args.version}",
         "-p:CbxBranch=macos-local", "-p:CbxCommit=uncommitted",
         f"-p:CbxNuspecPropsFile={props / 'Platform.UI.props'}", "--output", output, "-v:minimal")
-    for name in ("Platform.UI.Runtime.Skia", "Platform.UI.Runtime.Skia.MacOS"):
+    for name in ("Platform.UI.Runtime", "Platform.UI.Runtime.MacOS"):
         run("dotnet", "pack", f"src/{name}/{name}.csproj", "-c", "Release",
             f"-p:PackageVersion={args.version}", "--no-restore", "--output", output, "-v:minimal")
-    package_file = output / f"CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever.{args.version}.nupkg"
+    package_file = output / f"CodeBrix.Platform.Runtime.MacOS.ApacheLicenseForever.{args.version}.nupkg"
     with zipfile.ZipFile(package_file) as package, tempfile.TemporaryDirectory() as scratch:
         native = Path(package.extract("runtimes/osx/native/libCodeBrixNativeMac.dylib", scratch))
         run("xcrun", "lipo", native, "-verify_arch", "x86_64", "arm64")

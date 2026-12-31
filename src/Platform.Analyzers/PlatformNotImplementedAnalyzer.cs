@@ -128,14 +128,14 @@ namespace CodeBrix.Platform.Analyzers //Was previously: Uno.Analyzers
 					var notImplementedPlatforms = constant.Values.Select(v => v.Value?.ToString()).ToArray();
 
 					if (directives.Contains("CODEBRIX_REFERENCE_API")
-						&& !directives.Contains("__SKIA__")
+						&& !directives.Contains("__CODEBRIX_DESKTOP__")
 						&& !directives.Contains("__WASM__"))
 					{
 						// Uno reference API is a special case where if a member or symbol
-						// is implementer for either __SKIA__ or __WASM__, the member is considered
+						// is implementer for either __CODEBRIX_DESKTOP__ or __WASM__, the member is considered
 						// implemented. The code may be running in either environments, and we cannot
 						// statically determine if a member will be available.
-						return notImplementedPlatforms.Any(p => p == "__SKIA__")
+						return notImplementedPlatforms.Any(p => p == "__CODEBRIX_DESKTOP__")
 							&& notImplementedPlatforms.Any(p => p == "__WASM__");
 					}
 					else

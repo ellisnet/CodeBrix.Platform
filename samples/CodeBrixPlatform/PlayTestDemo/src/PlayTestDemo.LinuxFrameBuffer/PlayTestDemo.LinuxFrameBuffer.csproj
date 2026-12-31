@@ -2,7 +2,7 @@
   <PropertyGroup>
     <PlayTestDemoHead>LinuxFrameBuffer</PlayTestDemoHead>
     <TargetFramework>net10.0</TargetFramework>
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_SKIA_LINUX_FB;__CODEBRIX_SKIA_LINUX_FB__</DefineConstants>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_DESKTOP_LINUX_FB;__CODEBRIX_DESKTOP_LINUX_FB__</DefineConstants>
   </PropertyGroup>
   <Import Project="../../PlayTestDemo.Head.targets" />
   <Import Project="../../../FrameBufferRuntime.targets" />

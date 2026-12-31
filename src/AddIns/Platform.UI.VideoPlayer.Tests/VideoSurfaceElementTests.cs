@@ -2,7 +2,7 @@
 
 using Windows.Foundation;
 using Microsoft.UI.Xaml.Media;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using SilverAssertions;
 using Xunit;
 

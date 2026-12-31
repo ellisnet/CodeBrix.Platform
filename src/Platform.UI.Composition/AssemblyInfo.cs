@@ -13,12 +13,12 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Composition.Core")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tizen")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Android")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.AppleUIKit")]
 
 [assembly: InternalsVisibleTo("SamplesApp")]
 [assembly: InternalsVisibleTo("SamplesApp.Windows")]
@@ -27,15 +27,14 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("SamplesApp.Wasm")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia")]
 
-// The Skia-canvas host seam (Platform.UI.Graphics2D/GfxCanvasHost.cs), also link-compiled into the two add-in Cores (Compositor.GetSharedCompositor).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics2D.Core")]
+// The Skia-canvas host seam (Platform.UI.Graphics/GfxCanvasHost.cs), also link-compiled into the two add-in Cores (Compositor.GetSharedCompositor).
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics3DGL.Core")]
-// The WebGpu add-in's render view owns its canvas visual (Compositor.GetSharedCompositor), as the framework's
-// GfxCanvasElement does.
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.WebGpu.Skia")]
+// The desktop's code behind WebGpuRenderView. The element itself is in CodeBrix.Platform.UI.Graphics.Core, above.
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Graphics")]
 
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp")]
 [assembly: InternalsVisibleTo("CodeBrix.PlatformIslandsSamplesApp.Skia")]
@@ -49,10 +48,10 @@ using System.Runtime.InteropServices;
 
 // The grants the pre-split assembly carried in AssemblyInfo.skia.cs (the heads and Skia-side test hosts), which
 // reach Core internals too; the Core assembly keeps the union of the old lists (decision P4).
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.MacOS")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Windows")]
 
 // The host-free Core suite (src/Platform.UI.Core.Tests) registers test doubles for the platform contracts.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core.Tests")]
@@ -69,14 +68,14 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Toolkit.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Toolkit")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Toolkit.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2DSK.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics2D.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics2D.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Android.UI.Canvas.Tests")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas")]
+[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Canvas.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics3DGL")]
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.Graphics3DGL.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.Graphics3DGL")]
@@ -137,10 +136,6 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Android.UI.WebView.Tests")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebView")]
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebView.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.WebGpu")]
-[assembly: InternalsVisibleTo("CodeBrix.Android.UI.WebGpu.Tests")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebGpu")]
-[assembly: InternalsVisibleTo("CodeBrix.Mobile.UI.WebGpu.Tests")]
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 
-[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest")]

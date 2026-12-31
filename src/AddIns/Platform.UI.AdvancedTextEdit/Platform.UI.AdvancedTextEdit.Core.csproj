@@ -5,7 +5,7 @@
 	paints it on a GfxCanvas - the shared tree of this folder. It references CodeBrix.GraphicsCore (plan rule R7),
 	the TextLayout Core and the framework's Core assemblies, never the framework's Skia assemblies. The element that supplies the
 	canvas is the platform contract Contracts/IRenderCanvasPlatform.cs; the Skia project in this folder
-	(Platform.UI.AdvancedTextEdit.Skia.csproj, assembly CodeBrix.Platform.UI.AdvancedTextEdit) implements it and
+	(Platform.UI.AdvancedTextEdit.csproj, assembly CodeBrix.Platform.UI.AdvancedTextEdit) implements it and
 	carries the package.
 	-->
 	<PropertyGroup>

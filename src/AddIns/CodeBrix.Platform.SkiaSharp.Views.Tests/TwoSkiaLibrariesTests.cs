@@ -30,7 +30,7 @@ public class TwoSkiaLibrariesTests
 		};
 
 		//Act
-		//The hand-over the framework makes (CompositionSurfaceSkiaPlatform.CopyPixels), then a draw over white.
+		//The hand-over the framework makes (CompositionSurfaceDesktopPlatform.CopyPixels), then a draw over white.
 		canvas.Invalidate();
 		using var frame = CompositeOverWhite(canvas);
 

@@ -41,7 +41,7 @@ public class GraphicsImagingInstallPixelsTests
 	public void When_The_Imaging_Platform_Is_Given_Pixels_It_Cannot_Install_Then_It_Returns_No_Bitmap()
 	{
 		//Arrange: the Skia implementation is internal to CodeBrix.Platform (this suite does not compile against it)
-		var type = Type.GetType("CodeBrix.Platform.Skia.GraphicsImagingSkiaPlatform, CodeBrix.Platform", throwOnError: true)!;
+		var type = Type.GetType("CodeBrix.Platform.Desktop.GraphicsImagingDesktopPlatform, CodeBrix.Platform", throwOnError: true)!;
 		var platform = Activator.CreateInstance(type, nonPublic: true)!;
 		var create = type.GetMethod("CreateBitmapFromPixels", BindingFlags.Public | BindingFlags.Instance)!;
 

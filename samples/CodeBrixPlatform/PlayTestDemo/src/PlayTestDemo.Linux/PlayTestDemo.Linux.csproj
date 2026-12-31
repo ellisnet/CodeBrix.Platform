@@ -2,10 +2,10 @@
   <PropertyGroup>
     <PlayTestDemoHead>Linux</PlayTestDemoHead>
     <TargetFramework>net10.0</TargetFramework>
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_SKIA_LINUX;__CODEBRIX_SKIA_LINUX__</DefineConstants>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_DESKTOP_LINUX;__CODEBRIX_DESKTOP_LINUX__</DefineConstants>
   </PropertyGroup>
   <Import Project="../../PlayTestDemo.Head.targets" />
   <ItemGroup>
-    <ProjectReference Include="$(PlayTestDemoPlatformSource)Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
+    <ProjectReference Include="$(PlayTestDemoPlatformSource)Platform.UI.Runtime.Linux/Platform.UI.Runtime.Linux.csproj" />
   </ItemGroup>
 </Project>

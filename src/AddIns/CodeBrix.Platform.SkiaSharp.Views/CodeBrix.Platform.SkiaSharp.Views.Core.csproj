@@ -7,7 +7,7 @@
 	event arguments and the conversion extensions (the vendored shared SkiaSharp sources). It references SkiaSharp and
 	the framework's Core assemblies only, never the framework's Skia assemblies (plan rule R7). How the canvas presents
 	its pixels on a platform is a per-element contract (Contracts/); the Skia project in this folder
-	(CodeBrix.Platform.SkiaSharp.Views.Skia.csproj, assembly CodeBrix.Platform.SkiaSharp.Views) implements it and is
+	(CodeBrix.Platform.SkiaSharp.Views.csproj, assembly CodeBrix.Platform.SkiaSharp.Views) implements it and is
 	loaded by name through Contracts/PlatformContract.cs.
 	-->
 	<PropertyGroup>
@@ -27,7 +27,7 @@
 		<CodeBrixRuntimeIdentifier>Core</CodeBrixRuntimeIdentifier>
 		<PlatformItemsBasePath>.\</PlatformItemsBasePath>
 
-		<!-- The same symbols the .Skia project defines for the vendored sources, minus HAS_CODEBRIX_SKIA. -->
+		<!-- The same symbols the .Skia project defines for the vendored sources, minus HAS_CODEBRIX_DESKTOP. -->
 		<DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI;WINUI</DefineConstants>
 
 		<!-- See the .Skia project: the version is tied to the vendored SkiaSharp version (the element API lives

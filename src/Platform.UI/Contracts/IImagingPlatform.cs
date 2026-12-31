@@ -22,8 +22,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Resolved once through <see cref="PlatformServices.Imaging"/>. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Skia.ImagingSkiaPlatform</c> (<c>GfxCodec</c>, <c>GfxImage</c>, <c>GfxSurface</c>),
-/// registered by <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>. The SVG provider itself is still found
+/// <c>CodeBrix.Platform.UI.Desktop.ImagingDesktopPlatform</c> (<c>GfxCodec</c>, <c>GfxImage</c>, <c>GfxSurface</c>),
+/// registered by <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>. The SVG provider itself is still found
 /// through the <see cref="CodeBrix.Platform.UI.Xaml.Media.Imaging.Svg.ISvgProvider"/> registration.
 /// </para>
 /// </remarks>

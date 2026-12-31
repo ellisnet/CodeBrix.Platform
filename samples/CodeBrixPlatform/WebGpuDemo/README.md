@@ -1,17 +1,18 @@
 # WebGpuDemo
 
-The demo application for the WebGpu add-in (`WebGpuRenderView`). The same XAML
-runs in four heads (Linux, Linux frame buffer, Windows, macOS) and in the PlayTest
+The demo application for `WebGpuRenderView`, the framework's WebGPU element. The
+same XAML runs in four heads (Linux, Linux frame buffer, Windows, macOS) and in the PlayTest
 head. Four pages, one button each:
 
-- **Triangle** - the minimal dependency story: the add-in alone. A WGSL pipeline
+- **Triangle** - the minimal dependency story: the framework alone. A WGSL pipeline
   is created in `DeviceReady`, a triangle whose colour walks round the colour
   wheel is recorded into the frame's encoder in `Render` (raw
   CodeBrix.GraphicsCore WebGPU calls, a uniform written every frame), and the
   pipeline is released in `DeviceLost`
   (`src/WebGpuDemo.Core/Rendering/AnimatedTriangle.cs`, `WgslPipeline.cs`).
-- **Models** - the optional higher layer, chosen by the APPLICATION: the demo's
-  `.Core` references `CodeBrix.GraphicsCore.Graphics3D` (the add-in never does), which
+- **Models** - the optional higher layer, `CodeBrix.GraphicsCore.Graphics3D`, which
+  comes with the Graphics add-in (the framework does not have it). This page uses the
+  library directly, without the add-in's helpers, to show what is behind them: it
   wraps the view's device (`GraphicsContext.Wrap(view)`) and renders into the
   view itself (`GraphicsContext.BeginFrame(view, depth)`) - the view is an
   `IWebGpuDeviceSource` and an `IWebGpuTextureTarget`, so neither package knows
@@ -64,8 +65,9 @@ renderer with the latch on.
 ## Projects
 
 - `src/WebGpuDemo.Core`: the renderers (`Rendering/`), the host helper, the
-  framework, the WebGpu add-in (from source) and the
-  `CodeBrix.GraphicsCore.Graphics3D` / `CodeBrix.Graphics3D.Gltf2` package references,
+  framework (from source; it includes the view) and the Graphics add-in (from
+  source), which brings `CodeBrix.GraphicsCore.Graphics3D` and
+  `CodeBrix.Graphics3D.Gltf2` - the demo references neither package itself -,
   plus the models under `Assets/models` (copy-to-output).
 - `src/WebGpuDemo.UI`: shared App, MainPage and the four pages, compiled into
   each head.
@@ -74,16 +76,16 @@ renderer with the latch on.
 - `src/WebGpuDemo.LinuxFrameBuffer`: the same application on a Linux console,
   without a desktop.
 - `tests/WebGpuDemo.PlayTests`: the running application with real WebGPU
-  devices - the fixture calls `CodeBrixPlayTestWebGpu.Register()` (the
-  CodeBrix.Platform.PlayTest.WebGpu provider) before the launch.
+  devices - the fixture calls `CodeBrixPlayTestGraphics.Register()` (the
+  CodeBrix.Platform.PlayTest.Graphics provider) before the launch.
 - `tests/WebGpuDemo.NoWebGpu.PlayTests`: the same application launched with
   `PlayTestOptions.WebGpu = PlayTestWebGpu.Unavailable`, in a process of its
   own: every page shows its message, no view has a device, nothing throws.
 
 Open the solution for your OS: `WebGpuDemo.Linux.slnx`, `WebGpuDemo.Windows.slnx`
-or `WebGpuDemo.MacOS.slnx`. Framework, add-in and PlayTest references build from
+or `WebGpuDemo.MacOS.slnx`. Framework and PlayTest references build from
 source; `WebGpuDemo.Head.targets` supplies the source-based XAML generator and
-Skia runtime wiring shared by the heads and the PlayTests projects.
+the build settings shared by the heads and the PlayTests projects.
 
 ## Run
 

@@ -6,7 +6,7 @@ A Guide for AI Coding Agents — CONSUMING the CodeBrix.Platform.Lottie.ApacheLi
 OVERVIEW
 ========
 CodeBrix.Platform.Lottie plays Lottie (Bodymovin JSON) vector animations inside
-a CodeBrix.Platform XAML application on the Skia desktop heads. The core
+a CodeBrix.Platform XAML application on the desktop heads. The core
 framework already ships the AnimatedVisualPlayer control and the
 IAnimatedVisualSource contract it plays; what this package adds is the SOURCE
 side of that contract:
@@ -21,7 +21,7 @@ side of that contract:
 Frames are decoded by Skottie (CodeBrix.GraphicsCore.Skottie.Animation) and drawn
 on a Skia canvas element that the source adds as the player's child, so the
 animation is real vector output at any size. One Skia runtime assembly serves
-every Skia head; there is nothing to call at startup - referencing the package
+every desktop head; there is nothing to call at startup - referencing the package
 activates it (see INSTALLATION).
 
 Target: .NET 10 or later.
@@ -64,7 +64,7 @@ and emits the ApiExtensibility.Register(...) call into the generated App code,
 so the mere reference wires the core's ProgressRing to this package. The
 LottieVisualSource types themselves are ordinary classes you use directly.
 
-Requirements: a Skia head (Linux desktop or frame buffer, Windows, macOS). No
+Requirements: a desktop head (Linux desktop or frame buffer, Windows, macOS). No
 system package to install.
 
 KEY NAMESPACES / USINGS
@@ -132,7 +132,7 @@ Semantics (verified in the core source):
     (Source.Update(player) + Source.Load()); unloading pauses playback and
     reloading resumes it. Setting Source, AutoPlay, Stretch or PlaybackRate on
     an already-loaded player calls Source.Update(player) again.
-  - Not implemented on the Skia heads (marked [NotImplemented]): Diagnostics,
+  - Not implemented on the desktop heads (marked [NotImplemented]): Diagnostics,
     AnimationOptimization and ProgressObject (the last throws
     NotImplementedException when read).
 
@@ -211,7 +211,7 @@ LottieVisualSource (CommunityToolkit.WinUI.Lottie) : LottieVisualSourceBase
     [Bindable] public partial class LottieVisualSource : LottieVisualSourceBase
 
 The plain source: no extra members. It loads embedded://, ms-appx:/// and
-ms-appdata:// URIs (see SOURCE URI FORMS); it does NOT download http(s) URIs.
+ms-appdata:/// URIs (see SOURCE URI FORMS); it does NOT download http(s) URIs.
 
 ThemableLottieVisualSource (CommunityToolkit.WinUI.Lottie)
 ----------------------------------------------------------
@@ -255,7 +255,7 @@ LottieVisualOptions (CommunityToolkit.WinUI.Lottie)
                                       IncludeDiagnostics = 2, All = 3 }
 
 Present for source compatibility only; the whole enum is [NotImplemented] and
-the Options property has no effect on the Skia heads.
+the Options property has no effect on the desktop heads.
 
 SOURCE URI FORMS
 ================
@@ -291,7 +291,7 @@ UriSource is resolved in this order (LottieVisualSourceBase):
      Assets that a library assembly ships in its own folder use the
      ms-appx:///<AssemblyName>/Assets/<file> form.
 
-  3. ms-appdata://local/... (and the other ms-appdata roots)
+  3. ms-appdata:///local/... (and the other ms-appdata roots)
      A file under the application's data folders, opened from disk.
 
   4. http:// and https://
@@ -523,11 +523,12 @@ PERFORMANCE TIPS
 
 COMMON PITFALLS TO AVOID
 ========================
-  - LOAD FAILURES ARE SILENT. A wrong resource name, an unreadable file or
-    JSON that Skottie rejects logs an error ("Failed to update lottie player
-    for [uri]" / "Unable to find embedded resource named ...") and leaves the
-    player blank; nothing is thrown to application code. Check the log first.
-  - FallbackContent is stored but NEVER displayed on the Skia heads.
+  - LOAD FAILURES ARE SILENT. A wrong resource name or an unreadable file
+    logs an error ("Failed to update lottie player for [uri]" / "Unable to
+    find embedded resource named ...") and leaves the player blank. JSON that
+    Skottie rejects leaves it blank too; only ThemableLottieVisualSource logs
+    that. Nothing is thrown to application code. Check the log first.
+  - FallbackContent is stored but NEVER displayed on the desktop heads.
   - PlayAsync completes immediately. Awaiting it does not wait for the
     segment; watch IsPlaying instead (example 2).
   - SetSourceAsync(Uri) also completes immediately - it only sets UriSource.
@@ -610,7 +611,7 @@ URI forms:
     embedded://<Assembly>/<RootNamespace>.<Folder>.<file>.json   ("." = app assembly,
                                                                   "(assembly)" = its name)
     ms-appx:///Assets/<file>.json          (Content copied to output)
-    ms-appdata://local/<file>.json
+    ms-appdata:///local/<file>.json
     http(s)://...                          (ThemableLottieVisualSource only)
 
 ProgressRing (core) needs this package; recolours via Foreground/Background;

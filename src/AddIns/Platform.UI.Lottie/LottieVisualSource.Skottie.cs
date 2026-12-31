@@ -35,14 +35,12 @@ namespace CommunityToolkit.WinUI.Lottie
 namespace Microsoft.Toolkit.Uwp.UI.Lottie
 #endif
 {
-	//was previously: the render surface was chosen per platform at compile time - a Graphics2DSK SKCanvasElement
-	//subclass on Skia (__SKIA__), an SKSwapChainPanel (USE_HARDWARE_ACCELERATION, defined when not __SKIA__) or an
-	//SKXamlCanvas elsewhere. Since the Core/Skia split the platform supplies it through ILottieCanvasPlatform (on Skia:
-	//Skia/LottieCanvasSkiaPlatform.skia.cs, the same GfxCanvasElement subclass), and the frame is drawn here through the
+	//This assembly is platform-neutral, so the platform supplies the render surface, through ILottieCanvasPlatform (on
+	//Skia: Desktop/LottieCanvasDesktopPlatform.desktop.cs, a GfxCanvasElement subclass). The frame is drawn here, through the
 	//GfxCanvas-typed callback of the Skia-canvas host seam (GfxCanvasHost.ToPlatformCallback).
-	//WPE1 C9: the play state, the frame clock, the frame timer and the rendering moved into the WinUI-free engine
-	//(Engine/LottiePlayer, driven by an Engine/ITickSource - here Internal/DispatcherQueueTickSource); this source
-	//wraps it and keeps the XAML half (the player, its dependency properties, the render surface, the JSON loading).
+	//The play state, the frame clock, the frame timer and the rendering are in the WinUI-free engine (WPE1 C9:
+	//Engine/LottiePlayer, driven by an Engine/ITickSource - here Internal/DispatcherQueueTickSource); this source
+	//wraps it and holds the XAML half (the player, its dependency properties, the render surface, the JSON loading).
 	partial class LottieVisualSourceBase
 	{
 		//The platform's canvas supply, resolved once for the process.

@@ -13,7 +13,7 @@ SimpleCommand (ICommand with sync/async handlers and MainThread marshalling),
 SimpleDialog (Page.DisplayAlertAsync-backed dialogs), SimpleMessaging
 (weak-reference publish/subscribe), SimpleServiceResolver (Generic-Host based
 service resolution), SimpleEnum (rich enum metadata) and SimpleOsInfo (OS,
-device and architecture facts). 25 public types in one namespace.
+device and architecture facts). All of them are in one namespace.
 
 Provenance: this package is independent of the cross-platform CodeBrix.Platform
 UI packages and shares no code with them at run time. The toolkit is original
@@ -216,7 +216,7 @@ Names are matched case-insensitively. When a property carries both,
 SimpleCommand
 -------------
     public class SimpleCommand : ICommand, IDisposable
-    // 12 constructors: {no gate | Func<bool> | Func<object,bool>}
+    // constructors: {no gate | Func<bool> | Func<object,bool>}
     //                x {Action | Action<object> | Func<Task> | Func<object,Task>}
     public SimpleCommand(Action executeFunction, bool executeOnMainThread = false);
     public SimpleCommand(Func<bool> canExecuteFunction, Action executeFunction,
@@ -532,7 +532,8 @@ SimpleOsInfo
         public bool IsAndroid { get; }   // DeviceInfo.Current.Platform == DevicePlatform.Android
         public bool IsX64 { get; }       public bool IsArm64 { get; }
         public string OsDescription { get; }        // RuntimeInformation.OSDescription
-        public string OsVersion { get; }            // OsVersionInfo.FullVersion or ""
+        public string OsVersion { get; }            // OsVersionInfo.FullVersion or
+                                                    //   "(information not available)"
         public string ProductName { get; }
         public string ProductNameDisplay { get; }
         public string LinuxDistroName { get; }
@@ -901,8 +902,7 @@ COMMON PITFALLS TO AVOID
      designer detection, so IsDesignMode(true) returns TRUE at run time and a
      view model that guards its constructor with it silently does nothing.
   3. Dialogs before SetXamlRootGetter: ShowInfo / ShowError / ConfirmDialog
-     throw InvalidOperationException ("Unable to perform the requested UI
-     operation before SetXamlRootGetter() has been called"). Subscribe to
+     throw ArgumentNullException (xamlRootGetter). Subscribe to
      BindingContextChanged BEFORE InitializeComponent() (or override
      OnBindingContextChanged) so the getter is wired the moment the
      BindingContext is assigned. A view model created by DI or navigation

@@ -76,8 +76,8 @@ NuGet dependencies (all flow in automatically):
                                                         (parser, buffer,
                                                         key encoder,
                                                         selection service,
-                                                        PTY helpers on
-                                                        Unix / macOS)
+                                                        PTY helpers for
+                                                        macOS)
   - CodeBrix.Platform.Fonts.RobotoMono.OflLicenseForever  the default font
   - CodeBrix.GraphicsCore.ApacheLicenseForever          declared directly by
                                                         this package (and also
@@ -89,8 +89,8 @@ font, Apache-2.0 for the rest).
 
 Requirements: a running CodeBrix.Platform application head, and a transport
 of your own - the package ships none. For SSH the family offers
-CodeBrix.SSH; for a local shell on Unix / macOS the engine's Pty class
-(see COMPLETE EXAMPLES).
+CodeBrix.SSH; for a local shell on macOS the engine's Pty class, with a
+native helper library that you supply (see COMPLETE EXAMPLES).
 
 
 KEY NAMESPACES / USINGS
@@ -132,10 +132,11 @@ TerminalControl
 Events (all raised on the UI thread):
 
     public event Action<string>? InputEmitted
-        VT-encoded keyboard input - and pasted text - to send to the host.
+        VT-encoded keyboard input, pasted text, and the terminal's own
+        replies to queries of the host, to send to the host.
         The string is what a pty master would receive; send it to the
-        transport as UTF-8 bytes. Raising it also snaps the view back to
-        the live tail and repaints.
+        transport as UTF-8 bytes. Keyboard input and a paste also snap the
+        view back to the live tail and repaint.
 
     public event Action<int, int>? GridResized
         (columns, rows) whenever the grid dimensions change with the
@@ -219,9 +220,10 @@ Methods:
             keeps decoding inside the engine: decoding to a string yourself
             before Feed(string) risks splitting a multi-byte UTF-8 sequence
             across two reads.
-        Both return without doing anything when the data is empty - AND
-        when the control has no dispatcher queue yet, i.e. it is not in the
-        visual tree. Data fed before the control is loaded is dropped.
+        Both return without doing anything when the data is empty, and
+        when the control has no dispatcher queue because it was not created
+        on the UI thread. Data fed before the control has its size goes into
+        the initial 80x25 grid.
 
     public void Reset()
         A full terminal reset (RIS): engine reset, selection cleared,
@@ -341,7 +343,7 @@ TerminalControl carries two INTERNAL members for platform heads whose soft
 keyboard pans the window to the focused native view (a head lays its
 keyboard focus view on the terminal's cursor cell). They are reached only
 through the add-in's InternalsVisibleTo grants (AssemblyInfo.cs); an
-application cannot call them and needs nothing from them. The Skia heads
+application cannot call them and needs nothing from them. The desktop heads
 do not use them.
 
     Rect GetCaretRectForPlatform()
@@ -421,10 +423,11 @@ follows the control size.
 
 Leave ConvertEol at its default (false): a remote shell emits CR+LF.
 
-3. Host a local shell through a PTY (Unix / macOS only)
---------------------------------------------------------
+3. Host a local shell through a PTY (macOS only)
+------------------------------------------------
 The engine's Pty class forks and execs a process on a pseudo-terminal and
-hands back the master file descriptor. The call shape, from the
+hands back the master file descriptor. It calls a native helper,
+libpty.dylib, which the application must supply. The call shape, from the
 CodeBrix.Terminal AGENT-README (PTY SUPPORT section):
 
     using CodeBrix.Terminal.Engine;
@@ -448,7 +451,7 @@ CodeBrix.Terminal AGENT-README (PTY SUPPORT section):
 
     Terminal.GridResized += (cols, rows) =>
     {
-        var size = new UnixWindowSize { row = (ushort)rows, col = (ushort)cols };
+        var size = new UnixWindowSize { row = (short)rows, col = (short)cols };
         Pty.SetWinSize(master, ref size);
     };
 
@@ -464,10 +467,10 @@ CodeBrix.Terminal AGENT-README (PTY SUPPORT section):
 
     Terminal.GrabFocus();
 
-For the argument and environment arrays, and the Unix-only caveat, read the
+For the argument and environment arrays, and the native helper, read the
 PTY SUPPORT section of the engine's AGENT-README:
     https://github.com/ellisnet/CodeBrix.Terminal/blob/main/AGENT-README.txt
-Pty.ForkAndExec does not exist on Windows. There, a local process is a
+Pty does not work on Linux or Windows. There, a local process is a
 System.Diagnostics.Process with redirected standard streams - which is a
 PIPE, not a terminal: the child sees no tty, so there is no echo and no
 line editing on the host side, and its output usually has bare LF line
@@ -539,7 +542,7 @@ project's csproj (alongside the framework reference it already has):
         Terminal.InputEmitted += text => Terminal.Feed(text);   // echo
         Loaded += (_, _) =>
         {
-            Terminal.Feed("\x1b[1;36mready\x1b[0m\r\n$ ");     // after Loaded!
+            Terminal.Feed("\x1b[1;36mready\x1b[0m\r\n$ ");
             Terminal.GrabFocus();
         };
     }
@@ -581,8 +584,8 @@ COMMON PITFALLS TO AVOID
   - Give the control a bounded size (a Grid star cell, not a StackPanel or
     an Auto cell). The grid follows the control size; an unbounded control
     ends up 4 x 2.
-  - Feeding before Loaded loses data: with no dispatcher queue yet, Feed
-    returns without doing anything. Connect / write the banner in the
+  - Feeding before Loaded writes into the initial 80x25 grid, not into the
+    grid that fits the control. Connect / write the banner in the
     Loaded handler.
   - An escape-driven resize request from the application (DECSLPP and the
     like) is deliberately ignored; the grid follows the control, and the
@@ -630,7 +633,7 @@ COMMON PITFALLS TO AVOID
 
 WHAT THIS PACKAGE DOES NOT DO
 =============================
-  - It ships no transport: no SSH client, no PTY on Windows, no process
+  - It ships no transport: no SSH client, no PTY, no process
     launcher. It is the screen and keyboard; you bring the wire.
   - It does not forward mouse-reporting escape protocols to the host.
   - It has no IME / preedit path.

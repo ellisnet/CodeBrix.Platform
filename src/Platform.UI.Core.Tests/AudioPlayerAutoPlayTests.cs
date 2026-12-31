@@ -3,7 +3,7 @@
 using System.IO;
 using SilverAssertions;
 using Xunit;
-using AudioPlayerControl = CodeBrix.Platform.UI.AudioPlayer.Skia.AudioPlayer;
+using AudioPlayerControl = CodeBrix.Platform.UI.AudioPlay.AudioPlayer;
 
 namespace CodeBrix.Platform.UI.Core.Tests;
 

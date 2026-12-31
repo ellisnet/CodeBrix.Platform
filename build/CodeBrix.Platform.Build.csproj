@@ -100,31 +100,31 @@
 
 	<!--
 	csproj-packed packages (the head / runtime-host packages). Packed with -p:Version so
-	they AND their ProjectReference dependencies (the aggregate, the base Runtime.Skia)
+	they AND their ProjectReference dependencies (the aggregate, the base Runtime)
 	carry the one shared date-stamped version. Their own GeneratePackageOnBuild is OFF;
 	this driver is the sole packer.
 	-->
 	<ItemGroup>
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia\Platform.UI.Runtime.Skia.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.PlayTest\Platform.UI.Runtime.Skia.PlayTest.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime\Platform.UI.Runtime.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.PlayTest\Platform.UI.Runtime.PlayTest.csproj" />
 		<!-- The PlayTest OpenGL provider (CodeBrix.Platform.PlayTest.OpenGL.ApacheLicenseForever) ships
 		     with the PlayTest head: real OpenGL contexts for PlayTests of Graphics3DGL applications. Its one
 		     package dependency is Graphics3DGL at the family version; the head is a compile-time reference. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.PlayTest.OpenGL\Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
-		<!-- The PlayTest WebGPU provider (CodeBrix.Platform.PlayTest.WebGpu.ApacheLicenseForever) ships with the
-		     PlayTest head the same way: real WebGPU devices for PlayTests of WebGpu add-in applications. It
-		     depends on the WebGpu add-in at the family version and on CodeBrix.GraphicsCore; the head is a
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.PlayTest.OpenGL\Platform.UI.Runtime.PlayTest.OpenGL.csproj" />
+		<!-- The PlayTest WebGPU provider (CodeBrix.Platform.PlayTest.Graphics.ApacheLicenseForever) ships with the
+		     PlayTest head the same way: real WebGPU devices for PlayTests of applications with a WebGpuRenderView. It
+		     depends on CodeBrix.Platform at the family version and on CodeBrix.GraphicsCore; the head is a
 		     compile-time reference. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.PlayTest.WebGpu\Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Windows\Platform.UI.Runtime.Skia.Windows.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux\Platform.UI.Runtime.Skia.Linux.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer\Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.PlayTest.Graphics\Platform.UI.Runtime.PlayTest.Graphics.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Windows\Platform.UI.Runtime.Windows.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Linux\Platform.UI.Runtime.Linux.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Linux.FrameBuffer\Platform.UI.Runtime.Linux.FrameBuffer.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.Linux.FrameBuffer.Emulated\Platform.UI.Runtime.Linux.FrameBuffer.Emulated.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\Platform.UI.Runtime.MacOS\Platform.UI.Runtime.MacOS.csproj" />
 
 		<!-- The WebView AddIn (CodeBrix.Platform.WebView.ApacheLicenseForever) ships with every
 		     family release. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.WebView.Skia\Platform.UI.WebView.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.WebView\Platform.UI.WebView.csproj" />
 
 		<!-- The AudioPlayer AddIn (CodeBrix.Platform.AudioPlayer.ApacheLicenseForever) ships with every
 		     family release: the XAML-declarable AudioPlayer and MidiPlayer elements and the
@@ -134,7 +134,7 @@
 		     macOS. The Opus codec and the ModestSynth oscillator/effect add-on stay OUT of the
 		     dependency graph: both are packages the consuming application references and
 		     registers. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.AudioPlayer.Skia\Platform.UI.AudioPlayer.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.AudioPlayer\Platform.UI.AudioPlayer.csproj" />
 
 		<!-- The VideoPlayer AddIn (CodeBrix.Platform.VideoPlayer.ApacheLicenseForever) ships with every
 		     family release: the XAML-declarable VideoPlayer element, backed by the
@@ -147,23 +147,21 @@
 		     AV1 decoding
 		     (Dav1d, BSD-2) and Opus (BSD-3) are deliberately NOT dependencies - the application
 		     references and registers those itself. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.VideoPlayer.Skia\Platform.UI.VideoPlayer.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.VideoPlayer\Platform.UI.VideoPlayer.csproj" />
 
-		<!-- The WebGpu AddIn (CodeBrix.Platform.WebGpu.ApacheLicenseForever) ships with every family release:
-		     the XAML-declarable WebGpuRenderView element - a frame protocol (BeginFrame/EndFrame on any one
-		     thread) with Continuous, OnDemand and Manual drivers, IWebGpuRenderer, a Skia overlay, and a
-		     native-module hand-off - on every Skia head through its Readback render path, and on the head's own
-		     device where it has one, backed by the WebGPU of CodeBrix.GraphicsCore (whose natives come with the
-		     head). Its package dependencies are exactly CodeBrix.Platform and CodeBrix.GraphicsCore; the add-in's
-		     Core assembly rides INSIDE the package (../AddIn.CorePackaging.targets). CodeBrix.GraphicsCore.Graphics3D
-		     stays OUT of the dependency graph: that higher layer is the application's choice and composes with the view through
-		     the WebGpu sharing contracts. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.WebGpu\Platform.UI.WebGpu.Skia.csproj" />
+		<!-- The Graphics AddIn (CodeBrix.Platform.Graphics.ApacheLicenseForever) ships with every family release:
+		     3D models and 2D animation. Its project only packs: the package holds the helper assembly
+		     CodeBrix.Platform.UI.GraphicsHelper.Core (src/AddIns/Platform.UI.GraphicsHelper) and depends on
+		     CodeBrix.Platform, on CodeBrix.GraphicsCore and on the three libraries it brings:
+		     CodeBrix.GraphicsCore.Graphics3D, CodeBrix.Graphics3D.Gltf2 and CodeBrix.Imaging.Drawing.GraphicsCore.
+		     The elements GfxCanvasElement and WebGpuRenderView, and the desktop's code behind them, are in the
+		     framework package (Platform.UI.nuspec). -->
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.Graphics\Platform.UI.Graphics.Package.csproj" />
 
 		<!-- The MediaPlayer AddIn (CodeBrix.Platform.MediaPlayer.LgplLicenseForever) ships with every
 		     family release: one windowing-agnostic vmem package for the Linux, Windows and
 		     FrameBuffer heads (macOS uses its built-in AVFoundation support). -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.MediaPlayer.Skia\Platform.UI.MediaPlayer.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.MediaPlayer\Platform.UI.MediaPlayer.csproj" />
 
 		<!-- The TextLayout AddIn (CodeBrix.Platform.TextLayout.ApacheLicenseForever) ships with every
 		     family release: a host-free, XAML-free façade over the very same text engine that lays out
@@ -187,7 +185,7 @@
 		     line numbers, word wrap, rectangular selection, and virtualized rendering - laid out
 		     by the family's single text engine via the TextLayout AddIn (which packs as a
 		     package dependency). -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.AdvancedTextEdit\Platform.UI.AdvancedTextEdit.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.AdvancedTextEdit\Platform.UI.AdvancedTextEdit.csproj" />
 
 		<!-- The TerminalView AddIn (CodeBrix.Platform.TerminalView.ApacheLicenseForever) ships with
 		     every family release: a terminal emulator XAML control rendering a CodeBrix.Terminal
@@ -198,7 +196,7 @@
 		     Text is laid out by the family's single text engine via the TextLayout AddIn (which
 		     packs as a package dependency and carries the ICU Unicode packages); the engine and
 		     default Roboto Mono font come in as versioned package dependencies. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.TerminalView\Platform.UI.TerminalView.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.TerminalView\Platform.UI.TerminalView.csproj" />
 
 		<!-- The PlotterView AddIn (CodeBrix.Platform.PlotterView.ApacheLicenseForever) ships with
 		     every family release: a chart XAML control hosting a CodeBrix.Plotter PlotModel (the
@@ -209,7 +207,7 @@
 		     which since the text-engine home change it reaches in the TextLayout AddIn (a package
 		     dependency); the plotting engine comes in as a versioned package dependency and
 		     shapes its own text through the HarfBuzz of CodeBrix.GraphicsCore. -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.PlotterView\Platform.UI.PlotterView.Skia.csproj" />
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.PlotterView\Platform.UI.PlotterView.csproj" />
 
 		<!-- The AppSettings AddIn (CodeBrix.Platform.AppSettings.ApacheLicenseForever) ships with
 		     every family release, and is the first AddIn that is not a UI control: an application
@@ -229,8 +227,8 @@
 		     chevron flyout, and bar-level icon size / label mode / label position / tooltips as
 		     inherited attached properties. Its icons are SVG (themed, tintable, rasterised at the
 		     display scale) and raster, so the Svg AddIn is a HARD dependency and packs as a package
-		     dependency (which is why Platform.UI.Svg.Skia.csproj carries its PUBLISHED PackageId). -->
-		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.CommandBar\Platform.UI.CommandBar.Skia.csproj" />
+		     dependency (which is why Platform.UI.Svg.csproj carries its PUBLISHED PackageId). -->
+		<_CsprojPackage Include="$(MSBuildThisFileDirectory)..\src\AddIns\Platform.UI.CommandBar\Platform.UI.CommandBar.csproj" />
 	</ItemGroup>
 
 	<Target Name="PackCodeBrix"

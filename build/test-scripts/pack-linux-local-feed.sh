@@ -23,7 +23,7 @@
 # does not (Windows would not notice).
 #
 # NOT packed here (and why):
-#   - CodeBrix.Platform.Runtime.Skia.MacOS          : needs the native libCodeBrixNativeMac.dylib, which
+#   - CodeBrix.Platform.Runtime.MacOS          : needs the native libCodeBrixNativeMac.dylib, which
 #                                                    only builds on Apple Silicon (Xcode).
 #   Everything else the driver packs is packed here, the Windows head included: it is plain net10.0.
 # =====================================================================================================
@@ -72,26 +72,26 @@ NUSPECS=(
 )
 
 CSPROJS=(
-	src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj
-	src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj
-	src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj
-	src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj
-	src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj
-	src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj
-	src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj
-	src/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj
-	src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj
-	src/AddIns/Platform.UI.AudioPlayer.Skia/Platform.UI.AudioPlayer.Skia.csproj
-	src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Skia.csproj
-	src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Skia.csproj
-	src/AddIns/Platform.UI.MediaPlayer.Skia/Platform.UI.MediaPlayer.Skia.csproj
+	src/Platform.UI.Runtime/Platform.UI.Runtime.csproj
+	src/Platform.UI.Runtime.PlayTest/Platform.UI.Runtime.PlayTest.csproj
+	src/Platform.UI.Runtime.PlayTest.OpenGL/Platform.UI.Runtime.PlayTest.OpenGL.csproj
+	src/Platform.UI.Runtime.PlayTest.Graphics/Platform.UI.Runtime.PlayTest.Graphics.csproj
+	src/Platform.UI.Runtime.Windows/Platform.UI.Runtime.Windows.csproj
+	src/Platform.UI.Runtime.Linux/Platform.UI.Runtime.Linux.csproj
+	src/Platform.UI.Runtime.Linux.FrameBuffer/Platform.UI.Runtime.Linux.FrameBuffer.csproj
+	src/Platform.UI.Runtime.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Linux.FrameBuffer.Emulated.csproj
+	src/AddIns/Platform.UI.WebView/Platform.UI.WebView.csproj
+	src/AddIns/Platform.UI.AudioPlayer/Platform.UI.AudioPlayer.csproj
+	src/AddIns/Platform.UI.VideoPlayer/Platform.UI.VideoPlayer.csproj
+	src/AddIns/Platform.UI.Graphics/Platform.UI.Graphics.Package.csproj
+	src/AddIns/Platform.UI.MediaPlayer/Platform.UI.MediaPlayer.csproj
 	src/AddIns/Platform.UI.TextLayout/Platform.UI.TextLayout.Core.csproj
 	src/AddIns/Platform.UI.FlexPanel/Platform.UI.FlexPanel.Core.csproj
-	src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.Skia.csproj
-	src/AddIns/Platform.UI.TerminalView/Platform.UI.TerminalView.Skia.csproj
-	src/AddIns/Platform.UI.PlotterView/Platform.UI.PlotterView.Skia.csproj
+	src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.csproj
+	src/AddIns/Platform.UI.TerminalView/Platform.UI.TerminalView.csproj
+	src/AddIns/Platform.UI.PlotterView/Platform.UI.PlotterView.csproj
 	src/AddIns/Platform.AppSettings/Platform.AppSettings.csproj
-	src/AddIns/Platform.UI.CommandBar/Platform.UI.CommandBar.Skia.csproj
+	src/AddIns/Platform.UI.CommandBar/Platform.UI.CommandBar.csproj
 )
 
 echo "CodeBrix pack (Linux verification): version $BUILD_VERSION -> $OUTPUT_DIR"

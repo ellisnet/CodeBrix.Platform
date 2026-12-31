@@ -4,6 +4,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Foundation.Logging;
 using CodeBrix.Platform.UI.Xaml.Media;
@@ -28,6 +29,10 @@ partial class SvgImageSource
 
 	private Task<ImageData>? _currentOpenTask;
 
+	// Cancelled when the source gets another document or is unloaded, and by nothing else: a new subscriber makes the
+	// base class open the source again, and has to get the load that is already running.
+	private CancellationTokenSource? _currentOpenCancellation;
+
 	private ISvgProvider? _svgProvider;
 
 	internal event EventHandler? SourceLoaded;
@@ -45,9 +50,14 @@ partial class SvgImageSource
 		}
 	}
 
-	private bool TryOpenSvgImageData(CancellationToken ct, out Task<ImageData> asyncImage)
+	private bool TryOpenSvgImageData(out Task<ImageData> asyncImage)
 	{
-		_currentOpenTask ??= LoadSvgImageAsync(ct);
+		if (_currentOpenTask is null)
+		{
+			_currentOpenCancellation = new CancellationTokenSource();
+			_currentOpenTask = LoadSvgImageAsync(_currentOpenCancellation.Token);
+		}
+
 		asyncImage = _currentOpenTask;
 		return true;
 	}
@@ -61,16 +71,45 @@ partial class SvgImageSource
 		}
 
 		var imageData = await GetSvgImageDataAsync(ct);
+		if (ct.IsCancellationRequested)
+		{
+			return ImageData.Empty;
+		}
 
 		if (imageData.Kind == ImageDataKind.ByteArray &&
-			imageData.ByteArray is not null &&
-			await _svgProvider.TryLoadSvgDataAsync(imageData.ByteArray))
+			imageData.ByteArray is not null)
 		{
+			if (await _svgProvider.TryLoadSvgDataAsync(imageData.ByteArray))
+			{
+				return imageData;
+			}
+
+			// The provider has raised the event. The error tells an ImageBrush that its picture failed.
+			return ct.IsCancellationRequested
+				? ImageData.Empty
+				: ImageData.FromError(new InvalidOperationException("The SVG document could not be parsed."));
+		}
+
+		if (imageData.Kind == ImageDataKind.Error && HasUriToFetch)
+		{
+			// A fetch can fail before the caller that set the URI goes on. The event comes later, as the events of a
+			// successful load do, so that a handler attached after the URI was set gets it.
+			await Task.Yield();
+			if (ct.IsCancellationRequested)
+			{
+				return ImageData.Empty;
+			}
+
+			RaiseImageFailed(SvgImageSourceLoadStatus.NetworkError);
 			return imageData;
 		}
 
 		return ImageData.Empty;
 	}
+
+	// An empty URI is no source. It has become the application's folder by now, or, set in XAML, the folder of the page.
+	private bool HasUriToFetch
+		=> _stream is null && AbsoluteUri is { } uri && !(uri.IsLocalResource() && uri.AbsolutePath.EndsWith('/'));
 
 	internal UIElement? GetCanvas() => _svgProvider?.GetCanvas();
 
@@ -84,6 +123,8 @@ partial class SvgImageSource
 
 	private protected override void UnloadImageSourceData()
 	{
+		_currentOpenCancellation?.Cancel();
+		_currentOpenCancellation = null;
 		_currentOpenTask = null;
 		Unload();
 	}

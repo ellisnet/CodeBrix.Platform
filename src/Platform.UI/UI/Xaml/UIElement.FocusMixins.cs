@@ -148,7 +148,7 @@ namespace Microsoft.UI.Xaml
 		internal virtual bool IsFocusableForFocusEngagement() => false;
 
 		internal protected bool IsVisible() => Visibility == Visibility.Visible
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 			&& !IsVisualPresentationSuppressed
 #endif
 			;

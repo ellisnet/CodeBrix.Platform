@@ -58,7 +58,7 @@ Open the solution for your OS: `PlayTestDemo.Linux.slnx`,
 As with the other framework-repository samples, framework references build from
 source. No prerelease feed, packed PlayTest package, or CodeBrix.Samples checkout
 is needed. `PlayTestDemo.Head.targets` supplies the source-based XAML generator
-and Skia runtime replacement wiring shared by these heads. The macOS and
+and the build settings shared by these heads. The macOS and
 FrameBuffer heads also import the repository's existing head-specific targets.
 
 ## Run
@@ -84,7 +84,7 @@ and Linux: `--headed` (alias `--nonheadless`) or `--headless`,
 with no test edits. Precedence against environment variables, project
 preferences and fixture options, the action delay (`CODEBRIX_PLAYTEST_SLOWMO`)
 and the recording folder layout are described in the PlayTest
-[consumer guide](../../../src/Platform.UI.Runtime.Skia.PlayTest/AGENT-README.txt).
+[consumer guide](../../../src/Platform.UI.Runtime.PlayTest/AGENT-README.txt).
 
 Use `src/PlayTestDemo.Windows` or `src/PlayTestDemo.MacOS` on the other operating systems; the PlayTests project
 is the same on all of them. FrameBuffer requires a device or an emulator; it is
@@ -110,7 +110,7 @@ This demo's test project holds the UI cases that need a running application:
 Configuration-only cases that need no running application - delay defaults,
 command-line/environment/project precedence, the `--nonheadless` alias, conflicting
 options, invalid values and screenshot-folder validation - live in the host-free
-`src/Platform.UI.Runtime.Skia.PlayTest.Tests` project, not in this demo.
+`src/Platform.UI.Runtime.PlayTest.Tests` project, not in this demo.
 
 The UI suite is serialized against one application: the fixture launches it once
 and installs a fresh **demo MainPage** for each test. It clears picker responses
@@ -123,7 +123,7 @@ inspectable in the preview.
 
 Put new demonstration UI in the shared application, and its regression cases in
 this test project. Configuration-only tests belong in
-`src/Platform.UI.Runtime.Skia.PlayTest.Tests`. Application-specific suites in
+`src/Platform.UI.Runtime.PlayTest.Tests`. Application-specific suites in
 CodeBrix.Samples should stay focused on their own screens. Controlled data or
 service implementations for an application's real workflow belong in that
 application's fixture.
@@ -134,7 +134,7 @@ in a stable preview window; virtual screen sizes remain 1920×1080 or 1080×1920
 irrespective of preview resizing.
 
 Snapshots are written below `TestResults/PlayTest` in the test process directory.
-See the [PlayTest consumer guide](../../../src/Platform.UI.Runtime.Skia.PlayTest/AGENT-README.txt)
+See the [PlayTest consumer guide](../../../src/Platform.UI.Runtime.PlayTest/AGENT-README.txt)
 for configuration, locators, assertions, supported controls and limitations.
 
 ## Native preview checks
@@ -145,8 +145,9 @@ alternating landscape/portrait frames with stable window sizes and centered
 letterboxing, plus the preview protocol's error handling. Keep the preview
 windows fully visible while a capture check runs.
 
-All three checkers launch the preview from this demo's built test output by
-default; build `tests/PlayTestDemo.PlayTests` in Release first. Each accepts a
+All three checkers launch the preview from the built test output they are given;
+build `tests/PlayTestDemo.PlayTests` in Release first. The test name is this
+demo's by default. Each accepts a
 test-name option (`-TestName` on Windows, `--test-name` on Linux and macOS) to
 run against another PlayTest project's output instead.
 

@@ -3,15 +3,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
 
-    <!-- Runtime identity. Formerly set by the Skia.FrameBuffer runtime package's buildTransitive props. -->
+    <!-- Runtime identity. Formerly set by the FrameBuffer runtime package's buildTransitive props. -->
     <CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
     <IsCodeBrixHead Condition="'$(OutputType)'=='Exe' OR '$(OutputType)'=='WinExe'">true</IsCodeBrixHead>
 
     <!-- CodeBrix.Platform feature defines. The NuGet supplied these via its buildTransitive
-         targets (platform.ui.common.targets + the Skia.FrameBuffer runtime targets); this head
+         targets (platform.ui.common.targets + the FrameBuffer runtime targets); this head
          is outside the src tree so it does not inherit them from Directory.Build, hence they are set
-         explicitly here. The Skia.FrameBuffer runtime defines HAS_CODEBRIX_SKIA_LINUX_FB / __CODEBRIX_SKIA_LINUX_FB__. -->
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_LINUX_FB;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_LINUX_FB__</DefineConstants>
+         explicitly here. The FrameBuffer runtime defines HAS_CODEBRIX_DESKTOP_LINUX_FB / __CODEBRIX_DESKTOP_LINUX_FB__. -->
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_DESKTOP;HAS_CODEBRIX_DESKTOP_LINUX_FB;__DESKTOP__;__CODEBRIX_DESKTOP_LINUX_FB__</DefineConstants>
 
     <!-- MSB3277: benign reference-version conflicts that can flow in transitively via the Skia
          runtimes (same rationale as the platform's own runtime csprojs, which NoWarn it). -->
@@ -32,8 +32,8 @@
 
   <!--
     Platform-specific runtime: Skia FrameBuffer backend for Linux (embedded/kiosk, no desktop),
-    formerly the CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever NuGet (the
-    Platform.UI.Runtime.Skia.Linux.FrameBuffer project packs that id). Builds managed-only here on
+    formerly the CodeBrix.Platform.Runtime.FrameBuffer.ApacheLicenseForever NuGet (the
+    Platform.UI.Runtime.Linux.FrameBuffer project packs that id). Builds managed-only here on
     Windows; runs on Linux where the head's CodeBrix.GraphicsCore native libs apply. All other
     platform references come transitively via AdvancedTextEditDemo.Core.
   -->
@@ -44,7 +44,7 @@
     XAML source-generator + build-task pipeline. The NuGet flowed this into heads via its
     buildTransitive targets; it does NOT flow across a ProjectReference, so a head that compiles
     .xaml must wire it up directly. Mirrors the repo's own from-source build
-    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj).
+    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.csproj).
   -->
   <PropertyGroup>
     <CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>

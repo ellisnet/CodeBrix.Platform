@@ -188,7 +188,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 
 				namespace CodeBrix.Platform
 				{
-					[NotImplemented("__SKIA__")]
+					[NotImplemented("__CODEBRIX_DESKTOP__")]
 					public class TestClass { }
 				}
 
@@ -215,7 +215,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 
 				namespace CodeBrix.Platform
 				{
-					[NotImplemented("__SKIA__", "__IOS__")]
+					[NotImplemented("__CODEBRIX_DESKTOP__", "__IOS__")]
 					public class TestClass { }
 				}
 
@@ -269,7 +269,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 
 				namespace CodeBrix.Platform
 				{
-					[NotImplemented("__SKIA__", "__IOS__")]
+					[NotImplemented("__CODEBRIX_DESKTOP__", "__IOS__")]
 					public class TestClass { }
 				}
 
@@ -296,7 +296,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 
 				namespace CodeBrix.Platform
 				{
-					[NotImplemented("__SKIA__", "__IOS__", "__WASM__")]
+					[NotImplemented("__CODEBRIX_DESKTOP__", "__IOS__", "__WASM__")]
 					public class TestClass { }
 				}
 
@@ -325,7 +325,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 				namespace CodeBrix.Platform
 				{
 					public class TestClass {
-						[NotImplemented("__SKIA__", "__IOS__", "__WASM__")]
+						[NotImplemented("__CODEBRIX_DESKTOP__", "__IOS__", "__WASM__")]
 						public int Test { get; }
 					}
 				}
@@ -384,7 +384,7 @@ namespace CodeBrix.Platform.Analyzers.Tests //Was previously: Uno.Analyzers.Test
 				namespace CodeBrix.Platform
 				{
 					public class TestClass {
-						[NotImplemented("__SKIA__", "__IOS__", "__WASM__")]
+						[NotImplemented("__CODEBRIX_DESKTOP__", "__IOS__", "__WASM__")]
 						public int Test { get; set; }
 					}
 				}

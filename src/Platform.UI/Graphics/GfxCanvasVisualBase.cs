@@ -9,7 +9,7 @@ namespace CodeBrix.Platform.UI.Graphics; //Was previously: Uno.UI.Graphics
 /// canvas: its lifecycle (it is created by the registered <see cref="GfxCanvasVisualBaseFactory"/> and hooked into the
 /// composition tree as a <see cref="ContainerVisual"/>), its size (<see cref="Visual.Size"/>) and its invalidation.
 /// The platform part derives from it and owns the paint: on the Skia platform, <c>GfxCanvasVisual</c>
-/// (Graphics/GfxCanvasVisual.skia.cs) calls the render callback with a <c>GfxCanvas</c>, already clipped to the
+/// (Graphics/GfxCanvasVisual.desktop.cs) calls the render callback with a <c>GfxCanvas</c>, already clipped to the
 /// visual's size and scaled to the target's rasterization scale.
 /// </summary>
 internal abstract class GfxCanvasVisualBase : ContainerVisual

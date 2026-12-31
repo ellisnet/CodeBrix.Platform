@@ -35,7 +35,7 @@ def main():
     def command(width, height):
         return ["dotnet", "exec", "--depsfile", str(output / (args.test_name + ".deps.json")),
                 "--runtimeconfig", str(output / (args.test_name + ".runtimeconfig.json")),
-                str(output / "CodeBrix.Platform.UI.Runtime.Skia.PlayTest.dll"), "--preview", str(width), str(height)]
+                str(output / "CodeBrix.Platform.UI.Runtime.PlayTest.dll"), "--preview", str(width), str(height)]
 
     results = []
     for width, height in [(1920, 1080), (1080, 1920)]:

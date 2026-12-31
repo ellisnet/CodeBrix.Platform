@@ -12,7 +12,7 @@
 					xmlns:wasm="http://codebrix.platform/wasm"
 					xmlns:netstdref="http://codebrix.platform/netstdref"
 					xmlns:not_netstdref="http://codebrix.platform/not_netstdref"
-					xmlns:skia="http://codebrix.platform/skia"
+					xmlns:desktop="http://codebrix.platform/desktop"
 					xmlns:macos="http://codebrix.platform/macos"
 					xmlns:native_ios="using:UIKit"
 					xmlns:native_android="using:Android.Widget"
@@ -21,7 +21,7 @@
 					xmlns:uwpOnly="http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsTypeNotPresent(Microsoft.UI.Xaml.FrameworkElement)"
 					xmlns:uBehaviors="using:CodeBrix.Platform.UI.Behaviors"
 					xmlns:mux="using:Microsoft.UI.Xaml.Controls"
-					mc:Ignorable="d not_win ios android not_wasm wasm netstdref not_netstdref macos skia">
+					mc:Ignorable="d not_win ios android not_wasm wasm netstdref not_netstdref macos desktop">
 
 	<!-- TODO: ItemsControl should inject ItemsPresenter directly if no template is found. (Change this once template is materialized on Measure) -->
 	<not_win:Style TargetType="ItemsControl">
@@ -8033,7 +8033,7 @@
 		</Setter>
 	</wasm:Style>
 
-	<skia:Style TargetType="WebView">
+	<desktop:Style TargetType="WebView">
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate>
@@ -8041,9 +8041,9 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
-	</skia:Style>
+	</desktop:Style>
 
-	<skia:Style TargetType="mux:WebView2">
+	<desktop:Style TargetType="mux:WebView2">
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate>
@@ -8051,7 +8051,7 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
-	</skia:Style>
+	</desktop:Style>
 
 	<Style x:Key="TextBlockButtonStyle" TargetType="ButtonBase">
 		<Setter Property="Background" Value="{ThemeResource HyperlinkButtonBackground}" />

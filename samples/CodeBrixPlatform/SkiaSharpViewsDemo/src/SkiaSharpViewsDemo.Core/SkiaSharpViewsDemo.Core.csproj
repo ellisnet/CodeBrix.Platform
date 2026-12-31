@@ -39,8 +39,8 @@
     the head projects, which compile the XAML.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\..\src\Platform.UI\Platform.UI.Skia.csproj" />
-    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Toolkit\Platform.UI.Toolkit.Skia.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI\Platform.UI.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Toolkit\Platform.UI.Toolkit.csproj" />
     <ProjectReference Include="..\..\..\..\..\src\Platform.UI.FluentTheme\Platform.UI.FluentTheme.Core.csproj" />
 
     <!-- Used by App.xaml.cs InitializeLogging; in no transitive path. -->
@@ -49,6 +49,6 @@
 
     <!-- The add-in this sample is about, normally the CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever package.
          It brings SkiaSharp; SkiaSharp's Linux natives are added by the Linux heads, as in any consuming application. -->
-    <ProjectReference Include="..\..\..\..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\AddIns\CodeBrix.Platform.SkiaSharp.Views\CodeBrix.Platform.SkiaSharp.Views.csproj" />
   </ItemGroup>
 </Project>

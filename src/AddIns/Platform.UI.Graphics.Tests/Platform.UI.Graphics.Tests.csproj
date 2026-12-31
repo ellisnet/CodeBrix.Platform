@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>$(NetUnitTests)</TargetFramework>
+
+		<!-- xUnit.net v3 test projects are self-executing binaries and must build as Exe;
+		     run via Microsoft.Testing.Platform, matching the CodeBrix family test convention. -->
+		<OutputType>Exe</OutputType>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+
+		<!-- The suite of the view's engine (CodeBrix.Platform.UI.Graphics) and of the view on it, and (Helpers/) of the Graphics
+		     add-in's helper assembly, on the framework's Skia flavour, like the VideoPlayer suite.
+		     No window is ever created: the rules and the frame scheduler are pure logic, the surface paints onto raster
+		     canvases, the render engine runs the real frame protocol on the platform's software WebGPU adapter (each GPU
+		     test skips with the engine's reason where there is none), and the element tests construct the view host-free. -->
+		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
+
+		<AssemblyName>CodeBrix.Platform.UI.Graphics.Tests</AssemblyName>
+		<RootNamespace>CodeBrix.Platform.UI.Graphics.Tests</RootNamespace>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+
+		<!-- The GPU tests record WebGPU commands (pointers to descriptor structs) and call the view's native-module
+		     hand-off through its function pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<!-- The surface and engine tests really paint, render and read pixels, so the natives have to be here: a head
+		     project normally supplies them and there is no head in a test run (src/Directory.Build.targets). -->
+		<CodeBrixUseGraphicsCoreNatives>true</CodeBrixUseGraphicsCoreNatives>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
+	</ItemGroup>
+
+	<!-- The assets of the helper tests (Helpers/), as an application has them: compiled in, and as files of its package. Made for
+	     these tests, no third-party content: a square panel as a glTF model of several files, a panorama of one colour, and
+	     files whose folder names the build changes when it names the resources. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Assets\**\*" />
+		<None Update="Assets\models\**\*;Assets\pictures\**\*" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The framework brings the view and its engine, as it does to an application. -->
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" />
+
+		<!-- The add-in's helper assembly, with the three libraries the add-in brings. -->
+		<ProjectReference Include="..\Platform.UI.GraphicsHelper\Platform.UI.GraphicsHelper.Core.csproj" />
+
+		<!-- The view and its engine log through this (device ready, device lost, the direct-path notice). It ships in the
+		     framework package, but it does NOT flow across the project references into a test run, so every test that runs a
+		     frame needs it here. -->
+		<ProjectReference Include="..\..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
+	</ItemGroup>
+
+</Project>

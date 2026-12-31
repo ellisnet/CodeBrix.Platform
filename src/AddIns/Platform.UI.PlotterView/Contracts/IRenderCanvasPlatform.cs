@@ -16,7 +16,7 @@ namespace CodeBrix.Platform.UI.PlotterView.Contracts;
 /// <para>
 /// Resolved once, into a static field (<c>Internal.RenderCanvasSupply</c>), through
 /// <see cref="PlatformContract.Resolve{TContract}"/>. Platform (Skia):
-/// <c>CodeBrix.Platform.UI.PlotterView.Skia.RenderCanvasSkiaPlatform</c> in CodeBrix.Platform.UI.PlotterView, which supplies the add-in's software RenderCanvas (a pinned
+/// <c>CodeBrix.Platform.UI.PlotterView.Desktop.RenderCanvasDesktopPlatform</c> in CodeBrix.Platform.UI.PlotterView, which supplies the add-in's software RenderCanvas (a pinned
 /// staging buffer drawn through a GfxSurface and presented through a WriteableBitmap).
 /// </para>
 /// </remarks>

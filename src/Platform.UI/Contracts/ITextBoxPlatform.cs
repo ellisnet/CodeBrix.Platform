@@ -18,8 +18,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// <para>
 /// One instance per text box, created by <see cref="ITextPlatform.CreateTextBoxPlatform"/> on first use and kept in a
 /// field. All members are called on the UI thread. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Skia.TextBoxSkiaPlatform</c>: the managed text box (a <c>TextBlock</c> display block edited
-/// in managed code), or, when <c>FeatureConfiguration.TextBox.UseOverlayOnSkia</c> is set, a native input view that a
+/// <c>CodeBrix.Platform.UI.Desktop.TextBoxDesktopPlatform</c>: the managed text box (a <c>TextBlock</c> display block edited
+/// in managed code), or, when <c>FeatureConfiguration.TextBox.UseOverlayOnDesktop</c> is set, a native input view that a
 /// head overlays on the text box. A platform-neutral editing engine is out of scope (the managed editing stays
 /// platform code).
 /// </para>

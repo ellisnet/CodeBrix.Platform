@@ -12,7 +12,7 @@
 	contract IFontSourcePlatform, the engine's internal helpers) and Foundation.Logging, reached through
 	InternalsVisibleTo, plus CodeBrix.GraphicsCore (Skia and HarfBuzz) and the ICU packages (plan rule R7: the public
 	surface is Skia-typed). What differs per platform is only the font source, which the platform registers (on Skia the
-	framework's FontSourceSkiaPlatform, so a family resolves to the same typeface in a TextBlock and here).
+	framework's FontSourceDesktopPlatform, so a family resolves to the same typeface in a TextBlock and here).
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
@@ -57,14 +57,14 @@
 		<_CodeBrixTextEngineDir>..\..\Platform.UI\UI\Xaml\Documents\</_CodeBrixTextEngineDir>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.skia.cs" Link="Engine\Shared\UnicodeText.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.ICU.skia.cs" Link="Engine\Shared\UnicodeText.ICU.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.TextLayout.skia.cs" Link="Engine\Shared\UnicodeText.TextLayout.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\FontDetails.skia.cs" Link="Engine\Shared\FontDetails.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\FontDetailsCache.skia.cs" Link="Engine\Shared\FontDetailsCache.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextEngineTypes.skia.cs" Link="Engine\Shared\TextEngineTypes.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextGlyphOutline.skia.cs" Link="Engine\Shared\TextGlyphOutline.skia.cs" />
-		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextRunSpec.skia.cs" Link="Engine\Shared\TextRunSpec.skia.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.desktop.cs" Link="Engine\Shared\UnicodeText.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.ICU.desktop.cs" Link="Engine\Shared\UnicodeText.ICU.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)UnicodeText.TextLayout.desktop.cs" Link="Engine\Shared\UnicodeText.TextLayout.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\FontDetails.desktop.cs" Link="Engine\Shared\FontDetails.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\FontDetailsCache.desktop.cs" Link="Engine\Shared\FontDetailsCache.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextEngineTypes.desktop.cs" Link="Engine\Shared\TextEngineTypes.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextGlyphOutline.desktop.cs" Link="Engine\Shared\TextGlyphOutline.desktop.cs" />
+		<Compile Include="$(_CodeBrixTextEngineDir)TextFormatting\TextRunSpec.desktop.cs" Link="Engine\Shared\TextRunSpec.desktop.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -85,7 +85,7 @@
 		     Referenced unconditionally, not per-OS: a NuGet dependency is chosen at restore time
 		     and has to hold for every platform the consumer builds for. The natives sit under
 		     runtimes/<rid>/native, so a build for one platform never loads the other's. Versions
-		     match Runtime.Skia.Windows and Runtime.Skia.MacOS, which reference the same packages -
+		     match Runtime.Windows and Runtime.MacOS, which reference the same packages -
 		     the family resolves one version of each. -->
 		<PackageReference Include="CodeBrix.Platform.Unicode.ApacheLicenseForever" Version="1.0.249.1295" />
 		<PackageReference Include="CodeBrix.Platform.UnicodeMacOs.ApacheLicenseForever" Version="1.0.249.1295" />
@@ -95,11 +95,11 @@
 		<!-- Foundation: the registry, the font source contract and the engine's internal helpers (CI, the memoizer,
 		     DisposableStruct); Foundation.Logging: the engine's logging. Both are in the framework package
 		     (CodeBrix.Platform.ApacheLicenseForever, at the same family version - the whole family ships together),
-		     which Platform.UI.Skia.csproj carries; CodeBrixPackAs makes it this package's dependency when packing (see
+		     which Platform.UI.csproj carries; CodeBrixPackAs makes it this package's dependency when packing (see
 		     ../AddIn.CorePackaging.targets), exactly the dependency the retired Skia project gave it. On a Skia head the
 		     framework's Skia assembly supplies the font source; a head-less consumer gets it from the same package. -->
-		<ProjectReference Include="..\..\Platform.Foundation\Platform.Foundation.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.Skia.csproj" />
-		<ProjectReference Include="..\..\Platform.Foundation.Logging\Platform.Foundation.Logging.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="..\..\Platform.Foundation\Platform.Foundation.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.csproj" />
+		<ProjectReference Include="..\..\Platform.Foundation.Logging\Platform.Foundation.Logging.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

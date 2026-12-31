@@ -1,0 +1,1 @@
+A probe file, so the embedded:// scheme has something real to open.

@@ -14,7 +14,7 @@ namespace CodeBrix.Platform.UI.Lottie.Contracts;
 /// <para>
 /// Resolved once, into a static field (<c>LottieVisualSourceBase.CanvasPlatform</c>), through
 /// <see cref="PlatformContract.Resolve{TContract}"/>. Platform (Skia):
-/// <c>CodeBrix.Platform.UI.Lottie.Skia.LottieCanvasSkiaPlatform</c> in CodeBrix.Platform.UI.Lottie, which supplies the
+/// <c>CodeBrix.Platform.UI.Lottie.Desktop.LottieCanvasDesktopPlatform</c> in CodeBrix.Platform.UI.Lottie, which supplies the
 /// framework's GfxCanvasElement (CodeBrix.Platform.UI.Graphics), composited by its Skia renderer.
 /// </para>
 /// </remarks>

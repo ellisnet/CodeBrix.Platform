@@ -15,9 +15,9 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// <remarks>
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
-/// The Skia implementations are <c>CodeBrix.Platform.UI.Composition.Skia.CompositionBrushSkiaPlatform</c> and its
+/// The Skia implementations are <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionBrushDesktopPlatform</c> and its
 /// per-type subclasses (color, linear and radial gradient, mask, nine-grid, surface, effect, wrapper), created by
-/// <c>CompositionSkiaPlatform</c>.
+/// <c>CompositionDesktopPlatform</c>.
 /// </para>
 /// </remarks>
 internal interface ICompositionBrushPlatform : IDisposable

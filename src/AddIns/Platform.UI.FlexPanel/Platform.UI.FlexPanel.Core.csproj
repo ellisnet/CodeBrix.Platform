@@ -36,9 +36,9 @@
 		<!-- The panel uses only public framework API (Panel, DependencyProperty, Measure/Arrange), so it compiles
 		     against the framework's Core assembly and needs no InternalsVisibleTo into the framework. The framework
 		     package (CodeBrix.Platform.ApacheLicenseForever, at the same family version - the whole family ships
-		     together) is carried by Platform.UI.Skia.csproj; CodeBrixPackAs makes it this package's dependency when
+		     together) is carried by Platform.UI.csproj; CodeBrixPackAs makes it this package's dependency when
 		     packing (see ../AddIn.CorePackaging.targets). -->
-		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Core.csproj" CodeBrixPackAs="..\..\Platform.UI\Platform.UI.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

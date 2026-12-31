@@ -39,6 +39,8 @@
 		<file src="..\..\icon-codebrix-128.png" target="/" />
 		<file src="..\..\README.md" target="/" />
 		<file src="..\..\AGENT-README.txt" target="/" />
+		<!-- The guide to WebGpuRenderView, too long for a section of the one above, which points to it. -->
+		<file src="..\..\src\Platform.UI.Graphics\AGENT-README-WEBGPU.txt" target="/" />
 		<file src="..\..\THIRD-PARTY-NOTICES.txt" target="/" />
 		<!-- The CodeBrix-family package catalog travels ONLY in this core package
 		     (deliberately not added to any other nuspec/csproj-packed package). -->
@@ -61,16 +63,19 @@
 		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Core\Release\net10.0\CodeBrix.Platform.UI.Dispatching.Core.pdb" target="lib\net10.0" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.dll" target="lib\net10.0" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.pdb" target="lib\net10.0" />
-		<!-- GfxCanvasElement: the one Core assembly of this package that uses a drawing library (Core by whole) -->
-		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.pdb" target="lib\net10.0" />
+		<!-- GfxCanvasElement and WebGpuRenderView: the one Core assembly of this package that uses a drawing library. It
+		     ships its IntelliSense text. The desktop's code behind WebGpuRenderView, CodeBrix.Platform.UI.Graphics.dll, is
+		     in the runtime folder only: it has no public API, so nothing compiles against it. -->
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics.Core\Release\net10.0\CodeBrix.Platform.UI.Graphics.Core.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics.Core\Release\net10.0\CodeBrix.Platform.UI.Graphics.Core.pdb" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics.Core\Release\net10.0\CodeBrix.Platform.UI.Graphics.Core.xml" target="lib\net10.0" />
 		<!-- Skia assemblies of the split libraries (same files as the runtime folder) -->
-		<file src="..\..\src\Platform.UI\bin\Platform.UI.Skia\Release\net10.0\CodeBrix.Platform.UI.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition.Skia\Release\net10.0\CodeBrix.Platform.UI.Composition.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UWP\bin\Platform.Skia\Release\net10.0\CodeBrix.Platform.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Skia\Release\net10.0\CodeBrix.Platform.UI.Dispatching.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Skia\Release\net10.0\CodeBrix.Platform.UI.Toolkit.dll" target="lib\net10.0" />
-		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Skia\Release\net10.0\CodeBrix.Platform.UI.Toolkit.pdb" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI\bin\Platform.UI\Release\net10.0\CodeBrix.Platform.UI.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition\Release\net10.0\CodeBrix.Platform.UI.Composition.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UWP\bin\Platform\Release\net10.0\CodeBrix.Platform.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching\Release\net10.0\CodeBrix.Platform.UI.Dispatching.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit\Release\net10.0\CodeBrix.Platform.UI.Toolkit.dll" target="lib\net10.0" />
+		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit\Release\net10.0\CodeBrix.Platform.UI.Toolkit.pdb" target="lib\net10.0" />
 		<!-- XAML parser -->
 		<file src="..\..\src\SourceGenerators\System.Xaml\bin\Release\netstandard2.0\CodeBrix.Platform.Xaml.dll" target="lib\net10.0" />
 		<file src="..\..\src\SourceGenerators\System.Xaml\bin\Release\netstandard2.0\CodeBrix.Platform.Xaml.pdb" target="lib\net10.0" />
@@ -89,10 +94,10 @@
 		<!-- ============================================================ -->
 		<!-- net10.0 Skia runtime assemblies (runtime-replace payload)    -->
 		<!-- ============================================================ -->
-		<file src="..\..\src\Platform.UI\bin\Platform.UI.Skia\Release\net10.0\CodeBrix.Platform.UI.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI\bin\Platform.UI.Skia\Release\net10.0\CodeBrix.Platform.UI.pdb" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition.Skia\Release\net10.0\CodeBrix.Platform.UI.Composition.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition.Skia\Release\net10.0\CodeBrix.Platform.UI.Composition.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI\bin\Platform.UI\Release\net10.0\CodeBrix.Platform.UI.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI\bin\Platform.UI\Release\net10.0\CodeBrix.Platform.UI.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition\Release\net10.0\CodeBrix.Platform.UI.Composition.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Composition\bin\Platform.UI.Composition\Release\net10.0\CodeBrix.Platform.UI.Composition.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\SourceGenerators\System.Xaml\bin\Release\netstandard2.0\CodeBrix.Platform.Xaml.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\SourceGenerators\System.Xaml\bin\Release\netstandard2.0\CodeBrix.Platform.Xaml.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.FluentTheme\bin\Platform.UI.FluentTheme.Core\Release\net10.0\CodeBrix.Platform.UI.FluentTheme.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
@@ -101,8 +106,8 @@
 		<file src="..\..\src\Platform.UI.FluentTheme.v1\bin\Platform.UI.FluentTheme.v1.Core\Release\net10.0\CodeBrix.Platform.UI.FluentTheme.v1.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.FluentTheme.v2\bin\Platform.UI.FluentTheme.v2.Core\Release\net10.0\CodeBrix.Platform.UI.FluentTheme.v2.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.FluentTheme.v2\bin\Platform.UI.FluentTheme.v2.Core\Release\net10.0\CodeBrix.Platform.UI.FluentTheme.v2.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Skia\Release\net10.0\CodeBrix.Platform.UI.Toolkit.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Skia\Release\net10.0\CodeBrix.Platform.UI.Toolkit.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit\Release\net10.0\CodeBrix.Platform.UI.Toolkit.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit\Release\net10.0\CodeBrix.Platform.UI.Toolkit.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 
 		<!-- The Core assemblies of the split libraries, beside their Skia twins: runtime-replace swaps EVERY runtime
 		     assembly of this package for the content of this folder, so an assembly that is only in lib/ would be
@@ -117,16 +122,19 @@
 		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Core\Release\net10.0\CodeBrix.Platform.UI.Dispatching.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.UI.Toolkit\bin\Platform.UI.Toolkit.Core\Release\net10.0\CodeBrix.Platform.UI.Toolkit.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Graphics2D\bin\Release\net10.0\CodeBrix.Platform.UI.Graphics2D.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics.Core\Release\net10.0\CodeBrix.Platform.UI.Graphics.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics.Core\Release\net10.0\CodeBrix.Platform.UI.Graphics.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<!-- The provider of WebGpuRenderView; CodeBrix.Platform.UI registers it when the application starts. -->
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics\Release\net10.0\CodeBrix.Platform.UI.Graphics.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Graphics\bin\Platform.UI.Graphics\Release\net10.0\CodeBrix.Platform.UI.Graphics.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 
 		<!-- Folded-in: Foundation (Core by whole), WinRT (Platform), Dispatching, Foundation.Logging (Core by whole) -->
 		<file src="..\..\src\Platform.Foundation\bin\Platform.Foundation.Core\Release\net10.0\CodeBrix.Platform.Foundation.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.Foundation\bin\Platform.Foundation.Core\Release\net10.0\CodeBrix.Platform.Foundation.Core.pdb" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UWP\bin\Platform.Skia\Release\net10.0\CodeBrix.Platform.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UWP\bin\Platform.Skia\Release\net10.0\CodeBrix.Platform.pdb" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Skia\Release\net10.0\CodeBrix.Platform.UI.Dispatching.dll" target="codebrix-platform-runtime\net10.0\skia" />
-		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching.Skia\Release\net10.0\CodeBrix.Platform.UI.Dispatching.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UWP\bin\Platform\Release\net10.0\CodeBrix.Platform.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UWP\bin\Platform\Release\net10.0\CodeBrix.Platform.pdb" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching\Release\net10.0\CodeBrix.Platform.UI.Dispatching.dll" target="codebrix-platform-runtime\net10.0\skia" />
+		<file src="..\..\src\Platform.UI.Dispatching\bin\Platform.UI.Dispatching\Release\net10.0\CodeBrix.Platform.UI.Dispatching.pdb" target="codebrix-platform-runtime\net10.0\skia" />
 		<file src="..\..\src\Platform.Foundation.Logging\bin\Platform.Foundation.Logging.Core\Release\net10.0\CodeBrix.Platform.Foundation.Logging.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />
 		<!-- Folded-in: Microsoft.Extensions.Logging adapter + Extensions.Logging (Core by whole) -->
 		<file src="..\..\src\Platform.UI.Adapter.Microsoft.Extensions.Logging\bin\Platform.UI.Adapter.Microsoft.Extensions.Logging.Core\Release\net10.0\CodeBrix.Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.dll" target="codebrix-platform-runtime\net10.0\skia" />

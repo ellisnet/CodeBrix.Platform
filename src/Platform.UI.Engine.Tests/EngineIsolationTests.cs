@@ -29,7 +29,7 @@ public class EngineIsolationTests
 			"CodeBrix.Platform.Xaml",
 			"CodeBrix.Platform.UI",
 			"CodeBrix.Platform.UI.TextLayout",
-			"CodeBrix.Platform.UI.Runtime.Skia",
+			"CodeBrix.Platform.UI.Runtime",
 			"CodeBrix.GraphicsCore",
 			"System.Private.CoreLib",
 		};
@@ -46,7 +46,7 @@ public class EngineIsolationTests
 			"CodeBrix.Platform.Xaml",
 			"CodeBrix.Platform.UI",
 			"CodeBrix.Platform.UI.TextLayout",
-			"CodeBrix.Platform.UI.Runtime.Skia");
+			"CodeBrix.Platform.UI.Runtime");
 	}
 
 	[Fact]

@@ -10,7 +10,7 @@
     <!-- CodeBrix.Platform feature defines. The NuGet packages (the framework's and the macOS runtime's) supply these
          via their buildTransitive targets; a head that references the projects does not get them, hence they are set
          explicitly here. -->
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_SKIA;HAS_CODEBRIX_SKIA_MACOS;__DESKTOP__;__CODEBRIX_SKIA__;__CODEBRIX_SKIA_MACOS__</DefineConstants>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX;__CODEBRIX__;HAS_CODEBRIX_WINUI;__CODEBRIX_WINUI__;WINUI_WINDOWING;CODEBRIX_HAS_FRAMEWORKELEMENT_MEASUREOVERRIDE;CODEBRIX_HAS_NO_IDEPENDENCYOBJECT;CODEBRIX_REFERENCE_API;HAS_CODEBRIX_DESKTOP;HAS_CODEBRIX_DESKTOP_MACOS;__DESKTOP__;__CODEBRIX_DESKTOP_MACOS__</DefineConstants>
   </PropertyGroup>
 
   <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
@@ -30,20 +30,20 @@
 
   <!--
     Platform-specific runtime: the macOS head (SDL3 windows), normally the
-    CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever NuGet. It brings the macOS natives of
+    CodeBrix.Platform.Runtime.MacOS.ApacheLicenseForever NuGet. It brings the macOS natives of
     CodeBrix.GraphicsCore and CodeBrix.Sdl3. Its own native library, libCodeBrixNativeMac.dylib, is built only on a
     Mac; elsewhere the managed build still succeeds (the head just can't run). All other platform references come
     transitively via SkiaSharpViewsDemo.Core.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Runtime.Skia.MacOS\Platform.UI.Runtime.Skia.MacOS.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\Platform.UI.Runtime.MacOS\Platform.UI.Runtime.MacOS.csproj" />
   </ItemGroup>
 
   <!--
     XAML source-generator + build-task pipeline. The NuGet flowed this into heads via its
     buildTransitive targets; it does NOT flow across a ProjectReference, so a head that compiles
     .xaml must wire it up directly. Mirrors the repo's own from-source build
-    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj).
+    (src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.csproj).
   -->
   <PropertyGroup>
     <CodeBrixUIMSBuildTasksPath>$(MSBuildThisFileDirectory)..\..\..\..\..\src\SourceGenerators\Platform.UI.Tasks\bin\$(Configuration)_Shadow</CodeBrixUIMSBuildTasksPath>

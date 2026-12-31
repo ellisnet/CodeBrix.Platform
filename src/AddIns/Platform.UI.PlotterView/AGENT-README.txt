@@ -9,8 +9,8 @@ OVERVIEW
 CodeBrix.Platform.PlotterView is a chart view for CodeBrix.Platform
 applications. Its one application-facing type, PlotterControl (a XAML Control
 that implements the CodeBrix.Plotter IPlotView contract), hosts a
-CodeBrix.Plotter PlotModel - the CodeBrix port of OxyPlot: 40+ series types,
-linear / logarithmic / date-time / category / polar axes, annotations and
+CodeBrix.Plotter PlotModel - the CodeBrix port of OxyPlot: line, bar, scatter
+and many other series types, linear / logarithmic / date-time / category / polar axes, annotations and
 legends - on a Skia surface, on every head the framework has: Linux (desktop
 and FrameBuffer), Windows and macOS.
 
@@ -240,7 +240,8 @@ Input mapping facts (what the control does before it calls the controller):
   - Pointer capture is taken on press so drag manipulators (pan, zoom
     rectangle) keep receiving moves outside the control.
   - e.Handled follows the controller's args.Handled, so an unbound gesture
-    bubbles to the parent element.
+    bubbles to the parent element. A touch press and release are always
+    handled.
 
 Rendering facts:
   - The control renders with a CodeBrix.Plotter.Skia SkiaRenderContext set

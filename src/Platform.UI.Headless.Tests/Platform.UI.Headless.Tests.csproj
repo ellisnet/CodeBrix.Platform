@@ -18,6 +18,9 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 
+		<!-- The stand-in provider of WebGpuRenderView hands out native-module hand-off pointers. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
 		<!-- The Skia and HarfBuzz natives come from the head package in an application, and there is no head in a test
 		     run. Constructing a XAML element pulls the framework's Skia flavour in, so they must be present
 		     (src/Directory.Build.targets). -->
@@ -32,6 +35,11 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SilverAssertions.ApacheLicenseForever" Version="1.0.335.145" />
+	</ItemGroup>
+
+	<!-- The picture the embedded:// tests load (EmbeddedImageSourceTests). -->
+	<ItemGroup>
+		<EmbeddedResource Include="Assets\two-colours.png" />
 	</ItemGroup>
 
 	<!-- ICU comes from the system dynamic linker search path on Linux, so it needs no package there. -->
@@ -51,7 +59,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Platform.UI\Platform.UI.Skia.csproj" />
+		<ProjectReference Include="..\Platform.UI\Platform.UI.csproj" />
+		<!-- WebGpuRenderView logs through this. It ships in the framework package, but it does not flow across the project
+		     references into a test run. -->
+		<ProjectReference Include="..\CodeBrix.Platform.Extensions.Logging\CodeBrix.Platform.Extensions.Logging.Core.csproj" />
 	</ItemGroup>
 
 </Project>

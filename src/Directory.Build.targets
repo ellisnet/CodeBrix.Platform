@@ -122,6 +122,11 @@
 		<PackageReference Update="CodeBrix.GraphicsCore.MacOSX64.ApacheLicenseForever" Version="$(CodeBrixGraphicsCoreVersion)" />
 		<PackageReference Update="CodeBrix.GraphicsCore.Svg.ApacheLicenseForever" Version="$(CodeBrixGraphicsCoreVersion)" />
 		<PackageReference Update="CodeBrix.GraphicsCore.Graphics3D.ApacheLicenseForever" Version="$(CodeBrixGraphicsCoreVersion)" />
+		<!-- The two other libraries the Graphics add-in brings (src/AddIns/Platform.UI.GraphicsHelper). Not of the GraphicsCore family:
+		     Gltf2 is taken at the version Graphics3D itself depends on, and the drawing library at one that is built on the
+		     GraphicsCore version above. -->
+		<PackageReference Update="CodeBrix.Graphics3D.Gltf2.MitLicenseForever" Version="1.0.340.1047" />
+		<PackageReference Update="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.362.362" />
 		<PackageReference Update="CodeBrix.Sdl3.ZlibLicenseForever" Version="$(CodeBrixSdl3Version)" />
 
 		<PackageReference Condition=" '$(TargetFramework)' == '$(NetPrevious)' " Update="Microsoft.Win32.SystemEvents" Version="10.0.16" />

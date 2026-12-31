@@ -63,7 +63,7 @@ function Start-Preview([int]$Width, [int]$Height, [string]$Driver = 'windows') {
     $null = $info.Environment.Remove('SDL_RENDER_DRIVER')
     foreach ($arg in @('exec', '--depsfile', "$TestOutput/$TestName.deps.json",
         '--runtimeconfig', "$TestOutput/$TestName.runtimeconfig.json",
-        "$TestOutput/CodeBrix.Platform.UI.Runtime.Skia.PlayTest.dll", '--preview', "$Width", "$Height")) {
+        "$TestOutput/CodeBrix.Platform.UI.Runtime.PlayTest.dll", '--preview', "$Width", "$Height")) {
         $info.ArgumentList.Add($arg)
     }
     $process = [System.Diagnostics.Process]::Start($info)

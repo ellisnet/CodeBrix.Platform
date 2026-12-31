@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	The package of the Graphics add-in (CodeBrix.Platform.Graphics.ApacheLicenseForever). This project only packs: it has no
+	source, and its own output is not in the package. What the package brings:
+	  - the helper assembly CodeBrix.Platform.UI.GraphicsHelper.Core (../Platform.UI.GraphicsHelper): ModelView, DrawingView, the scene
+	    renderers, OrbitInput and GraphicsAssets;
+	  - as dependencies, the three libraries the helpers stand on: 3D graphics, glTF, and 2D drawing and animation;
+	  - the guide to them.
+	The two drawing elements, GfxCanvasElement and WebGpuRenderView, and the desktop's code behind them are part of the framework
+	(src/Platform.UI.Graphics, the framework package), so an application needs no add-in for them.
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
+	</PropertyGroup>
+
+	<Import Project="../../targetframework-override-noplatform.props" />
+
+	<PropertyGroup>
+		<!-- Packed by the central driver (build/CodeBrix.Platform.Build.csproj, the _CsprojPackage list), which date-stamps
+		     it and drops it in {repo}/nugets/Release with the rest of the family - so no GeneratePackageOnBuild here. -->
+		<PackageIcon>icon-codebrix-128.png</PackageIcon>
+		<PackageId Condition="'$(CODEBRIX_UWP_BUILD)'=='false'">CodeBrix.Platform.Graphics.ApacheLicenseForever</PackageId>
+		<Description>3D models and 2D animation for CodeBrix.Platform applications. ModelView shows a glTF model with one line of XAML, DrawingView shows and plays a drawing, and helper classes cover 3D scenes, camera input and loading assets. Brings the 3D library CodeBrix.GraphicsCore.Graphics3D, the glTF library CodeBrix.Graphics3D.Gltf2 and the drawing library CodeBrix.Imaging.Drawing.GraphicsCore. The elements for drawing with Skia and with WebGPU themselves, GfxCanvasElement and WebGpuRenderView, are part of the CodeBrix.Platform package.</Description>
+
+		<!-- Nothing is compiled for the package: this project's own output stays out of it. -->
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<!-- This project has no source files; silence the empty-compile warning, as the pack driver does. -->
+		<NoWarn>$(NoWarn);CS2008</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Packs as the CodeBrix.Platform.ApacheLicenseForever dependency, at the family version of the pack. -->
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" />
+
+		<!-- The helper assembly ships INSIDE this package (CodeBrixBundleInPackage, see ../AddIn.CorePackaging.targets): not a
+		     package dependency, the same nupkg. -->
+		<ProjectReference Include="..\Platform.UI.GraphicsHelper\Platform.UI.GraphicsHelper.Core.csproj" CodeBrixBundleInPackage="true" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The add-in is where these libraries come from: an application that references it has them, at versions that fit each
+		     other and the framework (src/Directory.Build.targets). None of them brings native libraries; the heads do. The
+		     helper project declares the same ones for its compilation. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.Graphics3D.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Graphics3D.Gltf2.MitLicenseForever" />
+		<PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\..\..\icon-codebrix-128.png" Pack="true" PackagePath="\" Visible="false" />
+		<!-- Its own README.md (also the nuget readme, PackageReadmeFile=README.md from src/Directory.Build.props) and
+		     consumer guide, not the repository-wide README. -->
+		<None Include="README.md" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="AGENT-README.txt" Pack="true" PackagePath="\" Visible="false" />
+		<None Include="..\..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+	</ItemGroup>
+
+	<!-- The pack takes the output of the Release build that precedes it, as every split add-in's does. -->
+	<Import Project="..\AddIn.CorePackaging.targets" />
+
+	<!-- The bundled assembly goes into lib/ although this project's own output does not (IncludeBuildOutput above, which also
+	     switches off the step that the shared target adds it in). -->
+	<PropertyGroup Condition="'$(_IsPacking)' == 'true'">
+		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_CodeBrixPackBundledAssemblies</TargetsForTfmSpecificContentInPackage>
+	</PropertyGroup>
+	<Target Name="_CodeBrixPackBundledAssemblies" DependsOnTargets="_CodeBrixBundleCoreOutputs">
+		<ItemGroup>
+			<TfmSpecificPackageFile Include="@(BuildOutputInPackage)" PackagePath="lib/$(TargetFramework)" />
+		</ItemGroup>
+	</Target>
+</Project>

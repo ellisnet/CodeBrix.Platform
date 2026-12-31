@@ -2,7 +2,7 @@
 	<!--
 	CodeBrix.Platform.UI.Composition.Core: the platform-neutral half of the composition API (the Visual tree, brushes,
 	clips, shapes, animations; the shared tree only). No Skia library reference: the Skia half
-	(Platform.UI.Composition.Skia.csproj, assembly CodeBrix.Platform.UI.Composition) paints it.
+	(Platform.UI.Composition.csproj, assembly CodeBrix.Platform.UI.Composition) paints it.
 	-->
 	<PropertyGroup>
 		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>

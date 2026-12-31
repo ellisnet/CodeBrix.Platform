@@ -17,12 +17,12 @@
 					xmlns:maps="using:Microsoft.UI.Xaml.Controls.Maps"
 					xmlns:mapsPresenter="using:Microsoft.UI.Xaml.Controls.Maps"
 					xmlns:wasm="http://codebrix.platform/wasm"
-					xmlns:skia="http://codebrix.platform/skia"
+					xmlns:desktop="http://codebrix.platform/desktop"
 					xmlns:macos="http://codebrix.platform/macos"
 					xmlns:IS_UNIT_TESTS="http://codebrix.platform/IS_UNIT_TESTS"
 					xmlns:not_wasm="http://codebrix.platform/not_wasm"
 					xmlns:toolkit="using:CodeBrix.Platform.UI.Toolkit"
-					mc:Ignorable="d not_win ios android skia wasm not_wasm IS_UNIT_TESTS macos">
+					mc:Ignorable="d not_win ios android desktop wasm not_wasm IS_UNIT_TESTS macos">
 
 	<!-- Default native Button styles -->
 	<android:Style x:Key="NativeDefaultButton"
@@ -66,7 +66,7 @@
 		TargetType="Button"
 				BasedOn="{StaticResource XamlDefaultButton}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultButton"
 		TargetType="Button"
 				BasedOn="{StaticResource XamlDefaultButton}" />
@@ -122,7 +122,7 @@
 		TargetType="CheckBox"
 				BasedOn="{StaticResource XamlDefaultCheckBox}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultCheckBox"
 		TargetType="CheckBox"
 				BasedOn="{StaticResource XamlDefaultCheckBox}" />
@@ -186,7 +186,7 @@
 		TargetType="ToggleSwitch"
 		BasedOn="{StaticResource XamlDefaultToggleSwitch}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultToggleSwitch"
 		TargetType="ToggleSwitch"
 		BasedOn="{StaticResource XamlDefaultToggleSwitch}" />
@@ -235,7 +235,7 @@
 		TargetType="Slider"
 		BasedOn="{StaticResource XamlDefaultSlider}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultSlider"
 		TargetType="Slider"
 		BasedOn="{StaticResource XamlDefaultSlider}" />
@@ -293,7 +293,7 @@
 		x:Key="NativeDefaultProgressBar"
 		TargetType="ProgressBar" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultProgressBar"
 		TargetType="ProgressBar" />
 
@@ -445,7 +445,7 @@
 		TargetType="CommandBar"
 		BasedOn="{StaticResource XamlDefaultCommandBar}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultCommandBar"
 		TargetType="CommandBar"
 		BasedOn="{StaticResource XamlDefaultCommandBar}" />
@@ -481,7 +481,7 @@
 		TargetType="AppBarButton"
 		BasedOn="{StaticResource XamlAppBarButton}" />
 
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultAppBarButton"
 		TargetType="AppBarButton"
 		BasedOn="{StaticResource XamlAppBarButton}" />
@@ -526,7 +526,7 @@
 		x:Key="NativeDefaultFrame"
 		TargetType="Frame"
 				BasedOn="{StaticResource XamlDefaultFrame}" />
-	<skia:Style
+	<desktop:Style
 		x:Key="NativeDefaultFrame"
 		TargetType="Frame"
 				BasedOn="{StaticResource XamlDefaultFrame}" />

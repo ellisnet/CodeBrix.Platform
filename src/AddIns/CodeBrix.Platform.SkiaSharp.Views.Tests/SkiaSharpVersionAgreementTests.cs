@@ -67,7 +67,7 @@ public class SkiaSharpVersionAgreementTests
 
 		//Assert
 		//The add-in's <Version> is deliberately tied to the SkiaSharp it vendors (see the comment
-		//in CodeBrix.Platform.SkiaSharp.Views.Skia.csproj); the fourth segment is reserved for
+		//in CodeBrix.Platform.SkiaSharp.Views.csproj); the fourth segment is reserved for
 		//glue-only fixes between SkiaSharp bumps, so only Major.Minor.Build is compared. A bump of
 		//the SkiaSharp PackageReference that forgets the <Version>/<PackageVersion> literals fails
 		//here. (The nuspec's literal version is not visible to a test - check it by hand.)

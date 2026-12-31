@@ -17,38 +17,39 @@
     <Project Path="src/CodeBrix.Platform.Extensions/CodeBrix.Platform.Extensions.csproj" />
     <Project Path="src/CodeBrix.Platform.Extensions.Logging/CodeBrix.Platform.Extensions.Logging.Core.csproj" />
     <Project Path="src/Platform.UI.Composition/Platform.UI.Composition.Core.csproj" />
-    <Project Path="src/Platform.UI.Composition/Platform.UI.Composition.Skia.csproj" />
+    <Project Path="src/Platform.UI.Composition/Platform.UI.Composition.csproj" />
     <Project Path="src/Platform.UI.Dispatching/Platform.UI.Dispatching.Core.csproj" />
-    <Project Path="src/Platform.UI.Dispatching/Platform.UI.Dispatching.Skia.csproj" />
+    <Project Path="src/Platform.UI.Dispatching/Platform.UI.Dispatching.csproj" />
     <Project Path="src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" />
   </Folder>
   <Folder Name="/UWP/">
     <Project Path="src/Platform.UWP/Platform.Core.csproj" />
-    <Project Path="src/Platform.UWP/Platform.Skia.csproj" />
+    <Project Path="src/Platform.UWP/Platform.csproj" />
   </Folder>
   <Folder Name="/UI/">
     <Project Path="src/Platform.UI/Platform.UI.Core.csproj" />
-    <Project Path="src/Platform.UI/Platform.UI.Skia.csproj" />
-    <Project Path="src/Platform.UI.Graphics2D/Platform.UI.Graphics2D.Core.csproj" />
+    <Project Path="src/Platform.UI/Platform.UI.csproj" />
+    <Project Path="src/Platform.UI.Graphics/Platform.UI.Graphics.Core.csproj" />
+    <Project Path="src/Platform.UI.Graphics/Platform.UI.Graphics.csproj" />
     <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj" />
-    <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj" />
+    <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj" />
     <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.WinUI.csproj" />
     <Project Path="src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
     <Project Path="src/Platform.UI.FluentTheme.v1/Platform.UI.FluentTheme.v1.Core.csproj" />
     <Project Path="src/Platform.UI.FluentTheme.v2/Platform.UI.FluentTheme.v2.Core.csproj" />
   </Folder>
   <Folder Name="/Runtime/">
-    <Project Path="src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Linux.FrameBuffer/Platform.UI.Runtime.Skia.Linux.FrameBuffer.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated.csproj" />
+    <Project Path="src/Platform.UI.Runtime/Platform.UI.Runtime.csproj" />
+    <Project Path="src/Platform.UI.Runtime.Linux.FrameBuffer/Platform.UI.Runtime.Linux.FrameBuffer.csproj" />
+    <Project Path="src/Platform.UI.Runtime.Linux.FrameBuffer.Emulated/Platform.UI.Runtime.Linux.FrameBuffer.Emulated.csproj" />
     <!-- The three desktop heads (SDL3 windows). They are plain net10.0 and build on every OS; each runs on its own. The
          native library of the macOS head is built on a Mac only. -->
-    <Project Path="src/Platform.UI.Runtime.Skia.Linux/Platform.UI.Runtime.Skia.Linux.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.Windows/Platform.UI.Runtime.Skia.Windows.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/Platform.UI.Runtime.Skia.PlayTest.OpenGL.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/Platform.UI.Runtime.Skia.PlayTest.WebGpu.csproj" />
+    <Project Path="src/Platform.UI.Runtime.Linux/Platform.UI.Runtime.Linux.csproj" />
+    <Project Path="src/Platform.UI.Runtime.MacOS/Platform.UI.Runtime.MacOS.csproj" />
+    <Project Path="src/Platform.UI.Runtime.Windows/Platform.UI.Runtime.Windows.csproj" />
+    <Project Path="src/Platform.UI.Runtime.PlayTest/Platform.UI.Runtime.PlayTest.csproj" />
+    <Project Path="src/Platform.UI.Runtime.PlayTest.OpenGL/Platform.UI.Runtime.PlayTest.OpenGL.csproj" />
+    <Project Path="src/Platform.UI.Runtime.PlayTest.Graphics/Platform.UI.Runtime.PlayTest.Graphics.csproj" />
   </Folder>
   <Folder Name="/Solution Items/src/">
     <File Path="src/Directory.Build.props" />
@@ -63,34 +64,34 @@
   </Folder>
   <Folder Name="/AddIns/">
     <Project Path="src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Core.csproj" />
-    <Project Path="src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.Skia.csproj" />
+    <Project Path="src/AddIns/CodeBrix.Platform.SkiaSharp.Views/CodeBrix.Platform.SkiaSharp.Views.csproj" />
     <Project Path="src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.AudioPlayer.Skia/Platform.UI.AudioPlayer.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.AudioPlayer.Skia/Platform.UI.AudioPlayer.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.VideoPlayer.Skia/Platform.UI.VideoPlayer.Core.csproj" />
+    <Project Path="src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.csproj" />
+    <Project Path="src/AddIns/Platform.UI.AudioPlayer/Platform.UI.AudioPlayer.Core.csproj" />
+    <Project Path="src/AddIns/Platform.UI.AudioPlayer/Platform.UI.AudioPlayer.csproj" />
+    <Project Path="src/AddIns/Platform.UI.VideoPlayer/Platform.UI.VideoPlayer.csproj" />
+    <Project Path="src/AddIns/Platform.UI.VideoPlayer/Platform.UI.VideoPlayer.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.MediaPlayer.Skia/Platform.UI.MediaPlayer.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.csproj" />
+    <Project Path="src/AddIns/Platform.UI.MediaPlayer/Platform.UI.MediaPlayer.csproj" />
     <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.Reference.csproj" />
-    <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.csproj" />
     <Project Path="src/AddIns/Platform.UI.MSAL/Platform.UI.MSAL.WinUI.csproj" />
     <Project Path="src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.Svg/Platform.UI.Svg.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Svg/Platform.UI.Svg.csproj" />
     <Project Path="src/AddIns/Platform.UI.CommandBar/Platform.UI.CommandBar.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.CommandBar/Platform.UI.CommandBar.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.CommandBar/Platform.UI.CommandBar.csproj" />
     <Project Path="src/AddIns/Platform.UI.FlexPanel/Platform.UI.FlexPanel.Core.csproj" />
     <Project Path="src/AddIns/Platform.UI.TerminalView/Platform.UI.TerminalView.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.TerminalView/Platform.UI.TerminalView.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.TerminalView/Platform.UI.TerminalView.csproj" />
     <Project Path="src/AddIns/Platform.UI.PlotterView/Platform.UI.PlotterView.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.PlotterView/Platform.UI.PlotterView.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.PlotterView/Platform.UI.PlotterView.csproj" />
     <Project Path="src/AddIns/Platform.AppSettings/Platform.AppSettings.Core.csproj" />
     <Project Path="src/AddIns/Platform.AppSettings/Platform.AppSettings.csproj" />
     <Project Path="src/AddIns/Platform.UI.TextLayout/Platform.UI.TextLayout.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Core.csproj" />
-    <Project Path="src/AddIns/Platform.UI.WebGpu/Platform.UI.WebGpu.Skia.csproj" />
-    <Project Path="src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Graphics/Platform.UI.Graphics.Package.csproj" />
+    <Project Path="src/AddIns/Platform.UI.GraphicsHelper/Platform.UI.GraphicsHelper.Core.csproj" />
+    <Project Path="src/AddIns/Platform.UI.WebView/Platform.UI.WebView.csproj" />
     <Project Path="src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.csproj" />
     <Project Path="src/AddIns/Platform.UI.Graphics3DGL/Platform.UI.Graphics3DGL.Core.csproj" />
   </Folder>
@@ -114,12 +115,12 @@
     <Project Path="src/Platform.UI.Tests.ViewLibraryProps/Platform.UI.Tests.ViewLibraryProps.csproj" />
     <Project Path="src/Platform.UI/Platform.UI.Tests.csproj" />
     <Project Path="src/Platform.UWP/Platform.Tests.csproj" />
-    <Project Path="src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.Skia.csproj" />
+    <Project Path="src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.csproj" />
     <Project Path="src/Platform.UI.Headless.Tests/Platform.UI.Headless.Tests.csproj" />
     <Project Path="src/Platform.UI.Core.Tests/Platform.UI.Core.Tests.csproj" />
     <Project Path="src/Platform.UI.Engine.Tests/Platform.UI.Engine.Tests.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.Tests/Platform.UI.Runtime.Skia.PlayTest.Tests.csproj" />
-    <Project Path="src/Platform.UI.Runtime.Skia.PlayTest.WebGpu.Tests/Platform.UI.Runtime.Skia.PlayTest.WebGpu.Tests.csproj" />
+    <Project Path="src/Platform.UI.Runtime.PlayTest.Tests/Platform.UI.Runtime.PlayTest.Tests.csproj" />
+    <Project Path="src/Platform.UI.Runtime.PlayTest.Graphics.Tests/Platform.UI.Runtime.PlayTest.Graphics.Tests.csproj" />
     <Project Path="src/Platform.UI.RuntimeTests/Platform.UI.RuntimeTests.WinUI.csproj" />
     <Project Path="src/Platform.Foundation/Platform.Foundation.Tests.csproj" />
     <Project Path="src/Platform.UI.Composition/Platform.UI.Composition.Tests.csproj" />
@@ -130,17 +131,17 @@
     <Project Path="src/Platform.UI.Toolkit/Platform.UI.Toolkit.Tests.csproj" />
     <Project Path="src/Platform.UI.Toolkit.Tests/Platform.UI.Toolkit.Automated.Tests.csproj" />
     <Project Path="src/AddIns/Platform.UI.Lottie/Platform.UI.Lottie.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.AdvancedTextEdit.Tests/Platform.UI.AdvancedTextEdit.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.CommandBar.Tests/Platform.UI.CommandBar.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.FlexPanel.Tests/Platform.UI.FlexPanel.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.TerminalView.Tests/Platform.UI.TerminalView.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.PlotterView.Tests/Platform.UI.PlotterView.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.VideoPlayer.Tests/Platform.UI.VideoPlayer.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.WebGpu.Tests/Platform.UI.WebGpu.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.WebView.Tests/Platform.UI.WebView.Skia.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.AdvancedTextEdit.Tests/Platform.UI.AdvancedTextEdit.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.CommandBar.Tests/Platform.UI.CommandBar.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.FlexPanel.Tests/Platform.UI.FlexPanel.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.TerminalView.Tests/Platform.UI.TerminalView.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.PlotterView.Tests/Platform.UI.PlotterView.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.VideoPlayer.Tests/Platform.UI.VideoPlayer.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.Graphics.Tests/Platform.UI.Graphics.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.WebView.Tests/Platform.UI.WebView.Tests.csproj" />
     <Project Path="src/AddIns/Platform.AppSettings.Tests/Platform.AppSettings.Tests.csproj" />
-    <Project Path="src/AddIns/Platform.UI.TextLayout.Tests/Platform.UI.TextLayout.Skia.Tests.csproj" />
-    <Project Path="src/AddIns/CodeBrix.Platform.SkiaSharp.Views.Tests/CodeBrix.Platform.SkiaSharp.Views.Skia.Tests.csproj" />
+    <Project Path="src/AddIns/Platform.UI.TextLayout.Tests/Platform.UI.TextLayout.Tests.csproj" />
+    <Project Path="src/AddIns/CodeBrix.Platform.SkiaSharp.Views.Tests/CodeBrix.Platform.SkiaSharp.Views.Tests.csproj" />
     <!-- CodeBrix.Platform fork: the upstream System.Xaml.Tests.MS (net461) and Uno.Xaml.Tests
          (net462) conformance-test projects were removed entirely — CodeBrix.Platform does not
          support .NET Framework 4.x. They compared Uno.Xaml against Microsoft's reference

@@ -1,0 +1,10 @@
+{
+  "model": "scattered.gltf",
+  "files": {
+    "pictures/colour.png": "../elsewhere/blue/pictures/colour.png"
+  },
+  "fileList": [
+    "../elsewhere/geometry.bin",
+    "embedded://CodeBrix.Platform.UI.Graphics.Tests/CodeBrix.Platform.UI.Graphics.Tests.Assets.models.elsewhere.motion.clips.bin"
+  ]
+}

@@ -5,13 +5,13 @@ A Guide for AI Coding Agents — CONSUMING the CodeBrix.Platform.AppSettings.Apa
 
 OVERVIEW
 ========
-A persistent application-settings system for CodeBrix.Platform applications -
-the ONLY add-in that is not a UI control. It stores every configurable value
+A persistent application-settings system for CodeBrix.Platform applications;
+it is not a UI control. It stores every configurable value
 as JSON text in one portable SQLite file, settings.sqlite, and provides NO
 settings screen: the application builds its own, or has none and just saves in
 the background. Target: .NET 10 or later.
 
-Seven public types, all in the CodeBrix.Platform.AppSettings namespace:
+The public types, all in the CodeBrix.Platform.AppSettings namespace:
 
   AppSettingsService          the static facade you normally use: Initialize
                               once, then Get/Set/HasValue anywhere, per-key

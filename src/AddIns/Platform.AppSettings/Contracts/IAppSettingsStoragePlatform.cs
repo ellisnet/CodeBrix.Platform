@@ -23,9 +23,9 @@ namespace CodeBrix.Platform.AppSettings.Contracts;
 /// <para>
 /// Where Android or iOS keep the database is decided by their implementation of this contract, never by the
 /// Core assembly. Resolved once, lazily, by <see cref="AppSettingsStore"/> through <see cref="PlatformContract"/>.
-/// The Skia implementation is <c>CodeBrix.Platform.AppSettings.Skia.AppSettingsStorageSkiaPlatform</c>
+/// The Skia implementation is <c>CodeBrix.Platform.AppSettings.Desktop.AppSettingsStorageDesktopPlatform</c>
 /// (assembly CodeBrix.Platform.AppSettings, over CodeBrix.Sqlite), registered by that assembly's
-/// <c>SkiaPlatformBootstrap</c>.
+/// <c>DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IAppSettingsStoragePlatform

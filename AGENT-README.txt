@@ -1,8 +1,8 @@
 ================================================================================
 AGENT-README: CodeBrix.Platform
 A Guide for AI Coding Agents - CONSUMING the CodeBrix.Platform.ApacheLicenseForever,
-CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever and
-CodeBrix.Platform.Runtime.Skia.{Linux,Windows,MacOS,FrameBuffer,
+CodeBrix.Platform.Runtime.ApacheLicenseForever and
+CodeBrix.Platform.Runtime.{Linux,Windows,MacOS,FrameBuffer,
 FrameBuffer.Emulated}.ApacheLicenseForever NuGet packages
 ================================================================================
 
@@ -56,7 +56,7 @@ here. Full third-party attribution is in the THIRD-PARTY-NOTICES.txt that ships
 in every package.
 
 Source repository:        https://github.com/ellisnet/CodeBrix.Platform
-Canonical reference app:  https://github.com/ellisnet/JustBetweenUs
+Canonical reference app:  https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/JustBetweenUs
 
 IMPORTANT: Throughout this guide, NuGet package NAMES carry a license suffix
 (".ApacheLicenseForever", ".MitLicenseForever", or - for the LibVLC-based media
@@ -83,27 +83,27 @@ published together at one version.
       assemblies).
       Goes in: the .Core project (see WHICH PACKAGE GOES WHERE).
 
-  CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever             [transitive]
-      The shared Skia runtime beneath every head (SkiaHost base class, the
+  CodeBrix.Platform.Runtime.ApacheLicenseForever                  [transitive]
+      The shared Skia runtime beneath every head (DesktopHost base class, the
       SDL3 window host of the desktop heads, UseRenderer, FontFamilyHelper).
       Flows in automatically beneath each head package.
       NEVER reference it directly.
 
   Platform HEAD packages - reference EXACTLY ONE, in each head project:
 
-  CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever         Linux desktop (X11 and Wayland)
-  CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever       Windows desktop
-  CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever         macOS (Apple Silicon + Intel)
-  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever   Linux framebuffer (no desktop; kiosk/embedded)
+  CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever              Linux desktop (X11 and Wayland)
+  CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever            Windows desktop
+  CodeBrix.Platform.Runtime.MacOS.ApacheLicenseForever              macOS (Apple Silicon + Intel)
+  CodeBrix.Platform.Runtime.FrameBuffer.ApacheLicenseForever        Linux framebuffer (no desktop; kiosk/embedded)
 
-  CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever
+  CodeBrix.Platform.Runtime.FrameBuffer.Emulated.ApacheLicenseForever
       Used by CodeBrix.Develop when debugging a FrameBuffer app in its
       emulator; NEVER reference it directly. (The IDE swaps it in for the real
       FrameBuffer package at build time; your csproj is never modified.) It
       surfaces the same UseLinuxFrameBuffer() bootstrap and builder API.
 
     dotnet add package CodeBrix.Platform.ApacheLicenseForever            # in .Core
-    dotnet add package CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever   # in ONE head
+    dotnet add package CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever   # in ONE head
 
 WHICH ONE DO I REFERENCE: the core package in .Core, exactly one head package
 per head project, nothing else from this list. A head package brings the core
@@ -113,7 +113,7 @@ CodeBrixRuntimeIdentifier=Skia and the head's compilation constants for you.
 License: Apache-2.0 (every package above).
 
 NuGet dependencies (by id, all automatic): the head packages depend on
-CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever and
+CodeBrix.Platform.Runtime.ApacheLicenseForever and
 CodeBrix.Platform.ApacheLicenseForever. The core package and the Skia runtime
 depend on CodeBrix.GraphicsCore.ApacheLicenseForever (the API of Skia, HarfBuzz
 and WebGPU, without a native library), and the Skia runtime also on
@@ -184,7 +184,7 @@ API, usage and pitfalls.
       MediaPlayerElement audio/video playback via LibVLC on the Linux, Windows
       and FrameBuffer heads (macOS has built-in media support).
       The only copyleft (LGPL) package in the family.
-      see src/AddIns/Platform.UI.MediaPlayer.Skia/AGENT-README.txt
+      see src/AddIns/Platform.UI.MediaPlayer/AGENT-README.txt
   CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever  Apache-2.0
       Full code/text editor control (syntax highlighting, folding, completion).
       see src/AddIns/Platform.UI.AdvancedTextEdit/AGENT-README.txt
@@ -194,7 +194,7 @@ API, usage and pitfalls.
       see src/AddIns/Platform.AppSettings/AGENT-README.txt
   CodeBrix.Platform.AudioPlayer.ApacheLicenseForever       Apache-2.0
       AudioPlayer / MidiPlayer / SoundEffect - fully managed audio on all heads.
-      see src/AddIns/Platform.UI.AudioPlayer.Skia/AGENT-README.txt
+      see src/AddIns/Platform.UI.AudioPlayer/AGENT-README.txt
   CodeBrix.Platform.CommandBar.ApacheLicenseForever        Apache-2.0
       Tool bar / command bar family (ToolBarTray, ToolBar, ToolButton, ...)
       bound to view-model commands; brings the Svg add-in for SVG icons.
@@ -216,16 +216,18 @@ API, usage and pitfalls.
       on the GPU where the head can give one, off the UI thread unless told
       otherwise (ComposeOffThread). AV1 and Opus decoding arrive as
       separate packages the application registers.
-      see src/AddIns/Platform.UI.VideoPlayer.Skia/AGENT-README.txt
-  CodeBrix.Platform.WebGpu.ApacheLicenseForever            Apache-2.0
-      WebGpuRenderView - WebGPU rendering in a XAML element on all heads:
-      Continuous / OnDemand / Manual frame drivers, a Skia overlay, and
-      the device shared with other WebGPU libraries and native modules. The
-      same element exists in CodeBrix.Android.
-      see src/AddIns/Platform.UI.WebGpu/AGENT-README.txt
+      see src/AddIns/Platform.UI.VideoPlayer/AGENT-README.txt
+  CodeBrix.Platform.Graphics.ApacheLicenseForever          Apache-2.0
+      3D models and 2D animation: the elements ModelView (a glTF model with one
+      line of XAML) and DrawingView (a drawing, with its time and its strokes),
+      helpers for 3D scenes, and the libraries for 3D graphics, glTF and 2D
+      drawing. The two elements for drawing yourself are in the core package:
+      GfxCanvasElement (see CUSTOM SKIA DRAWING) and WebGpuRenderView (see WEBGPU
+      RENDERING).
+      see src/AddIns/Platform.UI.Graphics/AGENT-README.txt
   CodeBrix.Platform.WebView.ApacheLicenseForever           Apache-2.0
       Makes the WebView2 control work on every head (WPE WebKit on Linux).
-      see src/AddIns/Platform.UI.WebView.Skia/AGENT-README.txt
+      see src/AddIns/Platform.UI.WebView/AGENT-README.txt
 
 Test head for UI tests (in a .PlayTests TEST project only - never in .Core or
 in a head project):
@@ -234,15 +236,15 @@ in a head project):
       Test head: runs the application's real XAML, view models and services
       offscreen on a fixed virtual Skia screen, driven through a
       Playwright-style C# locator / action / assertion API.
-      see src/Platform.UI.Runtime.Skia.PlayTest/AGENT-README.txt
+      see src/Platform.UI.Runtime.PlayTest/AGENT-README.txt
   CodeBrix.Platform.PlayTest.OpenGL.ApacheLicenseForever   Apache-2.0
       Gives the PlayTest head real OpenGL contexts, so Graphics3DGL content
       renders in PlayTests; referenced beside the PlayTest package.
-      see src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/AGENT-README.txt
-  CodeBrix.Platform.PlayTest.WebGpu.ApacheLicenseForever   Apache-2.0
+      see src/Platform.UI.Runtime.PlayTest.OpenGL/AGENT-README.txt
+  CodeBrix.Platform.PlayTest.Graphics.ApacheLicenseForever Apache-2.0
       Gives the PlayTest head real WebGPU devices, so WebGpuRenderView
       content renders in PlayTests; referenced beside the PlayTest package.
-      see src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/AGENT-README.txt
+      see src/Platform.UI.Runtime.PlayTest.Graphics/AGENT-README.txt
 
 Toolkits for Microsoft's OWN UI frameworks (NOT for CodeBrix.Platform apps;
 they share no build-time code with the framework above):
@@ -293,11 +295,11 @@ CodeBrix.Platform-specific entry points:
                                                    // DirectGpuRenderingMode
     using CodeBrix.Platform.UI.Graphics;           // GfxCanvasElement (custom Skia drawing)
     using CodeBrix.GraphicsCore.Skia;              // GfxCanvas, GfxPaint, GfxImage, ... (the framework's Skia)
-    using CodeBrix.Platform.UI.Runtime.Skia;       // MacOSHostBuilder, FramebufferHostBuilder,
+    using CodeBrix.Platform.UI.Runtime;            // MacOSHostBuilder, FramebufferHostBuilder,
                                                    // FilePickerOptions, FolderPickerOptions,
                                                    // SoftwareKeyboardOptions, SoftwareKeyHeight,
-                                                   // UserInterfaceScale, SkiaHost
-    using CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer;  // FrameBufferHost (FrameBuffer head only)
+                                                   // UserInterfaceScale, DesktopHost
+    using CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer;  // FrameBufferHost (FrameBuffer head only)
     // CodeBrix.Platform.UI.FeatureConfiguration            -> framework-wide settings
     // CodeBrix.Platform.UI.Xaml.Media.FontFamilyHelper     -> font preloading
     // CodeBrix.Platform.Extensions.LogExtensionPoint       -> logging bridge
@@ -350,7 +352,7 @@ Dependency flow (arrows = "references"):
          +-->  imports .UI shared project (.projitems)  -->  App.xaml + Views
          |
          +-->  references exactly ONE platform head package
-                 (e.g. CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever)
+                 (e.g. CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever)
 
 Why this split? The framework, your view models, and your XAML are 100% shared.
 Only the head project and its single head package change per platform. Adding a
@@ -392,7 +394,7 @@ RECOMMENDED LAYOUT (for an app named "MyApp"):
 
   1) CodeBrix.Platform (Skia-based) projects.
      Put these under a "CodeBrixPlatform" solution folder when the solution also
-     contains non-Skia heads:
+     contains native or .NET MAUI heads:
 
        MyApp.Core             shared class library: view models, services, and the
                               framework + add-in package references (NOT a head)
@@ -415,7 +417,7 @@ RECOMMENDED LAYOUT (for an app named "MyApp"):
 
        MyApp.Mobile           the .NET MAUI head
 
-  3) Native (non-Skia, non-MAUI) heads:
+  3) Native (neither CodeBrix.Platform nor MAUI) heads:
 
        MyApp.WinUI            native WinUI 3 head
        MyApp.Wpf              native WPF head
@@ -462,7 +464,6 @@ project - never in a head project. Every add-in package:
     library, for example CodeBrix.GraphicsCore.Svg.ApacheLicenseForever with
     Svg) - the add-in's AGENT-README says which, and names any companion
     package YOU must add alongside it;
-    alongside it;
   - ships at the same version as the rest of the family, and needs a core of
     the same generation (several add-ins implement internal framework seams).
 
@@ -499,7 +500,7 @@ STEP 3 - Create one head project per target. For the Linux desktop head:
 
     dotnet new console -n MyApp.Linux --framework net10.0
     cd MyApp.Linux
-    dotnet add package CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
+    dotnet add package CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever
     dotnet add reference ../MyApp.Core/MyApp.Core.csproj
     cd ..
 
@@ -648,15 +649,15 @@ and (3) one extra property on the Windows head. A standard head:
 
       <!-- EXACTLY ONE platform head package (this one = Linux desktop): -->
       <ItemGroup>
-        <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever" />
+        <PackageReference Include="CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever" />
       </ItemGroup>
     </Project>
 
 For the OTHER heads, change the head package line:
 
-    Windows:              CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever
-    macOS:                CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever
-    Linux (framebuffer):  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever
+    Windows:              CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever
+    macOS:                CodeBrix.Platform.Runtime.MacOS.ApacheLicenseForever
+    Linux (framebuffer):  CodeBrix.Platform.Runtime.FrameBuffer.ApacheLicenseForever
 
 The WINDOWS head also sets its root namespace. Without the property the default
 (MyApp.Windows) would make "Windows.UI..." in the application's code mean that
@@ -670,7 +671,7 @@ generated types:
       <DefineConstants>$(DefineConstants);HAS_CODEBRIX;HAS_CODEBRIX_WINUI</DefineConstants>
     </PropertyGroup>
     ...
-    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever" />
+    <PackageReference Include="CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever" />
 
 It is plain net10.0 like the others: no net10.0-windows, no UseWPF, no
 UseWindowsForms. An application whose console window is not wanted on Windows
@@ -717,10 +718,10 @@ main thread; Run() returns when the last window has closed.
 
   Platform target        Head package (suffix)                 Bootstrap call
   ---------------------   -----------------------------------   ----------------------
-  Linux desktop           ...Runtime.Skia.Linux...              .UseLinux()
-  Windows                 ...Runtime.Skia.Windows...            .UseWindows()
-  macOS                   ...Runtime.Skia.MacOS...              .UseMacOS()
-  Linux (framebuffer)     ...Runtime.Skia.FrameBuffer...        .UseLinuxFrameBuffer()
+  Linux desktop           ...Runtime.Linux...                   .UseLinux()
+  Windows                 ...Runtime.Windows...                 .UseWindows()
+  macOS                   ...Runtime.MacOS...                   .UseMacOS()
+  Linux (framebuffer)     ...Runtime.FrameBuffer...             .UseLinuxFrameBuffer()
 
   These ".Use...()" methods are all extension methods in the
   "CodeBrix.Platform.UI.Hosting" namespace, surfaced by the corresponding head
@@ -804,8 +805,8 @@ the GPU and the CPU ("software"), and one setting for both choices:
     example), the head makes a new device once and draws every window
     again; a second loss within half a minute changes to the software renderer
     for the rest of the run.
-  - The first frame on the GPU takes a few hundred milliseconds longer than one
-    on the CPU, because the device and its shaders are made then.
+  - The first frame on the GPU takes longer than one on the CPU, because the
+    device and its shaders are made then.
   - Which renderer runs is in the log, as one Information line per window that
     starts with "Rendering:". The framework's categories start with
     "CodeBrix.Platform", which the pattern in APP.XAML.CS PATTERNS filters to
@@ -841,8 +842,8 @@ add-ins that produce GPU content composite it directly on the head's GPU device,
 instead of reading frames back to the processor; a head that draws in software
 ignores it. It is an app-wide, one-way opt-in (DirectGpuRenderingMode.IsEnabled
 reports it) that changes nothing if omitted, and order relative to the
-.Use...() call does not matter. It does not choose the head's renderer. The
-WebGpu add-in (WebGpuRenderView) uses it: with the call, the view draws on the
+.Use...() call does not matter. It does not choose the head's renderer. It
+covers the framework's own WebGpuRenderView too: with the call, the view draws on the
 head's own device (RenderPath DirectVulkan, DirectD3D12 or DirectMetal, after
 the API that device runs on); without it, or while the head draws in software,
 RenderPath is Readback. It may change or be removed.
@@ -850,7 +851,7 @@ RenderPath is Readback. It may change or be removed.
 For drawing of your own on the head's GPU, see CUSTOM SKIA DRAWING: a
 GfxCanvasElement is on the GPU whenever its window is, and hands out the Graphite
 recorder and context of the frame. The head's WebGPU device itself is not
-public; an application that wants to write WebGPU code uses the WebGpu add-in.
+public; an application that wants to write WebGPU code uses a WebGpuRenderView.
 
 PER-HEAD CONFIGURATION
 ----------------------
@@ -899,15 +900,15 @@ builder. Builder calls are chainable and return the builder.
     ICodeBrixPlatformHostBuilder UseWindows()
     ICodeBrixPlatformHostBuilder UseWindows(Action<WindowsHostBuilder> configure)
 
-    WindowsHostBuilder has no options yet; UseWindows() is all you need. The
+    WindowsHostBuilder has no options; UseWindows() is all you need. The
     renderer is chosen with UseRenderer, as on the other heads.
 
   Every head honours CODEBRIX_DISPLAY_SCALE_OVERRIDE in the environment (a
   number such as 1.5): it replaces the display scale the system reports, for
   testing a layout at another scale.
 
-  LINUX / FRAMEBUFFER  (namespace CodeBrix.Platform.UI.Runtime.Skia for the
-  builder and option types; CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer
+  LINUX / FRAMEBUFFER  (namespace CodeBrix.Platform.UI.Runtime for the
+  builder and option types; CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer
   for FrameBufferHost)
 
     ICodeBrixPlatformHostBuilder UseLinuxFrameBuffer()
@@ -956,7 +957,7 @@ builder. Builder calls are chainable and return the builder.
             string? layout = null, string? variant = null, string? options = null);
     }
 
-    public class FrameBufferHost : SkiaHost, IDisposable
+    public class FrameBufferHost : DesktopHost, IDisposable
     {
         public float? DisplayScale { get; set; }
             // overrides the framebuffer's default scale; the
@@ -1065,7 +1066,7 @@ builder. Builder calls are chainable and return the builder.
     Example (a touch kiosk with pickers and an on-screen keyboard):
 
         using CodeBrix.Platform.UI.Hosting;
-        using CodeBrix.Platform.UI.Runtime.Skia;
+        using CodeBrix.Platform.UI.Runtime;
         using Windows.Graphics.Display;
 
         var host = CodeBrixPlatformHostBuilder.Create()
@@ -1082,7 +1083,7 @@ builder. Builder calls are chainable and return the builder.
             .Build();
         host.Run();
 
-    THE EMULATED HEAD (CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.
+    THE EMULATED HEAD (CodeBrix.Platform.Runtime.FrameBuffer.Emulated.
     ApacheLicenseForever) exposes the same UseLinuxFrameBuffer() and
     FramebufferHostBuilder surface and renders offscreen for the CodeBrix.Develop
     emulator; UseOrientationSensor and AllowMultipleApplicationInstances are
@@ -1093,7 +1094,7 @@ builder. Builder calls are chainable and return the builder.
     ICodeBrixPlatformHostBuilder UseMacOS()
     ICodeBrixPlatformHostBuilder UseMacOS(Action<MacOSHostBuilder> configure)
 
-    // builder (namespace CodeBrix.Platform.UI.Runtime.Skia)
+    // builder (namespace CodeBrix.Platform.UI.Runtime)
     public class MacOSHostBuilder
     {
         MacOSHostBuilder UseSystemAppName(string name);
@@ -1168,7 +1169,7 @@ builder. Builder calls are chainable and return the builder.
     that cancels keeps the application running. Command+W, Command+M and
     Control+Command+F are left to the application.
 
-    The builder's namespace is CodeBrix.Platform.UI.Runtime.Skia; UseMacOS
+    The builder's namespace is CodeBrix.Platform.UI.Runtime; UseMacOS
     itself is in CodeBrix.Platform.UI.Hosting like the other .Use...() calls.
 
 FEATURE CONFIGURATION (static class CodeBrix.Platform.UI.FeatureConfiguration)
@@ -1192,7 +1193,7 @@ nested classes; the ones an app author is most likely to need:
                                         always sets it, and the frame-buffer
                                         emulated head sets it when its launch
                                         contract asks for font isolation)
-    bool IgnoreTextScaleFactor; float? MaximumTextScaleFactor
+    bool IgnoreTextScaleFactor
   Rendering
     bool EnableVisualSubtreeSkippingOptimization (+ Visual...CleanFramesThreshold,
          Visual...VisualCountThreshold)   skip re-rendering unchanged subtrees
@@ -1203,7 +1204,7 @@ nested classes; the ones an app author is most likely to need:
   TextBlock
     bool IsMeasureCacheEnabled          default true
   TextBox
-    bool HideCaret; bool UseOverlayOnSkia (native TextBox overlay instead of
+    bool HideCaret; bool UseOverlayOnDesktop (native TextBox overlay instead of
     the Skia TextBox)
   ScrollViewer
     ScrollViewerUpdatesMode DefaultUpdatesMode   (default AsynchronousIdle;
@@ -1213,14 +1214,14 @@ nested classes; the ones an app author is most likely to need:
     TimeSpan SnapDelay                  default 250 ms
   Popup
     bool EnableLightDismissByDefault; bool PreventLightDismissOnWindowDeactivated
-    bool ConstrainByVisibleBounds; bool UseNativePopup
+    bool ConstrainByVisibleBounds
   ToolTip
     bool UseToolTips; int ShowDelay (1000 ms); int ShowDuration (5000 ms)
   Page / Frame
     Page.IsPoolingEnabled              reuse Page instances across navigation
     Frame.UseWinUIBehavior             Skia already uses WinUI behavior
   ListViewBase
-    double? DefaultCacheLength (1.0); bool AnimateScrollIntoView (true)
+    double? DefaultCacheLength (1.0)
   Control
     bool UseLegacyContentAlignment; bool UseLegacyLazyApplyTemplate;
     bool UseDeferredOnApplyTemplate
@@ -1237,12 +1238,11 @@ nested classes; the ones an app author is most likely to need:
 Other nested classes exist for narrower cases: ApiInformation, AutomationPeer,
 ComboBox, CompositionTarget, ContentPresenter, DataTemplateSelector,
 DependencyObject, DependencyProperty, FrameworkElement, FrameworkTemplate,
-Image, Interop, Binding, BindingExpression, ProgressRing, NativeListViewBase,
-PointerRoutedEventArgs, ManipulationRoutedEventArgs, SelectorItem, Style,
-ThemeAnimation, NativeFramePresenter, VisualState, WebView, WebView2,
-DatePicker, TimePicker, TimePickerFlyout, CommandBar, AppBarButton, Timeline,
-Shape, AndroidSettings (inert on desktop). Read the XML doc comments on the
-class in your IDE before flipping one of these - most exist for compatibility
+Image, Interop, Binding, BindingExpression, ProgressRing,
+ManipulationRoutedEventArgs, SelectorItem, Style, ThemeAnimation, VisualState,
+WebView2, Timeline, Shape, AndroidSettings (inert on desktop). Read the XML doc
+comments in the source (src/Platform.UI/FeatureConfiguration.cs in the
+repository) before flipping one of these - most exist for compatibility
 with older behavior and the defaults are right for new apps.
 
 FONTS
@@ -1257,7 +1257,7 @@ shipped inside a referenced package:
 The two-slash form "ms-appx://<LibraryName>/<path>" (the library's folder as
 the URI's host) looks for the folder with the casing written in the URI, which
 matters on a case-sensitive Linux file system; when that path does not exist,
-the all-lower-case folder name is tried, as before.
+the all-lower-case folder name is tried.
 
 Fonts your app ships itself are addressed as "ms-appx:///Assets/Fonts/x.ttf"
 (a Content item in .Core). To avoid a re-layout when a font arrives late,
@@ -1307,7 +1307,7 @@ separate adapter package to install. Framework categories start with
 THE APP-FACING FRAMEWORK AREAS
 ------------------------------
 Everything below is the standard WinUI API; it is listed so you know it is
-implemented on the Skia heads and how the framework expects it to be used.
+implemented on the desktop heads and how the framework expects it to be used.
 
   WINDOW AND APPWINDOW (Microsoft.UI.Xaml.Window / Microsoft.UI.Windowing)
 
@@ -1407,11 +1407,8 @@ implemented on the Skia heads and how the framework expects it to be used.
 
     Binding to a property the generated bindable metadata knows only a getter
     for - a property with a private setter, or one whose DependencyProperty is
-    internal - now writes. The engine used to hand back a setter that
-    discarded the value in that case; it falls through to its reflection path
-    instead, the way the value getter always has. On a head this means a
-    binding that appeared to do nothing starts working; nothing that already
-    worked changes.
+    internal - writes too: the engine falls through to its reflection path, the
+    way the value getter does.
 
   CONTENTDIALOG
 
@@ -1444,12 +1441,12 @@ implemented on the Skia heads and how the framework expects it to be used.
     part of it is off the window's edge, and offers the rest of its items by
     scrolling its presenter.
 
-    A flyout presenter is OPAQUE on the Skia heads: the in-app acrylic
+    A flyout presenter is OPAQUE on the desktop heads: the in-app acrylic
     material a flyout, menu, combo-box drop-down, tool tip or command-bar
     overflow paints itself with resolves to its own solid fallback colour
     rather than letting the page behind it show through. That is a deliberate
     divergence from WinUI's acrylic, so that a popup over light content stays
-    readable. AcrylicBrush honours AlwaysUseFallback on the Skia heads and the
+    readable. AcrylicBrush honours AlwaysUseFallback on the desktop heads and the
     framework's in-app acrylic material sets it; a brush that does not ask for
     the fallback is still built as blurred acrylic.
 
@@ -1836,9 +1833,29 @@ Performance and pitfalls:
   - Render a large static backdrop into a GfxImage once and draw that.
   - Other surfaces: SKXamlCanvas (SkiaSharp.Views package) is for applications
     that need SkiaSharp itself; GLCanvasElement (Graphics3DGL) is raw OpenGL,
-    WebGpuRenderView (WebGpu) is WebGPU. For an image or a file, use a
-    GfxSurface or GfxBitmap of your own, or RenderTargetBitmap for a XAML
+    WebGpuRenderView is WebGPU (see WEBGPU RENDERING). For an image or a file,
+    use a GfxSurface or GfxBitmap of your own, or RenderTargetBitmap for a XAML
     snapshot.
+
+WEBGPU RENDERING (WebGpuRenderView)
+-----------------------------------
+WebGpuRenderView is the way to render with WebGPU in a page. It is part of the
+core package: no add-in, nothing to add to a head, and the WebGPU binding comes
+with it (CodeBrix.GraphicsCore.ApacheLicenseForever, namespace
+CodeBrix.GraphicsCore.WebGpu.Native). Put it in a page, create your pipelines in
+DeviceReady, and record commands into the frame that Render hands you:
+
+    <Page xmlns:webGpu="using:CodeBrix.Platform.UI.Graphics">
+      <webGpu:WebGpuRenderView DeviceReady="OnDeviceReady" Render="OnRender"
+                               DeviceLost="OnDeviceLost" />
+    </Page>
+
+It has Continuous, OnDemand and Manual frame drivers, a Skia overlay, and it
+shares its device and texture with other WebGPU libraries and with native (Rust,
+C, C++) modules. The full guide, with the threading, lifetime and render-path
+rules, is AGENT-README-WEBGPU.txt, beside this file in the core package
+(src/Platform.UI.Graphics/AGENT-README-WEBGPU.txt in the repository). For 3D models
+and scenes in it, use the Graphics add-in.
 
 TOOLKIT TYPES FOLDED INTO THE CORE PACKAGE
 ------------------------------------------
@@ -2011,15 +2028,15 @@ Set them via:
 The core package's build targets also add these constants to projects that
 reference it; declaring them yourself is the reference-app convention and is
 harmless. The head packages additionally define the head-specific constants for
-you - do not define those by hand. Every head defines HAS_CODEBRIX_SKIA (and
-__CODEBRIX_SKIA__), and one of these:
+you - do not define those by hand. Every head defines HAS_CODEBRIX_DESKTOP, and
+one of these pairs:
 
-    HAS_CODEBRIX_SKIA_LINUX       __CODEBRIX_SKIA_LINUX__       Linux desktop
-    HAS_CODEBRIX_SKIA_WINDOWS     __CODEBRIX_SKIA_WINDOWS__     Windows
-    HAS_CODEBRIX_SKIA_MACOS       __CODEBRIX_SKIA_MACOS__       macOS
-    HAS_CODEBRIX_SKIA_LINUX_FB    __CODEBRIX_SKIA_LINUX_FB__    frame buffer
+    HAS_CODEBRIX_DESKTOP_LINUX     __CODEBRIX_DESKTOP_LINUX__     Linux desktop
+    HAS_CODEBRIX_DESKTOP_WINDOWS   __CODEBRIX_DESKTOP_WINDOWS__   Windows
+    HAS_CODEBRIX_DESKTOP_MACOS     __CODEBRIX_DESKTOP_MACOS__     macOS
+    HAS_CODEBRIX_DESKTOP_LINUX_FB  __CODEBRIX_DESKTOP_LINUX_FB__  frame buffer
 
-The three desktop heads also define __DESKTOP__. Whether a run of the Linux head
+Every head also defines __DESKTOP__. Whether a run of the Linux head
 is on X11 or on Wayland is not known when it is compiled, so there is no
 constant for that.
 
@@ -2051,6 +2068,19 @@ Code-behind (MainPage.xaml.cs):
         void OnClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) { /* ... */ }
     }
 
+CONDITIONAL XAML PREFIXES. An element or attribute with the prefix desktop: is
+kept in a page that is compiled into a head, and left out of a page that is
+compiled into a class library; not_desktop: is the reverse.
+
+    xmlns:desktop="http://codebrix.platform/desktop"
+    xmlns:not_desktop="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+
+    <desktop:TextBlock Text="Compiled into a head" />
+
+Both prefixes are RESERVED, by their name: never give one to a namespace of your
+own. With xmlns:desktop="using:MyApp.Desktop" the elements of a class library's
+page are left out without an error.
+
 Bind to view models from your .Core project using standard {Binding} / {x:Bind}
 - a full example is in COMPLETE EXAMPLES. Controls, panels, styles, visual
 states, animations, ListView/GridView with data templates, NavigationView,
@@ -2062,6 +2092,34 @@ documentation. A member that is present but not backed by an implementation
 throws a "not implemented" exception naming it - see WHAT THIS PACKAGE DOES
 NOT DO.
 
+IMAGE SOURCE URIS: Image.Source, ImageBrush.ImageSource, BitmapImage.UriSource,
+SvgImageSource.UriSource (with the Svg add-in) and the picture icons (BitmapIcon,
+ImageIcon) take
+
+    ms-appx:///Assets/logo.png          a file shipped beside the application
+    ms-appdata:///local/logo.png        a file in the application's data folders
+    file:///..., http(s)://...          a file on disk, a web address
+    embedded://MyApp.Core/MyApp.Assets.logo.png
+                                        a file compiled into an assembly
+                                        (<EmbeddedResource> in its .csproj)
+
+In an embedded:// URI the host is the assembly's simple name; "." means the
+assembly that contains your App class. The rest is the manifest resource name,
+normally <RootNamespace>.<folder>.<file>, letter case included; the token
+"(assembly)" in it is replaced by the assembly's name, and percent-escapes (%20)
+are undone. It names exactly one resource: there is no .scale-200 lookup as for
+ms-appx:///. A missing assembly or resource fails the image as a missing file
+does (BitmapImage and Image raise ImageFailed), and a warning in the log names
+both. LoadedImageSurface.StartLoadFromUri takes the same forms. To open an
+embedded:// URI in your own code use EmbeddedResourceScheme
+(CodeBrix.Platform.Helpers):
+
+    if (EmbeddedResourceScheme.IsResourceUri(uri))
+    {
+        using var stream = EmbeddedResourceScheme.OpenRead(uri);
+        // FileNotFoundException when the assembly or the resource is missing
+    }
+
 PASSWORDBOX MASK CHARACTER: the default PasswordChar is the BULLET, U+2022, on
 every head. This is an intentional divergence from WinUI, whose default is the
 BLACK CIRCLE, U+25CF. A CodeBrix.Platform application draws its text from the
@@ -2069,8 +2127,8 @@ fonts it ships, and U+25CF is missing from several of the application-font
 packages (every Open Sans face and every Roboto Mono face among them; Roboto and
 Merriweather carry it), so a black-circle default would be drawn from whatever
 font the host happened to have - and a masked line drawn in a borrowed font
-takes that font's line height, which made a PasswordBox change height as it
-emptied and filled. U+2022 is in every face of every application-font package,
+takes that font's line height, so a PasswordBox would change height as it
+empties and fills. U+2022 is in every face of every application-font package,
 so the default mask is always drawn from the application's own font, and a
 default-style PasswordBox is exactly as tall as a default-style TextBox of the
 same font and size, empty or full, on every head. Set PasswordChar yourself to
@@ -2081,7 +2139,7 @@ where fonts are isolated. Independently of the mask, a line of text is never
 laid out shorter than its own font's line height, whatever font supplied its
 glyphs.
 
-ACCESS KEYS (Alt+letter) work on the Skia heads. Put an AccessKey on any
+ACCESS KEYS (Alt+letter) work on the desktop heads. Put an AccessKey on any
 element and Alt plus that letter invokes it: the element's AccessKeyInvoked
 event is raised, and when nothing handles that event the element is invoked
 through its automation peer, so a Button is clicked and a MenuFlyoutItem runs
@@ -2097,7 +2155,7 @@ its Click/Command with no code behind.
 Alt+F opens the File menu; while it is open a bare "X" invokes Exit; Escape
 closes the menu. Tapping Alt on its own enters access-key display mode and
 raises AccessKeyDisplayRequested on the elements of the active scope (key tips
-- the floating letter badges - are not drawn yet, so nothing appears on screen
+- the floating letter badges - are not drawn, so nothing appears on screen
 unless your own handler draws it); Escape or an unmatched letter leaves display
 mode and raises AccessKeyDisplayDismissed. IsAccessKeyScope and
 AccessKeyScopeOwner are honoured, and an open popup's content is the active
@@ -2139,8 +2197,8 @@ IsBackButtonVisible, IsBackButtonEnabled, IsPaneToggleButtonVisible,
 LeftHeader, Content, RightHeader, BackRequested and PaneToggleRequested, with
 WinUI's default template (32 pixels tall, 48 with a header or content). Its
 default style comes with XamlControlsResources. It is an ordinary element: it
-draws where you put it, and a window that does not use it looks exactly as
-before - nothing draws a second title bar. As in WinUI, a TitleBar with a Title
+draws where you put it, and it changes nothing about a window that does not
+use it - nothing draws a second title bar. As in WinUI, a TitleBar with a Title
 also sets the window's title (AppWindow.Title), and gives the previous title
 back when it leaves the visual tree. To put it in the window's title-bar area,
 do what WinUI does:
@@ -2202,8 +2260,7 @@ menu is shown:
     global::CodeBrix.Platform.UI.FeatureConfiguration.MenuFlyoutItem
         .ShowKeyboardAcceleratorText = true;
 
-The default is false, so an app that does not opt in keeps its menus as they
-were.
+The default is false: an app that does not opt in shows no such text.
 
 MENU ITEM SHORTCUTS WORK APP-WIDE. A KeyboardAccelerator on a MenuFlyoutItem
 (or a ToggleMenuFlyoutItem, or an item in a MenuFlyoutSubItem) of a MenuBar
@@ -2214,7 +2271,7 @@ a focused control (a game surface, say) that sets e.Handled = true for a key
 keeps that key for itself. Disabled or collapsed items, menus and menu bars
 never fire, and accelerators with a ScopeOwner are left to their scope.
 
-COMMAND BARS work on the Skia heads, written exactly as in WinUI: CommandBar
+COMMAND BARS work on the desktop heads, written exactly as in WinUI: CommandBar
 with PrimaryCommands and SecondaryCommands, AppBarButton, AppBarToggleButton,
 AppBarSeparator and AppBarElementContainer, DefaultLabelPosition
 (Bottom / Right / Collapsed), ClosedDisplayMode (Compact / Minimal / Hidden),
@@ -2540,7 +2597,7 @@ The smallest runnable app: one .Core library, one .UI shared project, one head
                                           line if you ship no font package)
     MyApp.UI/Views/MainPage.xaml(.cs)     WRITING XAML AND VIEWS
     MyApp.Linux/MyApp.Linux.csproj        THE PLATFORM HEAD PROJECTS with
-                                          CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever
+                                          CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever
     MyApp.Linux/Program.cs                THE BOOTSTRAP with .UseLinux()
 
     dotnet run --project MyApp.Linux/MyApp.Linux.csproj
@@ -2590,8 +2647,8 @@ PERFORMANCE TIPS
   - CUSTOM SKIA DRAWING: use GfxCanvasElement, which draws straight into the
     frame. Drawing into a bitmap and showing that costs a full copy per paint
     and never uses the GPU.
-  - GPU-CONTENT ADD-INS: try UseDirectGpuRenderingMode() - add-ins that support
-    it (the WebGpu add-in's WebGpuRenderView) composite on the head's own
+  - WEBGPU CONTENT: try UseDirectGpuRenderingMode() - WebGpuRenderView, and any
+    add-in that supports it, then composites on the head's own
     device instead of reading every frame back to the processor.
     Experimental; measure.
   - LET THE FRAMEWORK SKIP CLEAN SUBTREES:
@@ -2677,7 +2734,7 @@ COMMON PITFALLS TO AVOID
     FrameBuffer head unless you enabled them on the FramebufferHostBuilder;
     the picker APIs throw NotSupportedException otherwise.
 
-16. DO NOT reference CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever or the
+16. DO NOT reference CodeBrix.Platform.Runtime.ApacheLicenseForever or the
     FrameBuffer.Emulated package directly. The first is transitive; the second
     is the IDE's business.
 
@@ -2713,6 +2770,8 @@ WHAT THIS PACKAGE DOES NOT DO
       CBX0007   a control needs a package that is not referenced (named in
                 the message)
       CBX0008   a binding is set on a property the element does not have
+      CBX0009   a page uses skia: or not_skia:, the former names of the
+                conditional prefixes desktop: and not_desktop:
       CBXB0001  this package and the upstream one it derives from are both
                 referenced; remove the upstream one
       CBXB0002  a Windows App SDK project references a CodeBrix.Platform
@@ -2725,7 +2784,7 @@ WHAT THIS PACKAGE DOES NOT DO
     framework: the separate CodeBrix.Android package family hosts a CodeBrix.Platform
     application's XAML and code on Android, and an Android head never references
     the packages in this repository.
-  - The optional capabilities (OpenGL and WebGPU content, Lottie, SVG,
+  - The optional capabilities (OpenGL content, 3D models, Lottie, SVG,
     media/audio playback, web view, editor, terminal, charts, flex layout,
     settings store) are NOT in the packages this file covers; they are separate
     add-in packages (see the catalogue in INSTALLATION).
@@ -2771,7 +2830,7 @@ WHAT THIS PACKAGE DOES NOT DO
     deliberately: they are the internal presenters of ListPickerFlyout and
     PickerFlyout, and an application never builds or styles one itself. Use a
     Flyout holding a ListView (or a ComboBox) for a picker.
-  - Not implemented on any Skia head: showing text while an input method is
+  - Not implemented on any desktop head: showing text while an input method is
     still composing it (see TEXT INPUT under THE APP-FACING FRAMEWORK AREAS;
     committed text works); access-key KEY TIPS (access keys themselves work -
     see ACCESS KEYS under WRITING XAML AND VIEWS - but the floating letter
@@ -2827,12 +2886,17 @@ MIGRATING FROM THE EARLIER HEADS AND SKIASHARP
 Only for an application written for the earlier packages. The names on the left
 exist nowhere else in this guide: they are the old ones.
 
-1. HEAD PACKAGES. Four head packages are deprecated and replaced by two:
+1. HEAD PACKAGES. Every head package has a new id, without ".Skia", and two of
+   them replace four earlier ones. The old ids get no new versions:
 
-    ...Runtime.Skia.X11...  and  ...Runtime.Skia.Wayland...  ->  ...Runtime.Skia.Linux...
-    ...Runtime.Skia.Win32... and ...Runtime.Skia.Wpf...      ->  ...Runtime.Skia.Windows...
+    ...Runtime.Skia.X11...  and  ...Runtime.Skia.Wayland...  ->  ...Runtime.Linux...
+    ...Runtime.Skia.Win32... and ...Runtime.Skia.Wpf...      ->  ...Runtime.Windows...
+    ...Runtime.Skia.MacOS...                                 ->  ...Runtime.MacOS...
+    ...Runtime.Skia.FrameBuffer...  (also .Emulated)         ->  ...Runtime.FrameBuffer...
 
-   The macOS, FrameBuffer and FrameBuffer.Emulated packages keep their names.
+   The head namespaces changed the same way: CodeBrix.Platform.UI.Runtime.Skia
+   is now CodeBrix.Platform.UI.Runtime, and a log filter on a category
+   CodeBrix.Platform.UI.Runtime.Skia... must be renamed, or it matches nothing.
    All packages of the family move together: do not mix an old head with a new
    core.
 
@@ -2850,13 +2914,14 @@ exist nowhere else in this guide: they are the old ones.
     RenderingBackend(...) and its two enums; RenderSurfaceType on Win32Host,
     WpfHost or MacSkiaHost                     ->  UseRenderer(HostRenderer.Gpu or .Software)
     PreloadMediaPlayer(...)                    ->  delete (the MediaPlayer add-in has
-                                                   SkiaMediaPlayerExtension.PreloadVlc())
+                                                   DesktopMediaPlayerExtension.PreloadVlc())
     WpfApplication(...), DispatcherScheduling(...)  ->  delete
     UseDirectSkiaCanvasMode()                  ->  delete (see 5)
 
    The host types X11ApplicationHost, WaylandApplicationHost, Win32Host, WpfHost
-   and MacSkiaHost are gone; nothing needs them. An async Main becomes
-   synchronous (see THE BOOTSTRAP). Hosting CodeBrix.Platform content inside a
+   and MacSkiaHost are gone; nothing needs them. The public base class of the
+   hosts, SkiaHost, is now DesktopHost. An async Main becomes synchronous (see
+   THE BOOTSTRAP). Hosting CodeBrix.Platform content inside a
    WPF application is no longer possible.
 
    Still there, without effect, and marked [Obsolete] (delete them): in
@@ -2867,11 +2932,34 @@ exist nowhere else in this guide: they are the old ones.
    variables CODEBRIX_WAYLAND_USE_EGL and CODEBRIX_FRAMEBUFFER_USE_DRM are no
    longer read.
 
-4. COMPILATION CONSTANTS. HAS_CODEBRIX_SKIA_X11 and HAS_CODEBRIX_SKIA_WAYLAND
-   become HAS_CODEBRIX_SKIA_LINUX; HAS_CODEBRIX_SKIA_WIN32 and
-   HAS_CODEBRIX_SKIA_WPF become HAS_CODEBRIX_SKIA_WINDOWS. The same holds for
-   the __CODEBRIX_SKIA_...__ twins. Code that told X11 from Wayland with a
-   constant must ask at run time.
+4. COMPILATION CONSTANTS. An #if on an old name compiles without an error and is
+   simply never true, so search for all of them:
+
+    HAS_CODEBRIX_SKIA                        ->  HAS_CODEBRIX_DESKTOP
+    HAS_CODEBRIX_SKIA_X11, ..._SKIA_WAYLAND  ->  HAS_CODEBRIX_DESKTOP_LINUX
+    HAS_CODEBRIX_SKIA_WIN32, ..._SKIA_WPF    ->  HAS_CODEBRIX_DESKTOP_WINDOWS
+    HAS_CODEBRIX_SKIA_MACOS                  ->  HAS_CODEBRIX_DESKTOP_MACOS
+    HAS_CODEBRIX_SKIA_LINUX_FB               ->  HAS_CODEBRIX_DESKTOP_LINUX_FB
+
+   The twins of the names for one system change the same way:
+   __CODEBRIX_SKIA_MACOS__ becomes __CODEBRIX_DESKTOP_MACOS__, and so on. Code
+   that told X11 from Wayland with a constant must ask at run time.
+   __CODEBRIX_SKIA__, without a system in its name, is gone and has no twin any
+   more: test HAS_CODEBRIX_DESKTOP. (__CODEBRIX_DESKTOP__ is the framework's own
+   build symbol; it is never defined for an application.)
+
+   Renamed as well: FeatureConfiguration.TextBox.UseOverlayOnSkia is now
+   UseOverlayOnDesktop, and the MSBuild properties of the frame buffer heads,
+   CodeBrixIsSkiaLinuxFramebufferHead and ...EmulatedHead, are now
+   CodeBrixIsDesktopLinuxFramebufferHead and
+   CodeBrixIsDesktopLinuxFramebufferEmulatedHead.
+
+   The conditional XAML prefixes changed too: skia: and not_skia:, with the
+   namespace http://codebrix.platform/skia, are now desktop: and not_desktop:,
+   with http://codebrix.platform/desktop (see CONDITIONAL XAML PREFIXES). The
+   prefix skia on SkiaSharp's own namespace,
+   xmlns:skia="using:SkiaSharp.Views.Windows", stays as it is. Any other use of
+   the old prefixes is build error CBX0009.
 
 5. SKIA. The framework, and every add-in but one, uses the Skia of
    CodeBrix.GraphicsCore. Members, overloads and enum values are the same;
@@ -2920,11 +3008,11 @@ exist nowhere else in this guide: they are the old ones.
    painting at once; and the canvas is the window's own, so an opening Clear
    becomes a DrawRect of the background, or goes.
 
-6. SKCanvasElement is now GfxCanvasElement, in the core package. Rename it in
-   C# and in XAML, remove the CodeBrix.Platform.Graphics2DSK.ApacheLicenseForever
-   reference (the package is retired) and change the namespace
-   CodeBrix.Platform.WinUI.Graphics2DSK to CodeBrix.Platform.UI.Graphics. New:
-   GraphiteRecorder, GraphiteContext and OnGraphiteContextGoingAway.
+6. SKCANVASELEMENT. SKCanvasElement, the element of the old add-in
+   CodeBrix.Platform.Graphics2DSK, is now GfxCanvasElement in the core package,
+   namespace CodeBrix.Platform.UI.Graphics. Rename it in C# and in XAML, change the
+   namespace, and remove the reference to the add-in's package, which is retired.
+   New: GraphiteRecorder, GraphiteContext and OnGraphiteContextGoingAway.
 
 7. OPENGL (Graphics3DGL add-in; the package id is unchanged). The namespace
    CodeBrix.Platform.WinUI.Graphics3DGL is CodeBrix.Platform.UI.Graphics3DGL.
@@ -2934,16 +3022,37 @@ exist nowhere else in this guide: they are the old ones.
    GraphicsCore version takes a GfxGpuContext (GraphiteContext) or a
    GfxGpuRecorder (GraphiteRecorder). GLCanvasElement is unchanged.
 
-8. WEBGPU (WebGpu add-in). Every WebGPU and Skia type in its API is
+8. WEBGPU. WebGpuRenderView is in the core package now: the reference to the
+   add-in's package can go. Every WebGPU and Skia type in its API is
    CodeBrix.GraphicsCore's. WebGpuRenderView.DeviceOptions is a
    WebGpuDeviceOptions (was WebGpuSkiaDeviceOptions); validation errors are
-   WebGpuValidationException, in the add-in's namespace (was
+   WebGpuValidationException, in the view's namespace (was
    WebGpuSkiaValidationException); WebGpuRenderPath has a new member,
    DirectD3D12. CodeBrix.GraphicsCore has an enum WebGpuRenderPath of its own:
    alias one of them where both namespaces are imported.
 
+   Names: the package CodeBrix.Platform.WebGpu is now CodeBrix.Platform.Graphics,
+   its namespace CodeBrix.Platform.UI.WebGpu is now CodeBrix.Platform.UI.Graphics,
+   and the namespaces of the audio and video elements,
+   CodeBrix.Platform.UI.AudioPlayer.Skia and CodeBrix.Platform.UI.VideoPlayer.Skia,
+   are now CodeBrix.Platform.UI.AudioPlay and CodeBrix.Platform.UI.VideoPlay. In
+   test projects, the package and namespace CodeBrix.Platform.PlayTest.WebGpu are
+   now CodeBrix.Platform.PlayTest.Graphics, and the class CodeBrixPlayTestWebGpu is
+   now CodeBrixPlayTestGraphics. A log category is the full name of the type that
+   logs, so a log filter on CodeBrix.Platform.UI.WebGpu,
+   CodeBrix.Platform.UI.AudioPlayer.Skia, CodeBrix.Platform.UI.VideoPlayer.Skia or
+   CodeBrix.Platform.UI.WebView.Skia no longer matches: write
+   CodeBrix.Platform.UI.Graphics, CodeBrix.Platform.UI.AudioPlay,
+   CodeBrix.Platform.UI.VideoPlay or CodeBrix.Platform.UI.WebView. The two public
+   classes of the MediaPlayer add-in, SkiaMediaPlayerExtension and
+   SkiaMediaPlayerPresenterExtension in CodeBrix.Platform.UI.MediaPlayer.Skia, are
+   now DesktopMediaPlayerExtension and DesktopMediaPlayerPresenterExtension in
+   CodeBrix.Platform.UI.MediaPlayer; a log filter on
+   CodeBrix.Platform.UI.MediaPlayer.Skia must become
+   CodeBrix.Platform.UI.MediaPlayer.
+
 9. GPU SEAM FOR ADD-INS. INativeGpuDeviceProvider is gone. Use GfxCanvasElement
-   with GraphiteRecorder or GraphiteContext, or the WebGpu add-in.
+   with GraphiteRecorder or GraphiteContext, or WebGpuRenderView.
 
 10. VIDEO (VideoPlayer add-in; the package id is unchanged). IVideoLayer and
     VideoComposingEventArgs moved from CodeBrix.Platform.UI.VideoPlayer.Skia to
@@ -3034,7 +3143,8 @@ a macOS and a frame buffer head:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/VideoPlayerDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebGpuDemo
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/WebViewDemo
-        one demo per add-in; their AGENT-READMEs describe them
+        one demo each, of an add-in (WebGpuDemo: of WebGpuRenderView); the
+        AGENT-READMEs describe them
 
 Framework tests that double as API examples:
     https://github.com/ellisnet/CodeBrix.Platform/tree/main/samples/CodeBrixPlatform/PlayTestDemo
@@ -3059,36 +3169,36 @@ License:          Apache-2.0 for every package in this file
 
 THIS FILE'S PACKAGES:
     Core framework (in .Core):  CodeBrix.Platform.ApacheLicenseForever
-    Base runtime (transitive):  CodeBrix.Platform.Runtime.Skia.ApacheLicenseForever
+    Base runtime (transitive):  CodeBrix.Platform.Runtime.ApacheLicenseForever
     Head packages (exactly one per head) and bootstrap call:
-    Linux desktop  ->  CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever       .UseLinux([Action<LinuxHostBuilder>])
-    Windows        ->  CodeBrix.Platform.Runtime.Skia.Windows.ApacheLicenseForever     .UseWindows([Action<WindowsHostBuilder>])  (+ RootNamespace MyApp.WindowsHead)
-    macOS          ->  CodeBrix.Platform.Runtime.Skia.MacOS.ApacheLicenseForever       .UseMacOS([Action<MacOSHostBuilder>])
-    Linux/FB       ->  CodeBrix.Platform.Runtime.Skia.FrameBuffer.ApacheLicenseForever .UseLinuxFrameBuffer([Action<FramebufferHostBuilder>])
-    IDE-only       ->  CodeBrix.Platform.Runtime.Skia.FrameBuffer.Emulated.ApacheLicenseForever  (never reference)
+    Linux desktop  ->  CodeBrix.Platform.Runtime.Linux.ApacheLicenseForever       .UseLinux([Action<LinuxHostBuilder>])
+    Windows        ->  CodeBrix.Platform.Runtime.Windows.ApacheLicenseForever     .UseWindows([Action<WindowsHostBuilder>])  (+ RootNamespace MyApp.WindowsHead)
+    macOS          ->  CodeBrix.Platform.Runtime.MacOS.ApacheLicenseForever       .UseMacOS([Action<MacOSHostBuilder>])
+    Linux/FB       ->  CodeBrix.Platform.Runtime.FrameBuffer.ApacheLicenseForever .UseLinuxFrameBuffer([Action<FramebufferHostBuilder>])
+    IDE-only       ->  CodeBrix.Platform.Runtime.FrameBuffer.Emulated.ApacheLicenseForever  (never reference)
 
 ADD-INS (all in .Core; each has its own AGENT-README):
     CodeBrix.Platform.Graphics3DGL.ApacheLicenseForever      src/AddIns/Platform.UI.Graphics3DGL/
     CodeBrix.Platform.Lottie.ApacheLicenseForever            src/AddIns/Platform.UI.Lottie/
     CodeBrix.Platform.Svg.ApacheLicenseForever               src/AddIns/Platform.UI.Svg/             (+ CodeBrix.GraphicsCore.Svg)
     CodeBrix.Platform.SkiaSharp.Views.MitLicenseForever      src/AddIns/CodeBrix.Platform.SkiaSharp.Views/  (+ SkiaSharp)
-    CodeBrix.Platform.MediaPlayer.LgplLicenseForever         src/AddIns/Platform.UI.MediaPlayer.Skia/
+    CodeBrix.Platform.MediaPlayer.LgplLicenseForever         src/AddIns/Platform.UI.MediaPlayer/
     CodeBrix.Platform.AdvancedTextEdit.ApacheLicenseForever  src/AddIns/Platform.UI.AdvancedTextEdit/
     CodeBrix.Platform.AppSettings.ApacheLicenseForever       src/AddIns/Platform.AppSettings/
-    CodeBrix.Platform.AudioPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.AudioPlayer.Skia/
+    CodeBrix.Platform.AudioPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.AudioPlayer/
     CodeBrix.Platform.CommandBar.ApacheLicenseForever        src/AddIns/Platform.UI.CommandBar/        (+ CodeBrix.Platform.Svg.ApacheLicenseForever)
     CodeBrix.Platform.FlexPanel.ApacheLicenseForever         src/AddIns/Platform.UI.FlexPanel/
     CodeBrix.Platform.PlotterView.ApacheLicenseForever       src/AddIns/Platform.UI.PlotterView/
     CodeBrix.Platform.TerminalView.ApacheLicenseForever      src/AddIns/Platform.UI.TerminalView/
     CodeBrix.Platform.TextLayout.ApacheLicenseForever        src/AddIns/Platform.UI.TextLayout/
-    CodeBrix.Platform.VideoPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.VideoPlayer.Skia/  (+ CodeBrix.VideoPlayback)
-    CodeBrix.Platform.WebGpu.ApacheLicenseForever            src/AddIns/Platform.UI.WebGpu/
-    CodeBrix.Platform.WebView.ApacheLicenseForever           src/AddIns/Platform.UI.WebView.Skia/
+    CodeBrix.Platform.VideoPlayer.ApacheLicenseForever       src/AddIns/Platform.UI.VideoPlayer/  (+ CodeBrix.VideoPlayback)
+    CodeBrix.Platform.Graphics.ApacheLicenseForever          src/AddIns/Platform.UI.Graphics/  (+ CodeBrix.GraphicsCore.Graphics3D, CodeBrix.Graphics3D.Gltf2, CodeBrix.Imaging.Drawing.GraphicsCore)
+    CodeBrix.Platform.WebView.ApacheLicenseForever           src/AddIns/Platform.UI.WebView/
 
 PLAYTEST TEST HEAD (in a .PlayTests test project only; each has its own AGENT-README):
-    CodeBrix.Platform.PlayTest.ApacheLicenseForever          src/Platform.UI.Runtime.Skia.PlayTest/
-    CodeBrix.Platform.PlayTest.OpenGL.ApacheLicenseForever   src/Platform.UI.Runtime.Skia.PlayTest.OpenGL/  (beside PlayTest)
-    CodeBrix.Platform.PlayTest.WebGpu.ApacheLicenseForever   src/Platform.UI.Runtime.Skia.PlayTest.WebGpu/  (beside PlayTest)
+    CodeBrix.Platform.PlayTest.ApacheLicenseForever          src/Platform.UI.Runtime.PlayTest/
+    CodeBrix.Platform.PlayTest.OpenGL.ApacheLicenseForever   src/Platform.UI.Runtime.PlayTest.OpenGL/  (beside PlayTest)
+    CodeBrix.Platform.PlayTest.Graphics.ApacheLicenseForever src/Platform.UI.Runtime.PlayTest.Graphics/  (beside PlayTest)
 
 TOOLKITS FOR MICROSOFT'S OWN FRAMEWORKS (not for CodeBrix.Platform apps):
     CodeBrix.Platform.WinUI.ApacheLicenseForever, .WinUI.Skia..., .WinUI.Lottie...   src-platforms/Platform.WinUI/
@@ -3127,7 +3237,7 @@ Toolkit:          ElevatedView, *ToVisibilityConverter (Invert), StorageFileHelp
 UI thread:        DispatcherQueue.TryEnqueue(...)  (Microsoft.UI.Dispatching)
 Dialog:           new ContentDialog { XamlRoot = XamlRoot, ... }.ShowAsync()
 
-Reference app:    https://github.com/ellisnet/JustBetweenUs  (main, CodeBrixPlatform/)
+Reference app:    https://github.com/ellisnet/CodeBrix.Platform  (main, samples/CodeBrixPlatform/JustBetweenUs/)
 
 ================================================================================
 

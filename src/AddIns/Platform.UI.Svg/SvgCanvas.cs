@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.GraphicsCore.Svg;
-using CodeBrix.Platform.Extensions.Disposables;
 using Windows.Foundation;
 using Windows.Graphics.Display;
 using Microsoft.UI.Xaml;
@@ -14,10 +13,9 @@ using GfxMatrix = CodeBrix.GraphicsCore.Skia.GfxMatrix;
 using GfxRect = CodeBrix.GraphicsCore.Skia.GfxRect;
 using CodeBrix.Platform.UI.Graphics;
 
-//was previously: the base class was chosen per platform - Graphics2DSK's SKCanvasElement on Skia (__SKIA__), an
-//SKXamlCanvas or SKSwapChainPanel elsewhere. Since the Core/Skia split this element is platform-neutral and draws on
-//the framework's Skia-canvas host seam (GfxCanvasHostElement, which behaves as GfxCanvasElement does and is link-compiled
-//into this assembly); the platform supplies the canvas behind it.
+//This element is platform-neutral: it draws on the framework's Skia-canvas host seam (GfxCanvasHostElement, which behaves
+//as GfxCanvasElement does and is link-compiled into this assembly, because this assembly does not reference the one
+//GfxCanvasElement is in), and the platform supplies the canvas behind it.
 
 namespace CodeBrix.Platform.UI.Svg; //Was previously: Uno.UI.Svg
 
@@ -25,7 +23,6 @@ internal partial class SvgCanvas : GfxCanvasHostElement
 {
 	private readonly SvgImageSource _svgImageSource;
 	private readonly SvgProvider _svgProvider;
-	private readonly CompositeDisposable _disposables = new();
 
 	private Size _lastArrangeSize;
 
@@ -37,7 +34,6 @@ internal partial class SvgCanvas : GfxCanvasHostElement
 		SizeChanged += SvgCanvas_SizeChanged;
 
 		_svgProvider.SourceUpdated += SvgProviderSourceOpened;
-		_disposables.Add(() => _svgProvider.SourceUpdated -= SvgProviderSourceOpened); ;
 
 		Loaded += SvgCanvas_Loaded;
 		Unloaded += SvgCanvas_Unloaded;
@@ -45,6 +41,9 @@ internal partial class SvgCanvas : GfxCanvasHostElement
 
 	private void SvgCanvas_Loaded(object? sender, RoutedEventArgs e)
 	{
+		//Unloading took the handler off; before the first load it is there already.
+		_svgProvider.SourceUpdated -= SvgProviderSourceOpened;
+		_svgProvider.SourceUpdated += SvgProviderSourceOpened;
 		Invalidate();
 
 #if false
@@ -70,7 +69,13 @@ internal partial class SvgCanvas : GfxCanvasHostElement
 #endif
 	}
 
-	private void SvgCanvas_Unloaded(object sender, RoutedEventArgs e) => _disposables.Dispose();
+	private void SvgCanvas_Unloaded(object sender, RoutedEventArgs e)
+	{
+		if (!IsLoaded)
+		{
+			_svgProvider.SourceUpdated -= SvgProviderSourceOpened;
+		}
+	}
 
 	private void SvgCanvas_SizeChanged(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs args) => Invalidate();
 

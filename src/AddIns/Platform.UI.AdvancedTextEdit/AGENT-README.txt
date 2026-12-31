@@ -12,7 +12,7 @@ has the editing model of a professional code editor:
 
   - a rope-backed document (TextDocument) with text anchors, line objects and
     grouped undo/redo;
-  - XSHD-driven syntax highlighting with 21 built-in definitions (C#, C++, XML,
+  - XSHD-driven syntax highlighting with built-in definitions (C#, C++, XML,
     HTML, JavaScript, JSON, Python, ...);
   - code folding with pluggable strategies (XML folding ships in the box);
   - a code-completion popup and insight (tool-tip style) popups;
@@ -690,7 +690,7 @@ bool IsDefinition; ctors NewFolding() and NewFolding(int start, int end).
 XmlFoldingStrategy - void UpdateFoldings(FoldingManager manager, TextDocument document);
 IEnumerable<NewFolding> CreateNewFoldings(TextDocument document, out int firstErrorOffset);
 bool ShowAttributesWhenFolded. There is no built-in brace strategy; the demo's
-BraceFoldingStrategy (about 40 lines) is the template for one.
+BraceFoldingStrategy is the template for one.
 FoldingMargin brushes: FoldingMarkerBrush, FoldingMarkerBackgroundBrush,
 SelectedFoldingMarkerBrush, SelectedFoldingMarkerBackgroundBrush.
 

@@ -4,7 +4,7 @@
 	(glyph, raster and SVG icon sources, the icon cache, the cb-res:// resource scheme) and the default styles
 	(Themes/Generic.xaml) - the shared tree of this folder. It references only the platform-neutral framework Core
 	assemblies. The one platform service it needs - building the rasterised image of an SVG icon - is the contract
-	Contracts/IIconRasterizationPlatform.cs; the Skia project in this folder (Platform.UI.CommandBar.Skia.csproj,
+	Contracts/IIconRasterizationPlatform.cs; the Skia project in this folder (Platform.UI.CommandBar.csproj,
 	assembly CodeBrix.Platform.UI.CommandBar) implements it through the Svg add-in and carries the package.
 	-->
 	<PropertyGroup>

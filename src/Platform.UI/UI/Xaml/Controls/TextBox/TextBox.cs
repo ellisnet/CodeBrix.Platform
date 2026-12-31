@@ -758,7 +758,7 @@ namespace Microsoft.UI.Xaml.Controls
 #endif
 
 #if IS_UNIT_TESTS || __CROSSRUNTIME__
-		[CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+		[CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 #endif
 		public CharacterCasing CharacterCasing
 		{
@@ -767,7 +767,7 @@ namespace Microsoft.UI.Xaml.Controls
 		}
 
 #if IS_UNIT_TESTS || __CROSSRUNTIME__
-		[CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__SKIA__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
+		[CodeBrix.Platform.NotImplemented("IS_UNIT_TESTS", "__CODEBRIX_DESKTOP__", "__NETSTD_REFERENCE__", "__CODEBRIX_CORE__")]
 #endif
 		public static DependencyProperty CharacterCasingProperty { get; } =
 			DependencyProperty.Register(
@@ -1152,7 +1152,7 @@ namespace Microsoft.UI.Xaml.Controls
 			else
 #endif
 			{
-				OnKeyDownNonSkia(args);
+				OnKeyDownNonDesktop(args);
 			}
 
 			var modifiers = CoreImports.Input_GetKeyboardModifiers();
@@ -1166,7 +1166,7 @@ namespace Microsoft.UI.Xaml.Controls
 			}
 		}
 
-		private void OnKeyDownNonSkia(KeyRoutedEventArgs args)
+		private void OnKeyDownNonDesktop(KeyRoutedEventArgs args)
 		{
 			// On skia, sometimes SelectionStart is updated to a new value before KeyDown is fired, so
 			// we need to get selectionStart from another source on Skia.

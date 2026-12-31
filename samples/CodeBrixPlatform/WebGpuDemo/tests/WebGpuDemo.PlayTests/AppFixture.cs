@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
-using CodeBrix.Platform.PlayTest.WebGpu;
+using CodeBrix.Platform.PlayTest.Graphics;
 using WebGpuDemo.Views;
 using Xunit;
 
@@ -18,7 +18,7 @@ public sealed class AppFixture : IAsyncLifetime
         App.InitializeLogging();
         // The demo's pages are WebGpuRenderViews: give them real WebGPU devices. The launch proves an adapter and a
         // device exist here and fails with the engine's reason when they do not.
-        CodeBrixPlayTestWebGpu.Register();
+        CodeBrixPlayTestGraphics.Register();
         Application = await PlayTestApplication.LaunchAsync(() => new App(), new()
         {
             ConfigurationAssembly = typeof(AppFixture).Assembly,

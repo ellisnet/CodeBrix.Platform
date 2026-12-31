@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using CodeBrix.Platform.PlayTest;
-using CodeBrix.Platform.UI.WebGpu;
+using CodeBrix.Platform.UI.Graphics;
 using SilverAssertions;
 using Windows.UI;
 using Xunit;

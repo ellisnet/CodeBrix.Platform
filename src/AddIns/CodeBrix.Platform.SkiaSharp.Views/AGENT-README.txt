@@ -414,7 +414,7 @@ HOW THIS PACKAGE IS VERIFIED
 
   Run it after any change to the vendored sources or to the SkiaSharp version:
 
-      dotnet test src/AddIns/CodeBrix.Platform.SkiaSharp.Views.Tests/CodeBrix.Platform.SkiaSharp.Views.Skia.Tests.csproj -c Release
+      dotnet test --project src/AddIns/CodeBrix.Platform.SkiaSharp.Views.Tests/CodeBrix.Platform.SkiaSharp.Views.Tests.csproj -c Release
 
   What it cannot cover without a head: Loaded/Unloaded (never raised outside a
   visual tree), a live DPI change from the system, and the on-screen present of

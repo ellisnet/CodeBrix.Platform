@@ -2,7 +2,7 @@
 
 using SilverAssertions;
 using Xunit;
-using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlayer.Skia.VideoPlayer;
+using VideoPlayerElement = CodeBrix.Platform.UI.VideoPlay.VideoPlayer;
 
 namespace CodeBrix.Platform.UI.VideoPlayer.Tests;
 

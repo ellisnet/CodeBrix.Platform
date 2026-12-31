@@ -2,9 +2,9 @@
 samples/assets/video — the sample video clips
 ================================================================================
 
-Seven short clips, consumed by samples/CodeBrixPlatform/VideoPlayerDemo. Two
-recordings, in three container flavours each, about 0.5-0.8 MB apiece - plus a
-seventh, the landscape Mode 2 encode again with three chapters in it.
+Short clips, consumed by samples/CodeBrixPlatform/VideoPlayerDemo. Two
+recordings, in three container flavours each - plus the landscape Mode 2 encode
+again with three chapters in it.
 
 PROVENANCE AND LICENCE
 ======================
@@ -15,23 +15,19 @@ attribution requirement.
 
 They were encoded by the CodeBrix.VideoPlayback authoring corpus generator; the
 authoritative record of exactly how - every encoder setting and every command
-line - is that repository's tests/assets/authoring/MANIFEST.txt. Six of these
-files are copies of the 720p entries of that corpus, renamed so the flavour is
-visible in the file name. The seventh (landscape_720p_mode2_chapters.cbv) was
-authored on 2026-08-30 with the published CodeBrix.VideoPlayback.Authoring
+line - is that repository's tests/assets/authoring/MANIFEST.txt. All but one of
+these files are copies of the 720p entries of that corpus, renamed so the flavour
+is visible in the file name. The other one (landscape_720p_mode2_chapters.cbv) was
+authored with the published CodeBrix.VideoPlayback.Authoring
 package, from the same Public-Domain landscape recording with the same 720p
 settings (libsvtav1 preset 4, crf 24, 30 fps, keyframe every 60 frames,
 libvorbis 96 kbit/s 48 kHz stereo) and the three-chapter ffmetadata file that
 sits beside it, landscape_720p_mode2_chapters.ffmeta.
 
-WHICH GENERATION OF THE CORPUS. The six copies are byte-for-byte the corpus
-files of its 2026-08-29 generation. That corpus was re-encoded on 2026-09-02,
-when the authoring command line gained `-map_chapters -1` (a no-op for these
-chapter-less recordings: the finished files are structurally identical either
-way, and differ only in the Matroska muxer's random track UID and muxing date).
-The copies here were deliberately left as they were, so they no longer match
-the current corpus byte for byte, while the manifest's encoder settings still
-describe them exactly.
+THE COPIES AND THE CORPUS. The copies do not match the corpus files byte for
+byte, and need not: every run of the generator writes a new random track UID and
+muxing date. The manifest's encoder settings describe them; its command line also
+has `-map_chapters -1`, a no-op for these chapter-less recordings.
 
 THE FILES
 =========
@@ -62,7 +58,7 @@ picture in a landscape window is what that looks like.
 
 WHAT IS NEEDED TO PLAY THEM
 ===========================
-AV1 decoding for all seven: the application references
+AV1 decoding for all of them: the application references
 CodeBrix.VideoPlayback.Dav1d.BsdLicenseForever and calls
 CodeBrixVideoPlaybackDav1d.Register(). The Opus soundtrack of the WebM and
 Mode 1 files additionally needs CodeBrix.Audio.Opus.BsdLicenseForever and

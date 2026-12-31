@@ -2,7 +2,7 @@
 
 ## Overview
 
-`TemplateManager` is a development tooling feature that enables runtime updates of `DataTemplate` instances and automatic refresh of controls that use them. This is primarily designed for debugging and development scenarios where you need to modify templates dynamically without restarting the application.
+`TemplateManager` is an internal development tooling feature of the framework (the class is `internal`, so an application cannot call it) that enables runtime updates of `DataTemplate` instances and automatic refresh of controls that use them. This is primarily designed for debugging and development scenarios where you need to modify templates dynamically without restarting the application.
 
 ## Key Features
 
@@ -286,7 +286,7 @@ private static void OnItemTemplateChanged(DependencyObject d, DependencyProperty
 - `Detach(DependencyObject owner, string slotKey)`: Detach slot subscription for owner
 - Returns `true` if subscriptions are enabled and the subscription was created
 
-**Note**: Built-in CodeBrix.Platform controls use internal methods directly for performance reasons. The actual implementation in `ItemsControl` uses `TemplateUpdateSubscription.Attach` directly rather than the public `TemplateManager.SubscribeToTemplate()` API. User code should still use the public API.
+**Note**: Built-in CodeBrix.Platform controls use internal methods directly for performance reasons. The actual implementation in `ItemsControl` uses `TemplateUpdateSubscription.Attach` directly rather than `TemplateManager.SubscribeToTemplate()`.
 
 ## Example: Hot-Reload Scenario
 

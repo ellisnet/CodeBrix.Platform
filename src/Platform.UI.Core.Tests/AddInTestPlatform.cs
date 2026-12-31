@@ -6,7 +6,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using CodeBrix.Platform.AppSettings.Contracts;
 using CodeBrix.Platform.Foundation.Extensibility;
-using CodeBrix.Platform.UI.AudioPlayer.Skia.Contracts;
+using CodeBrix.Platform.UI.AudioPlay.Contracts;
 using CodeBrix.Platform.UI.Graphics3DGL;
 using CodeBrix.Platform.UI.Graphics3DGL.Contracts;
 using Microsoft.UI.Composition;

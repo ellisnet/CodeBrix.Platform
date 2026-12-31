@@ -13,8 +13,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Called by <c>Microsoft.UI.Xaml.FontFamilyHelper</c>, which the application uses at launch to preload the symbols
-/// font and the default text font. The Skia implementation is <c>CodeBrix.Platform.UI.Skia.FontSkiaPlatform</c>
-/// (the font details cache of the Skia text engine), registered by <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>.
+/// font and the default text font. The Skia implementation is <c>CodeBrix.Platform.UI.Desktop.FontDesktopPlatform</c>
+/// (the font details cache of the Skia text engine), registered by <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>.
 /// The text work package may fold this contract into its text platform contract.
 /// </para>
 /// </remarks>

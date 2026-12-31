@@ -4,9 +4,9 @@ using System;
 using System.IO;
 using System.Reflection;
 using CodeBrix.Platform.Foundation.Extensibility;
-using CodeBrix.Platform.UI.VideoPlayer.Skia;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Contracts;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay;
+using CodeBrix.Platform.UI.VideoPlay.Contracts;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using SilverAssertions;
 using Xunit;
 

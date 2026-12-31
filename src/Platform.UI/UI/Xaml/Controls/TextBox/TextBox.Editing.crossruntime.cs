@@ -14,7 +14,7 @@ public partial class TextBox
 {
 	private ITextBoxPlatform _textBoxPlatform;
 
-	// TextBox had an explicit static constructor (now TextBoxSkiaPlatform's): this empty one keeps the type's precise
+	// TextBox had an explicit static constructor (now TextBoxDesktopPlatform's): this empty one keeps the type's precise
 	// initialization semantics (no beforefieldinit), so its static dependency properties are registered exactly when
 	// they were before.
 	static TextBox()

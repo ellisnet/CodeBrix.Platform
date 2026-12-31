@@ -103,7 +103,7 @@ namespace Microsoft.UI.Xaml
 			{
 				var pNext = pElement.GetUIElementAdjustedParentInternal(true /*public parents only*/);
 
-#if __SKIA__
+#if __CODEBRIX_DESKTOP__
 				if (pNext?.IsVisualPresentationSuppressed == true) { return false; }
 #endif
 				if (pNext?.Visibility == Visibility.Collapsed)

@@ -10,10 +10,10 @@ namespace Microsoft.UI.Xaml
 	{
 		// Skipping already declared method Microsoft.UI.Xaml.StyleTypedPropertyAttribute.StyleTypedPropertyAttribute()
 		// Forced skipping of method Microsoft.UI.Xaml.StyleTypedPropertyAttribute.StyleTypedPropertyAttribute()
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
 		public string Property;
 #endif
-#if IS_UNIT_TESTS || __SKIA__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
+#if IS_UNIT_TESTS || __CODEBRIX_DESKTOP__ || __NETSTD_REFERENCE__ || __CODEBRIX_CORE__
 		public global::System.Type StyleTargetType;
 #endif
 	}

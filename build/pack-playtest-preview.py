@@ -32,17 +32,17 @@ def main():
         "src/SourceGenerators/Platform.XamlMerge.Task/Platform.XamlMerge.Task.csproj",
         "src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj",
         "src/Platform.UI.Toolkit/Platform.UI.Toolkit.Core.csproj",
-        "src/Platform.UI.Toolkit/Platform.UI.Toolkit.Skia.csproj",
+        "src/Platform.UI.Toolkit/Platform.UI.Toolkit.csproj",
         "src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj",
         "src/Platform.Analyzers/Platform.Analyzers.csproj",
-        "src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj",
-        "src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj",
+        "src/Platform.UI.Runtime.PlayTest/Platform.UI.Runtime.PlayTest.csproj",
+        "src/AddIns/Platform.UI.WebView/Platform.UI.WebView.csproj",
     ):
         run("dotnet", "build", project, "-c", "Release", "--verbosity", "minimal")
 
     editor_projects = (
         "src/AddIns/Platform.UI.TextLayout/Platform.UI.TextLayout.Core.csproj",
-        "src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.Skia.csproj",
+        "src/AddIns/Platform.UI.AdvancedTextEdit/Platform.UI.AdvancedTextEdit.csproj",
     ) if args.with_editor else ()
     for project in editor_projects:
         run("dotnet", "build", project, "-c", "Release", "--verbosity", "minimal")
@@ -57,9 +57,9 @@ def main():
         "-p:CbxBranch=playtest-local", "-p:CbxCommit=uncommitted",
         f"-p:CbxNuspecPropsFile={props / 'Platform.UI.props'}", "--output", output, "--verbosity", "minimal")
     for project in (
-        "src/Platform.UI.Runtime.Skia/Platform.UI.Runtime.Skia.csproj",
-        "src/Platform.UI.Runtime.Skia.PlayTest/Platform.UI.Runtime.Skia.PlayTest.csproj",
-        "src/AddIns/Platform.UI.WebView.Skia/Platform.UI.WebView.Skia.csproj",
+        "src/Platform.UI.Runtime/Platform.UI.Runtime.csproj",
+        "src/Platform.UI.Runtime.PlayTest/Platform.UI.Runtime.PlayTest.csproj",
+        "src/AddIns/Platform.UI.WebView/Platform.UI.WebView.csproj",
     ) + editor_projects:
         run("dotnet", "pack", project, "-c", "Release", f"-p:PackageVersion={args.version}",
             "--no-restore", "--output", output, "--verbosity", "minimal")

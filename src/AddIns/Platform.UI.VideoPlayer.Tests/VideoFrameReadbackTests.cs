@@ -2,7 +2,7 @@
 
 using System;
 using System.Runtime.InteropServices;
-using CodeBrix.Platform.UI.VideoPlayer.Skia.Internal;
+using CodeBrix.Platform.UI.VideoPlay.Internal;
 using SilverAssertions;
 using CodeBrix.GraphicsCore.Skia;
 using Xunit;

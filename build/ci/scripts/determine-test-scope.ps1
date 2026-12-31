@@ -37,7 +37,7 @@ $patterns = @{
     RequireNativeAndroid = [regex]'(?i)^.*\.(android|xamarin)\.cs$'
     RequireNativeIos     = [regex]'(?i)^.*\.(ios|tvos|uikit|iosmacos|apple|xamarin)\.cs$'
     RequireNativeWasm    = [regex]'(?i)^.*\.wasm\.cs$'
-    SkiaScreenshots      = [regex]'(?i)^.*\.skia\.cs$'
+    SkiaScreenshots      = [regex]'(?i)^.*\.desktop\.cs$'
 }
 
 $netcoreMobileProjectPattern = [regex]'(?i)\.netcoremobile\.csproj$'

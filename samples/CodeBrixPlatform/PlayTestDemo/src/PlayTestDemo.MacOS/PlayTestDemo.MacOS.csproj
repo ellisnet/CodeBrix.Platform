@@ -2,11 +2,11 @@
   <PropertyGroup>
     <PlayTestDemoHead>MacOS</PlayTestDemoHead>
     <TargetFramework>net10.0</TargetFramework>
-    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_SKIA_MACOS;__CODEBRIX_SKIA_MACOS__</DefineConstants>
+    <DefineConstants>$(DefineConstants);HAS_CODEBRIX_DESKTOP_MACOS;__CODEBRIX_DESKTOP_MACOS__</DefineConstants>
   </PropertyGroup>
   <Import Project="../../PlayTestDemo.Head.targets" />
   <ItemGroup>
-    <ProjectReference Include="$(PlayTestDemoPlatformSource)Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
+    <ProjectReference Include="$(PlayTestDemoPlatformSource)Platform.UI.Runtime.MacOS/Platform.UI.Runtime.MacOS.csproj" />
   </ItemGroup>
   <Import Project="../../../CodeBrix.MacOSHead.targets" />
 </Project>

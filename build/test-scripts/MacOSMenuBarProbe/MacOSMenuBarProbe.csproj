@@ -15,13 +15,13 @@
     <PackageReference Include="CodeBrix.Platform.Fonts.OpenSans.ApacheLicenseForever" Version="1.0.248.1181" GeneratePathProperty="true" />
     <PackageReference Include="CodeBrix.Platform.Fonts.Fluent.ApacheLicenseForever" Version="1.0.248.1204" GeneratePathProperty="true" />
     <ProjectReference Include="../../../src/Platform.UI.Adapter.Microsoft.Extensions.Logging/Platform.UI.Adapter.Microsoft.Extensions.Logging.Core.csproj" />
-    <ProjectReference Include="../../../src/Platform.UI.Runtime.Skia.MacOS/Platform.UI.Runtime.Skia.MacOS.csproj" />
-    <ProjectReference Include="../../../src/Platform.UWP/Platform.Skia.csproj" />
+    <ProjectReference Include="../../../src/Platform.UI.Runtime.MacOS/Platform.UI.Runtime.MacOS.csproj" />
+    <ProjectReference Include="../../../src/Platform.UWP/Platform.csproj" />
     <ProjectReference Include="../../../src/Platform.Foundation/Platform.Foundation.Core.csproj" />
     <ProjectReference Include="../../../src/Platform.UI.FluentTheme/Platform.UI.FluentTheme.Core.csproj" />
   </ItemGroup>
   <Import Project="../../../samples/CodeBrixPlatform/CodeBrix.MacOSHead.targets" />
-  <Import Project="../../../src/Platform.UI.Runtime.Skia.MacOS/buildTransitive/Platform.UI.Runtime.Skia.MacOS.targets" />
+  <Import Project="../../../src/Platform.UI.Runtime.MacOS/buildTransitive/Platform.UI.Runtime.MacOS.targets" />
   <Import Project="../../../src/SourceGenerators/Platform.UI.SourceGenerators/Content/Platform.UI.SourceGenerators.props" />
   <!-- This small C#-only source probe does not run the full XAML asset pipeline. -->
   <Target Name="BuildMenuTrackingProbe" AfterTargets="Build"

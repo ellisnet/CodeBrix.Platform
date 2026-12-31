@@ -12,8 +12,8 @@ namespace CodeBrix.Platform.UI.Contracts;
 /// Implementers: Platform (Skia), Android, Mobile.
 /// <para>
 /// Called by <see cref="Microsoft.UI.Xaml.Input.FocusManager"/> each time the focused element changes. The Skia
-/// implementation is <c>CodeBrix.Platform.UI.Skia.FocusSkiaPlatform</c>, registered by
-/// <c>CodeBrix.Platform.UI.Skia.SkiaPlatformBootstrap</c>.
+/// implementation is <c>CodeBrix.Platform.UI.Desktop.FocusDesktopPlatform</c>, registered by
+/// <c>CodeBrix.Platform.UI.Desktop.DesktopPlatformBootstrap</c>.
 /// </para>
 /// </remarks>
 internal interface IFocusPlatform

@@ -7,7 +7,7 @@
 	CodeBrix.GraphicsCore (Skia and Skottie) and the framework's Core assemblies, never the framework's Skia assemblies
 	(plan rule R7); the GfxCanvas-typed paint callback of the framework's Skia-canvas host seam is link-compiled below. The element that supplies the
 	canvas is the platform contract Contracts/ILottieCanvasPlatform.cs; the Skia project in this folder
-	(Platform.UI.Lottie.Skia.csproj, assembly CodeBrix.Platform.UI.Lottie) implements it and is loaded by name through
+	(Platform.UI.Lottie.csproj, assembly CodeBrix.Platform.UI.Lottie) implements it and is loaded by name through
 	Contracts/PlatformContract.cs.
 	-->
 	<PropertyGroup>
@@ -33,11 +33,11 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
-	<!-- The framework's Skia-canvas host seam: ONE source under src/Platform.UI.Graphics2D, compiled into that Core and
+	<!-- The framework's Skia-canvas host seam: ONE source under src/Platform.UI.Graphics, compiled into that Core and
 	     link-compiled here (internal in both), so that this Core needs the framework's UI Core only.
 	     The same arrangement as the shared text engine in Platform.UI.TextLayout.Core.csproj. -->
 	<ItemGroup>
-		<Compile Include="..\..\Platform.UI.Graphics2D\GfxCanvasHost.cs" Link="Hosting\GfxCanvasHost.cs" />
+		<Compile Include="..\..\Platform.UI.Graphics\GfxCanvasHost.cs" Link="Hosting\GfxCanvasHost.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

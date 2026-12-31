@@ -12,8 +12,8 @@ SimpleCommand (ICommand with sync/async handlers and main-thread marshalling),
 SimpleDialog (MessageBox-backed dialogs), SimpleMessaging (weak-reference
 publish/subscribe), SimpleServiceResolver (Generic-Host based service
 resolution), SimpleEnum (rich enum metadata) and SimpleOsInfo (OS, user and
-architecture facts). 24 public types in one namespace (the WinUI and .NET MAUI
-siblings have 25 - they also expose IXamlRootGetter, which WPF does not need).
+architecture facts). All of them are in one namespace (the WinUI and .NET MAUI
+siblings also expose IXamlRootGetter, which WPF does not need).
 
 Provenance: this package is independent of the cross-platform CodeBrix.Platform
 UI packages and shares no code with them at run time. The toolkit is original
@@ -145,7 +145,8 @@ SimpleViewModel
         // (or faults) when your function does
     protected bool _isUnderTest;
         // set true in a test subclass: when Application.Current?.Dispatcher is
-        // null both methods run the function directly instead of throwing
+        // null both methods run the function instead of throwing (the async one
+        // on a thread-pool thread)
     protected static Visibility GetVisibility(bool isVisible);
         // System.Windows.Visibility: Visible / Hidden (never Collapsed)
 
@@ -213,7 +214,7 @@ Names are matched case-insensitively. When a property carries both,
 SimpleCommand
 -------------
     public class SimpleCommand : ICommand, IDisposable
-    // 12 constructors: {no gate | Func<bool> | Func<object,bool>}
+    // constructors: {no gate | Func<bool> | Func<object,bool>}
     //                x {Action | Action<object> | Func<Task> | Func<object,Task>}
     public SimpleCommand(Action executeFunction, bool executeOnMainThread = false);
     public SimpleCommand(Func<bool> canExecuteFunction, Action executeFunction,
@@ -278,7 +279,7 @@ SimpleDialog
 On WPF ShowAsync calls System.Windows.MessageBox.Show(message, title ?? "",
 MessageBoxButton.{OK|OKCancel|YesNo}) - a modal, BLOCKING call on the calling
 thread with no owner window - and maps MessageBoxResult to SimpleDialogResult
-(None for anything else). The Task is already complete when it returns. There
+(None for anything else). The Task completes once the box is closed. There
 is no XamlRoot/window wiring on WPF and no IXamlRootGetter type.
 
 SimpleMessaging
@@ -519,7 +520,8 @@ SimpleOsInfo
         public bool IsLinux { get; }     public bool IsAndroid { get; }  // always false on WPF
         public bool IsX64 { get; }       public bool IsArm64 { get; }
         public string OsDescription { get; }        // RuntimeInformation.OSDescription
-        public string OsVersion { get; }            // OsVersionInfo.FullVersion or ""
+        public string OsVersion { get; }            // OsVersionInfo.FullVersion or
+                                                    //   "(information not available)"
         public string ProductName { get; }
         public string ProductNameDisplay { get; }
         public string LinuxDistroName { get; }

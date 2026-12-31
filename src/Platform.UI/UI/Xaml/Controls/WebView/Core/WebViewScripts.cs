@@ -33,7 +33,7 @@ internal static class WebViewScripts
 	/// </summary>
 	/// <remarks>
 	/// The macOS WKWebView views inject this script natively, so the same text is a string literal in
-	/// src/Platform.UI.Runtime.Skia.MacOS/PlatformNativeMac/PlatformNativeMac/CDBRXWebView.m and in
+	/// src/Platform.UI.Runtime.MacOS/PlatformNativeMac/PlatformNativeMac/CDBRXWebView.m and in
 	/// tools/MacOsWebViewHelper/PlayTestWebView.m. Keep those two literals identical to this constant (with
 	/// <see cref="DispatchFunctionName"/> substituted); a change here is a change there, and a rebuild of both.
 	/// </remarks>

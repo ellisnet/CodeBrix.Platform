@@ -1,5 +1,5 @@
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.Platform.UI.Runtime.Skia;
+using CodeBrix.Platform.UI.Runtime;
 using System;
 using Windows.Graphics.Display;
 

@@ -22,6 +22,7 @@ public partial class SvgImageSource : ImageSource
 	private SvgImageSourceLoadStatus? _lastStatus;
 
 #if __CROSSRUNTIME__
+	// The document SetSourceAsync gave the source; null once a UriSource has been set after it.
 	private IRandomAccessStream? _stream;
 #endif
 
@@ -61,6 +62,11 @@ public partial class SvgImageSource : ImageSource
 		InitFromUri(e.NewValue as Uri);
 
 #if __CROSSRUNTIME__
+		if (e.NewValue is not null)
+		{
+			_stream = null;
+		}
+
 		InvalidateSource();
 #endif
 		InvalidateImageSource();

@@ -39,7 +39,7 @@ semantics, meant for a tool bar written from scratch.
 Layer 2 is WinUI CommandBar parity - CommandBar, AppBarButton,
 AppBarToggleButton, AppBarSeparator, AppBarElementContainer and their relatives.
 Those are FRAMEWORK types in Microsoft.UI.Xaml.Controls, not types this package
-declares, and they work on the Skia heads: pasted WinUI CommandBar markup runs
+declares, and they work on the desktop heads: pasted WinUI CommandBar markup runs
 unchanged, with no prefix edits, because the default XAML namespace of a page is
 already Microsoft.UI.Xaml.Controls. Reach for them when you are porting existing
 WinUI XAML; reach for the types here when you are writing a desktop tool bar of
@@ -276,7 +276,7 @@ ToolButton  (partial class ToolButton : ButtonBase)
 ToolToggleButton  (partial class ToolToggleButton : ToolButton)
 ----------------------------------------------------------------
     bool IsChecked                          default false
-    event TypedEventHandler<ToolToggleButton, object> IsCheckedChanged
+    event TypedEventHandler<ToolToggleButton, RoutedEventArgs> IsCheckedChanged
 Any click flips it. Bind it two-way to the view model; this XAML dialect has no
 BindsTwoWayByDefault, so write Mode=TwoWay yourself.
 
@@ -362,7 +362,7 @@ ICONS
 
     static class IconResourceScheme
         const string Scheme = "cb-res"
-        Uri  Create(assemblyName, resourceName)   ->  cb-res://MyLib/open.svg
+        Uri  Create(assembly, resourceName)       ->  cb-res://MyLib/open.svg
         bool IsResourceUri(uri) / bool TryOpen(uri, out stream)
         void RegisterAssembly(assembly)
         Reads artwork straight out of a library's EMBEDDED RESOURCES, so an
@@ -704,8 +704,8 @@ COMMON PITFALLS TO AVOID
 
  7. A FILLING SPACER IN A BAR INSIDE A TRAY HAS NOTHING TO FILL.
     A tray gives each bar the width the bar asks for, so there is no space left
-    over inside the bar. Put the bar somewhere that stretches - a Grid cell, a
-    DockPanel - if you want Fill="True" to push something to the far end. This
+    over inside the bar. Put the bar somewhere that stretches - a Grid cell -
+    if you want Fill="True" to push something to the far end. This
     is the same rule a star-sized column follows in an auto-sized container.
 
     THE SAME UNBOUNDED WIDTH ALSO DECIDES THE OVERFLOW, ONE PASS LATE. A bar in
@@ -844,8 +844,7 @@ is exactly what produces the ToolBarOverflowButton message above.
 WHAT THIS PACKAGE DOES NOT DO
 =============================
   - It does NOT provide CommandBar, AppBarButton, AppBarToggleButton or
-    AppBarSeparator. Those are framework types in Microsoft.UI.Xaml.Controls and
-    WinUI CommandBar parity is core work that lands separately from this add-in.
+    AppBarSeparator. Those are framework types in Microsoft.UI.Xaml.Controls.
     See WHEN TO USE WHICH LAYER above.
   - It does NOT make SVG icons work on a WinUI AppBarButton by itself: that
     works because the APPLICATION references the SVG add-in, which this package
@@ -861,7 +860,7 @@ WHAT THIS PACKAGE DOES NOT DO
     "the trailing items that do not fit", in order.
   - There are NO open/close animations on the overflow flyout.
   - It does NOT ship an icon set. The icon TYPES are here; the artwork is yours.
-  - There is no named-icon-set resource dictionary sugar yet: build a
+  - There is no named-icon-set resource dictionary sugar: build a
     ResourceDictionary of SvgIconSource values yourself if you want icons by
     name.
   - It does NOT rasterise SVG itself. Rendering goes through the platform's

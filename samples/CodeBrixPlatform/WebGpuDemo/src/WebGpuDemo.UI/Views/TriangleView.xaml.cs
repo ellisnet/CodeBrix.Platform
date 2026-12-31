@@ -1,5 +1,5 @@
 using System.Threading;
-using CodeBrix.Platform.UI.WebGpu;
+using CodeBrix.Platform.UI.Graphics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WebGpuDemo.Rendering;

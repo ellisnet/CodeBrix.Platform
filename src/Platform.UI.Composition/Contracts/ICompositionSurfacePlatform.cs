@@ -19,8 +19,8 @@ namespace CodeBrix.Platform.UI.Composition.Contracts;
 /// When the image changes (a new decode, new pixels, or the next frame of an animated image) the implementation
 /// raises the surface's property change through <c>PlatformCompositionSurface.RaiseSurfacePropertyChanged</c>, which
 /// invalidates whatever renders the surface. The Skia implementation is
-/// <c>CodeBrix.Platform.UI.Composition.Skia.CompositionSurfaceSkiaPlatform</c> (a <c>GfxImage</c> per frame),
-/// created by <c>CompositionSkiaPlatform</c>.
+/// <c>CodeBrix.Platform.UI.Composition.Desktop.CompositionSurfaceDesktopPlatform</c> (a <c>GfxImage</c> per frame),
+/// created by <c>CompositionDesktopPlatform</c>.
 /// </para>
 /// </remarks>
 internal interface ICompositionSurfacePlatform : IDisposable

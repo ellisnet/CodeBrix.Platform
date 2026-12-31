@@ -309,7 +309,7 @@ public class ApplicationPackageFilesTests : IDisposable
 		var package = UsePackage(("Assets/Sounds/click one.wav", "RIFF-click"));
 
 		//Act
-		var bytes = CodeBrix.Platform.UI.AudioPlayer.Skia.Internal.AudioSourceResolver.ReadAllBytes("ms-appx:///Assets/Sounds/click%20one.wav");
+		var bytes = CodeBrix.Platform.UI.AudioPlay.Internal.AudioSourceResolver.ReadAllBytes("ms-appx:///Assets/Sounds/click%20one.wav");
 
 		//Assert
 		Encoding.UTF8.GetString(bytes).Should().Be("RIFF-click");
@@ -325,7 +325,7 @@ public class ApplicationPackageFilesTests : IDisposable
 		try
 		{
 			//Act
-			var preload = () => CodeBrix.Platform.UI.AudioPlayer.Skia.SoundEffect.Preload("ms-appx:///Assets/Sounds/preload.wav");
+			var preload = () => CodeBrix.Platform.UI.AudioPlay.SoundEffect.Preload("ms-appx:///Assets/Sounds/preload.wav");
 
 			//Assert
 			preload.Should().NotThrow();
@@ -333,7 +333,7 @@ public class ApplicationPackageFilesTests : IDisposable
 		}
 		finally
 		{
-			CodeBrix.Platform.UI.AudioPlayer.Skia.SoundEffect.ClearCache();
+			CodeBrix.Platform.UI.AudioPlay.SoundEffect.ClearCache();
 		}
 	}
 
@@ -344,7 +344,7 @@ public class ApplicationPackageFilesTests : IDisposable
 		UsePackage();
 
 		//Act
-		var read = () => CodeBrix.Platform.UI.AudioPlayer.Skia.Internal.AudioSourceResolver.ReadAllBytes("ms-appx:///Assets/Sounds/missing.wav");
+		var read = () => CodeBrix.Platform.UI.AudioPlay.Internal.AudioSourceResolver.ReadAllBytes("ms-appx:///Assets/Sounds/missing.wav");
 
 		//Assert
 		read.Should().Throw<FileNotFoundException>();
@@ -361,7 +361,7 @@ public class ApplicationPackageFilesTests : IDisposable
 		try
 		{
 			//Act
-			var bytes = CodeBrix.Platform.UI.AudioPlayer.Skia.Internal.AudioSourceResolver.ReadAllBytes(file);
+			var bytes = CodeBrix.Platform.UI.AudioPlay.Internal.AudioSourceResolver.ReadAllBytes(file);
 
 			//Assert
 			Encoding.UTF8.GetString(bytes).Should().Be("from the disk");

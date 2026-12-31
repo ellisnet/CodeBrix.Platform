@@ -18,14 +18,14 @@ namespace CodeBrix.Platform.UI.Core.Tests;
 /// loaded, so the Skia library an R7 Core references stays out of this process) and their assembly references are
 /// checked. No Core assembly may reference a Skia assembly of the platform (the framework's Skia twins, the heads,
 /// or any add-in's platform assembly). A Core assembly that is not a Skia-canvas Core (plan rule R7: some add-ins'
-/// Cores and, of the framework's, only the one that holds GfxCanvasElement) may not
+/// Cores and, of the framework's, only the one that holds GfxCanvasElement and WebGpuRenderView) may not
 /// reference a Skia library (CodeBrix.GraphicsCore, SkiaSharp, HarfBuzzSharp) either, directly or through another Core assembly. The list of assemblies
 /// comes from this project's csproj (the CoreAssembly assembly metadata).
 /// </summary>
 public class CoreAssemblyReferenceTests
 {
-	/// <summary>The framework's Core assembly of GfxCanvasElement: the only one of the framework that may use a Skia library.</summary>
-	private const string CanvasElementCore = "CodeBrix.Platform.UI.Graphics2D.Core";
+	/// <summary>The framework's Core assembly of the drawing elements (GfxCanvasElement, WebGpuRenderView): the only one of the framework that may use a Skia library.</summary>
+	private const string CanvasElementCore = "CodeBrix.Platform.UI.Graphics.Core";
 
 	/// <summary>Every Core assembly of the family: the framework's first, then the add-ins'.</summary>
 	private static readonly string[] ExpectedCoreAssemblies =
@@ -38,28 +38,28 @@ public class CoreAssemblyReferenceTests
 		CanvasElementCore,
 		"CodeBrix.Platform.UI.FlexPanel.Core", "CodeBrix.Platform.UI.CommandBar.Core", "CodeBrix.Platform.AppSettings.Core",
 		"CodeBrix.Platform.UI.AudioPlayer.Core", "CodeBrix.Platform.UI.Graphics3DGL.Core", "CodeBrix.Platform.UI.VideoPlayer.Core",
-		"CodeBrix.Platform.UI.WebGpu.Core",
 		"CodeBrix.Platform.UI.TextLayout.Core",
 		"CodeBrix.Platform.SkiaSharp.Views.Core", "CodeBrix.Platform.UI.Svg.Core",
 		"CodeBrix.Platform.UI.Lottie.Core", "CodeBrix.Platform.UI.AdvancedTextEdit.Core",
 		"CodeBrix.Platform.UI.TerminalView.Core", "CodeBrix.Platform.UI.PlotterView.Core",
+		"CodeBrix.Platform.UI.GraphicsHelper.Core",
 	};
 
 	/// <summary>The platform's Skia-side assemblies: the framework's Skia twins and every add-in's platform assembly.</summary>
-	private static readonly string[] PlatformSkiaAssemblies =
+	private static readonly string[] PlatformDesktopAssemblies =
 	{
 		"CodeBrix.Platform.UI", "CodeBrix.Platform.UI.Composition", "CodeBrix.Platform", "CodeBrix.Platform.UI.Dispatching",
 		"CodeBrix.Platform.UI.Toolkit",
-		"CodeBrix.Platform.UI.CommandBar", "CodeBrix.Platform.AppSettings", "CodeBrix.Platform.UI.AudioPlayer.Skia",
+		"CodeBrix.Platform.UI.CommandBar", "CodeBrix.Platform.AppSettings", "CodeBrix.Platform.UI.AudioPlayer",
 		"CodeBrix.Platform.SkiaSharp.Views", "CodeBrix.Platform.UI.Svg", "CodeBrix.Platform.UI.Lottie",
 		"CodeBrix.Platform.UI.TextLayout", "CodeBrix.Platform.UI.AdvancedTextEdit", "CodeBrix.Platform.UI.TerminalView",
-		"CodeBrix.Platform.UI.PlotterView", "CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer.Skia",
-		"CodeBrix.Platform.UI.WebView.Skia", "CodeBrix.Platform.UI.MediaPlayer.Skia", "CodeBrix.Platform.UI.WebGpu.Skia",
+		"CodeBrix.Platform.UI.PlotterView", "CodeBrix.Platform.UI.Graphics3DGL", "CodeBrix.Platform.UI.VideoPlayer",
+		"CodeBrix.Platform.UI.WebView", "CodeBrix.Platform.UI.MediaPlayer", "CodeBrix.Platform.UI.Graphics",
 		// Pre-split names of the Core-by-whole libraries: they must not come back as references either.
 		"CodeBrix.Platform.Foundation", "CodeBrix.Platform.Foundation.Logging", "CodeBrix.Platform.UI.FluentTheme",
 		"CodeBrix.Platform.UI.FluentTheme.v1", "CodeBrix.Platform.UI.FluentTheme.v2",
 		"CodeBrix.Platform.UI.Adapter.Microsoft.Extensions.Logging", "CodeBrix.Platform.Extensions.Logging",
-		"CodeBrix.Platform.UI.FlexPanel", "CodeBrix.Platform.WinUI.Graphics2DSK",
+		"CodeBrix.Platform.UI.FlexPanel",
 	};
 
 	/// <summary>Non-Core family assemblies a Core may reference: build-time tooling kept whole (P14) and the managed GL binding.</summary>
@@ -79,7 +79,7 @@ public class CoreAssemblyReferenceTests
 
 		//Assert
 		entries.Keys.Should().BeEquivalentTo(ExpectedCoreAssemblies);
-		entries.Values.Count(v => v.IsR7).Should().Be(8);
+		entries.Values.Count(v => v.IsR7).Should().Be(9);
 		missingFiles.Should().BeEmpty();
 	}
 
@@ -97,8 +97,8 @@ public class CoreAssemblyReferenceTests
 
 		//Assert
 		name.Should().Be(coreAssembly);
-		references.Should().NotContain(PlatformSkiaAssemblies);
-		references.Should().NotContain(n => n.StartsWith("CodeBrix.Platform.UI.Runtime.Skia", StringComparison.Ordinal));
+		references.Should().NotContain(PlatformDesktopAssemblies);
+		references.Should().NotContain(n => n.StartsWith("CodeBrix.Platform.UI.Runtime", StringComparison.Ordinal));
 		references.Where(n => n.StartsWith("CodeBrix.Platform", StringComparison.Ordinal))
 			.Where(n => !entries.ContainsKey(n) && !AllowedNonCoreFamilyAssemblies.Contains(n))
 			.Should().BeEmpty();
@@ -110,24 +110,35 @@ public class CoreAssemblyReferenceTests
 	}
 
 	[Fact]
-	public void When_The_Canvas_Element_Core_Is_Read_Then_It_Holds_The_Public_Element_And_The_Internal_Device_Seam()
+	public void When_The_Drawing_Elements_Core_Is_Read_Then_It_Holds_Both_Public_Elements_And_The_Internal_Contracts()
 	{
 		//Arrange
 		var entries = CoreAssemblyEntries();
-		const string element = "CodeBrix.Platform.UI.Graphics.GfxCanvasElement";
-		const string deviceSeam = "CodeBrix.Platform.Graphics.IHeadGraphiteDevice";
+		//The two elements and the public types of WebGpuRenderView's API.
+		var publicTypes = new[]
+		{
+			"GfxCanvasElement", "WebGpuRenderView", "IWebGpuRenderer", "WebGpuFrame", "WebGpuDeviceInfo", "WebGpuFrameDriver", "WebGpuRenderPath",
+			"WebGpuRenderViewHandoff", "WebGpuValidationException", "WebGpuDeviceReadyEventArgs", "WebGpuRenderEventArgs", "WebGpuOverlayEventArgs",
+			"WebGpuDeviceLostEventArgs", "WebGpuRenderPathChangedEventArgs",
+		}.Select(n => "CodeBrix.Platform.UI.Graphics." + n).ToArray();
+		//What a platform implements or registers: reached through the friend grants only.
+		var contracts = new[]
+		{
+			"CodeBrix.Platform.Graphics.IHeadGraphiteDevice", "CodeBrix.Platform.UI.Graphics.Contracts.WebGpuRenderViewProvider",
+			"CodeBrix.Platform.UI.Graphics.Contracts.IWebGpuRenderEngineHost", "CodeBrix.Platform.UI.Graphics.Contracts.IWebGpuDirectFrameSource",
+			"CodeBrix.Platform.UI.Graphics.Contracts.IWebGpuFrameTimer",
+		};
 
 		//Act
 		var (_, references) = ReadReferences(entries[CanvasElementCore].Path);
 		var types = ReadTypes(entries[CanvasElementCore].Path);
 		var otherHolders = entries.Where(e => e.Key != CanvasElementCore)
-			.Where(e => ReadTypes(e.Value.Path) is var held && (held.ContainsKey(element) || held.ContainsKey(deviceSeam)))
+			.Where(e => ReadTypes(e.Value.Path) is var held && publicTypes.Concat(contracts).Any(held.ContainsKey))
 			.Select(e => e.Key).ToArray();
 
 		//Assert
-		types[element].Should().BeTrue();
-		types[deviceSeam].Should().BeFalse();
-		types.Where(t => t.Value).Select(t => t.Key).Should().Equal(element);
+		types.Where(t => t.Value).Select(t => t.Key).Should().BeEquivalentTo(publicTypes);
+		contracts.Select(c => types[c]).Should().AllBeEquivalentTo(false);
 		references.Should().Contain(new[] { "CodeBrix.GraphicsCore", "CodeBrix.Platform.UI.Core" });
 		references.Should().NotContain("SkiaSharp");
 		otherHolders.Should().BeEmpty();

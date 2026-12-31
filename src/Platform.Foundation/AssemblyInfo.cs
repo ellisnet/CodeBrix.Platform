@@ -27,19 +27,18 @@ using global::System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Lottie.Core")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Core")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Svg.Skia")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Maps")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Foldable")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Tizen")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux.FrameBuffer.Emulated")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Linux")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Windows")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer.Skia")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.Android")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.AppleUIKit")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.WebAssembly.Browser")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Tizen")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux.FrameBuffer.Emulated")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Linux")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Windows")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.MediaPlayer")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Android")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.AppleUIKit")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.WebAssembly.Browser")]
 [assembly: InternalsVisibleTo("SamplesApp.Skia.Tizen")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.RuntimeTests")]
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.DualScreen")]
@@ -71,8 +70,7 @@ using global::System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("CodeBrix.Mobile.Foundation.Tests")]
 
 // Merged from the former AssemblyInfo.skia.cs: Foundation is Core by whole (decision P1), so there is no Skia flavor any more.
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Skia.Platform")]
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.MacOS")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.MacOS")]
 
 // The host-free Core suite (src/Platform.UI.Core.Tests) registers test doubles for the platform contracts.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Core.Tests")]
@@ -133,4 +131,4 @@ using global::System.Runtime.InteropServices;
 // source (Contracts/IFontSourcePlatform), with no TextLayout dependency.
 [assembly: InternalsVisibleTo("CodeBrix.Platform.UI.PlotterView.Core")]
 
-[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.Skia.PlayTest")]
+[assembly: InternalsVisibleTo("CodeBrix.Platform.UI.Runtime.PlayTest")]

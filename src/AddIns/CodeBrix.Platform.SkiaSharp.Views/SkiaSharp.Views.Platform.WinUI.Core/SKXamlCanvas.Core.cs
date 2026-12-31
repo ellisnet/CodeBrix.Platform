@@ -4,7 +4,7 @@ namespace SkiaSharp.Views.Windows;
 
 //was previously: the constructor, DoInvalidate and DoUnloaded were in SKXamlCanvas.Skia.cs together with the whole
 //present path. The present path is platform code and moved to the Skia assembly behind ISKXamlCanvasPlatform
-//(Skia/SKXamlCanvasSkiaPlatform.skia.cs); this file connects the vendored shared half to it.
+//(Skia/SKXamlCanvasSkiaPlatform.desktop.cs); this file connects the vendored shared half to it.
 public partial class SKXamlCanvas
 {
 	//The platform's surface for this canvas; created before Initialize(), whose first DPI update already repaints.

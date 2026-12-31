@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	CodeBrix.Platform.UI.GraphicsHelper.Core: the helper types of the Graphics add-in, over the three libraries the add-in brings:
+	  - CodeBrix.GraphicsCore.Graphics3D and CodeBrix.Graphics3D.Gltf2: GraphicsSceneRenderer, ModelSceneRenderer (with
+	    SceneModel and SceneModelEventArgs), the element ModelView, and OrbitInput;
+	  - CodeBrix.Imaging.Drawing.GraphicsCore: the element DrawingView;
+	  - all three: GraphicsAssets, which opens the application's assets (embedded resources and package files).
+
+	All its public types are in the namespace CodeBrix.Platform.UI.Graphics, beside the framework's two drawing elements, so a
+	page needs one xmlns for all of them.
+
+	THE RULE OF THIS PROJECT: it is Core by whole (one assembly for every platform, no desktop half), written with PUBLIC API
+	only. Another product ships the very same dll, so there is no platform code in it, no conditional compilation, and no
+	assembly of the framework grants it access to its internals. It references the framework's Core projects (*.Core.csproj) and never a desktop project: a reference to an
+	assembly CodeBrix.Platform.* without ".Core" in its name would make the dll useless elsewhere.
+	src/AddIns/Platform.UI.Graphics.Tests/Helpers/HelperAssemblyTests.cs checks the references of the built assembly and its
+	public types, and src/Platform.UI.Core.Tests/CoreAssemblyReferenceTests.cs holds it to the rules of every Core.
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>$(NetSkiaPreviousAndCurrent)</TargetFrameworks>
+	</PropertyGroup>
+
+	<Import Project="../../targetframework-override-noplatform.props" />
+
+	<PropertyGroup>
+		<AssemblyName>CodeBrix.Platform.UI.GraphicsHelper.Core</AssemblyName>
+		<RootNamespace>CodeBrix.Platform.UI.Graphics</RootNamespace>
+
+		<Deterministic>true</Deterministic>
+
+		<!-- IsAotCompatible implies IsTrimmable and turns on the trim, AOT and single-file analyzers. -->
+		<IsAotCompatible>true</IsAotCompatible>
+
+		<CodeBrixRuntimeIdentifier>Core</CodeBrixRuntimeIdentifier>
+		<PlatformItemsBasePath>.\</PlatformItemsBasePath>
+
+		<!-- Ships inside the Graphics add-in's package (../Platform.UI.Graphics/Platform.UI.Graphics.Package.csproj bundles it);
+		     there is no package of its own. -->
+		<IsPackable>false</IsPackable>
+
+		<AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+
+		<!-- The IntelliSense text ships with the dll. CS1591 (a public member with no XML comment) is fixed at source rather than
+		     suppressed. -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- The package project declares the same three for the package; their versions are in src/Directory.Build.targets. -->
+		<PackageReference Include="CodeBrix.GraphicsCore.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.GraphicsCore.Graphics3D.ApacheLicenseForever" />
+		<PackageReference Include="CodeBrix.Graphics3D.Gltf2.MitLicenseForever" />
+		<PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Core projects only: see the rule above. -->
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Core.csproj" />
+		<ProjectReference Include="..\..\Platform.UI.Graphics\Platform.UI.Graphics.Core.csproj" />
+	</ItemGroup>
+
+</Project>

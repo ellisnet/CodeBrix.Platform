@@ -5,8 +5,8 @@
 	     PlayTest.OpenGL provider) resolves its package dependency. That has to be the PUBLISHED id, the one
 	     the nuspec and build/nuget/package-dependency-map.json both name - otherwise the referencing package
 	     would ship a dependency on an id that has never been published. -->
-	<!-- Since the Core/Skia split this project is the add-in's Skia half: the *.skia.cs files (OffscreenGLContext, and
-	     Skia/, the CodeBrix.Platform implementation of the Core's Contracts/IGLCanvasPlatform). GLCanvasElement and
+	<!-- Since the Core/Skia split this project is the add-in's Skia half: the *.desktop.cs files (OffscreenGLContext, and
+	     Desktop/, the CodeBrix.Platform implementation of the Core's Contracts/IGLCanvasPlatform). GLCanvasElement and
 	     its initialization state are in CodeBrix.Platform.UI.Graphics3DGL.Core (Platform.UI.Graphics3DGL.Core.csproj
 	     in this folder), which the nuspec packs beside this assembly. -->
 	<PropertyGroup>
@@ -27,10 +27,10 @@
 
 		<Nullable>enable</Nullable>
 		
-		<!-- The *.skia.cs files are compiled only when the runtime identifier is Skia (src/Platform.CrossTargetting.targets). -->
+		<!-- The *.desktop.cs files are compiled only when the runtime identifier is Skia (src/Platform.CrossTargetting.targets). -->
 		<CodeBrixRuntimeIdentifier>Skia</CodeBrixRuntimeIdentifier>
 
-		<!-- Required as the project name does not end with `.Skia` when building for netcoremobile targets -->
+		<!-- Required when building for netcoremobile targets, as the project name does not end with `.Core` -->
 		<CodeBrixDisableTargetFrameworkPlatformOverride Condition="!$(CodeBrixTargetFrameworkOverride.Contains('windows10'))">true</CodeBrixDisableTargetFrameworkPlatformOverride>
     </PropertyGroup>
 
@@ -41,7 +41,7 @@
 	</ItemGroup>
 
 	<ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
-		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Skia.csproj" PrivateAssets="all" />
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.csproj" PrivateAssets="all" />
 		<!-- The add-in's Core assembly (GLCanvasElement): packed beside this one by the nuspec. -->
 		<ProjectReference Include="Platform.UI.Graphics3DGL.Core.csproj" />
 	</ItemGroup>
@@ -53,11 +53,11 @@
 		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 	</PropertyGroup>
 	<ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
-		<Compile Include="**\*.skia.cs" Exclude="bin\**;obj\**" />
-		<UpToDateCheckInput Include="**\*.skia.cs" Exclude="bin\**\*.cs;obj\**\*.cs;" Visible="False" />
+		<Compile Include="**\*.desktop.cs" Exclude="bin\**;obj\**" />
+		<UpToDateCheckInput Include="**\*.desktop.cs" Exclude="bin\**\*.cs;obj\**\*.cs;" Visible="False" />
 	</ItemGroup>
 	<ItemGroup Condition="$(TargetFramework.Contains('windows10'))">
-		<Compile Remove="Contracts\**;Skia\**" />
+		<Compile Remove="Contracts\**;Desktop\**" />
 	</ItemGroup>
 
 	<Choose>
