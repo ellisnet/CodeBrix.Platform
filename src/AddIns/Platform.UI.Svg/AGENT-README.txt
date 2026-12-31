@@ -18,8 +18,8 @@ arranged to.
 It is an INVISIBLE add-in. Application code normally never names a type from
 this package: you reference it once, then use the core's SvgImageSource in XAML
 and code exactly as on Windows. The exceptions are the public statics on
-SvgProvider - SetCss / GetCss and GetRasterizedPixelSize (see CORE API
-REFERENCE). The package registers itself with the core's ApiExtensibility
+SvgProvider - EnableExternalResources, SetCss / GetCss and
+GetRasterizedPixelSize (see CORE API REFERENCE). The package registers itself with the core's ApiExtensibility
 registry at compile time (see INSTALLATION).
 
 Target: .NET 10 or later. One Skia runtime assembly serves every desktop head.
@@ -54,7 +54,9 @@ source generator scans every referenced assembly for that attribute while
 compiling the application and emits the corresponding
 ApiExtensibility.Register(...) call into the generated App code. Every
 SvgImageSource constructed afterwards asks the registry for an ISvgProvider and
-gets a SvgProvider. There is nothing to call and nothing to configure.
+gets a SvgProvider. There is nothing to call and nothing to configure, with one
+exception: an application that shows SVGs from people it does not know should
+set SvgProvider.EnableExternalResources = false (see WHAT A DOCUMENT FETCHES).
 
 WITHOUT THE PACKAGE: SvgImageSource still exists (it is a core type), but the
 first one logs a once-per-process warning - "SvgImageSource: no SVG provider is
@@ -80,7 +82,8 @@ XAML: SvgImageSource and Image are in the default XAML namespace; no prefix
 and no xmlns for this package are needed.
 
 Only for framework-level code (you will normally never write these):
-    using CodeBrix.Platform.UI.Svg;                       // SvgProvider
+    using CodeBrix.Platform.UI.Svg;                       // SvgProvider (also for
+                                                          // its public statics)
     using CodeBrix.Platform.UI.Xaml.Media.Imaging.Svg;    // ISvgProvider (core)
 
 CORE API REFERENCE
@@ -161,9 +164,14 @@ Image (core) with an SvgImageSource on the desktop heads
 
 SvgProvider (this package; CodeBrix.Platform.UI.Svg) : ISvgProvider
 -------------------------------------------------------------------
-Mostly framework-facing - application code does not construct one - but three
-STATIC members are meant for you, and are the supported way to theme an SVG and
-to check what was actually rasterized:
+Mostly framework-facing - application code does not construct one - but its
+STATIC members are meant for you, and are the supported way to keep documents
+from fetching things, to theme an SVG and to check what was actually rasterized:
+
+    public static bool EnableExternalResources { get; set; }   // default true
+        Whether a document may fetch what it links to outside itself. One
+        setting for the whole process; it counts for the documents parsed after
+        it was set. See WHAT A DOCUMENT FETCHES.
 
     public static void SetCss(SvgImageSource source, string css);
     public static string GetCss(SvgImageSource source);
@@ -241,6 +249,42 @@ understands these schemes:
       XAML, a value with a leading "/" is likewise prefixed with ms-appx:///,
       but a bare relative value is resolved against the XAML file's own
       location; write the absolute ms-appx:/// form in XAML to avoid surprises.
+
+WHAT A DOCUMENT FETCHES
+=======================
+An SVG can name things outside itself, and by default they are fetched: showing
+a document that somebody else wrote sends the requests that person wants, and
+reads the files that person names. An application that shows SVGs from people
+it does not know (mail, uploads, the web) should switch that off, once, before
+it makes its first SvgImageSource - for example in the constructor of App,
+before InitializeComponent:
+
+    using CodeBrix.Platform.UI.Svg;
+
+    SvgProvider.EnableExternalResources = false;
+
+What is fetched when it is true (the default):
+  - pictures and SVG documents named by <image> and <feImage>;
+  - elements of other documents (href="other.svg#id"), for example in <use>;
+  - SVG fonts of other documents (font-face-uri, @font-face).
+Only full http, https and file addresses are fetched. A relative link inside a
+document leads nowhere, whatever the source's UriSource is: the parser gets the
+document's bytes and not its address. For the same reason @import of a style
+sheet has no effect. Put a picture that belongs to the document into it, as a
+data: link.
+
+It happens on the thread-pool thread that parses the document, so the UI thread
+does not wait, but Opened comes only after the last resource: up to 15 seconds
+for each, with no limit for their number or size.
+
+A link that cannot be fetched is no failure of the load: what uses it is left
+out, Opened is raised, and one warning for each address goes to
+System.Diagnostics.Trace. With EnableExternalResources = false the same is left
+out, and nothing is traced. In both cases data: links and links inside the
+document work.
+
+The setting is not about the document itself: a UriSource that the application
+sets is always fetched.
 
 COMPLETE EXAMPLES
 =================
@@ -409,6 +453,10 @@ COMMON PITFALLS TO AVOID
     (InvalidFormat) leave the Image blank and raise OpenFailed and
     Image.ImageFailed. Handle one of them when an image simply never appears;
     NetworkError means that the document was not found or not delivered.
+  - An SVG from somebody else can fetch web addresses and read files. Set
+    SvgProvider.EnableExternalResources = false before the first source, when
+    the application shows such documents; setting it later does not change a
+    document that is already parsed. See WHAT A DOCUMENT FETCHES.
   - RasterizePixelWidth/Height only take effect when BOTH are non-NaN.
   - Rasterized output is stretched to the arranged size: a 32 px raster shown
     at 128 px is blurry. Rasterize at the largest size you will show, or stay
@@ -472,6 +520,10 @@ SvgImageSource (core, Microsoft.UI.Xaml.Media.Imaging):
     UriSource (Uri)   RasterizePixelWidth / RasterizePixelHeight (double, NaN = vector)
     SetSourceAsync(IRandomAccessStream) -> SvgImageSourceLoadStatus
     Opened / OpenFailed (args.Status: Success | NetworkError | InvalidFormat | Other)
+
+SvgProvider (this package, CodeBrix.Platform.UI.Svg), statics:
+    EnableExternalResources (bool, default true; false: a document fetches nothing)
+    SetCss / GetCss   GetRasterizedPixelSize
 
 URI forms:      ms-appx:///Assets/x.svg   ms-appx:///<Assembly>/Assets/x.svg
                 embedded://<Assembly>/<RootNamespace>.Assets.x.svg   ("." = app assembly)

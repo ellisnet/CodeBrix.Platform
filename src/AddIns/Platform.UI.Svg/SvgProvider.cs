@@ -42,6 +42,25 @@ public partial class SvgProvider : ISvgProvider
 	private static readonly ConditionalWeakTable<SvgImageSource, SvgProvider> _providersBySource = new();
 
 	/// <summary>
+	/// Gets or sets a value indicating whether an SVG document may fetch what it links to outside itself. The default is
+	/// true.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// This is about the pictures, the elements of other documents and the SVG fonts that a document names by a web address
+	/// or a file. When false, none of them is fetched, and what needs them is left out; the source still raises
+	/// <c>Opened</c>. <c>data:</c> links and references inside the document work either way, and so does the address the
+	/// application itself gives a source (<c>UriSource</c>).
+	/// </para>
+	/// <para>
+	/// Set it to false when the application shows documents from people it does not know. It counts for every
+	/// <see cref="SvgImageSource"/> of the process, and for the documents that are parsed after it was set: set it once, at
+	/// the start of the application, before the first source is made.
+	/// </para>
+	/// </remarks>
+	public static bool EnableExternalResources { get; set; } = true;
+
+	/// <summary>
 	/// Sets the CSS applied to the SVG document behind <paramref name="source"/> the next time that
 	/// source is parsed.
 	/// </summary>
@@ -278,10 +297,12 @@ public partial class SvgProvider : ISvgProvider
 		//to the source rather than to that thread.
 		var css = GetCss(_owner);
 		var parameters = css is null ? (SvgParameters?)null : new SvgParameters(null!, css);
+		var enableExternalResources = EnableExternalResources;
 
 		return Task.Run(() =>
 		{
 			var skSvg = new GfxSvg();
+			skSvg.Settings.EnableExternalResources = enableExternalResources;
 			try
 			{
 				using var memoryStream = new MemoryStream(svgBytes);

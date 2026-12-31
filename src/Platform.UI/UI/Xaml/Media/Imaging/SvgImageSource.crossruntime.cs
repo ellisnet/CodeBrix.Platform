@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.Helpers;
 using CodeBrix.Platform.UI.Xaml.Media;
 using Windows.Application­Model;
-using CodeBrix.Platform.UI.Contracts;
 
 namespace Microsoft.UI.Xaml.Media.Imaging;
 
@@ -21,8 +20,7 @@ partial class SvgImageSource
 			{
 				var imageData = task.Result;
 				if (imageData is { Kind: ImageDataKind.ByteArray, ByteArray: not null } &&
-					_svgProvider?.TryGetLoadedDataAsPictureAsync() is { } picture &&
-					PlatformServices.Imaging.CreateSurfaceFromPicture(picture, _svgProvider.SourceSize) is { } surface)
+					CreateSurfaceFromLoadedPicture() is { } surface)
 				{
 					return ImageData.FromCompositionSurface(surface);
 				}

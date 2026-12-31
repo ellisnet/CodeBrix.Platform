@@ -101,16 +101,27 @@ public partial class SvgImageSource : ImageSource
 			_stream = streamSource.CloneStream();
 
 			var tcs = new TaskCompletionSource<SvgImageSourceLoadStatus>();
+			var isLoadStarted = false;
 
 			using var x = Subscribe(OnChanged);
 
 
 			InvalidateSource();
+			isLoadStarted = true;
 
 			return await tcs.Task;
 
 			void OnChanged(ImageData data)
 			{
+#if !__NETSTD_REFERENCE__
+				// The end of the load before this one, which was on its way when this one began. It says nothing about
+				// this document.
+				if (_currentOpenTask is null ? !isLoadStarted : !_currentOpenTask.IsCompleted)
+				{
+					return;
+				}
+#endif
+
 				tcs.TrySetResult(_lastStatus ?? SvgImageSourceLoadStatus.Other);
 			}
 #elif IS_UNIT_TESTS

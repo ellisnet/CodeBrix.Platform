@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.Extensions;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Foundation.Logging;
+using CodeBrix.Platform.UI.Contracts;
 using CodeBrix.Platform.UI.Xaml.Media;
 using CodeBrix.Platform.UI.Xaml.Media.Imaging.Svg;
+using Microsoft.UI.Composition;
 using Windows.Foundation;
 
 namespace Microsoft.UI.Xaml.Media.Imaging;
@@ -34,6 +36,11 @@ partial class SvgImageSource
 	private CancellationTokenSource? _currentOpenCancellation;
 
 	private ISvgProvider? _svgProvider;
+
+	// Held while a surface is made from the provider's picture, which happens on a pool thread, and while the provider
+	// disposes that picture. Without it the surface can get a picture whose native object is being freed, and releases it
+	// a second time later: that corrupts memory, and the process can end at any point after it.
+	private readonly object _pictureGate = new();
 
 	internal event EventHandler? SourceLoaded;
 
@@ -119,7 +126,23 @@ partial class SvgImageSource
 
 	private void OnSourceLoaded(object? sender, EventArgs e) => SourceLoaded?.Invoke(this, EventArgs.Empty);
 
-	private void Unload() => _svgProvider?.Unload();
+	private void Unload()
+	{
+		lock (_pictureGate)
+		{
+			_svgProvider?.Unload();
+		}
+	}
+
+	private PlatformCompositionSurface? CreateSurfaceFromLoadedPicture()
+	{
+		lock (_pictureGate)
+		{
+			return _svgProvider?.TryGetLoadedDataAsPictureAsync() is { } picture
+				? PlatformServices.Imaging.CreateSurfaceFromPicture(picture, _svgProvider.SourceSize)
+				: null;
+		}
+	}
 
 	private protected override void UnloadImageSourceData()
 	{
