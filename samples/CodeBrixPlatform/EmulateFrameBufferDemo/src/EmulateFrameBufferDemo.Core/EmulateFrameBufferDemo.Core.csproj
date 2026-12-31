@@ -31,7 +31,7 @@
     <!-- The drawing pane: the drawing model that Rendering/SketchCanvas.cs shows. This is the
          package's CodeBrix.GraphicsCore flavour, the library the platform itself draws with. A
          different repo, so always a package reference. -->
-    <PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.362.362" />
+    <PackageReference Include="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.365.335" />
 
     <!-- glTF loading for the 3D pane's bundled model. -->
     <PackageReference Include="SharpGLTF.Runtime" Version="1.0.7" />

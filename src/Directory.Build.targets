@@ -76,7 +76,7 @@
 		<MicrosoftTestingPlatformVersion>2.5.3</MicrosoftTestingPlatformVersion>
 		<!-- One version for the whole CodeBrix.GraphicsCore family: the managed package and its platform packages carry
 		     the same date-stamped version and are only valid together. -->
-		<CodeBrixGraphicsCoreVersion>1.0.362.162</CodeBrixGraphicsCoreVersion>
+		<CodeBrixGraphicsCoreVersion>1.0.365.278</CodeBrixGraphicsCoreVersion>
 		<CodeBrixSdl3Version>1.0.361.225</CodeBrixSdl3Version>
 	</PropertyGroup>
 
@@ -126,7 +126,7 @@
 		     Gltf2 is taken at the version Graphics3D itself depends on, and the drawing library at one that is built on the
 		     GraphicsCore version above. -->
 		<PackageReference Update="CodeBrix.Graphics3D.Gltf2.MitLicenseForever" Version="1.0.340.1047" />
-		<PackageReference Update="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.362.362" />
+		<PackageReference Update="CodeBrix.Imaging.Drawing.GraphicsCore.ApacheLicenseForever" Version="1.0.365.335" />
 		<PackageReference Update="CodeBrix.Sdl3.ZlibLicenseForever" Version="$(CodeBrixSdl3Version)" />
 
 		<PackageReference Condition=" '$(TargetFramework)' == '$(NetPrevious)' " Update="Microsoft.Win32.SystemEvents" Version="10.0.16" />
