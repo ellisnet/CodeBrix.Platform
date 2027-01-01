@@ -38,6 +38,32 @@ internal sealed unsafe class LinuxPlatform(LinuxVideoDriver videoDriver) : ISdlP
 	public bool CanRestoreWithoutActivation => !_isWayland;
 
 	/// <inheritdoc />
+	/// <remarks>
+	/// SDL maps the window, and asks for its activation with the time of the last input the window got. A compositing
+	/// window manager may keep a minimised window mapped, for its live previews. Mapping does nothing then, and the
+	/// request is refused as stealing the focus as soon as the user has worked elsewhere. What such a window manager
+	/// accepts is a request on behalf of the user.
+	/// </remarks>
+	public bool RestoreMinimized(SdlWindow window)
+	{
+		if (!_isX11)
+		{
+			return SDL_RestoreWindow(window.Handle);
+		}
+
+		// Asked first: SDL maps the window.
+		var handles = SDLNativeWindowHandles.FromWindow(window.Handle);
+		var wasMapped = X11WindowActivation.IsMapped(handles.X11Display, (nuint)handles.X11Window);
+		var isRestored = SDL_RestoreWindow(window.Handle);
+		if (wasMapped)
+		{
+			X11WindowActivation.Request(handles.X11Display, (nuint)handles.X11Window);
+		}
+
+		return isRestored;
+	}
+
+	/// <inheritdoc />
 	public bool KeypadFollowsNumLock => true;
 
 	/// <inheritdoc />

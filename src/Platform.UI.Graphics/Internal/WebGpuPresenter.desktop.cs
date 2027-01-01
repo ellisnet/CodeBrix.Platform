@@ -54,15 +54,15 @@ internal abstract class WebGpuPresenter : IDisposable
 
 	/// <summary>Shows the frame <see cref="EndPass"/> submitted.</summary>
 	/// <param name="host">The engine's owner, which presents to the surface.</param>
-	/// <param name="allowDeferred">True when another frame is sure to follow (the Continuous driver, not paused): a path
-	/// that reads frames back may then finish this frame's read-back during the NEXT frame and present the previous
+	/// <param name="allowDeferred">True when another frame is sure to follow (the Continuous or PagePaced driver, not
+	/// paused): a path that reads frames back may then finish this frame's read-back during the NEXT frame and present the previous
 	/// frame now (one frame of latency). False: the frame is presented before this returns. The direct path ignores
 	/// it (it presents GPU-resident frames at once).</param>
 	internal abstract void Show(IWebGpuRenderEngineHost host, bool allowDeferred);
 
 	/// <summary>
-	/// Completes and presents a frame <see cref="Show"/> left pending (allowDeferred), if there is one - when continuous
-	/// ticking stops, so that no frame sits unpresented. Nothing on the paths that never defer.
+	/// Completes and presents a frame <see cref="Show"/> left pending (allowDeferred), if there is one - when the
+	/// driver's ticking stops, so that no frame sits unpresented. Nothing on the paths that never defer.
 	/// </summary>
 	/// <param name="host">The engine's owner, which presents to the surface.</param>
 	internal virtual void FlushPendingFrame(IWebGpuRenderEngineHost host)

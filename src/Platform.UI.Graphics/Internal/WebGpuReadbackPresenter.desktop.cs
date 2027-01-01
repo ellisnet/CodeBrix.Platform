@@ -22,14 +22,14 @@ namespace CodeBrix.Platform.UI.Graphics.Internal;
 /// a buffer of an old size is freed once its last picture is gone.
 /// </para>
 /// <para>
-/// UNDER THE CONTINUOUS DRIVER the read-back is asynchronous and double-buffered (<see cref="Show"/> with
+/// UNDER THE CONTINUOUS AND PAGEPACED DRIVERS the read-back is asynchronous and double-buffered (<see cref="Show"/> with
 /// allowDeferred): a frame's copy is only BEGUN when it ends (<c>BeginReadPixels</c>, which does not wait), and it is
 /// completed - and its picture presented - when the NEXT frame ends, just before that frame's own copy is begun. The
 /// GPU copy of frame N therefore overlaps the recording of frame N+1, the wait in <c>EndReadPixels</c> normally finds
 /// the map complete, and the Readback path runs one frame behind. A frame that is not followed by another must never
 /// sit unpresented, so every other frame (OnDemand, Manual, a native module's, any frame ended through the public
 /// <c>EndFrame</c>) is read back and presented synchronously inside its own <c>EndFrame</c>, and the view flushes the
-/// pending frame (<see cref="FlushPendingFrame"/>) when continuous ticking stops. A pending read-back is cancelled -
+/// pending frame (<see cref="FlushPendingFrame"/>) when that ticking stops. A pending read-back is cancelled -
 /// never presented - when its frame can no longer be the newest picture: a newer synchronous frame, a new size (a new
 /// target: the frame is gone with its texture), teardown and device loss.
 /// </para>
@@ -108,7 +108,7 @@ internal sealed class WebGpuReadbackPresenter : WebGpuPresenter
 	/// Deferred: completes and presents the PREVIOUS frame's read-back, then begins this frame's and leaves it pending.
 	/// </summary>
 	/// <param name="host">The engine's owner.</param>
-	/// <param name="allowDeferred">True under the Continuous driver (another frame is sure to follow).</param>
+	/// <param name="allowDeferred">True under the Continuous and PagePaced drivers (another frame is sure to follow).</param>
 	internal override void Show(IWebGpuRenderEngineHost host, bool allowDeferred)
 	{
 		if (!allowDeferred)

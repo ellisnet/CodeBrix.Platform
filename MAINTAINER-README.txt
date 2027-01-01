@@ -225,11 +225,12 @@ REPOSITORY LAYOUT
       WebGpuRenderViewProvider, the code behind ONE view - its device and that device's loss, the
       frame protocol, the render path, the native-module hand-offs - with IWebGpuRenderEngineHost
       for the way back into the view; and IWebGpuFrameTimer, the frame scheduler's timer. The
-      view keeps the properties, the events, the drivers (WebGpuFrameScheduler) and the paint
-      (WebGpuFrameSurface). Both contracts are written for every platform: a member only the
-      desktop could implement does not belong there, and a member added after a family release
-      reaches CodeBrix.Android only with a new one. A provider need not make a device: Attach
-      hands it the way to the window's own (IHeadGraphiteDevice).
+      view keeps the properties, the events, the drivers (WebGpuFrameScheduler; the PagePaced one
+      follows the window's composition target through WebGpuPageFrames, code of the Core, so it needs
+      nothing from a platform) and the paint (WebGpuFrameSurface). Both contracts are written for
+      every platform: a member only the desktop could implement does not belong there, and a member
+      added after a family release reaches CodeBrix.Android only with a new one. A provider need not
+      make a device: Attach hands it the way to the window's own (IHeadGraphiteDevice).
       The desktop's implementation is an assembly of its own, CodeBrix.Platform.UI.Graphics
       (Platform.UI.Graphics.csproj: WebGpuRenderEngine, the Readback and shared-device
       presenters, WebGpuFrameTimerDesktopPlatform). It uses only Core assemblies, so

@@ -74,6 +74,13 @@ public partial class CompositionTarget
 	private bool _renderRequestedAfterAheadOfTimePaint; // only set or read under _renderingStateGate
 	private bool _shouldEnqueueRenderOnNextNativePlatformFrameRequested = true; // only set from the UI thread, only reset from the rendering/gpu thread
 
+	/// <summary>
+	/// Raised on the UI thread for each frame of this target's window, after the target has drawn one and it is the UI
+	/// thread's turn to prepare the next - whether or not that turn recorded the tree, unlike <see cref="FrameRendered"/>:
+	/// it does not when the tree was recorded ahead of time.
+	/// </summary>
+	internal event Action? FrameTurn;
+
 	private bool RenderRequested
 	{
 		get => _renderRequested;
@@ -155,6 +162,8 @@ public partial class CompositionTarget
 			AssertRenderStateMachine();
 			LogRenderState();
 		}
+
+		FrameTurn?.Invoke();
 	}
 
 	/// <summary>

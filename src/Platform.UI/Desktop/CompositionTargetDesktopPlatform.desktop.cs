@@ -84,6 +84,9 @@ internal sealed class CompositionTargetDesktopPlatform : ICompositionTargetPlatf
 	public bool CanRecordFrame() => SkiaRenderHelper.CanRecordPicture(_owner.ContentRoot.VisualTree.RootElement);
 
 	/// <inheritdoc />
+	public bool RecordsFrames => true;
+
+	/// <inheritdoc />
 	public void RecordFrame()
 	{
 		var rootElement = _owner.ContentRoot.VisualTree.RootElement;

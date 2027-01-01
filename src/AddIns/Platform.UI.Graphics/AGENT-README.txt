@@ -371,8 +371,8 @@ THREADS
 =======
   * The elements' properties and events: the user-interface thread.
   * A renderer's OnLoad, OnDraw, OnUnload and the scene's events: the thread that runs
-    the view's frames, which is the user-interface thread under the Continuous and
-    OnDemand drivers.
+    the view's frames, which is the user-interface thread under the Continuous,
+    PagePaced and OnDemand drivers.
   * Scenes read assets in the background. The GPU part of loading a model is done at the
     start of a frame, so a large model makes one long frame.
   * Under the Manual driver the view does not call its renderer: whoever opens a frame

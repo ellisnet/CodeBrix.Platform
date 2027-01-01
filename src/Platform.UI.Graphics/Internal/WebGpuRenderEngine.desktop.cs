@@ -38,8 +38,8 @@ namespace CodeBrix.Platform.UI.Graphics.Internal;
 /// caused it), mean its state can no longer be trusted: DeviceLost, one log line, and a fresh device on the next frame.
 /// </para>
 /// <para>
-/// <b>The frame after a loss.</b> The Continuous driver brings that next frame anyway. Under OnDemand the view asks for it:
-/// its paint - so only a view that is loaded and visible - calls <see cref="TryRequestFrameAfterLoss"/>, and
+/// <b>The frame after a loss.</b> The Continuous and PagePaced drivers bring that next frame anyway. Under OnDemand
+/// the view asks for it: its paint - so only a view that is loaded and visible - calls <see cref="TryRequestFrameAfterLoss"/>, and
 /// that one frame replaces the lost device before it renders. A device lost again before a frame was finished is not
 /// followed by another such frame, so a renderer that loses every device does not make the view replace devices for ever.
 /// </para>
@@ -301,8 +301,8 @@ internal sealed unsafe class WebGpuRenderEngine : WebGpuRenderViewProvider
 	/// then releases the frame gate - synchronous, except that with
 	/// <paramref name="allowDeferredPresent"/> the Readback path may finish the read-back of THIS frame during the next
 	/// one and present the previous frame now (see <see cref="WebGpuReadbackPresenter"/>). Only the built-in Continuous
-	/// driver passes true (<see cref="WebGpuFrameScheduler.MayDeferPresent"/>); the frame left pending is completed by the
-	/// next frame or by <see cref="FlushPendingFrame"/>.
+	/// and PagePaced drivers pass true (<see cref="WebGpuFrameScheduler.MayDeferPresent"/>); the frame left pending is completed
+	/// by the next frame or by <see cref="FlushPendingFrame"/>.
 	/// </summary>
 	/// <param name="allowDeferredPresent">True to allow the deferred presentation.</param>
 	/// <exception cref="InvalidOperationException">This thread holds no open frame.</exception>
@@ -371,7 +371,7 @@ internal sealed unsafe class WebGpuRenderEngine : WebGpuRenderViewProvider
 
 	/// <summary>
 	/// Completes and presents the frame a deferred <see cref="EndFrame(bool)"/> left pending, if any: the view calls this
-	/// when continuous ticking stops (the driver leaves Continuous, the view is paused, the view unloads), so that the
+	/// when that ticking stops (the driver leaves Continuous or PagePaced, the view is paused, the view unloads), so that the
 	/// last frame does not sit unpresented. Never blocks on a frame another thread holds.
 	/// </summary>
 	/// <returns>True when the flush ran (there may have been nothing to flush); false when a frame was open.</returns>

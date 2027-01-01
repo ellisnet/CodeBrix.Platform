@@ -64,6 +64,9 @@ internal static unsafe partial class Xlib
 	internal static partial int XSendEvent(IntPtr display, nuint window, [MarshalAs(UnmanagedType.Bool)] bool propagate, nint eventMask, X11Event* e);
 
 	[LibraryImport(LibraryName)]
+	internal static partial int XGetWindowAttributes(IntPtr display, nuint window, out X11WindowAttributes attributes);
+
+	[LibraryImport(LibraryName)]
 	internal static partial int XSelectInput(IntPtr display, nuint window, nint eventMask);
 
 	[LibraryImport(LibraryName)]

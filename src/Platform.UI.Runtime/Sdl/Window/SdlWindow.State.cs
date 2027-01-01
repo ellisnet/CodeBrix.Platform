@@ -16,6 +16,9 @@ internal sealed unsafe partial class SdlWindow : INativeOverlappedPresenter
 	// back maximised, and is restored once more then.
 	private bool _restoreAgain;
 
+	// Minimize() was asked for and SDL's flag does not say so yet: the window system answers later.
+	private bool _isMinimizeRequested;
+
 	/// <inheritdoc />
 	public OverlappedPresenterState State => IsClosed ? OverlappedPresenterState.Restored : ToPresenterState(SDL_GetWindowFlags(_handle));
 
@@ -123,6 +126,7 @@ internal sealed unsafe partial class SdlWindow : INativeOverlappedPresenter
 		}
 
 		Check(SDL_MinimizeWindow(_handle), nameof(SDL_MinimizeWindow));
+		_isMinimizeRequested = true;
 	}
 
 	/// <inheritdoc />
@@ -131,6 +135,13 @@ internal sealed unsafe partial class SdlWindow : INativeOverlappedPresenter
 		if (IsClosed)
 		{
 			return;
+		}
+
+		if (_isMinimizeRequested)
+		{
+			// Without the answer the window would look as if there were nothing to restore.
+			_isMinimizeRequested = false;
+			_ = SDL_SyncWindow(_handle);
 		}
 
 		var flags = SDL_GetWindowFlags(_handle);
@@ -145,7 +156,7 @@ internal sealed unsafe partial class SdlWindow : INativeOverlappedPresenter
 		if (isMinimized || (flags & SDL_WindowFlags.SDL_WINDOW_MAXIMIZED) != 0)
 		{
 			_restoreAgain = isMinimized;
-			Check(SDL_RestoreWindow(_handle), nameof(SDL_RestoreWindow));
+			Check(isMinimized ? Host.Platform.RestoreMinimized(this) : SDL_RestoreWindow(_handle), nameof(SDL_RestoreWindow));
 		}
 
 		if (activateWindow || (isMinimized && !Host.Platform.CanRestoreWithoutActivation))
@@ -187,6 +198,11 @@ internal sealed unsafe partial class SdlWindow : INativeOverlappedPresenter
 
 	private void OnStateChanged(SDL_EventType type)
 	{
+		if (type == SDL_EventType.SDL_EVENT_WINDOW_MINIMIZED)
+		{
+			_isMinimizeRequested = false;
+		}
+
 		if (_restoreAgain && type is SDL_EventType.SDL_EVENT_WINDOW_RESTORED or SDL_EventType.SDL_EVENT_WINDOW_MAXIMIZED && !IsClosed)
 		{
 			var flags = SDL_GetWindowFlags(_handle);

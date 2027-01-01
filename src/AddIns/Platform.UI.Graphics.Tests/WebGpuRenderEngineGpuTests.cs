@@ -1010,7 +1010,7 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 	}
 
 	[Fact]
-	public void the_deferral_rule_allows_only_the_unpaused_continuous_driver()
+	public void the_deferral_rule_allows_only_the_unpaused_continuous_and_page_paced_drivers()
 	{
 		//Arrange
 		var scheduler = new WebGpuFrameScheduler(new FakeFrameTimer(), () => WebGpuFrameOutcome.NotReady);
@@ -1024,12 +1024,18 @@ public sealed unsafe class WebGpuRenderEngineGpuTests : IDisposable
 		var onDemand = scheduler.MayDeferPresent;
 		scheduler.Driver = WebGpuFrameDriver.Manual;
 		var manual = scheduler.MayDeferPresent;
+		scheduler.Driver = WebGpuFrameDriver.PagePaced;
+		var pagePaced = scheduler.MayDeferPresent;
+		scheduler.IsPaused = true;
+		var pagePacedPaused = scheduler.MayDeferPresent;
 
 		//Assert
 		continuous.Should().BeTrue();
 		paused.Should().BeFalse();
 		onDemand.Should().BeFalse();
 		manual.Should().BeFalse();
+		pagePaced.Should().BeTrue();
+		pagePacedPaused.Should().BeFalse();
 	}
 
 	[Fact]

@@ -56,9 +56,17 @@ internal interface ISdlPlatform
 
 	/// <summary>
 	/// Whether a minimised window can be brought back without activating it. Wayland has no request for that: the only way
-	/// back an application has is to ask for the activation of the window.
+	/// back an application has is to ask for the activation of the window. A head that can only sometimes says yes, and
+	/// asks for the activation in <see cref="RestoreMinimized"/> when it must.
 	/// </summary>
 	bool CanRestoreWithoutActivation => true;
+
+	/// <summary>
+	/// Brings a minimised window back. SDL does it; a head adds what its window system needs beyond that.
+	/// </summary>
+	/// <param name="window">The window.</param>
+	/// <returns>False when SDL reports an error.</returns>
+	unsafe bool RestoreMinimized(SdlWindow window) => SDL3.SDL_RestoreWindow(window.Handle);
 
 	/// <summary>
 	/// Reports that the windowing system cannot do what the application asked. The head decides how loud that is (a

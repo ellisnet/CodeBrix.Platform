@@ -30,7 +30,8 @@ namespace CodeBrix.Platform.UI.Graphics;
 /// <remarks>
 /// <para>
 /// <b>Drivers.</b> <see cref="FrameDriver"/> decides when frames run: Continuous (the default; at
-/// <see cref="TargetFrameRate"/> on the user-interface thread, until <see cref="IsPaused"/>), OnDemand (one frame per
+/// <see cref="TargetFrameRate"/> on the user-interface thread, until <see cref="IsPaused"/>), PagePaced (the same, but one
+/// frame for each frame of the page, so every one the page draws shows a new picture), OnDemand (one frame per
 /// <see cref="Invalidate"/>, and one by itself after its device was lost), or Manual (you call <see cref="BeginFrame"/> /
 /// <see cref="EndFrame"/> yourself, from any ONE thread at a time - your own render thread included).
 /// </para>
@@ -41,14 +42,14 @@ namespace CodeBrix.Platform.UI.Graphics;
 /// adapter raises <see cref="DeviceLost"/> once with the engine's reason; the view then shows what is behind it.
 /// </para>
 /// <para>
-/// <b>Render path.</b> <see cref="RenderPath"/> says how frames reach the screen. Readback - the default on every head -
-/// renders off-screen, reads each finished frame back once and draws it through the head's own canvas, so the view
-/// clips, overlaps and transforms like any other XAML content. Under the Continuous driver that read-back overlaps the
-/// next frame (the picture on screen is one frame behind); OnDemand, Manual and native-module frames are presented
-/// before <see cref="EndFrame"/> returns, and the frame in flight is presented when continuous ticking stops (the
-/// driver changes, <see cref="IsPaused"/>, the view unloads). Where the application opted in to direct GPU
-/// rendering (<c>UseDirectGpuRenderingMode()</c>) the view renders on the head's OWN GPU device where the head shares one
-/// (DirectVulkan, DirectMetal or DirectD3D12, after the API that device runs on) and hands the head GPU-resident
+/// <b>Render path.</b> <see cref="RenderPath"/> says how frames reach the screen. Readback - the default on every head
+/// - renders off-screen, reads each finished frame back once and draws it through the head's own canvas, so the view
+/// clips, overlaps and transforms like any other XAML content. Under the Continuous and PagePaced drivers that
+/// read-back overlaps the next frame (the picture on screen is one frame behind); OnDemand, Manual and native-module
+/// frames are presented before <see cref="EndFrame"/> returns, and the frame in flight is presented when that ticking
+/// stops (the driver changes, <see cref="IsPaused"/>, the view unloads). Where the application opted in to direct GPU
+/// rendering (<c>UseDirectGpuRenderingMode()</c>) the view renders on the head's OWN GPU device where the head shares
+/// one (DirectVulkan, DirectMetal or DirectD3D12, after the API that device runs on) and hands the head GPU-resident
 /// frames with no readback; everywhere else, and whenever a step of a direct path fails, it uses Readback (one log
 /// line). On a direct path the errors no scope catches go to the head: the view wraps every frame and DeviceReady in a
 /// validation error scope - wrap device work you do elsewhere in your own.
@@ -114,7 +115,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 		_provider = provider;
 		_renderArgs = new WebGpuRenderEventArgs(_provider.Frame);
-		_scheduler = new WebGpuFrameScheduler(PlatformContract.Create<IWebGpuFrameTimer>(this), RunBuiltInFrame);
+		_scheduler = new WebGpuFrameScheduler(PlatformContract.Create<IWebGpuFrameTimer>(this), RunBuiltInFrame,
+			pageFrames: new WebGpuPageFrames(this));
 
 		_resizeSettleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(WebGpuRenderViewRules.ResizeSettleMilliseconds) };
 		_resizeSettleTimer.Tick += OnResizeSettled;
@@ -134,8 +136,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	public event EventHandler<WebGpuDeviceReadyEventArgs>? DeviceReady;
 
 	/// <summary>
-	/// Raised for every frame the built-in drivers run (Continuous, OnDemand), on the user-interface thread, after
-	/// <see cref="IWebGpuRenderer.OnRender"/>. Record into <see cref="WebGpuRenderEventArgs.Frame"/>. Not raised under
+	/// Raised for every frame the built-in drivers run (Continuous, PagePaced, OnDemand), on the user-interface
+	/// thread, after <see cref="IWebGpuRenderer.OnRender"/>. Record into <see cref="WebGpuRenderEventArgs.Frame"/>. Not raised under
 	/// the Manual driver: there, the code that called <see cref="BeginFrame"/> renders.
 	/// </summary>
 	public event EventHandler<WebGpuRenderEventArgs>? Render;
@@ -165,7 +167,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		nameof(FrameDriver), typeof(WebGpuFrameDriver), typeof(WebGpuRenderView),
 		new PropertyMetadata(WebGpuFrameDriver.Continuous, (o, e) => ((WebGpuRenderView)o).OnFrameDriverChanged((WebGpuFrameDriver)e.OldValue, (WebGpuFrameDriver)e.NewValue)));
 
-	/// <summary>What decides when frames run: Continuous (the default), OnDemand or Manual.</summary>
+	/// <summary>What decides when frames run: Continuous (the default), PagePaced, OnDemand or Manual.</summary>
 	public WebGpuFrameDriver FrameDriver
 	{
 		get => (WebGpuFrameDriver)GetValue(FrameDriverProperty);
@@ -180,7 +182,9 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	/// <summary>
 	/// The Continuous driver's rate in frames per second (default 60). Zero means as fast as the user-interface thread
 	/// allows: a new frame as soon as the previous one has been presented and the thread is free, with no timer - not
-	/// tied to the display's refresh. A late frame is never caught up (latest wins).
+	/// tied to the display's refresh. A late frame is never caught up (latest wins). For the PagePaced driver it is a limit:
+	/// zero means one frame for every frame of the page, and a value below the page's rate leaves frames of the page out,
+	/// evenly when it divides that rate (30 of 60).
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative, NaN or infinite.</exception>
 	public double TargetFrameRate
@@ -194,7 +198,7 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		nameof(IsPaused), typeof(bool), typeof(WebGpuRenderView),
 		new PropertyMetadata(false, (o, e) => ((WebGpuRenderView)o).OnIsPausedChanged((bool)e.NewValue)));
 
-	/// <summary>True pauses the Continuous driver (the last frame stays on screen); false resumes it.</summary>
+	/// <summary>True pauses the Continuous and PagePaced drivers (the last frame stays on screen); false resumes it.</summary>
 	public bool IsPaused
 	{
 		get => (bool)GetValue(IsPausedProperty);
@@ -340,8 +344,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 	public void EndFrame() => _provider.EndFrame();
 
 	/// <summary>
-	/// OnDemand: renders one frame soon (any number of calls before it runs make one frame). A no-op under Continuous
-	/// and Manual. Callable from any thread.
+	/// OnDemand: renders one frame soon (any number of calls before it runs make one frame). A no-op under the
+	/// other drivers. Callable from any thread.
 	/// </summary>
 	public void Invalidate() => _scheduler.Invalidate();
 
@@ -502,8 +506,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 	private void OnUnloaded(object sender, RoutedEventArgs e) => LeaveTree();
 
-	// UI thread. Leaving the tree: the frame the Continuous driver left pending is presented first; then no more frames,
-	// and the device is released now (not at disposal), after DeviceLost. Internal for the tests (a host-free view is
+	// UI thread. Leaving the tree: the frame the Continuous or PagePaced driver left pending is presented first; then no
+	// more frames, and the device is released now (not at disposal), after DeviceLost. Internal for the tests (a host-free view is
 	// never in a tree, so it never raises Unloaded).
 	internal void LeaveTree()
 	{
@@ -571,18 +575,18 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 		_scheduler.NotifyResized();
 	}
 
-	// UI thread. The Readback path runs one frame behind under Continuous (WebGpuReadbackPresenter): when the driver
-	// leaves Continuous, the frame it left pending is presented at once.
+	// UI thread. The Readback path runs one frame behind under Continuous and PagePaced (WebGpuReadbackPresenter):
+	// when the driver leaves these two, the frame it left pending is presented at once.
 	private void OnFrameDriverChanged(WebGpuFrameDriver oldValue, WebGpuFrameDriver newValue)
 	{
 		_scheduler.Driver = newValue;
-		if (oldValue == WebGpuFrameDriver.Continuous && newValue != WebGpuFrameDriver.Continuous)
+		if (WebGpuFrameScheduler.RunsByItself(oldValue) && !WebGpuFrameScheduler.RunsByItself(newValue))
 		{
 			_provider.FlushPendingFrame();
 		}
 	}
 
-	// UI thread. Pausing stops continuous ticking: the frame left pending is presented at once.
+	// UI thread. Pausing stops Continuous and PagePaced: the frame left pending is presented at once.
 	private void OnIsPausedChanged(bool isPaused)
 	{
 		_scheduler.IsPaused = isPaused;
@@ -624,7 +628,8 @@ public sealed partial class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSo
 
 		try
 		{
-			// Asked now, after the handlers ran: only a Continuous, unpaused driver may leave the picture to the next frame.
+			// Asked now, after the handlers ran: only an unpaused Continuous or PagePaced driver may leave the
+			// picture to the next frame.
 			_provider.EndFrame(_scheduler.MayDeferPresent);
 		}
 		catch (Exception e)

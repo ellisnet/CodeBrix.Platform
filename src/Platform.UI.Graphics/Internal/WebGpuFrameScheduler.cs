@@ -12,7 +12,7 @@ internal enum WebGpuFrameOutcome
 
 	/// <summary>
 	/// No frame this time, but one may be possible soon: the view has no pixel size yet, another thread holds the
-	/// frame, or the frame's commands were rejected. Continuous keeps ticking.
+	/// frame, or the frame's commands were rejected. Continuous and PagePaced keep ticking.
 	/// </summary>
 	NotReady = 1,
 
@@ -35,30 +35,37 @@ internal enum WebGpuFrameOutcome
 /// DEADLINE (not from when it finished), so the rate holds when frames take part of a period; a frame that ends after
 /// the next deadline makes the following one start at once and drops the missed ones (latest wins, never a backlog).
 /// A rate of zero runs the next frame as soon as the thread is free.</item>
+/// <item><b>PagePaced</b>: one frame per frame of the page (<see cref="IWebGpuPageFrames"/>), queued when the page has
+/// drawn its own; the page then records its next one at once, with the new picture in it. The driver asks the page for
+/// its next frame after each of its own - and only then: paused, detached, on another driver, unavailable or waiting to
+/// retry, it asks for nothing. A <see cref="TargetFrameRate"/> below the page's rate leaves page frames out; see
+/// <see cref="WebGpuRenderViewRules.IsPageFrameDue"/>.</item>
 /// <item><b>OnDemand</b>: one frame per <see cref="Invalidate"/>, coalesced (any number of calls before the frame
 /// runs make ONE frame), plus one on <see cref="Attach"/> and one per <see cref="NotifyResized"/>.</item>
 /// <item><b>Manual</b>: nothing - the application calls the frame protocol itself.</item>
 /// </list>
 /// <para>
-/// At most ONE tick is ever pending: a timed tick (the next Continuous deadline) or a queued one (as soon as
-/// possible), never both and never two of either. Each kind has its own cached callback and its own "wanted" flag, so
-/// a tick that was already queued when the plan changed finds its flag cleared and does nothing. Every member except
-/// <see cref="Invalidate"/> is called on the owner's thread; <see cref="Invalidate"/> may be called from any thread.
-/// Nothing here allocates per frame.
+/// At most ONE tick is ever pending: a timed tick (the next Continuous deadline) or a queued one (as soon as possible),
+/// never both and never two of either; a page frame that arrives while one is pending adds nothing. Each kind has its
+/// own cached callback and its own "wanted" flag, so a tick that was already queued when the plan changed finds its
+/// flag cleared and does nothing. Every member except <see cref="Invalidate"/> is called on the owner's thread;
+/// <see cref="Invalidate"/> may be called from any thread. Nothing here allocates per frame.
 /// </para>
 /// </remarks>
 internal sealed class WebGpuFrameScheduler
 {
-	/// <summary>How long Continuous waits before trying again after a frame that could not run.</summary>
+	/// <summary>How long Continuous and PagePaced wait before trying again after a frame that could not run.</summary>
 	internal static readonly TimeSpan NotReadyRetry = TimeSpan.FromMilliseconds(100);
 
 	private readonly object _gate = new();
 	private readonly IWebGpuFrameTimer _timer;
+	private readonly IWebGpuPageFrames? _pageFrames;
 	private readonly Func<WebGpuFrameOutcome> _runFrame;
 	private readonly Func<long> _clock;
 	private readonly long _ticksPerSecond;
 	private readonly Action _onTimedTick;
 	private readonly Action _onQueuedTick;
+	private readonly Action _onPageFrame;
 
 	private WebGpuFrameDriver _driver = WebGpuFrameDriver.Continuous;
 	private double _targetFrameRate = WebGpuRenderViewRules.DefaultTargetFrameRate;
@@ -73,13 +80,18 @@ internal sealed class WebGpuFrameScheduler
 	private bool _queuedOutstanding;
 	private long _deadline;
 	private long _framesRendered;
+	private bool _followsPage;
+	private long _lastPageFrame;
+	private long _pageInterval;
 
 	/// <summary>Creates the scheduler for one view.</summary>
 	/// <param name="timer">The platform's timer for the view's thread.</param>
 	/// <param name="runFrame">Runs one frame (the view's BeginFrame, Render, EndFrame) and says what happened.</param>
 	/// <param name="clock">The clock, in ticks of <paramref name="ticksPerSecond"/>; null for <see cref="Stopwatch"/>.</param>
 	/// <param name="ticksPerSecond">The clock's resolution; ignored when <paramref name="clock"/> is null.</param>
-	internal WebGpuFrameScheduler(IWebGpuFrameTimer timer, Func<WebGpuFrameOutcome> runFrame, Func<long>? clock = null, long ticksPerSecond = 0)
+	/// <param name="pageFrames">The frames of the page the view is in; without them PagePaced renders nothing.</param>
+	internal WebGpuFrameScheduler(IWebGpuFrameTimer timer, Func<WebGpuFrameOutcome> runFrame, Func<long>? clock = null, long ticksPerSecond = 0,
+		IWebGpuPageFrames? pageFrames = null)
 	{
 		_timer = timer ?? throw new ArgumentNullException(nameof(timer));
 		_runFrame = runFrame ?? throw new ArgumentNullException(nameof(runFrame));
@@ -93,9 +105,11 @@ internal sealed class WebGpuFrameScheduler
 		_periodTicks = WebGpuRenderViewRules.FramePeriodTicks(_targetFrameRate, _ticksPerSecond);
 		_onTimedTick = OnTimedTick;
 		_onQueuedTick = OnQueuedTick;
+		_pageFrames = pageFrames;
+		_onPageFrame = OnPageFrame;
 	}
 
-	/// <summary>The driver. Changing it cancels whatever was pending; Continuous starts at once.</summary>
+	/// <summary>The driver. Changing it cancels whatever was pending; Continuous and PagePaced start at once.</summary>
 	internal WebGpuFrameDriver Driver
 	{
 		get
@@ -117,16 +131,16 @@ internal sealed class WebGpuFrameScheduler
 				_driver = value;
 				_onDemandPending = false;
 				CancelLocked();
-				if (value == WebGpuFrameDriver.Continuous && _isAttached && !_isPaused && !_isUnavailable)
+				if (RunsByItself(value) && _isAttached && !_isPaused && !_isUnavailable)
 				{
-					_deadline = _clock();
-					RequestSoonLocked();
+					StartLocked();
 				}
 			}
 		}
 	}
 
-	/// <summary>The Continuous rate in frames per second (zero = as fast as possible). Takes effect from the next frame.</summary>
+	/// <summary>The rate of Continuous (zero = as fast as possible) or the limit of PagePaced (zero = none), in frames
+	/// per second. Takes effect from the next frame.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The rate is negative, NaN or infinite.</exception>
 	internal double TargetFrameRate
 	{
@@ -148,7 +162,7 @@ internal sealed class WebGpuFrameScheduler
 		}
 	}
 
-	/// <summary>Pauses (true) or resumes (false) Continuous. No effect on the other drivers.</summary>
+	/// <summary>Pauses (true) or resumes (false) Continuous or PagePaced. No effect on the other drivers.</summary>
 	internal bool IsPaused
 	{
 		get
@@ -168,7 +182,7 @@ internal sealed class WebGpuFrameScheduler
 				}
 
 				_isPaused = value;
-				if (_driver != WebGpuFrameDriver.Continuous)
+				if (!RunsByItself(_driver))
 				{
 					return;
 				}
@@ -176,8 +190,7 @@ internal sealed class WebGpuFrameScheduler
 				CancelLocked();
 				if (!value && _isAttached && !_isUnavailable)
 				{
-					_deadline = _clock();
-					RequestSoonLocked();
+					StartLocked();
 				}
 			}
 		}
@@ -232,8 +245,8 @@ internal sealed class WebGpuFrameScheduler
 	}
 
 	/// <summary>
-	/// The view entered a live visual tree: re-arms driving. Continuous starts; OnDemand renders once (so a view
-	/// that comes back shows its picture again); a previous "unavailable" is forgotten.
+	/// The view entered a live visual tree: re-arms driving. Continuous and PagePaced start; OnDemand renders once
+	/// (so a view that comes back shows its picture again); a previous "unavailable" is forgotten.
 	/// </summary>
 	internal void Attach()
 	{
@@ -244,9 +257,8 @@ internal sealed class WebGpuFrameScheduler
 			CancelLocked();
 			switch (_driver)
 			{
-				case WebGpuFrameDriver.Continuous when !_isPaused:
-					_deadline = _clock();
-					RequestSoonLocked();
+				case WebGpuFrameDriver.Continuous or WebGpuFrameDriver.PagePaced when !_isPaused:
+					StartLocked();
 					break;
 				case WebGpuFrameDriver.OnDemand:
 					_onDemandPending = true;
@@ -269,11 +281,16 @@ internal sealed class WebGpuFrameScheduler
 
 	/// <summary>
 	/// True when a built-in frame may leave its presentation to the next frame
-	/// (<see cref="WebGpuRenderViewProvider.EndFrame(bool)"/>): only under the Continuous driver while it is not paused -
-	/// the one driver that is sure to run another frame. The view asks this when the frame ENDS, after the Render handlers
-	/// ran (a handler may have changed the driver).
+	/// (<see cref="WebGpuRenderViewProvider.EndFrame(bool)"/>): only under the Continuous and PagePaced drivers while
+	/// not paused - the drivers that are sure to run another frame. The view asks this when the frame ENDS, after the
+	/// Render handlers ran (a handler may have changed the driver).
 	/// </summary>
-	internal bool MayDeferPresent => Driver == WebGpuFrameDriver.Continuous && !IsPaused;
+	internal bool MayDeferPresent => RunsByItself(Driver) && !IsPaused;
+
+	/// <summary>Whether a driver renders frame after frame without being asked.</summary>
+	/// <param name="driver">The driver.</param>
+	/// <returns>True for Continuous and PagePaced.</returns>
+	internal static bool RunsByItself(WebGpuFrameDriver driver) => driver is WebGpuFrameDriver.Continuous or WebGpuFrameDriver.PagePaced;
 
 	/// <summary>
 	/// OnDemand: asks for one frame (coalesced with any other request that has not run yet). A no-op for the other
@@ -299,7 +316,7 @@ internal sealed class WebGpuFrameScheduler
 	/// <summary>The view's pixel size changed: OnDemand re-renders once at the new size.</summary>
 	internal void NotifyResized() => Invalidate();
 
-	// Owner thread. A timed tick (the next Continuous deadline).
+	// Owner thread. A timed tick (the next Continuous deadline, or the retry of a frame that was not ready).
 	private void OnTimedTick()
 	{
 		lock (_gate)
@@ -332,6 +349,36 @@ internal sealed class WebGpuFrameScheduler
 		Tick();
 	}
 
+	// Owner thread, while the page is in the middle of its frame: nothing is rendered here, a tick is queued behind it.
+	private void OnPageFrame()
+	{
+		lock (_gate)
+		{
+			if (!_followsPage)
+			{
+				return;
+			}
+
+			var now = _clock();
+			_pageInterval = _lastPageFrame == 0 ? 0 : WebGpuRenderViewRules.PageInterval(_pageInterval, now - _lastPageFrame);
+			_lastPageFrame = now;
+			if (_wantTimed || _wantQueued)
+			{
+				// The picture asked for before has not been rendered yet, or waits for its retry.
+				return;
+			}
+
+			if (!WebGpuRenderViewRules.IsPageFrameDue(_deadline, now, _pageInterval))
+			{
+				_pageFrames!.Request();
+				return;
+			}
+
+			_deadline = WebGpuRenderViewRules.NextPageDeadline(_deadline, now, _periodTicks, _pageInterval);
+			RequestSoonLocked();
+		}
+	}
+
 	private void Tick()
 	{
 		WebGpuFrameDriver driver;
@@ -346,7 +393,7 @@ internal sealed class WebGpuFrameScheduler
 			driver = _driver;
 			switch (driver)
 			{
-				case WebGpuFrameDriver.Continuous when _isPaused:
+				case WebGpuFrameDriver.Continuous or WebGpuFrameDriver.PagePaced when _isPaused:
 				case WebGpuFrameDriver.Manual:
 					return;
 				case WebGpuFrameDriver.OnDemand:
@@ -365,6 +412,7 @@ internal sealed class WebGpuFrameScheduler
 		// Outside the lock: the frame raises the application's Render handler, which may set Driver, IsPaused or
 		// call Invalidate.
 		var outcome = _runFrame();
+		var record = false;
 
 		lock (_gate)
 		{
@@ -380,7 +428,7 @@ internal sealed class WebGpuFrameScheduler
 				return;
 			}
 
-			if (driver != WebGpuFrameDriver.Continuous || _driver != WebGpuFrameDriver.Continuous
+			if (!RunsByItself(driver) || _driver != driver
 				|| !_isAttached || _isPaused || _wantTimed || _wantQueued)
 			{
 				// OnDemand runs once per request; a NotReady OnDemand frame waits for the next request (attach and
@@ -396,17 +444,52 @@ internal sealed class WebGpuFrameScheduler
 				return;
 			}
 
-			_deadline = WebGpuRenderViewRules.NextDeadline(frameDeadline, now, _periodTicks);
-			var wait = _deadline - now;
-			if (wait <= 0)
+			if (driver == WebGpuFrameDriver.PagePaced)
 			{
-				RequestSoonLocked();
+				// Always: a picture that is presented with the next frame has not made the page draw anything yet.
+				_pageFrames!.Request();
+				record = true;
 			}
 			else
 			{
-				RequestAtLocked(TimeSpan.FromTicks(wait * TimeSpan.TicksPerSecond / _ticksPerSecond));
+				_deadline = WebGpuRenderViewRules.NextDeadline(frameDeadline, now, _periodTicks);
+				var wait = _deadline - now;
+				if (wait <= 0)
+				{
+					RequestSoonLocked();
+				}
+				else
+				{
+					RequestAtLocked(TimeSpan.FromTicks(wait * TimeSpan.TicksPerSecond / _ticksPerSecond));
+				}
 			}
 		}
+
+		if (record)
+		{
+			// Outside the lock: the page paints, and with it the application's Overlay handler.
+			_pageFrames!.Record();
+		}
+	}
+
+	// Continuous or PagePaced starts (or starts again): the first frame as soon as possible.
+	private void StartLocked()
+	{
+		_deadline = _clock();
+		if (_driver == WebGpuFrameDriver.PagePaced)
+		{
+			if (_pageFrames is null)
+			{
+				return;
+			}
+
+			_deadline += _periodTicks;
+			_lastPageFrame = 0;
+			_followsPage = true;
+			_pageFrames.Start(_onPageFrame);
+		}
+
+		RequestSoonLocked();
 	}
 
 	private void RequestSoonLocked()
@@ -438,6 +521,12 @@ internal sealed class WebGpuFrameScheduler
 
 	private void CancelLocked()
 	{
+		if (_followsPage)
+		{
+			_followsPage = false;
+			_pageFrames!.Stop();
+		}
+
 		_wantQueued = false;
 		if (_wantTimed)
 		{

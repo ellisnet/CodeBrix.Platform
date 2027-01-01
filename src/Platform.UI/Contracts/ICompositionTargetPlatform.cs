@@ -27,6 +27,13 @@ internal interface ICompositionTargetPlatform
 	bool CanRecordFrame();
 
 	/// <summary>
+	/// Gets a value indicating whether this platform draws the window from recorded frames at all, so that the target's own
+	/// frames are the window's. A platform whose native views draw themselves leaves it at <see langword="false"/>; there,
+	/// <see cref="CompositionTarget.Rendering"/> is what follows the window's frames.
+	/// </summary>
+	bool RecordsFrames => false;
+
+	/// <summary>
 	/// Records a frame of the root's visual tree, replacing the previous one.
 	/// </summary>
 	void RecordFrame();

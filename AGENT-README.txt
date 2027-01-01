@@ -1360,6 +1360,8 @@ implemented on the desktop heads and how the framework expects it to be used.
 
     IsModal has no effect on the desktop heads. Several of the others are
     PERMANENT no-ops on Wayland (see WHAT THIS PACKAGE DOES NOT DO).
+    Restore() on a minimized window may also activate it on Linux: some X11
+    desktops, and Wayland, have no other way to bring a window back.
 
     window.GetNativeWindow() (an extension method; using
     CodeBrix.Platform.UI.Xaml) returns the system's window: an X11NativeWindow

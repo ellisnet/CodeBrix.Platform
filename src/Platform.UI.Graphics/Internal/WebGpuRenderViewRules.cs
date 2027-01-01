@@ -80,6 +80,48 @@ internal static class WebGpuRenderViewRules
 	}
 
 	/// <summary>
+	/// The PagePaced driver's measure of the time between two frames of the page: a slow average, in which one frame that
+	/// came late or was missed counts for little.
+	/// </summary>
+	/// <param name="average">The average so far (zero = none yet).</param>
+	/// <param name="interval">The time between the last two frames of the page.</param>
+	/// <returns>The new average.</returns>
+	internal static long PageInterval(long average, long interval) =>
+		average <= 0 ? interval : average + (Math.Min(interval, 2 * average) - average) / 8;
+
+	/// <summary>
+	/// Whether the PagePaced driver renders with this frame of the page: the deadline has passed, or is nearer to this frame
+	/// of the page than to the next one.
+	/// </summary>
+	/// <param name="deadline">When the next picture is due by <c>TargetFrameRate</c>.</param>
+	/// <param name="now">The time of this frame of the page.</param>
+	/// <param name="pageInterval">The time between two frames of the page (<see cref="PageInterval"/>).</param>
+	/// <returns>True to render, false to leave this frame of the page out.</returns>
+	internal static bool IsPageFrameDue(long deadline, long now, long pageInterval) => now + pageInterval / 2 >= deadline;
+
+	/// <summary>
+	/// When the next PagePaced picture is due after one that was rendered at <paramref name="now"/>. The deadlines follow
+	/// the page: each one moves a little toward the frame of the page that met it, so a rate that divides the page's - 60 or
+	/// 30 of 60, also when the page's rate is really a little more or less - picks every first or every second frame and
+	/// never slips by one. After missed frames of the page the count starts again; nothing is caught up.
+	/// </summary>
+	/// <param name="deadline">The deadline of the picture just rendered.</param>
+	/// <param name="now">The time of the frame of the page it was rendered with.</param>
+	/// <param name="periodTicks">The period of <c>TargetFrameRate</c> (zero = every frame of the page).</param>
+	/// <param name="pageInterval">The time between two frames of the page (<see cref="PageInterval"/>).</param>
+	/// <returns>The next deadline.</returns>
+	internal static long NextPageDeadline(long deadline, long now, long periodTicks, long pageInterval)
+	{
+		if (periodTicks <= 0)
+		{
+			return now;
+		}
+
+		var early = deadline - now;
+		return early < -(pageInterval / 2) ? now + periodTicks : deadline + periodTicks - early / 8;
+	}
+
+	/// <summary>
 	/// The size of the texture the view renders into: the element's layout size times its rasterization scale,
 	/// rounded to whole pixels and capped at <see cref="MaxTextureDimension"/>.
 	/// </summary>

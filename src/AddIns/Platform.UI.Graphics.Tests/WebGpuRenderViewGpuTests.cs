@@ -17,12 +17,12 @@ public sealed class WebGpuRenderViewGpuTests
 {
 	private static readonly Color[] Colours = { Colors.Red, Colors.Lime, Colors.Blue };
 
-	// A view with a device and two frames ended as the Continuous driver ends them: the first presented, the second in
+	// A view with a device and two frames ended as the Continuous and PagePaced drivers end them: the first presented, the second in
 	// flight.
-	private static WebGpuRenderView ViewWithAFrameInFlight()
+	private static WebGpuRenderView ViewWithAFrameInFlight(WebGpuFrameDriver driver = WebGpuFrameDriver.Continuous)
 	{
 		TestGpu.RequireAdapter();
-		var view = new WebGpuRenderView { DeviceOptions = TestGpu.Options() };
+		var view = new WebGpuRenderView { FrameDriver = driver, DeviceOptions = TestGpu.Options() };
 		view.Engine().Attach(WebGpuDeviceGateDecision.Proceed, null);
 		view.Engine().SetPixelSize(16, 16);
 		for (var i = 0; i < 2; i++)
@@ -46,11 +46,13 @@ public sealed class WebGpuRenderViewGpuTests
 		return bitmap.GetPixel(8, 8);
 	}
 
-	[Fact]
-	public void leaving_the_continuous_driver_presents_the_frame_in_flight()
+	[Theory]
+	[InlineData(WebGpuFrameDriver.Continuous)]
+	[InlineData(WebGpuFrameDriver.PagePaced)]
+	public void leaving_the_continuous_or_page_paced_driver_presents_the_frame_in_flight(WebGpuFrameDriver driver)
 	{
 		//Arrange
-		var view = ViewWithAFrameInFlight();
+		var view = ViewWithAFrameInFlight(driver);
 
 		//Act
 		view.FrameDriver = WebGpuFrameDriver.OnDemand;
@@ -62,11 +64,13 @@ public sealed class WebGpuRenderViewGpuTests
 		view.LeaveTree();
 	}
 
-	[Fact]
-	public void pausing_presents_the_frame_in_flight()
+	[Theory]
+	[InlineData(WebGpuFrameDriver.Continuous)]
+	[InlineData(WebGpuFrameDriver.PagePaced)]
+	public void pausing_presents_the_frame_in_flight(WebGpuFrameDriver driver)
 	{
 		//Arrange
-		var view = ViewWithAFrameInFlight();
+		var view = ViewWithAFrameInFlight(driver);
 
 		//Act
 		view.IsPaused = true;
@@ -74,6 +78,21 @@ public sealed class WebGpuRenderViewGpuTests
 		//Assert
 		view.Surface.FramesPresented.Should().Be(2);
 		PresentedPixel(view).Should().Be(GfxColors.Lime);
+		view.LeaveTree();
+	}
+
+	[Fact]
+	public void changing_from_continuous_to_page_paced_leaves_the_frame_in_flight_to_the_next_one()
+	{
+		//Arrange
+		var view = ViewWithAFrameInFlight();
+
+		//Act
+		view.FrameDriver = WebGpuFrameDriver.PagePaced;
+
+		//Assert
+		view.Surface.FramesPresented.Should().Be(1);
+		((WebGpuReadbackPresenter)view.Engine().Presenter!).HasPendingFrame.Should().BeTrue();
 		view.LeaveTree();
 	}
 

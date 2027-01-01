@@ -27,7 +27,7 @@ The public types, all in one namespace (CodeBrix.Platform.UI.Graphics):
   IWebGpuRenderer     The class-shaped alternative to the view's events.
   WebGpuFrame         One open frame: the command encoder, the texture, its
                       size and format, the frame number and the timing.
-  WebGpuFrameDriver   Continuous (default), OnDemand, Manual.
+  WebGpuFrameDriver   Continuous (default), PagePaced, OnDemand, Manual.
   WebGpuRenderPath    None, Readback, DirectVulkan, DirectMetal, DirectSurface,
                       DirectD3D12.
   WebGpuDeviceInfo    What the view's device is: adapter, backend, the features
@@ -113,15 +113,19 @@ CORE API REFERENCE
 WebGpuRenderView : FrameworkElement, IWebGpuDeviceSource, IWebGpuTextureTarget
 ------------------------------------------------------------------------------
 Dependency properties (XAML-settable):
-  WebGpuFrameDriver FrameDriver   Continuous (default) | OnDemand | Manual.
+  WebGpuFrameDriver FrameDriver   Continuous (default) | PagePaced | OnDemand |
+                                  Manual.
   double TargetFrameRate          Continuous rate, default 60. 0 = as fast as the
                                   UI thread allows (a new frame as soon as the
                                   previous one is presented; no timer, not tied
-                                  to the display refresh). Negative, NaN or
+                                  to the display refresh). Under PagePaced it is
+                                  a limit, and 0 is one frame for every frame of
+                                  the page (see DRIVERS). Negative, NaN or
                                   infinite throws ArgumentOutOfRangeException
                                   and keeps the old value.
-  bool IsPaused                   Pauses Continuous (the last frame stays up;
-                                  on Readback the frame in flight is shown).
+  bool IsPaused                   Pauses Continuous and PagePaced (the last frame
+                                  stays up; on Readback the frame in flight is
+                                  shown).
   IWebGpuRenderer? Renderer       Called before each matching event.
   Stretch Stretch                 Default Fill (the texture IS the element's
                                   size); the others matter only between a
@@ -173,8 +177,9 @@ Events:
       after a lost device is replaced. Check your requirements against
       DeviceInfo, then create pipelines and buffers here.
   Render(WebGpuRenderEventArgs: WebGpuFrame Frame)
-      One per frame of the BUILT-IN drivers (Continuous, OnDemand), on the UI
-      thread. Not raised under Manual (whoever opens the frame renders it).
+      One per frame of the BUILT-IN drivers (Continuous, PagePaced, OnDemand),
+      on the UI thread. Not raised under Manual (whoever opens the frame renders
+      it).
       The args object is reused; keep nothing.
   Overlay(WebGpuOverlayEventArgs: GfxCanvas Canvas, GfxSize Size)
       Every paint of the view (during the head's paint, NOT on the frame's
@@ -204,7 +209,7 @@ Methods:
                                   WebGPU validation - nothing of them ran, the
                                   previous picture stays, the view stays usable.
   void Invalidate()               OnDemand: one frame soon (calls before it runs
-                                  coalesce). No-op under Continuous and Manual.
+                                  coalesce). No-op under the other drivers.
                                   Any thread.
   CodebrixDeviceHandoff* GetDeviceHandoff()
   WebGpuRenderViewHandoff* GetViewHandoff()
@@ -271,7 +276,8 @@ THE FRAME PROTOCOL AND THE THREADING CONTRACT
     until the open frame ends (WebGPU allows one thread on a device at a time;
     this is that rule enforced). The built-in drivers do not wait: a tick that
     finds a frame open on another thread is skipped.
-  * The built-in drivers (Continuous, OnDemand) run frames on the UI thread.
+  * The built-in drivers (Continuous, PagePaced, OnDemand) run frames on the UI
+    thread.
     Manual lets the caller pick the thread - your own render thread included.
   * DeviceReady, Render, DeviceLost (and the renderer's matching calls) run on
     the thread that runs the frame; DeviceLost for an unloaded view runs on the
@@ -297,6 +303,22 @@ DRIVERS
                         next start at once and drops the missed ones: a slow
                         frame costs frame rate, never a backlog. IsPaused stops
                         it; the last picture stays.
+  PagePaced             A frame for each frame the PAGE (the view's window) draws,
+                        rendered right after the page has drawn its own, so
+                        every frame of the page shows a new picture and none is
+                        rendered for nothing. Continuous has a clock of its own:
+                        at the page's rate now and then two of its pictures fall
+                        into one frame of the page and none into the next, which
+                        shows as a small stutter in even motion. Take PagePaced
+                        for games and animation. TargetFrameRate is a limit: 0
+                        is every frame of the page, whatever the display's
+                        refresh rate; a limit that divides the page's rate is
+                        even (30 of 60: every second frame); any other gives the
+                        limit on average, with uneven distances. The driver keeps
+                        the page drawing at the page's rate, with a lower limit
+                        too: for a slow picture in a still page Continuous costs
+                        less. A frame that takes longer than one of the page
+                        costs frame rate, never a backlog. IsPaused stops it.
   OnDemand              One frame per Invalidate() (coalesced), plus one when
                         the view is loaded and one when its pixel size changes.
                         One exception: after a LOST device the view renders one
@@ -340,9 +362,9 @@ LIFETIME
     device resources in DeviceReady, which is raised before that frame's Render.
     A hidden view renders the frame when it is shown again, an unloaded one
     renders none. There is no such frame after an error that is not a loss, nor
-    when the device is lost again before a frame was finished. Continuous simply
-    goes on with its next frame; under Manual your next BeginFrame gets the new
-    device.
+    when the device is lost again before a frame was finished. Continuous and
+    PagePaced simply go on with their next frame; under Manual your next
+    BeginFrame gets the new device.
   * When the new device cannot be created, DeviceLost is raised with the reason
     and the view does not try again until it is loaded again.
   * DeviceOptions set while the view owns its device, or RequireOwnedDevice
@@ -360,15 +382,15 @@ RENDER PATHS
              and draws it through the head's own canvas, so the view clips,
              overlaps, transforms and fades like any other XAML content. Cost:
              one GPU-to-processor copy per frame.
-             Under the Continuous driver the copy is double-buffered: a frame's
+             Under Continuous and PagePaced the copy is double-buffered: a frame's
              read-back is begun when it ends and completed when the NEXT frame
              ends, so the copy overlaps the next frame's recording and the
              picture on screen is ONE FRAME BEHIND the newest frame. OnDemand,
              Manual and native-module frames (and every frame ended through the
              public EndFrame) are read back and presented before EndFrame
              returns - one picture per frame, none left waiting. The frame in
-             flight is presented when continuous ticking stops: FrameDriver
-             leaves Continuous, IsPaused becomes true, or the view is unloaded.
+             flight is presented when that ticking stops: FrameDriver leaves
+             these two, IsPaused becomes true, or the view is unloaded.
              A frame still in flight when the view resizes or loses its device
              is dropped (it is never shown after a newer picture).
   Direct*    When the application opts in to direct GPU rendering
@@ -552,11 +574,11 @@ MODULE CONTRACT (what a native module, or any renderer, may assume and must do)
     and sRGB-encodes). Never read back to convert.
 
   Threads and lifetime.
-  * The owner thread: the built-in drivers (Continuous, OnDemand) run frames
-    on the UI thread; under Manual it is the thread that calls BeginFrame
-    (begin_frame). Keep it ONE thread for the whole life of a module session:
-    a module whose engine adopts the device through its own runtime needs a
-    fixed attachment thread.
+  * The owner thread: the built-in drivers (Continuous, PagePaced, OnDemand) run
+    frames on the UI thread; under Manual it is the thread that calls BeginFrame
+    (begin_frame). Keep it ONE thread for the whole life of a module session: a
+    module whose engine adopts the device through its own runtime needs a fixed
+    attachment thread.
   * DeviceLost is raised on the UI thread when the view is unloaded, and on
     the frame's thread for device faults (an error the device reported, a
     direct path failing) and for "Device options changed.".
@@ -714,8 +736,8 @@ MINIMUM VIABLE PROJECT
 
 PERFORMANCE TIPS
 ================
-  - On Readback under Continuous the read-back of one frame overlaps the
-    recording of the next (one frame of latency, see RENDER PATHS); the other
+  - On Readback under Continuous and PagePaced the read-back of one frame overlaps
+    the recording of the next (one frame of latency, see RENDER PATHS); the other
     drivers wait for each frame's copy inside EndFrame.
   - The frame path reuses everything it can: the frame object, the event args,
     the hand-off structs and the read-back pixel buffers (two or three
@@ -731,8 +753,11 @@ PERFORMANCE TIPS
     TargetFrameRate.
   - Pause (IsPaused) or switch to OnDemand when the picture does not change: a
     static scene at 60 frames a second is 60 read-backs a second for nothing.
-  - TargetFrameRate = 0 renders as fast as the UI thread allows; use it for
-    benchmarks, not for applications (it competes with input and layout).
+  - Even motion: FrameDriver = PagePaced with TargetFrameRate = 0, one picture
+    for every frame of the page.
+  - Under Continuous, TargetFrameRate = 0 renders as fast as the UI thread allows;
+    use it for benchmarks, not for applications (it competes with input and
+    layout).
   - Upload with QueueWriteBuffer/QueueWriteTexture inside Render: the writes run
     at the start of the frame's own submit, with no extra synchronisation.
 
@@ -816,8 +841,9 @@ namespace CodeBrix.Platform.UI.Graphics
 xmlns:webGpu="using:CodeBrix.Platform.UI.Graphics"
 
 [Bindable] sealed class WebGpuRenderView : FrameworkElement, IWebGpuDeviceSource, IWebGpuTextureTarget
-    WebGpuFrameDriver FrameDriver       Continuous | OnDemand | Manual
-    double TargetFrameRate              60; 0 = as fast as possible
+    WebGpuFrameDriver FrameDriver       Continuous | OnDemand | Manual | PagePaced
+    double TargetFrameRate              60; 0 = as fast as possible (PagePaced:
+                                        every frame of the page)
     bool IsPaused                       IWebGpuRenderer? Renderer
     Stretch Stretch                     Fill
     Windows.UI.Color ClearColor         opaque black
@@ -844,7 +870,7 @@ sealed class WebGpuFrame : IDisposable
     Encoder  Texture  TextureView  Format  Width  Height  FrameIndex
     ElapsedSeconds  DeltaSeconds  IsOpen  GetHandoff()  Dispose() == EndFrame()
 
-enum WebGpuFrameDriver { Continuous, OnDemand, Manual }
+enum WebGpuFrameDriver { Continuous, OnDemand, Manual, PagePaced }
 enum WebGpuRenderPath  { None, Readback, DirectVulkan, DirectMetal, DirectSurface, DirectD3D12 }
 sealed class WebGpuValidationException : Exception { string WebGpuMessage }   thrown by EndFrame
 
