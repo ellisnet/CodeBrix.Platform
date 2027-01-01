@@ -113,6 +113,30 @@ Scenario: A VideoPlayer told to AutoPlay after its clip is opened plays the clip
 	And "player" has played past 1.0 seconds within 6000 milliseconds
 	And the region of "player" shows at least 99 percent "#0000FF" within 5000 milliseconds
 
+Scenario: A VideoPlayer whose page is left without a Close is let go of
+	Given the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player"
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
+	And the video "player" is played
+	When "player" has played past 0.3 seconds within 6000 milliseconds
+	And the page of the video "player" is left without a Close
+	Then the VideoPlayer that was left is collected within 15000 milliseconds
+
+@needs-head-gpu
+Scenario: A VideoPlayer on the head's graphics device is let go of too when its page is left without a Close
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	And the layout "cell" holds a VideoPlayer named "player" with:
+		| Property   | Value         |
+		| RenderPath | GpuNoFallback |
+	And the clip "twocolour_raw_videoonly.mkv" is opened in "player"
+	And "player" has presented a frame within 8000 milliseconds
+	And the video "player" is played
+	When "player" has played past 0.3 seconds within 6000 milliseconds
+	And the page of the video "player" is left without a Close
+	Then the VideoPlayer that was left is collected within 15000 milliseconds
+
 @needs-audio-device
 Scenario: A clip that carries a soundtrack plays its picture with the sound silenced
 	Given the application shows a Grid named "cell" 640 by 480

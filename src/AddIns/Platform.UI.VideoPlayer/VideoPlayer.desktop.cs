@@ -64,13 +64,14 @@ namespace CodeBrix.Platform.UI.VideoPlay;
 /// handle <see cref="Composing"/>.
 /// </remarks>
 [Bindable]
-public sealed partial class VideoPlayer : Panel
+public sealed partial class VideoPlayer : Panel, IVideoSessionListener
 {
 	// A Slider drag writes the bound position on every tick of thumb travel; the seek runs
 	// only after the value has been stable for this long, landing one seek per gesture.
 	private static readonly TimeSpan SeekDebounceInterval = TimeSpan.FromMilliseconds(200);
 
-	private readonly VideoPlaybackSession _session = new();
+	private readonly VideoSessionOwner _sessionOwner; // closes the session when nobody holds this element any more
+	private readonly VideoPlaybackSession _session;
 	private readonly VideoSurfaceElement _surface;
 	private readonly VideoRenderDriver _driver;
 	private readonly ObservableCollection<IVideoFrameEffect> _effects = new();
@@ -89,6 +90,9 @@ public sealed partial class VideoPlayer : Panel
 	/// <summary>Creates the element. Nothing is opened and no device is touched until a source is set.</summary>
 	public VideoPlayer()
 	{
+		_sessionOwner = new VideoSessionOwner(this);
+		_session = _sessionOwner.Session;
+
 		// The shared compositor, taken from this element's own visual rather than from
 		// Compositor.GetSharedCompositor, which is internal to the Composition assembly - this
 		// AddIn holds InternalsVisibleTo grants from Platform.UI and Platform.UWP only.
@@ -99,12 +103,6 @@ public sealed partial class VideoPlayer : Panel
 
 		_effects.CollectionChanged += OnEffectsChanged;
 		_layers.CollectionChanged += OnLayersChanged;
-
-		_session.MediaOpened += OnSessionMediaOpened;
-		_session.PlaybackEnded += OnSessionPlaybackEnded;
-		_session.MediaFailed += OnSessionMediaFailed;
-		_session.CaptionCuesChanged += OnSessionCaptionCuesChanged;
-		_session.ChapterChanged += OnSessionChapterChanged;
 
 		Unloaded += (_, _) => Pause();
 	}
@@ -825,7 +823,7 @@ public sealed partial class VideoPlayer : Panel
 		RefreshPositionFromPlayback();
 	}
 
-	private void OnSessionMediaOpened(object? sender, EventArgs e) =>
+	void IVideoSessionListener.OnSessionMediaOpened() =>
 		OnUiThread(() =>
 		{
 			Duration = _session.Duration;
@@ -833,7 +831,7 @@ public sealed partial class VideoPlayer : Panel
 			MediaOpened?.Invoke(this, EventArgs.Empty);
 		});
 
-	private void OnSessionPlaybackEnded(object? sender, EventArgs e) =>
+	void IVideoSessionListener.OnSessionPlaybackEnded() =>
 		OnUiThread(() =>
 		{
 			IsPlaying = false;
@@ -842,13 +840,13 @@ public sealed partial class VideoPlayer : Panel
 			PlaybackEnded?.Invoke(this, EventArgs.Empty);
 		});
 
-	private void OnSessionMediaFailed(object? sender, MediaFailedEventArgs e) =>
+	void IVideoSessionListener.OnSessionMediaFailed(MediaFailedEventArgs e) =>
 		OnUiThread(() => ReportFailure(VideoFailureExplanation.Amend(e.Message, e.Message), e.Exception));
 
-	private void OnSessionCaptionCuesChanged(object? sender, EventArgs e) =>
+	void IVideoSessionListener.OnSessionCaptionCuesChanged() =>
 		OnUiThread(() => CaptionCuesChanged?.Invoke(this, EventArgs.Empty));
 
-	private void OnSessionChapterChanged(object? sender, ChapterChangedEventArgs e) =>
+	void IVideoSessionListener.OnSessionChapterChanged(ChapterChangedEventArgs e) =>
 		OnUiThread(() => ChapterChanged?.Invoke(this, e));
 
 	/// <summary>
@@ -1198,12 +1196,13 @@ public sealed partial class VideoPlayer : Panel
 	/// the composition surface and the graphics resources. The element cannot play again afterwards.
 	/// </summary>
 	/// <remarks>
-	/// Optional. The element already gives up its graphics resources when it leaves the visual tree
-	/// (which is the only moment the underlying window is reliably still alive), and pauses
-	/// playback with it. Call this when a page wants the decode threads and the audio device gone
-	/// at a moment of its choosing rather than at the next collection. (The name is Close rather
-	/// than Shutdown because UIElement already has an internal Shutdown of its own, which nothing
-	/// may hide.)
+	/// Call this when the page is left for good. The element gives up its graphics resources when it
+	/// leaves the visual tree (which is the only moment the underlying window is reliably still
+	/// alive), and pauses playback with it, but it keeps the video open, with its decode threads and
+	/// buffers, because it may come back. Without a call they stay until the garbage collector finds
+	/// the element, which can take a while. To close the video and go on using the element, set
+	/// <see cref="Source"/> to an empty string instead. (The name is Close rather than Shutdown
+	/// because UIElement already has an internal Shutdown of its own, which nothing may hide.)
 	/// </remarks>
 	public void Close()
 	{
@@ -1216,11 +1215,7 @@ public sealed partial class VideoPlayer : Panel
 		StopPositionTimer();
 		_seekDebounceTimer?.Stop();
 
-		_session.MediaOpened -= OnSessionMediaOpened;
-		_session.PlaybackEnded -= OnSessionPlaybackEnded;
-		_session.MediaFailed -= OnSessionMediaFailed;
-		_session.CaptionCuesChanged -= OnSessionCaptionCuesChanged;
-		_session.ChapterChanged -= OnSessionChapterChanged;
+		_sessionOwner.StopListening();
 
 		_effects.CollectionChanged -= OnEffectsChanged;
 		_layers.CollectionChanged -= OnLayersChanged;
@@ -1229,7 +1224,7 @@ public sealed partial class VideoPlayer : Panel
 		// the presenter still reading a live mailbox while it releases them.
 		_driver.Dispose();
 		_surface.Teardown();
-		_session.Dispose();
+		_sessionOwner.Dispose();
 
 		_isSourceLoaded = false;
 		IsPlaying = false;

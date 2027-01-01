@@ -58,4 +58,9 @@
 		<EmbeddedResource Include="Assets\resolver_probe.txt" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- A clip of the VideoPlayer requirements, for the tests that open a playback session. -->
+		<None Include="..\..\UIReqs\Platform.UI.AddIn.VideoPlayer\Assets\twocolour_raw_videoonly.mkv" Link="Assets\twocolour_raw_videoonly.mkv" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>

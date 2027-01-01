@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using CodeBrix.Platform.UI.Core.UIReqs.Canvas;
 using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
@@ -78,6 +79,8 @@ public sealed class VideoPlayerSteps
 	private static readonly Dictionary<string, string> LastFailures = new(StringComparer.Ordinal);
 
 	private static bool _registered;
+
+	private WeakReference? _left;
 
 	private readonly ScenarioContext _scenarioContext;
 
@@ -346,6 +349,54 @@ public sealed class VideoPlayerSteps
 			name, seconds, budget, position, FailureOf(name));
 
 		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
+	// ------------------------------------------------------ leaving the page
+
+	/// <summary>
+	/// Shows nothing any more, and forgets the player without closing it, as an application does that
+	/// navigates to another page. This harness lets go of it too, so only the player itself can hold on.
+	/// </summary>
+	/// <param name="name">The Gherkin name of the player.</param>
+	/// <returns>A task that completes once the panel is empty.</returns>
+	[When("the page of the video {string} is left without a Close")]
+	public async Task When_the_page_of_the_video_is_left_without_a_Close(string name)
+	{
+		_left = Forget(name);
+		await TestTargetFixture.ClearContentAsync().ConfigureAwait(false);
+		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
+	/// <summary>Collects until the player is gone. A Close is optional, so leaving the page has to be enough.</summary>
+	/// <param name="milliseconds">How long it may take.</param>
+	/// <returns>A task that completes when the assertion has been made.</returns>
+	[Then("the VideoPlayer that was left is collected within {int} milliseconds")]
+	public async Task Then_the_VideoPlayer_that_was_left_is_collected_within_milliseconds(int milliseconds)
+	{
+		var collected = await Poll.UntilAsync(
+			() =>
+			{
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+				return Task.FromResult(_left is { IsAlive: false });
+			},
+			TimeSpan.FromMilliseconds(milliseconds),
+			PollInterval).ConfigureAwait(false);
+
+		collected.Should().BeTrue("a VideoPlayer that nobody holds must not be kept by its own playback session");
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference Forget(string name)
+	{
+		var player = PlayerOf(name);
+		lock (RegistrationLock)
+		{
+			OpenedPlayers.Remove(player);
+		}
+
+		ElementRegistry.Clear();
+		return new WeakReference(player);
 	}
 
 	// -------------------------------------------------- the picture arriving

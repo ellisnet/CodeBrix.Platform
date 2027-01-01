@@ -276,12 +276,30 @@ VideoPlayer — teardown
       the soundtrack, the composition surface and the graphics resources. The
       element cannot play again afterwards.
 
-      OPTIONAL. Leaving the visual tree already releases the graphics resources
-      and pauses playback, and re-entering the tree brings the picture back. Call Close()
-      when a page wants the decode threads and the audio device gone at a moment
-      of its choosing. The name is Close rather than Shutdown because the
-      framework's UIElement already has an internal Shutdown that nothing may
-      hide.
+      CALL IT WHEN THE PAGE IS LEFT FOR GOOD. Leaving the visual tree only
+      releases the graphics resources and pauses playback, because the element
+      may come back: re-entering the tree brings the picture back. The open
+      video, its decode threads and its buffers stay, and for a 720p clip they
+      can take 30 MB or more. Close() gives them back at once:
+
+          protected override void OnNavigatedFrom(NavigationEventArgs e)
+          {
+              base.OnNavigatedFrom(e);
+              Player.Close();
+          }
+
+      Do not do this on a page that is kept and shown again (its
+      NavigationCacheMode is Enabled or Required): set Source = "" there, which
+      closes the video and leaves the element usable. Do not call Close() from
+      Unloaded either, when the element can be moved or shown again.
+
+      Without Close() nothing is lost for ever: when nobody holds the element any
+      more, the garbage collector takes it, and the video is closed then. But the
+      collector decides when, and it does not see how much memory the decoder
+      has, so several players can pile up first.
+
+      The name is Close rather than Shutdown because the framework's UIElement
+      already has an internal Shutdown that nothing may hide.
 
 FORMATS AND CONTAINERS
 ======================
@@ -512,6 +530,9 @@ COMMON PITFALLS TO AVOID
   - Adding children to it. It is a Panel because it hosts its own picture
     surface; put an overlay in a Grid cell above it, or draw inside the picture
     with Layers / Composing.
+  - Leaving a page without Close(). The video stays open, with its threads and
+    its memory, until the garbage collector finds the element. Call Close() when
+    the page is left for good (see VideoPlayer — teardown).
   - Disposing what the element's properties hand you. CapturePresentedFrame()
     returns an image the CALLER owns and must dispose; everything else the element
     exposes belongs to the element.
