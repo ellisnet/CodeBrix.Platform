@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.Runtime.Sdl;
 using SilverAssertions;
@@ -48,6 +49,61 @@ public sealed class SdlGpuDeviceTests : IDisposable
 		//Assert
 		_gpu.Images.FlushCount.Should().Be(1);
 		color.Should().Be(GfxColors.Blue);
+	}
+
+	[Fact]
+	public void dropping_everything_empties_the_recorder_too()
+	{
+		//Arrange
+		var before = DrawLayers(_gpu);
+		var filled = _gpu.Recorder.CurrentBudgetedBytes;
+
+		//Act
+		_gpu.CleanUp(dropImages: true);
+		var left = _gpu.Recorder.CurrentBudgetedBytes;
+		var after = DrawLayers(_gpu);
+
+		//Assert
+		filled.Should().BeGreaterThan(LayersBytes);
+		left.Should().BeLessThan(filled / 10);
+		after.Should().Be(before);
+	}
+
+	[Fact]
+	public void the_recorder_keeps_what_was_used_lately_and_gives_back_the_rest()
+	{
+		//Arrange
+		DrawLayers(_gpu);
+		var filled = _gpu.Recorder.CurrentBudgetedBytes;
+
+		//Act
+		_gpu.CleanUp(dropImages: false);
+		var soon = _gpu.Recorder.CurrentBudgetedBytes;
+		Thread.Sleep(TimeSpan.FromMilliseconds((GpuUpkeep.UnusedNs / 1_000_000) + 200));
+		_gpu.CleanUp(dropImages: false);
+		var later = _gpu.Recorder.CurrentBudgetedBytes;
+
+		//Assert
+		filled.Should().BeGreaterThan(LayersBytes);
+		soon.Should().BeGreaterThan(LayersBytes);
+		later.Should().BeLessThan(filled / 10);
+	}
+
+	[Fact]
+	public void cleaning_up_loses_nothing_that_was_drawn_and_not_submitted()
+	{
+		//Arrange
+		using var image = Plain(GfxColors.Lime);
+
+		//Act
+		var color = Draw(_gpu, canvas =>
+		{
+			canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default);
+			_gpu.CleanUp(dropImages: true);
+		});
+
+		//Assert
+		color.Should().Be(GfxColors.Lime);
 	}
 
 	[Fact]
@@ -180,6 +236,27 @@ public sealed class SdlGpuDeviceTests : IDisposable
 
 		//Assert
 		heard.Should().Be(2);
+	}
+
+	/// <summary>Less than what the layers of <see cref="DrawLayers"/> take on the GPU.</summary>
+	private const long LayersBytes = 1024 * 1024;
+
+	/// <summary>Draws blurred layers, whose textures the recorder keeps, and returns the pixel in the middle.</summary>
+	private static GfxColor DrawLayers(SdlGpuDevice gpu)
+	{
+		var large = new GfxImageInfo(1024, 1024, GfxColorType.Bgra8888, GfxAlphaType.Premul);
+		using var surface = GfxSurface.Create(gpu.Recorder, large);
+		using var blur = new GfxPaint { ImageFilter = GfxImageFilter.CreateBlur(4, 4) };
+		using var red = new GfxPaint { Color = GfxColors.Red };
+		surface.Canvas.Clear(GfxColors.White);
+		for (var size = 400; size <= 1000; size += 200)
+		{
+			surface.Canvas.SaveLayer(new GfxRect(0, 0, size, size), blur);
+			surface.Canvas.DrawRect(new GfxRect(20, 20, size - 20, size - 20), red);
+			surface.Canvas.Restore();
+		}
+
+		return Draw(gpu, canvas => surface.Draw(canvas, -504, -504, null));
 	}
 
 	private static SdlGpuDevice Create()

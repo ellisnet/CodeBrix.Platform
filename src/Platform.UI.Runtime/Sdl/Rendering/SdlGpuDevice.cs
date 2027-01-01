@@ -201,8 +201,11 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		}
 	}
 
-	/// <summary>Gives memory back that was not used lately.</summary>
-	/// <param name="dropImages">Whether the uploaded images go first.</param>
+	/// <summary>
+	/// Gives memory back that was not used lately, or all that can be made again. Called between two frames: the next one
+	/// takes longer after the second.
+	/// </summary>
+	/// <param name="dropImages">Whether the uploaded images go too, and everything Skia keeps for the next drawing.</param>
 	internal void CleanUp(bool dropImages)
 	{
 		if (dropImages)
@@ -210,8 +213,25 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 			Images.Flush();
 		}
 
+		// What the GPU is done with can go only when Skia knows that it is.
 		Graphite.CheckAsyncWorkCompletion();
-		Graphite.PerformDeferredCleanup(TimeSpan.FromMilliseconds(GpuUpkeep.UnusedNs / 1_000_000));
+
+		// The recorder has a cache of its own, and the textures of layers and effects are in that one.
+		if (dropImages)
+		{
+			Recorder.FreeGpuResources();
+			Graphite.FreeGpuResources();
+		}
+		else
+		{
+			var unused = TimeSpan.FromMilliseconds(GpuUpkeep.UnusedNs / 1_000_000);
+			Recorder.PerformDeferredCleanup(unused);
+			Graphite.PerformDeferredCleanup(unused);
+		}
+
+		// The GPU library keeps what Skia let go of until it is polled. The next frame does that, but an idle application has
+		// none.
+		_ = WebGpu.DevicePoll(Device, 0, null);
 	}
 
 #if DEBUG

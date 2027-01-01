@@ -1499,6 +1499,12 @@ surface per system. Facts worth keeping:
   - Uploaded raster images are kept in GraphicsCore's image cache, which is
     bounded by count; GpuImageBudget adds a bound in bytes, and GpuUpkeep gives
     memory back when the application is idle, hidden or short of memory.
+  - SdlGpuDevice.CleanUp empties two caches of Skia, the context's and the
+    recorder's (layers, effects, the glyph atlas), and then polls the device:
+    the GPU library keeps what Skia let go of until somebody does, and an idle
+    application draws no frame that would. What a tool shows as the process's GPU
+    memory falls less than the caches do, because the GPU library keeps a block
+    of each kind of memory for the next allocation.
   - The largest texture is the GPU's own limit, not WebGPU's default.
 
 TEXT INPUT. A key press and the text that follows it are one framework key event
