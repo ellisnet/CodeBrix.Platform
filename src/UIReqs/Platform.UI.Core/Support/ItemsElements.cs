@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CodeBrix.Platform.UI.Core.UIReqs.Hosting;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -74,9 +75,17 @@ public static class ItemsElements
 		ArgumentNullException.ThrowIfNull(selector);
 
 		// The element factory names an element only after building it, so the name is read
-		// when the event fires rather than when the handler is attached.
+		// when the event fires rather than when the handler is attached. An element of the scenario
+		// before may still raise its event late (an editable ComboBox commits its text when it loses
+		// the focus); it does not count for the element that has the same name now.
 		selector.SelectionChanged += (sender, _) =>
-			EventRecorder.Record(((FrameworkElement) sender).Name, SelectionChangedEvent);
+		{
+			var element = (FrameworkElement) sender;
+			if (!ElementRegistry.TryResolve(element.Name, out var current) || ReferenceEquals(current, element))
+			{
+				EventRecorder.Record(element.Name, SelectionChangedEvent);
+			}
+		};
 	}
 
 	/// <summary>

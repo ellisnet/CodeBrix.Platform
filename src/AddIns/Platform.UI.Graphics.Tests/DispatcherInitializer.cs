@@ -43,6 +43,9 @@ internal static class DispatcherInitializer
 
 		ensureRegistered.Invoke(null, null);
 
+		// The Application type registers the canvas visual when it is first used; no application starts here.
+		RuntimeHelpers.RunClassConstructor(typeof(Microsoft.UI.Xaml.Application).TypeHandle);
+
 		var dispatcherType = Type.GetType(
 			"CodeBrix.Platform.UI.Dispatching.Desktop.DispatcherPumpDesktopPlatform, CodeBrix.Platform.UI.Dispatching");
 		if (dispatcherType is null)

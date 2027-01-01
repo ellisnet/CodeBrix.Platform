@@ -1,4 +1,5 @@
 ﻿#if !__NETSTD_REFERENCE__
+using System;
 using System.Numerics;
 using Microsoft.UI.Composition;
 
@@ -19,14 +20,28 @@ partial class ImageBrush
 
 	internal override void SynchronizeCompositionBrush()
 	{
-		if (_compositionBrush is CompositionSurfaceBrush surfaceBrush && ImageDataCache is { } data)
+		if (_compositionBrush is not CompositionSurfaceBrush surfaceBrush)
 		{
-			surfaceBrush.Stretch = (CompositionStretch)Stretch;
-			surfaceBrush.HorizontalAlignmentRatio = GetHorizontalAlignmentRatio(AlignmentX);
-			surfaceBrush.VerticalAlignmentRatio = GetVerticalAlignmentRatio(AlignmentY);
-			surfaceBrush.Surface = data.CompositionSurface;
-			surfaceBrush.RelativeTransform = RelativeTransform?.MatrixCore ?? Matrix3x2.Identity;
+			return;
 		}
+
+		surfaceBrush.Stretch = (CompositionStretch)Stretch;
+		surfaceBrush.HorizontalAlignmentRatio = GetHorizontalAlignmentRatio(AlignmentX);
+		surfaceBrush.VerticalAlignmentRatio = GetVerticalAlignmentRatio(AlignmentY);
+		surfaceBrush.RelativeTransform = RelativeTransform?.MatrixCore ?? Matrix3x2.Identity;
+		surfaceBrush.TransformMatrix = Transform?.MatrixCore ?? Matrix3x2.Identity;
+		surfaceBrush.Opacity = (float)Math.Clamp(Opacity, 0d, 1d);
+
+		if (ImageSource is null)
+		{
+			surfaceBrush.Surface = null;
+		}
+		else if (ImageDataCache is { } data)
+		{
+			surfaceBrush.Surface = data.CompositionSurface;
+		}
+
+		// Otherwise the source is still loading: the picture before it stays until the new one is there.
 	}
 
 	private static float GetHorizontalAlignmentRatio(AlignmentX alignmentX)

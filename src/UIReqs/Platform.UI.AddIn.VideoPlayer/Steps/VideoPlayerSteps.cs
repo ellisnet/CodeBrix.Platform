@@ -201,6 +201,46 @@ public sealed class VideoPlayerSteps
 			clip, name, FailureOf(name));
 	}
 
+	/// <summary>
+	/// Opens a clip in a player that is not in the window yet, waits until its first picture is decoded, and only then
+	/// puts the player in the window. The clip is not played, so no other picture follows.
+	/// </summary>
+	/// <param name="name">The name the scenario will refer to the player by.</param>
+	/// <param name="renderPath">The player's RenderPath.</param>
+	/// <param name="clip">The file name of the clip, as <see cref="VideoFixtures"/> knows it.</param>
+	/// <param name="parentName">The Gherkin name of the panel that gets the player.</param>
+	/// <returns>A task that completes once the player is in the tree and laid out.</returns>
+	[When("a VideoPlayer named {string} with the RenderPath {string} has decoded the first picture of {string} before the layout {string} holds it")]
+	public async Task When_a_player_has_decoded_its_first_picture_before_it_is_in_the_window(string name, string renderPath,
+		string clip, string parentName)
+	{
+		var path = VideoFixtures.Require(GherkinValue.Unquote(clip));
+		var player = (VideoPlayerElement) await ElementFactory.CreateAsync(VideoPlayerKind, name,
+		[
+			new("HorizontalAlignment", "Stretch"),
+			new("VerticalAlignment", "Stretch"),
+			new("RenderPath", renderPath),
+		]).ConfigureAwait(false);
+
+		await TestTargetFixture.RunOnUIThreadAsync(() => player.Source = path).ConfigureAwait(false);
+		var decoded = await Poll.UntilAsync(
+			async () => await ReadAsync(player, one => one.FrameStatistics.Posted).ConfigureAwait(false) > 0,
+			TimeSpan.FromSeconds(8),
+			PollInterval).ConfigureAwait(false);
+		decoded.Should().BeTrue("the clip \"{0}\" must decode its first picture; the player reported {1}", clip, FailureOf(name));
+
+		// The picture's own request for a paint has run, and found no window.
+		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+		(await ReadAsync(player, one => one.IsLoaded).ConfigureAwait(false)).Should().BeFalse();
+
+		await TestTargetFixture.RunOnUIThreadAsync(() =>
+		{
+			((Panel) ElementRegistry.Resolve(parentName)).Children.Add(player);
+			VirtualApplication.Instance.Root.UpdateLayout();
+		}).ConfigureAwait(false);
+		await TestTargetFixture.WaitForIdleAsync().ConfigureAwait(false);
+	}
+
 	// -------------------------------------------------------- the transport
 
 	/// <summary>Starts or resumes playback. A Given as well as a When: a scenario about pausing

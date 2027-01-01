@@ -124,6 +124,21 @@ Scenario: A clip that is not playing keeps its picture when the place it is comp
 	Then the picture of "player" is composed off the UI thread within 8000 milliseconds
 	And the presented picture of "player" is "#0000FF" within 8000 milliseconds
 
+Scenario: A clip that is not playing shows a picture that was decoded before its player was in the window
+	Given the application shows a Grid named "cell" 640 by 480
+	When a VideoPlayer named "player" with the RenderPath "GpuAuto" has decoded the first picture of "twocolour_raw_videoonly.mkv" before the layout "cell" holds it
+	Then the region of "player" shows at least 99 percent "#FF0000" within 8000 milliseconds
+	And the video "player" is not playing
+
+@needs-head-gpu
+Scenario: On the head's graphics device too, a picture decoded before the player was in the window is shown
+	Given the window shares the head's graphics device
+	And the application shows a Grid named "cell" 640 by 480
+	When a VideoPlayer named "player" with the RenderPath "GpuNoFallback" has decoded the first picture of "twocolour_raw_videoonly.mkv" before the layout "cell" holds it
+	Then the presented picture of "player" is "#FF0000" within 8000 milliseconds
+	And the ActiveRenderPath of "player" is "Gpu"
+	And the video "player" is not playing
+
 Scenario: Where the picture is composed makes no difference on the processor path
 	Given the application shows a Grid named "cell" 640 by 480
 	And the layout "cell" holds a VideoPlayer named "player" with:

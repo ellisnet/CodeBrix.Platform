@@ -517,12 +517,20 @@ internal sealed class VideoRenderDriver : IVideoLiveSource, IDisposable
 				+ (_head is null ? "this head draws its windows on the processor." : _head.UnavailableReason ?? "the head has no graphics device now."));
 	}
 
-	// UI thread. The element re-entered the visual tree after a detach: resume frame driving. The head's
-	// device is asked for again on the next frame (it may be another window's).
+	// UI thread. The element entered the visual tree. After a detach, resume frame driving: the head's device is
+	// asked for again on the next frame (it may be another window's).
 	private void OnOwnerLoaded(object sender, RoutedEventArgs e)
 	{
-		if (_disposed || !_detached)
+		if (_disposed)
 		{
+			return;
+		}
+
+		if (!_detached)
+		{
+			// The first time. A frame that was decoded before could not be drawn yet, and a clip that is not
+			// playing decodes no other one: ask for it again.
+			RequestTick();
 			return;
 		}
 

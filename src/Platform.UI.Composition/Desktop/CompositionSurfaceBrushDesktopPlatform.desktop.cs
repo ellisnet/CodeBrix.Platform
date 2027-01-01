@@ -103,6 +103,8 @@ internal class CompositionSurfaceBrushDesktopPlatform : CompositionBrushDesktopP
 			return;
 		}
 
+		opacity *= _owner.Opacity;
+
 		var Surface = _owner.Surface;
 		if (Surface is CompositionVisualSurface visualSurface)
 		{
@@ -131,10 +133,10 @@ internal class CompositionSurfaceBrushDesktopPlatform : CompositionBrushDesktopP
 			matrix *= Matrix3x2.CreateScale((float)(backgroundArea.Width / CompositionSurfaceDesktopPlatform.Of(scs).Image!.Width),
 				(float)(backgroundArea.Height / CompositionSurfaceDesktopPlatform.Of(scs).Image!.Height));
 			matrix *= Matrix3x2.CreateTranslation((float)backgroundArea.Left, (float)backgroundArea.Top);
-			matrix *= _owner.TransformMatrix;
 			matrix *= Matrix3x2.CreateScale(bounds.Width, bounds.Height).Inverse();
 			matrix *= _owner.RelativeTransform;
 			matrix *= Matrix3x2.CreateScale(bounds.Width, bounds.Height);
+			matrix *= _owner.TransformMatrix;
 
 			_tempPaint.Reset();
 			_tempPaint.IsAntialias = true;
