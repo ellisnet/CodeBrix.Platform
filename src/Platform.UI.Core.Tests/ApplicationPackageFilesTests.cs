@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CodeBrix.Platform.Contracts;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Helpers;
+using CodeBrix.Platform.UI.Xaml.Media;
 using SilverAssertions;
 using Windows.Graphics.Display;
 using Windows.Storage;
@@ -127,6 +128,45 @@ public class ApplicationPackageFilesTests : IDisposable
 		existsWithSlash.Should().BeTrue();
 		missing.Should().BeFalse();
 		new StreamReader(viaEvaluator).ReadToEnd().Should().Be("png-bytes");
+	}
+
+	// A picture named by ms-appx:/// never showed on Android: the image loader takes the Length of the file's stream, and
+	// StorageFile handed out the package's own stream, which cannot seek.
+
+	[Fact]
+	public async Task When_The_Package_Stream_Cannot_Seek_Then_The_File_Still_Opens_As_A_Seekable_Stream()
+	{
+		//Arrange
+		UsePackage(("Assets/data.txt", "0123456789"));
+		var file = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/data.txt")).AsTask(TestContext.Current.CancellationToken);
+
+		//Act
+		using var stream = await file.OpenStreamForReadAsync();
+
+		//Assert
+		stream.CanSeek.Should().BeTrue();
+		stream.Length.Should().Be(10);
+		stream.Position.Should().Be(0);
+		stream.Seek(7, SeekOrigin.Begin);
+		new StreamReader(stream).ReadToEnd().Should().Be("789");
+	}
+
+	[Theory]
+	[InlineData("Assets/picture.png")]
+	[InlineData("Assets/animation.gif")]
+	public async Task When_The_Package_Stream_Cannot_Seek_Then_A_Picture_Loads_From_It(string path)
+	{
+		//Arrange
+		UsePackage((path, "encoded picture"));
+
+		//Act
+		var image = await ImageSourceHelpers.GetImageDataFromUriAsCompositionSurface(new Uri("ms-appx:///" + path), TestContext.Current.CancellationToken);
+
+		//Assert
+		image.Error.Should().BeNull();
+		image.Kind.Should().Be(ImageDataKind.CompositionSurface);
+		var surface = (TestPlatform.RecordingSurfacePlatform)image.CompositionSurface!.Platform;
+		Encoding.UTF8.GetString(surface.Encoded!).Should().Be("encoded picture");
 	}
 
 	[Fact]

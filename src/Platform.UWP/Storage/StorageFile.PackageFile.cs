@@ -62,7 +62,8 @@ namespace Windows.Storage
 			public override Task<Stream> OpenStreamAsync(CancellationToken ct, FileAccessMode accessMode, StorageOpenOptions options)
 			{
 				ThrowIfWrite(accessMode);
-				return Task.FromResult(ApplicationPackageFiles.OpenRead(_platform, _relativePath));
+				// Seekable, as the stream of a file on disk is: readers take its Length (the image loader does).
+				return Task.FromResult(ApplicationPackageFiles.OpenSeekable(_platform, _relativePath));
 			}
 
 			public override Task<StorageStreamTransaction> OpenTransactedWriteAsync(CancellationToken ct, StorageOpenOptions option)

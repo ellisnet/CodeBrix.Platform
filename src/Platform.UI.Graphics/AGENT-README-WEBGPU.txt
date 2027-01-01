@@ -42,9 +42,11 @@ The public types, all in one namespace (CodeBrix.Platform.UI.Graphics):
                       The event payloads.
 
 Android: the same element exists in CodeBrix.Android - the same
-WebGpuRenderView with the same API, so renderers and native modules move
-between the two unchanged. Its direct path there is DirectSurface
-(see RENDER PATHS); that package's own AGENT-README has the Android specifics.
+WebGpuRenderView with the same API, so renderers written in C# move between the
+two unchanged. Two things are different there. Native modules cannot draw in the
+view: the hand-off methods exist, but begin_frame always returns NULL. And the
+view draws on the GPU device of the app's canvases by default, without an opt-in
+(see RENDER PATHS). That package's own AGENT-README has the Android specifics.
 
 The view never wraps WebGPU: pipelines, buffers, shaders and passes are the
 binding in CodeBrix.GraphicsCore.WebGpu.Native, exactly as in C. Read
@@ -404,9 +406,10 @@ RENDER PATHS
              A head that draws its window in software has no such device and runs
              Readback: the frame buffer and PlayTest heads always. See DIRECT
              PATHS.
-             DirectSurface: the same element in CodeBrix.Android, presenting
-             to a native window surface under the element; never reported by
-             the CodeBrix.Platform heads.
+             CodeBrix.Android reports DirectVulkan too, as its default. Its
+             opt-in gives DirectSurface instead: the view presents to a native
+             window surface under the element. The CodeBrix.Platform heads
+             never report DirectSurface.
              A view with RequireOwnedDevice = true runs Readback on its own
              device (from DeviceOptions) even with the latch on: latch +
              RequireOwnedDevice = Readback. Use it when the head's device cannot
@@ -494,6 +497,9 @@ outside a frame it returns a null encoder.
 
 NATIVE MODULES (Rust, C, C++)
 =============================
+This section is for the CodeBrix.Platform heads. In CodeBrix.Android native modules
+cannot draw in the view.
+
 A native module renders on the view's device, on its own thread, through one C
 struct. Set FrameDriver="Manual" and pass the module view.GetViewHandoff():
 

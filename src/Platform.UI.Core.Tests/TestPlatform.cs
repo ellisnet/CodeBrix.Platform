@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.IO;
 using System.Runtime.CompilerServices;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.UI.Composition.Contracts;
@@ -163,11 +164,32 @@ internal static class TestPlatform
 
 		public ICompositionShapePlatform CreateShapePlatform(CompositionShape owner) => NullShapePlatform.Instance;
 
-		public ICompositionSurfacePlatform CreateSurfacePlatform(PlatformCompositionSurface owner) => throw new NotSupportedException("The host-free test platform has no surfaces.");
+		public ICompositionSurfacePlatform CreateSurfacePlatform(PlatformCompositionSurface owner) => new RecordingSurfacePlatform();
 
 		public bool AreEffectsSupported(Compositor? compositor) => false;
 
 		public bool AreEffectsFast(Compositor? compositor) => false;
+	}
+
+	/// <summary>A surface that decodes nothing: it keeps the encoded picture it was given.</summary>
+	internal sealed class RecordingSurfacePlatform : ICompositionSurfacePlatform
+	{
+		/// <summary>The bytes of the last picture, or <see langword="null"/> when none was loaded.</summary>
+		internal byte[]? Encoded { get; private set; }
+
+		public (bool success, object nativeResult) LoadFromStream(int? targetWidth, int? targetHeight, Stream imageStream)
+		{
+			using var copy = new MemoryStream();
+			imageStream.CopyTo(copy);
+			Encoded = copy.ToArray();
+			return (true, "recorded");
+		}
+
+		public void CopyPixels(int pixelWidth, int pixelHeight, ReadOnlyMemory<byte> data) => throw new NotSupportedException("The host-free test platform has no pixels.");
+
+		public void Dispose()
+		{
+		}
 	}
 
 	private sealed class NullVisualPlatform : IVisualPlatform
