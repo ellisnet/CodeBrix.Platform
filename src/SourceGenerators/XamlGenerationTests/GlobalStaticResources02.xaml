@@ -46,11 +46,11 @@
 		<TextBlock x:Name="myTextBlock" />
 	</DataTemplate>
 
-	<Style x:Key="baseGridStyle" TargetType="Grid" not_win:PartialOverride="true">
+	<Style x:Key="baseGridStyle" TargetType="Grid">
 		<Setter Property="Background" Value="{ThemeResource ThemedColor}" />
 	</Style>
 
-	<Style x:Key="fromUno" TargetType="Grid" not_win:PartialOverride="true">
+	<Style x:Key="fromUno" TargetType="Grid">
 		<!-- Test for resource coming from generic.xaml -->
         <Setter Property="Height" Value="{StaticResource AppBarExpandButtonThemeHeight}" />
     </Style>

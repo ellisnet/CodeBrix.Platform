@@ -15,7 +15,8 @@ namespace CodeBrix.Platform.Media //Was previously: Uno.Media
 	{
 		StringBuilder _builder;
 
-		private static readonly string CRLF = Environment.NewLine;
+		// Always LF, so that the generated code is the same on every OS.
+		private const string NewLine = "\n";
 
 		internal FillRule FillRule { get; set; }
 
@@ -23,27 +24,27 @@ namespace CodeBrix.Platform.Media //Was previously: Uno.Media
 
 		public GeneratedStreamGeometryContext()
 		{
-			_builder = new StringBuilder("global::CodeBrix.Platform.Media.GeometryHelper.Build(c =>" + CRLF + "{" + CRLF);
+			_builder = new StringBuilder("global::CodeBrix.Platform.Media.GeometryHelper.Build(c =>" + NewLine + "{" + NewLine);
 		}
 
 		public override void ArcTo(Point point, Size size, double rotationAngle, bool isLargeArc, SweepDirection sweepDirection, bool isStroked, bool isSmoothJoin)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.ArcTo({0}, {1}, {2}, {3}, {4}, true, false);" + CRLF, point.ToCode(), size.ToCode(), rotationAngle.ToCode(), isLargeArc.ToCode(), sweepDirection.ToCode());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.ArcTo({0}, {1}, {2}, {3}, {4}, true, false);" + NewLine, point.ToCode(), size.ToCode(), rotationAngle.ToCode(), isLargeArc.ToCode(), sweepDirection.ToCode());
 		}
 
 		public override void BeginFigure(Point startPoint, bool isFilled)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BeginFigure({0}, true);" + CRLF, startPoint.ToCode());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BeginFigure({0}, true);" + NewLine, startPoint.ToCode());
 		}
 
 		public override void BezierTo(Point point1, Point point2, Point point3, bool isStroked, bool isSmoothJoin)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BezierTo({0}, {1}, {2}, true, false);" + CRLF, point1.ToCode(), point2.ToCode(), point3.ToCode());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BezierTo({0}, {1}, {2}, true, false);" + NewLine, point1.ToCode(), point2.ToCode(), point3.ToCode());
 		}
 
 		public override void LineTo(Point point, bool isStroked, bool isSmoothJoin)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.LineTo({0}, true, false);" + CRLF, point.ToCode());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.LineTo({0}, true, false);" + NewLine, point.ToCode());
 		}
 
 		public override void PolyBezierTo(IList<Point> points, bool isStroked, bool isSmoothJoin)
@@ -63,12 +64,12 @@ namespace CodeBrix.Platform.Media //Was previously: Uno.Media
 
 		public override void QuadraticBezierTo(Point point1, Point point2, bool isStroked, bool isSmoothJoin)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BezierTo({0}, {1}, true, false);" + CRLF, point1.ToCode(), point2.ToCode());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.BezierTo({0}, {1}, true, false);" + NewLine, point1.ToCode(), point2.ToCode());
 		}
 
 		public override void SetClosedState(bool closed)
 		{
-			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.SetClosedState({0});" + CRLF, closed.ToString(System.Globalization.CultureInfo.InvariantCulture).ToLowerInvariant());
+			_builder.AppendFormat(CultureInfo.InvariantCulture, "c.SetClosedState({0});" + NewLine, closed.ToString(System.Globalization.CultureInfo.InvariantCulture).ToLowerInvariant());
 		}
 	}
 

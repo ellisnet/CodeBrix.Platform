@@ -41,16 +41,16 @@ public sealed class XBindInvocation : XBindRoot
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindInvocation");
+		sb.AppendLineLf("XBindInvocation");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Path:");
+		sb.AppendLineLf("Path:");
 		Path.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Arguments:");
+		sb.AppendLineLf("Arguments:");
 		foreach (var arg in Arguments)
 		{
 			arg.PrettyPrint(sb, indent + 1);
@@ -75,12 +75,12 @@ public sealed class XBindPathArgument : XBindArgument
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindPathArgument");
+		sb.AppendLineLf("XBindPathArgument");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Path:");
+		sb.AppendLineLf("Path:");
 		Path.PrettyPrint(sb, indent + 1);
 	}
 }
@@ -93,7 +93,7 @@ public sealed class XBindLiteralArgument : XBindArgument
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine($"LiteralArgument: {LiteralArgument}");
+		sb.AppendLineLf($"LiteralArgument: {LiteralArgument}");
 	}
 }
 
@@ -123,16 +123,16 @@ public sealed class XBindMemberAccess : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindMemberAccess");
+		sb.AppendLineLf("XBindMemberAccess");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Path:");
+		sb.AppendLineLf("Path:");
 		Path.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Identifier:");
+		sb.AppendLineLf("Identifier:");
 		Identifier.PrettyPrint(sb, indent + 1);
 	}
 }
@@ -151,16 +151,16 @@ public sealed class XBindIndexerAccess : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindIndexerAccess");
+		sb.AppendLineLf("XBindIndexerAccess");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Path:");
+		sb.AppendLineLf("Path:");
 		Path.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine($"Index: {Index}");
+		sb.AppendLineLf($"Index: {Index}");
 	}
 }
 
@@ -174,12 +174,12 @@ public sealed class XBindIdentifier : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindIdentifier");
+		sb.AppendLineLf("XBindIdentifier");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine($"IdentifierText: {IdentifierText}");
+		sb.AppendLineLf($"IdentifierText: {IdentifierText}");
 	}
 }
 
@@ -198,20 +198,20 @@ public sealed class XBindAttachedPropertyAccess : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindAttachedPropertyAccess");
+		sb.AppendLineLf("XBindAttachedPropertyAccess");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Member:");
+		sb.AppendLineLf("Member:");
 		Member.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine("PropertyClass:");
+		sb.AppendLineLf("PropertyClass:");
 		PropertyClass.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine("PropertyName:");
+		sb.AppendLineLf("PropertyName:");
 		PropertyName.PrettyPrint(sb, indent + 1);
 	}
 }
@@ -230,16 +230,16 @@ public sealed class XBindParenthesizedExpression : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindParenthesizedExpression");
+		sb.AppendLineLf("XBindParenthesizedExpression");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Expression:");
+		sb.AppendLineLf("Expression:");
 		Expression.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine($"IsPathlessCast: {IsPathlessCast}");
+		sb.AppendLineLf($"IsPathlessCast: {IsPathlessCast}");
 	}
 }
 
@@ -257,16 +257,16 @@ public sealed class XBindCast : XBindPath
 	public override void PrettyPrint(StringBuilder sb, int indent)
 	{
 		sb.Append('\t', indent);
-		sb.AppendLine("XBindCast");
+		sb.AppendLineLf("XBindCast");
 
 		indent++;
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Type:");
+		sb.AppendLineLf("Type:");
 		Type.PrettyPrint(sb, indent + 1);
 
 		sb.Append('\t', indent);
-		sb.AppendLine("Expression:");
+		sb.AppendLineLf("Expression:");
 		Expression.PrettyPrint(sb, indent + 1);
 	}
 }

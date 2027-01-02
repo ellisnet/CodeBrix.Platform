@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	Compiles XamlGenerationTests inside the tests, so that Test Explorer shows one result for each of its XAML files. It does
+	not reference that project on purpose: a reference would turn broken XAML into a failed build, and no test would run.
+	-->
+	<PropertyGroup>
+		<TargetFramework>$(NetCurrent)</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<OutputType>Exe</OutputType>
+		<XamlProjectDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\XamlGenerationTests\'))</XamlProjectDirectory>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="MSTest" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+	</ItemGroup>
+
+	<!-- What the XAML project needs to be built before it can be compiled: its references, and the generator. -->
+	<ItemGroup>
+		<ProjectReference Include="..\..\Platform.UI\Platform.UI.Core.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\..\Platform.UWP\Platform.Core.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\..\Platform.Foundation\Platform.Foundation.Core.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\..\Platform.UI.Toolkit\Platform.UI.Toolkit.Core.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\XamlGenerationTests.Core\XamlGenerationTests.Core.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\Platform.UI.SourceGenerators\Platform.UI.SourceGenerators.csproj" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AssemblyMetadata Include="XamlProjectDirectory" Value="$(XamlProjectDirectory)" />
+		<!-- Visual Studio skips a project whose inputs did not change; an added or removed file changes the arguments. -->
+		<UpToDateCheckInput Include="$(XamlProjectDirectory)**\*.xaml;$(XamlProjectDirectory)**\*.cs;$(XamlProjectDirectory)*.csproj"
+							Exclude="$(XamlProjectDirectory)bin\**;$(XamlProjectDirectory)obj\**" />
+	</ItemGroup>
+
+	<Target Name="GetXamlProjectCompilerArguments" AfterTargets="CopyFilesToOutputDirectory">
+		<!-- Restored here because this project does not reference it, so restoring this project does not restore it. -->
+		<MSBuild Projects="$(XamlProjectDirectory)XamlGenerationTests.csproj"
+				 Targets="Restore"
+				 Properties="MSBuildRestoreSessionId=$([System.Guid]::NewGuid())"
+				 Condition="!Exists('$(XamlProjectDirectory)obj\project.assets.json')" />
+		<MSBuild Projects="$(XamlProjectDirectory)XamlGenerationTests.csproj"
+				 Targets="WriteCompilerArguments"
+				 Properties="Configuration=$(Configuration);BuildProjectReferences=false;CompilerArgumentsFile=$(MSBuildProjectDirectory)\$(OutDir)XamlGenerationTests.arguments.txt" />
+	</Target>
+</Project>

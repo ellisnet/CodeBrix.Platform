@@ -479,8 +479,16 @@ Microsoft.Testing.Platform per global.json):
     src/Platform.Analyzers.Tests/Platform.Analyzers.Tests.csproj
     src/SourceGenerators/Platform.UI.SourceGenerators.Tests/
     src/SourceGenerators/XamlGenerationTests/
-        (no test runner: XAML that has to compile; not in the solutions, build
-        it by itself)
+        (no test runner: XAML that has to compile, so building it is the test. In
+        the Windows solution, with XamlGenerationTests.Core; not in the Linux and
+        macOS ones, build it by itself there)
+    src/SourceGenerators/XamlGenerationTests.Tests/
+        (one test for each XAML file of XamlGenerationTests: runs the generator and
+        the compiler in the test, with the compiler arguments of the real build.
+        It must not reference XamlGenerationTests: broken XAML would then fail the
+        build instead of a test. A file that cannot be parsed stops the generator
+        for the whole project: that file fails and the others are skipped. Windows
+        solution only)
   Add-ins:
     src/AddIns/Platform.AppSettings.Tests, Platform.UI.AdvancedTextEdit.Tests,
     Platform.UI.CommandBar.Tests, Platform.UI.FlexPanel.Tests,

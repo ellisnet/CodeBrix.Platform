@@ -61,28 +61,28 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator.Utils //Was previo
 		{
 			var pool = PooledStringBuilder.GetInstance();
 			var builder = pool.Builder;
-			builder.AppendLine($"private static bool TryGetInstance_xBind_{_xBindCounter}({_contextType} {_contextName}, out object o)");
-			builder.AppendLine("{");
-			builder.AppendLine("	o = null;");
+			builder.AppendLineLf($"private static bool TryGetInstance_xBind_{_xBindCounter}({_contextType} {_contextName}, out object o)");
+			builder.AppendLineLf("{");
+			builder.AppendLineLf("	o = null;");
 
 			if (ExpressionAfterLastNullAccess is not null)
 			{
-				builder.AppendLine($"	var sub1 = {ExpressionBeforeLastNullAccess};");
-				builder.AppendLine("	if (sub1 == null) return false;");
+				builder.AppendLineLf($"	var sub1 = {ExpressionBeforeLastNullAccess};");
+				builder.AppendLineLf("	if (sub1 == null) return false;");
 			}
 
 			if (Arguments is null)
 			{
 				if (ExpressionAfterLastNullAccess is null)
 				{
-					builder.AppendLine($"	o = {ExpressionBeforeLastNullAccess};");
+					builder.AppendLineLf($"	o = {ExpressionBeforeLastNullAccess};");
 				}
 				else
 				{
-					builder.AppendLine($"	o = sub1.{ExpressionAfterLastNullAccess};");
+					builder.AppendLineLf($"	o = sub1.{ExpressionAfterLastNullAccess};");
 				}
 
-				builder.AppendLine("	return true;");
+				builder.AppendLineLf("	return true;");
 			}
 			else
 			{
@@ -93,14 +93,14 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator.Utils //Was previo
 					{
 						if (!arg.ExpressionBeforeLastNullAccess.Equals("null", StringComparison.Ordinal))
 						{
-							builder.AppendLine($"	var arg{i} = {arg.ExpressionBeforeLastNullAccess};");
+							builder.AppendLineLf($"	var arg{i} = {arg.ExpressionBeforeLastNullAccess};");
 						}
 					}
 					else
 					{
-						builder.AppendLine($"	var arg{i}_sub = {arg.ExpressionBeforeLastNullAccess};");
-						builder.AppendLine($"	if (arg{i}_sub == null) return false;");
-						builder.AppendLine($"	var arg{i} = arg{i}_sub.{arg.ExpressionAfterLastNullAccess};");
+						builder.AppendLineLf($"	var arg{i}_sub = {arg.ExpressionBeforeLastNullAccess};");
+						builder.AppendLineLf($"	if (arg{i}_sub == null) return false;");
+						builder.AppendLineLf($"	var arg{i} = arg{i}_sub.{arg.ExpressionAfterLastNullAccess};");
 					}
 				}
 
@@ -130,12 +130,12 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator.Utils //Was previo
 					}
 				}
 
-				builder.AppendLine(");");
+				builder.AppendLineLf(");");
 
-				builder.AppendLine("	return true;");
+				builder.AppendLineLf("	return true;");
 			}
 
-			builder.AppendLine("}");
+			builder.AppendLineLf("}");
 			return pool.ToStringAndFree();
 		}
 
@@ -143,13 +143,13 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator.Utils //Was previo
 		{
 			var pool = PooledStringBuilder.GetInstance();
 			var builder = pool.Builder;
-			builder.AppendLine($"private static bool TrySetInstance_xBind_{_xBindCounter}({_contextType} {_contextName}, object __value)");
-			builder.AppendLine("{");
+			builder.AppendLineLf($"private static bool TrySetInstance_xBind_{_xBindCounter}({_contextType} {_contextName}, object __value)");
+			builder.AppendLineLf("{");
 
 			if (ExpressionAfterLastNullAccess is not null)
 			{
-				builder.AppendLine($"	var sub1 = {ExpressionBeforeLastNullAccess};");
-				builder.AppendLine("	if (sub1 == null) return false;");
+				builder.AppendLineLf($"	var sub1 = {ExpressionBeforeLastNullAccess};");
+				builder.AppendLineLf("	if (sub1 == null) return false;");
 			}
 
 			Debug.Assert(Arguments is null);
@@ -157,16 +157,16 @@ namespace CodeBrix.Platform.UI.SourceGenerators.XamlGenerator.Utils //Was previo
 			var rhs = $"({_targetPropertyType})global::Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof({_targetPropertyType}), __value)";
 			if (ExpressionAfterLastNullAccess is null)
 			{
-				builder.AppendLine($"	{ExpressionBeforeLastNullAccess} = {rhs};");
+				builder.AppendLineLf($"	{ExpressionBeforeLastNullAccess} = {rhs};");
 			}
 			else
 			{
-				builder.AppendLine($"	sub1.{ExpressionAfterLastNullAccess} = {rhs};");
+				builder.AppendLineLf($"	sub1.{ExpressionAfterLastNullAccess} = {rhs};");
 			}
 
-			builder.AppendLine("	return true;");
+			builder.AppendLineLf("	return true;");
 
-			builder.AppendLine("}");
+			builder.AppendLineLf("}");
 			return pool.ToStringAndFree();
 		}
 	}

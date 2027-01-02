@@ -148,13 +148,11 @@
          System.Xaml.dll; recover them from upstream uno (or git history) if that conformance
          work is ever needed. -->
     <Project Path="src/SourceGenerators/Platform.UI.SourceGenerators.Tests/Platform.UI.SourceGenerators.Tests.csproj" />
-    <!-- CodeBrix.Platform fork: XamlGenerationTests + Core excluded from the solution.
-         The test XAML fixtures have upstream-inherited authoring issues (Style.PartialOverride,
-         legacy Setter syntax inside VisualState.Setters) that the modern XAML generator
-         validates strictly. Upstream's CI doesn't build these projects directly either —
-         the XAML files are exercised through Uno.UI.SourceGenerators.Tests' snapshot harness.
-         Build them standalone via `dotnet build src/SourceGenerators/XamlGenerationTests/...`
-         if you're iterating on the XAML generator. -->
+    <!-- XamlGenerationTests and its Core have no test runner: they are XAML that has to compile. XamlGenerationTests.Tests
+         compiles that XAML inside its tests, and gives one result for each XAML file. -->
+    <Project Path="src/SourceGenerators/XamlGenerationTests/XamlGenerationTests.csproj" />
+    <Project Path="src/SourceGenerators/XamlGenerationTests.Core/XamlGenerationTests.Core.csproj" />
+    <Project Path="src/SourceGenerators/XamlGenerationTests.Tests/XamlGenerationTests.Tests.csproj" />
     <Project Path="src/Platform.Analyzers.Tests/Platform.Analyzers.Tests.csproj" />
   </Folder>
   <!-- The sample applications, built from this source tree. Every head is plain net10.0 and builds on every OS; each runs on

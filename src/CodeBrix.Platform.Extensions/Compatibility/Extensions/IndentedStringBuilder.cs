@@ -99,18 +99,18 @@ internal class IndentedStringBuilder : IIndentedStringBuilder
     }
 
     /// <summary>
-    /// Appends a newline.
+    /// Appends a newline. Always LF, never Environment.NewLine, so that generated code is the same on every OS.
     /// </summary>
     public void AppendLine()
     {
-        Builder.AppendLine();
+        Builder.Append('\n');
     }
 
     // Pristine Uno.Core.Extensions 4.1.1 overload used by Uno.UWPSyncGenerator.
     public void AppendLine(string text)
     {
         Append(text);
-        Builder.AppendLine();
+        Builder.Append('\n');
     }
 
     /// <summary>

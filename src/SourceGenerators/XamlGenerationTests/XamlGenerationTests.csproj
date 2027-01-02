@@ -41,4 +41,19 @@
 
 	<Import Project="..\Platform.UI.SourceGenerators\Content\Platform.UI.SourceGenerators.props" />
 
+	<!--
+	For XamlGenerationTests.Tests, which compiles this project inside its tests: writes the compiler arguments of this
+	project to $(CompilerArgumentsFile) without compiling, so that broken XAML is a failed test and not a failed build. It
+	has an intermediate folder of its own, so it never disturbs a real build of this project.
+	-->
+	<PropertyGroup Condition="'$(CompilerArgumentsFile)' != ''">
+		<ProvideCommandLineArgs>true</ProvideCommandLineArgs>
+		<SkipCompilerExecution>true</SkipCompilerExecution>
+		<IntermediateOutputPath>obj\CompilerArguments\$(Configuration)\</IntermediateOutputPath>
+	</PropertyGroup>
+
+	<Target Name="WriteCompilerArguments" DependsOnTargets="PrepareForBuild;ResolveReferences;PrepareResources;CoreCompile">
+		<WriteLinesToFile File="$(CompilerArgumentsFile)" Lines="@(CscCommandLineArgs)" Overwrite="true" />
+	</Target>
+
 </Project>
