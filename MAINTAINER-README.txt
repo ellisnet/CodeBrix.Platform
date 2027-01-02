@@ -217,7 +217,7 @@ REPOSITORY LAYOUT
       reaches the platform through two registrations: GfxCanvasVisualBaseFactory (UI Core), which
       makes the canvas visual and hands the canvas over as an object - without it the element is
       not supported - and IHeadGraphiteDevice (see GPU DEVICE SEAMS), which is optional: where
-      nobody registers it, GraphiteRecorder and GraphiteContext are null and
+      nobody registers it, GraphiteRecorder, GraphiteContext and GraphicsDevice are null and
       OnGraphiteContextGoingAway is never called. The assembly ships in the framework package, in
       lib/ and in the runtime folder; Platform.UI.csproj references its project.
       WEBGPU VIEW: WebGpuRenderView and every public type of its API are in the same Core. What
@@ -1594,15 +1594,18 @@ For add-ins that produce GPU content; none of the seams names an add-in.
     a consumer with a thread of its own on the device, as the VideoPlayer add-in
     has by default; destroying a device under such a thread ends the process. New
     code that destroys a device announces it first.
-  - THE PUBLIC PART is three protected members of GfxCanvasElement:
-    GraphiteRecorder and GraphiteContext, null outside RenderOverride and on the
-    software renderer, and OnGraphiteContextGoingAway, which passes
-    DeviceGoingAway on to a loaded element whose class overrides it (for code
-    that uses the context on a thread of its own). The context exists for
-    libraries that compose pictures of
-    their own (CodeBrix.VideoPlayback.GraphicsCore takes one). Their XML
-    documentation is the contract; the root AGENT-README repeats it. There is no
-    public way to the WebGPU device itself.
+  - THE PUBLIC PART is four protected members of GfxCanvasElement:
+    GraphiteRecorder, GraphiteContext and GraphicsDevice, null outside
+    RenderOverride and on the software renderer, and
+    OnGraphiteContextGoingAway, which passes DeviceGoingAway on to a loaded
+    element whose class overrides it (for code that uses the context on a thread
+    of its own). The context exists for libraries that compose pictures of their
+    own (CodeBrix.VideoPlayback.GraphicsCore takes one). Their XML
+    documentation is the contract; the root AGENT-README repeats it.
+    GraphicsDevice hands out the head's object as an IWebGpuDeviceSource, for
+    elements that show the textures of another renderer. The features such a
+    renderer needs are asked for in SdlGpuDevice (_optionalFeatures), each where
+    the GPU offers it: a device cannot get a feature later.
   - NativeGpuDeviceKind and SkiaGpuBackend (Core) stay because other platforms'
     code names them; no desktop head uses them.
   - IOwnedGpuDeviceGate (src/Platform.UI/Graphics, internal, Core): asked by

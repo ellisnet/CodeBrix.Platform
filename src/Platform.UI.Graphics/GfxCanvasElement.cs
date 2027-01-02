@@ -2,6 +2,7 @@
 
 using System;
 using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using CodeBrix.Platform.Foundation.Extensibility;
 using CodeBrix.Platform.Graphics;
 using Microsoft.UI.Composition;
@@ -105,6 +106,37 @@ public abstract partial class GfxCanvasElement : FrameworkElement
 	protected GfxGpuContext? GraphiteContext => _isRendering ? ResolveGraphiteDevice()?.GraphiteContext : null;
 
 	/// <summary>
+	/// The WebGPU device the window is drawn with, or <see langword="null"/> when the window is drawn on the CPU (the
+	/// software renderer). Read it inside <see cref="RenderOverride"/>; anywhere else it is <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// It is for code that brings textures to the window's device by itself, such as the frames of another renderer in
+	/// the process: with the device's handles it makes or imports a WebGPU texture, and with
+	/// <c>GfxImage.FromTexture</c> and <see cref="GraphiteRecorder"/> an image of it, which it draws on the canvas that
+	/// <see cref="RenderOverride"/> receives. An element that only draws needs none of this.
+	/// </para>
+	/// <para>
+	/// The device CAN CHANGE, together with <see cref="GraphiteContext"/>: when the graphics device is lost the window gets
+	/// a new one, or none. The object returned here answers for the device the window has at that moment, so it can be the
+	/// same object with other handles. Compare <see cref="GraphiteContext"/>, or the handle
+	/// <see cref="IWebGpuDeviceSource.Device"/>, in every <see cref="RenderOverride"/>, never this object.
+	/// </para>
+	/// <para>
+	/// The framework submits what <see cref="RenderOverride"/> drew after the call has returned. A texture that was drawn
+	/// has to stay as it is until the next call, and WebGPU work that it needs has to be submitted to
+	/// <see cref="IWebGpuDeviceSource.Queue"/> before the call returns.
+	/// </para>
+	/// <para>
+	/// The framework owns the device and everything it hands out with it: never release or destroy any of it. The handles
+	/// may be used from any thread, unlike the recorder and the context; code that does so stops before the device goes:
+	/// override <see cref="OnGraphiteContextGoingAway"/>.
+	/// </para>
+	/// </remarks>
+	protected IWebGpuDeviceSource? GraphicsDevice =>
+		_isRendering && ResolveGraphiteDevice() is { IsAvailable: true } device ? device : null;
+
+	/// <summary>
 	/// Invalidates the element and triggers a redraw.
 	/// </summary>
 	public void Invalidate() => _canvasVisual?.Invalidate();
@@ -137,9 +169,9 @@ public abstract partial class GfxCanvasElement : FrameworkElement
 	/// It is called on the user interface thread, between two frames. During the call the context can still be used, and
 	/// what was made with it can be disposed; work submitted to a device that is lost has no effect. An override does not
 	/// draw, does not wait for the user interface thread or for anything but its own threads, and does not dispose the
-	/// context. It may call <see cref="Invalidate"/>. <see cref="GraphiteContext"/> and <see cref="GraphiteRecorder"/> are
-	/// <see langword="null"/> during the call, as everywhere outside <see cref="RenderOverride"/>, and no later paint sees
-	/// the objects of the device that went.
+	/// context. It may call <see cref="Invalidate"/>. <see cref="GraphiteContext"/>, <see cref="GraphiteRecorder"/> and
+	/// <see cref="GraphicsDevice"/> are <see langword="null"/> during the call, as everywhere outside
+	/// <see cref="RenderOverride"/>, and no later paint sees the objects of the device that went.
 	/// </para>
 	/// <para>
 	/// After a loss the element may have been painted with the NEW device already, so compare

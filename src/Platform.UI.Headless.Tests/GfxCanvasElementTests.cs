@@ -155,6 +155,57 @@ public class GfxCanvasElementTests
 	}
 
 	[Fact]
+	public void When_The_Head_Has_A_Gpu_Device_Then_The_WebGpu_Device_Is_The_Heads_And_Only_While_Painting()
+	{
+		//Arrange
+		var element = new ProbeElement();
+		var device = new FakeGraphiteDevice { Recorder = NewRecorder() };
+		_devices[PutInWindow(element)] = device;
+
+		//Act
+		Paint(element);
+
+		//Assert
+		ReferenceEquals(element.LastDevice, device).Should().BeTrue();
+		(element.CurrentDevice is null).Should().BeTrue();
+	}
+
+	[Fact]
+	public void When_The_Head_Draws_On_The_Cpu_Then_The_WebGpu_Device_Is_Null()
+	{
+		//Arrange
+		var element = new ProbeElement();
+		PutInWindow(element);
+
+		//Act
+		Paint(element);
+
+		//Assert
+		element.Paints.Should().Be(1);
+		(element.LastDevice is null).Should().BeTrue();
+	}
+
+	[Fact]
+	public void When_The_Device_Is_Lost_Then_The_WebGpu_Device_Is_Null_Until_There_Is_A_New_One()
+	{
+		//Arrange
+		var element = new ProbeElement();
+		var device = new FakeGraphiteDevice { Recorder = NewRecorder() };
+		_devices[PutInWindow(element)] = device;
+
+		//Act
+		device.Recorder = null;
+		Paint(element);
+		var whileLost = element.LastDevice;
+		device.Recorder = NewRecorder();
+		Paint(element);
+
+		//Assert
+		(whileLost is null).Should().BeTrue();
+		ReferenceEquals(element.LastDevice, device).Should().BeTrue();
+	}
+
+	[Fact]
 	public void When_The_Head_Draws_On_The_Cpu_Then_The_Context_Is_Null()
 	{
 		//Arrange
@@ -731,12 +782,17 @@ public class GfxCanvasElementTests
 
 		internal GfxGpuContext? CurrentContext => GraphiteContext;
 
+		internal IWebGpuDeviceSource? LastDevice { get; private set; }
+
+		internal IWebGpuDeviceSource? CurrentDevice => GraphicsDevice;
+
 		protected override void RenderOverride(GfxCanvas canvas, Size area)
 		{
 			Paints++;
 			LastArea = area;
 			LastRecorder = GraphiteRecorder;
 			LastContext = GraphiteContext;
+			LastDevice = GraphicsDevice;
 			if (Failure is not null)
 			{
 				throw Failure;

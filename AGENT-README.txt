@@ -1611,6 +1611,7 @@ state in RenderOverride, and call Invalidate() when the picture should change.
         protected abstract void RenderOverride(GfxCanvas canvas, Size area);
         protected GfxGpuRecorder? GraphiteRecorder { get; }
         protected GfxGpuContext? GraphiteContext { get; }
+        protected IWebGpuDeviceSource? GraphicsDevice { get; }
         protected virtual void OnGraphiteContextGoingAway(GfxGpuContext context);
     }
 
@@ -1643,9 +1644,10 @@ ordinary element.
   IsSupportedOnCurrentPlatform()
     True on every head once the application has started. The constructor throws
     PlatformNotSupportedException where it is false.
-  GraphiteRecorder, GraphiteContext
-    For keeping images, and composing pictures, on the GPU the window is drawn
-    with; see below. Most elements need neither.
+  GraphiteRecorder, GraphiteContext, GraphicsDevice
+    For keeping images, composing pictures, and showing textures of another
+    renderer, on the GPU the window is drawn with; see below. Most elements need
+    none of them.
   OnGraphiteContextGoingAway(context)
     Called before the GPU device goes away. Only an element that uses the context
     outside RenderOverride, on a thread of its own for example, overrides it; see
@@ -1765,6 +1767,31 @@ on the UI thread, and remember that work submitted on it shares the GPU device
 with the window's frames, so a submission that waits for the GPU (Sync = true, or
 reading pixels back) holds up the user interface for as long as it waits.
 
+TEXTURES OF ANOTHER RENDERER: GraphicsDevice. The WebGPU device the window is
+drawn with (IWebGpuDeviceSource, namespace CodeBrix.GraphicsCore.WebGpu.Native:
+Instance, Adapter, Device, Queue, Backend). It is for code that brings a WebGPU
+texture of its own, and draws it as an image:
+
+    using var texture = GfxGpuBackendTexture.CreateWebGpu(handle);
+    using var image = GfxImage.FromTexture(GraphiteRecorder, texture,
+        GfxColorType.Rgba8888, GfxAlphaType.Premul);
+    canvas.DrawImage(image, 0, 0, GfxSamplingOptions.Default);
+
+  - Read it inside RenderOverride; it is null outside and on the software
+    renderer, as the recorder is.
+  - After a lost GPU it can be the SAME object with OTHER handles. Compare
+    GraphiteContext, or GraphicsDevice.Device, and never the object itself.
+  - The framework submits what was drawn after RenderOverride has returned.
+    Leave a texture that was drawn as it is until the next RenderOverride, and
+    submit WebGPU work that it needs to GraphicsDevice.Queue before returning.
+  - The framework owns the device: never release or destroy it. Its handles may
+    be used from any thread; code that does so also needs the next paragraph.
+  - On the desktop heads the device can import textures and fences that another
+    renderer in the process shares, where the GPU offers it: on Linux as opaque
+    file descriptors with sync files, on Windows as Direct3D 12 textures and
+    fences, on macOS as IOSurfaces with shared events. Ask
+    WebGpu.DeviceHasFeature first, and have a way through the processor.
+
 BEFORE THE GPU GOES: OnGraphiteContextGoingAway. Comparing in RenderOverride is
 enough for code that uses the context only there. It is too late for code that
 goes on using it, or its device, on a thread of its own: by the next paint the
@@ -1813,7 +1840,7 @@ CodeBrix.VideoPlayback.GraphicsCore.MitLicenseForever):
   - The context can still be used during the call, and what was made with it can
     be disposed. Do not draw, do not dispose the context, and wait for nothing
     but your own threads, which must not be waiting for the UI thread.
-    GraphiteContext and GraphiteRecorder are null in it.
+    GraphiteContext, GraphiteRecorder and GraphicsDevice are null in it.
   - Compare the context, as above: after a loss the element may have been painted
     with the new one already.
   - Only a loaded element is called. After Unloaded nothing comes any more, so
@@ -3014,7 +3041,8 @@ exist nowhere else in this guide: they are the old ones.
    CodeBrix.Platform.Graphics2DSK, is now GfxCanvasElement in the core package,
    namespace CodeBrix.Platform.UI.Graphics. Rename it in C# and in XAML, change the
    namespace, and remove the reference to the add-in's package, which is retired.
-   New: GraphiteRecorder, GraphiteContext and OnGraphiteContextGoingAway.
+   New: GraphiteRecorder, GraphiteContext, GraphicsDevice and
+   OnGraphiteContextGoingAway.
 
 7. OPENGL (Graphics3DGL add-in; the package id is unchanged). The namespace
    CodeBrix.Platform.WinUI.Graphics3DGL is CodeBrix.Platform.UI.Graphics3DGL.
@@ -3054,7 +3082,8 @@ exist nowhere else in this guide: they are the old ones.
    CodeBrix.Platform.UI.MediaPlayer.
 
 9. GPU SEAM FOR ADD-INS. INativeGpuDeviceProvider is gone. Use GfxCanvasElement
-   with GraphiteRecorder or GraphiteContext, or WebGpuRenderView.
+   with GraphiteRecorder, GraphiteContext or GraphicsDevice, or use
+   WebGpuRenderView.
 
 10. VIDEO (VideoPlayer add-in; the package id is unchanged). IVideoLayer and
     VideoComposingEventArgs moved from CodeBrix.Platform.UI.VideoPlayer.Skia to

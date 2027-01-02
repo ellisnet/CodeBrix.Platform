@@ -24,6 +24,23 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 
 	private const int RequestAttempts = 5000;
 
+	// What the device gets where the GPU has it. The numbers are Dawn's; the binding has no names for them.
+	private static readonly FeatureName[] _optionalFeatures =
+	[
+		// The formats of 10- and 12-bit video. The video add-in plays those on the processor without them.
+		(FeatureName)NativeFeature.TextureFormat16bitNorm,
+
+		// Textures and fences of another renderer in the process, so that an element shows its pictures without a copy.
+		// Never SharedFenceVkSemaphoreOpaqueFD (0x00050026) as well: Dawn refuses a device with two kinds of Vulkan fence.
+		(FeatureName)0x00050020, // Linux: SharedTextureMemoryOpaqueFD
+		(FeatureName)0x00050027, // Linux: SharedFenceSyncFD
+		(FeatureName)0x00050022, // Windows: SharedTextureMemoryDXGISharedHandle
+		(FeatureName)0x00050039, // Windows: SharedTextureMemoryD3D12Resource
+		(FeatureName)0x00050029, // Windows: SharedFenceDXGISharedHandle
+		(FeatureName)0x00050024, // macOS: SharedTextureMemoryIOSurface
+		(FeatureName)0x0005002A, // macOS: SharedFenceMTLSharedEvent
+	];
+
 	private static readonly ConcurrentDictionary<long, SdlGpuDevice> _devices = new();
 	private static long _nextId;
 
@@ -427,9 +444,16 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 
 	private Device RequestDevice(out string? message)
 	{
-		// The formats of 10- and 12-bit video. The video add-in plays those on the processor without them.
-		var sixteenBit = (FeatureName)NativeFeature.TextureFormat16bitNorm;
-		var hasSixteenBit = WebGpu.AdapterHasFeature(Adapter, sixteenBit) != 0;
+		// A feature cannot be added to a device later.
+		Span<FeatureName> features = stackalloc FeatureName[_optionalFeatures.Length];
+		var featureCount = 0;
+		foreach (var feature in _optionalFeatures)
+		{
+			if (WebGpu.AdapterHasFeature(Adapter, feature) != 0)
+			{
+				features[featureCount++] = feature;
+			}
+		}
 
 		// All bits set means "the default" for a limit. The default size of a texture (8192) is less than most GPUs have,
 		// and an image that is larger than a texture is not drawn.
@@ -446,11 +470,12 @@ internal sealed unsafe class SdlGpuDevice : IWebGpuDeviceSource, IDisposable
 		var stateHandle = GCHandle.Alloc(state);
 		var label = Encoding.UTF8.GetBytes("CodeBrix.Platform");
 		fixed (byte* labelBytes = label)
+		fixed (FeatureName* requiredFeatures = features)
 		{
 			DeviceDescriptor descriptor = default;
 			descriptor.Label = WgpuString.FromPinned(labelBytes, label.Length);
-			descriptor.RequiredFeatureCount = hasSixteenBit ? 1u : 0u;
-			descriptor.RequiredFeatures = hasSixteenBit ? &sixteenBit : null;
+			descriptor.RequiredFeatureCount = (nuint)featureCount;
+			descriptor.RequiredFeatures = requiredFeatures;
 			descriptor.RequiredLimits = &limits;
 			descriptor.DeviceLostCallbackInfo.Mode = CallbackMode.AllowSpontaneous;
 			descriptor.DeviceLostCallbackInfo.Callback = &OnDeviceLost;

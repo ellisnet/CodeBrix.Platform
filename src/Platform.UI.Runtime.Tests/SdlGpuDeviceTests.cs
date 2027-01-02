@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.WebGpu.Native;
 using CodeBrix.Platform.UI.Runtime.Sdl;
 using SilverAssertions;
 using Xunit;
@@ -18,6 +19,37 @@ public sealed class SdlGpuDeviceTests : IDisposable
 	private readonly SdlGpuDevice _gpu = Create();
 
 	public void Dispose() => _gpu.Dispose();
+
+	[Theory]
+	[InlineData((uint)NativeFeature.TextureFormat16bitNorm)]
+	[InlineData(0x00050020u)] // SharedTextureMemoryOpaqueFD
+	[InlineData(0x00050027u)] // SharedFenceSyncFD
+	[InlineData(0x00050022u)] // SharedTextureMemoryDXGISharedHandle
+	[InlineData(0x00050039u)] // SharedTextureMemoryD3D12Resource
+	[InlineData(0x00050029u)] // SharedFenceDXGISharedHandle
+	[InlineData(0x00050024u)] // SharedTextureMemoryIOSurface
+	[InlineData(0x0005002Au)] // SharedFenceMTLSharedEvent
+	public void the_device_has_an_optional_feature_exactly_where_the_gpu_offers_it(uint feature)
+	{
+		//Arrange
+		var offered = WebGpu.AdapterHasFeature(_gpu.Adapter, (FeatureName)feature) != 0;
+
+		//Act
+		var has = WebGpu.DeviceHasFeature(_gpu.Device, (FeatureName)feature) != 0;
+
+		//Assert
+		has.Should().Be(offered);
+	}
+
+	[Fact]
+	public void the_device_can_take_in_the_textures_of_another_renderer_on_linux()
+	{
+		Assert.SkipUnless(OperatingSystem.IsLinux(), "The features are those of Linux.");
+
+		//Assert
+		(WebGpu.DeviceHasFeature(_gpu.Device, (FeatureName)0x00050020) != 0).Should().BeTrue();
+		(WebGpu.DeviceHasFeature(_gpu.Device, (FeatureName)0x00050027) != 0).Should().BeTrue();
+	}
 
 	[Fact]
 	public void raster_images_are_uploaded_once_and_drawn()
